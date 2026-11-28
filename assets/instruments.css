@@ -188,3 +188,17 @@ body:has(.instrument-page) {
   .market-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workspace-header nav { gap: 3px 14px; }
 }
+
+.instrument-sphere { height: clamp(238px, 18vw, 345px); }
+.instrument-results button { display: flex; align-items: center; gap: .6rem; }
+.asset-logo { width: 1.55rem; height: 1.55rem; flex: 0 0 auto; object-fit: contain; color: #bd9ce4; }
+.asset-info { display: grid; min-width: 0; }
+.asset-info > span, .asset-quote { color: #c6b8d2; font-size: .8rem; }
+#instrument-source { color: #c6b8d2; margin-block: 0 10px; }
+#instrument-chart { height: clamp(285px, 24vw, 420px); }
+#instrument-cvd-chart { height: clamp(255px, 20vw, 350px); }
+@media (max-width: 600px) {
+  .instrument-sphere { height: 240px; }
+  .instrument-results { max-height: 160px; }
+  .instrument-workspace { gap: 10px; }
+}

@@ -1,0 +1,105 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.svg': 'image/svg+xml', '.css': 'text/css', '.json': 'application/json' };
+
+async function main() {
+  const root = path.resolve(process.env.PREVIEW_ROOT);
+  const server = http.createServer(async (req, res) => {
+    const pathname = new URL(req.url, 'http://local').pathname;
+    const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+    try {
+      if (!file.startsWith(root + path.sep)) throw Error('outside site');
+      res.writeHead(200, { 'Content-Type': types[path.extname(file)] }).end(await fs.readFile(file));
+    } catch { if (!res.headersSent) res.writeHead(404); res.end(); }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
+    args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  try {
+    for (const [width, height] of [[390, 844], [1920, 1080]]) {
+      const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+      const requests = [], errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      const now = Date.now();
+      const minute = Math.floor(now / 300000) * 300000;
+      await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
+      await page.route('**/assets/venue-catalogue.json', async route => {
+        const seed = JSON.parse(await fs.readFile(path.join(root, 'assets/venue-catalogue.json')));
+        for (const scopes of Object.values(seed.catalogue)) {
+          for (const scope of scopes) {
+            scope.retrievedAt = new Date(now).toISOString();
+            for (const market of scope.markets) {
+              delete market.observedAt;
+              delete market.stale;
+            }
+          }
+        }
+        return route.fulfill({ json: seed });
+      });
+      await page.route('https://api.bybit.com/**', route => {
+        if (route.request().url().includes('/kline?')) requests.push('Bybit');
+        return route.fulfill({ status: 503 });
+      });
+      await page.routeWebSocket('wss://stream.bybit.com/**', () => {});
+      await page.route('https://www.okx.com/**', route => {
+        const url = new URL(route.request().url());
+        const id = url.searchParams.get('instId');
+        const rows = {
+          candles: Array.from({ length: 30 }, (_, i) =>
+            [String(minute - i * 300000), '61000', '61200', '60900', '61010', '5']),
+          ticker: [{ instId: id, open24h: '60000', last: '61010', ts: String(now) }],
+          'history-trades': [
+            { instId: id, tradeId: 'history-buy', ts: String(minute - 2000), px: '61000', sz: '2', side: 'buy' },
+            { instId: id, tradeId: 'history-sell', ts: String(minute - 1000), px: '61000', sz: '1', side: 'sell' },
+          ],
+        };
+        if (url.pathname.endsWith('/candles')) requests.push('OKX');
+        return route.fulfill({ json: { code: '0', data: rows[url.pathname.split('/').at(-1)] ?? [] } });
+      });
+      await page.routeWebSocket('wss://ws.okx.com:8443/**', socket => {
+        socket.onMessage(message => {
+          if (message === 'ping') return;
+          const [arg] = JSON.parse(message).args;
+          if (arg.channel !== 'trades-all') return;
+          socket.send(JSON.stringify({ arg, data: [
+            { instId: arg.instId, tradeId: 'buy', ts: String(Date.now() - 1), px: '61010', sz: '4', side: 'buy' },
+            { instId: arg.instId, tradeId: 'sell', ts: String(Date.now()), px: '61010', sz: '1', side: 'sell' },
+          ] }));
+        });
+      });
+      await page.goto(origin + '/');
+      await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('OKX') &&
+        document.querySelector('#instrument-cvd-chart').dataset.liveBars === '1');
+      assert.deepEqual(requests.slice(0, 2), ['Bybit', 'OKX']);
+      assert.match(await page.locator('#instrument-source').innerText(), /новый сегмент CVD/);
+      assert.equal(await page.locator('#instrument-venue, select[aria-label="Биржа"]').count(), 0);
+      const search = page.locator('#instrument-search');
+      await search.fill('биткоин');
+      assert.equal(await page.locator('#instrument-results button').count(), 1);
+      await page.waitForFunction(() => /24ч.+%.*OKX/.test(document.querySelector('.asset-quote')?.textContent));
+      assert.match(await page.locator('#instrument-cvd-ohlc').innerText(), /O 0 BTC · H 4 BTC · L 0 BTC · C 3 BTC/);
+      await page.getByRole('button', { name: '15м', exact: true }).click();
+      await page.waitForFunction(() => document.querySelector('#instrument-cvd-chart').dataset.minutes === '15');
+      assert.match(await page.locator('#instrument-chart-status').innerText(), /15m/);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      if (process.env.EVIDENCE) {
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.screenshot({ path: path.join(process.env.EVIDENCE, 'green-' + width + '.png'), fullPage: width === 390 });
+      }
+      await search.fill('Ethereum');
+      await page.locator('#instrument-results button').first().click();
+      await page.waitForFunction(() => /ETH/.test(document.querySelector('#instrument-source').textContent));
+      assert.deepEqual(errors, []);
+      console.log(width, 'PASS: assets, Bybit → OKX fallback, 24h, CVD OHLC and price/CVD 15m, ETH selection');
+      await page.close();
+    }
+  } finally { await browser.close(); server.close(); }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
