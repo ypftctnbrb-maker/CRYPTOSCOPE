@@ -2,6 +2,14 @@ const layout = { background: { color: '#191620' }, textColor: '#cbc3d4' };
 const grid = { vertLines: { color: '#2b2534' }, horzLines: { color: '#2b2534' } };
 export const chartStyle = { layout, grid, rightPriceScale: { borderColor: '#3b3148' },
   timeScale: { borderColor: '#3b3148', timeVisible: true } };
+export function themedChartStyle() {
+  const css = getComputedStyle(document.documentElement);
+  const value = (name, otherwise) => css.getPropertyValue(name).trim() || otherwise;
+  const border = value('--workspace-border', '#3b3148');
+  return { layout: { background: { color: value('--panel-bg', '#191620') }, textColor: value('--workspace-ink', '#cbc3d4') },
+    grid: { vertLines: { color: border }, horzLines: { color: border } },
+    rightPriceScale: { borderColor: border }, timeScale: { borderColor: border, timeVisible: true } };
+}
 export const candleStyle = {
   upColor: '#83a995', wickUpColor: '#83a995', borderUpColor: '#83a995',
   downColor: '#b7777b', wickDownColor: '#b7777b', borderDownColor: '#b7777b',
@@ -9,6 +17,8 @@ export const candleStyle = {
 
 export function createCvdChart(host, unit, tooltip) {
   let chart, historySeries, liveSeries, resize, frame, axisSeries;
+  const recolor = () => chart?.applyOptions(themedChartStyle());
+  window.addEventListener('cryptoscope-theme', recolor);
   let history = [], live = [], axis = [], range = null, minutes = 5;
   const format = value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 9 }) + (unit ? ' ' + unit : '');
   const points = bars => bars.map(({ time, open, high, low, close }) =>
@@ -32,7 +42,7 @@ export function createCvdChart(host, unit, tooltip) {
     const newChart = !chart;
     if (newChart) {
       chart = window.LightweightCharts.createChart(host, {
-        ...chartStyle, width: host.clientWidth, height: host.clientHeight, handleScroll: false, handleScale: false,
+        ...themedChartStyle(), width: host.clientWidth, height: host.clientHeight, handleScroll: false, handleScale: false,
       });
       const priceFormat = { type: 'custom', formatter: format };
       axisSeries = chart.addLineSeries({ visible: false });
@@ -72,6 +82,7 @@ export function createCvdChart(host, unit, tooltip) {
     stop() {
       if (frame != null) cancelAnimationFrame(frame);
       resize?.disconnect();
+      window.removeEventListener('cryptoscope-theme', recolor);
       chart?.remove();
       host.hidden = true;
       delete host.dataset.historyBars;

@@ -23,8 +23,8 @@ async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {
-    for (const [width, height] of [[390, 844], [1920, 1080]]) {
-      const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+    for (const [width, height] of [[320, 740], [390, 844], [430, 932], [1920, 1080]]) {
+      const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
       const requests = [], errors = [];
       page.on('pageerror', error => errors.push(error.message));
       const now = Date.now();
@@ -74,9 +74,25 @@ async function main() {
           ] }));
         });
       });
+      await page.addInitScript(() => {
+        window.lab = { lcp: null, cls: 0 };
+        new PerformanceObserver(list => {
+          window.lab.lcp = list.getEntries().at(-1)?.startTime ?? null;
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+        new PerformanceObserver(list => {
+          for (const e of list.getEntries()) if (!e.hadRecentInput) window.lab.cls += e.value;
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
       await page.goto(origin + '/');
       await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('OKX') &&
         document.querySelector('#instrument-cvd-chart').dataset.liveBars === '1');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'green');
+      await page.locator('#instrument-theme').selectOption('amber');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'amber');
+      assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-theme-v1')), 'amber');
+      await page.locator('#instrument-theme').selectOption('green');
+      assert.match(await page.locator('#instrument-category-note').innerText(), /капитализации/);
+      assert.equal(await page.getByRole('navigation').getByRole('link').count(), 7);
       assert.deepEqual(requests.slice(0, 2), ['Bybit', 'OKX']);
       assert.match(await page.locator('#instrument-source').innerText(), /новый сегмент CVD/);
       assert.equal(await page.locator('#instrument-venue, select[aria-label="Биржа"]').count(), 0);
@@ -97,6 +113,18 @@ async function main() {
       await page.locator('#instrument-results button').first().click();
       await page.waitForFunction(() => /ETH/.test(document.querySelector('#instrument-source').textContent));
       assert.deepEqual(errors, []);
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.locator('#instrument-sphere[data-animated]').waitFor();
+      const lab = await page.evaluate(() => new Promise(resolve => {
+        let n = 0, start;
+        function frame(t) {
+          start ??= t;
+          if (t - start >= 1200) resolve({ ...window.lab, fps: n * 1000 / (t - start) });
+          else { n++; requestAnimationFrame(frame); }
+        }
+        requestAnimationFrame(frame);
+      }));
+      console.log('LAB', width, JSON.stringify(lab));
       console.log(width, 'PASS: assets, Bybit → OKX fallback, 24h, CVD OHLC and price/CVD 15m, ETH selection');
       await page.close();
     }

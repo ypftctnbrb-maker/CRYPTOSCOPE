@@ -9,7 +9,7 @@ const matches = {
 };
 
 export function marketLogo(market) {
-  if (!market) return 'bitcoin';
+  if (!market) return null;
   const asset = matches[market.venue]?.exec?.(market.id)?.[1];
   return asset && market.base === asset ? logos[asset] : null;
 }
@@ -39,13 +39,13 @@ export function mountMarketSphere(figure, logo) {
   let elapsed = 0, previous;
 
   function select(market) {
-    const asset = market?.base || (market ? '' : 'BTC');
+    const asset = market?.base || market?.id || '';
     const image = marketLogo(market);
     if (logo.dataset.asset === asset && logo.dataset.logo === (image ?? '')) return;
     logo.dataset.asset = asset;
     logo.dataset.logo = image ?? '';
     logo.replaceChildren();
-    if (!image) return;
+    if (!image) { logo.textContent = asset; return; }
     const element = document.createElement('img');
     element.src = './assets/market-logos/' + image + '.svg';
     element.alt = '';
@@ -53,6 +53,7 @@ export function mountMarketSphere(figure, logo) {
     logo.append(element);
   }
 
+  let rgb = '184,216,188';
   function waves(time, front) {
     const span = width / 24;
     const layerCount = front ? 3 : 5;
@@ -62,7 +63,7 @@ export function mountMarketSphere(figure, logo) {
         Math.cos(x / width * 3.9 - time * .4) * height * .06;
       context.beginPath();
       for (let x = -2 * span; x <= width + 2 * span; x += span) context.lineTo(x, pathY(x));
-      context.strokeStyle = front ? 'rgba(161,129,189,.012)' : 'rgba(160,126,194,.016)';
+      context.strokeStyle = front ? 'rgba(' + rgb + ',.012)' : 'rgba(' + rgb + ',.016)';
       for (const softness of [1.5, 1.14, .81, .48]) {
         context.lineWidth = height * (.17 - layer * .017) * softness;
         context.stroke();
@@ -71,7 +72,7 @@ export function mountMarketSphere(figure, logo) {
         const x = ((index * 91.37 + layer * 53.1 + time * (front ? 11 : 7)) % width);
         const jitter = Math.sin((index + 1) * 127.1 + layer * 311.7) * 43758.5453;
         const y = pathY(x) + (jitter - Math.floor(jitter) - .5) * height * .19;
-        context.fillStyle = index % 9 ? 'rgba(190,162,210,.15)' : 'rgba(190,162,210,.28)';
+        context.fillStyle = 'rgba(' + rgb + (index % 9 ? ',.15)' : ',.28)');
         context.fillRect(x, y, index % 9 ? 1 : 1.8, 1);
       }
     }
@@ -93,7 +94,7 @@ export function mountMarketSphere(figure, logo) {
       const cx = width / 2 + x * radius * scale;
       const cy = height / 2 + y * radius * scale;
       const size = p.size * scale;
-      context.fillStyle = z > .4 ? 'rgba(216,184,235,.68)' : z > -.15 ? 'rgba(187,151,214,.47)' : 'rgba(158,127,184,.26)';
+      context.fillStyle = 'rgba(' + rgb + (z > .4 ? ',.68)' : z > -.15 ? ',.47)' : ',.26)');
       context.fillRect(cx, cy, size, size);
     }
     waves(time, true);
@@ -131,6 +132,12 @@ export function mountMarketSphere(figure, logo) {
   }
 
   select();
+  function recolor() {
+    rgb = getComputedStyle(figure).getPropertyValue('--sphere-rgb').trim() || '184,216,188';
+    draw();
+  }
+  recolor();
+  window.addEventListener('cryptoscope-theme', recolor);
   if (!context) return { select };
   const sizeObserver = new ResizeObserver(resize);
   sizeObserver.observe(figure);
