@@ -72,6 +72,12 @@ export function bybitAdapter(instrument, getJson = publicJson) {
       const { rows, timestamp } = await query('kline', { interval: '5', limit: '120' }, signal);
       return { source, timestamp, unit: volumeUnit, candles: rows.map(row => candle(...row)).filter(Boolean).reverse() };
     },
+    async getQuote24(signal) {
+      const { rows, timestamp } = await query('tickers', {}, signal);
+      const row = rows.find(item => item.symbol === symbol);
+      const change = number(row?.price24hPcnt);
+      return { timestamp, change: change === null ? null : change * 100 };
+    },
     async getTrades(signal) {
       const { rows, timestamp } = await query('recent-trade', { limit: '60' }, signal);
       const trades = new Map();

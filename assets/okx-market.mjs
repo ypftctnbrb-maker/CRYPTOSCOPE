@@ -101,6 +101,12 @@ export function okxAdapter(instrument, getJson = publicJson) {
       const candles = rows.map(candle).filter(Boolean).reverse();
       return { source, timestamp: candles.at(-1)?.time * 1000 || null, unit: volumeUnit, candles };
     },
+    async getQuote24(signal) {
+      const rows = await query('market/ticker', {}, signal);
+      const row = rows.find(item => item.instId === instId);
+      const open = positive(row?.open24h), last = positive(row?.last);
+      return { timestamp: positive(row?.ts), change: open && last ? (last / open - 1) * 100 : null };
+    },
     async getTrades(signal) {
       const rows = await query('market/history-trades', { limit: '100' }, signal);
       const distinct = new Map();

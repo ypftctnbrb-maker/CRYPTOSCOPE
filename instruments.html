@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com:8443 wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=73b15457f247">
+<link rel="stylesheet" href="./assets/instruments.css?v=ab361e82e8eb">
 <script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
-<script type="module" src="./assets/instruments.mjs?v=31d7b0e3b7d6"></script>
+<script type="module" src="./assets/instruments.mjs?v=8e29c0d39c7a"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -27,22 +27,21 @@
 <h2>Инструменты</h2>
 <div class="catalogue-tabs"><button id="instrument-all" aria-pressed="true" type="button">Каталог</button><button id="instrument-favorites" aria-pressed="false" type="button">Избранное</button></div>
 <div class="instrument-controls">
-<label>Поиск <input id="instrument-search" type="search" placeholder="Тикер или ID"></label>
-<label>Биржа <select id="instrument-venue"><option value="">Все биржи</option></select></label>
-<label>Рынок <select id="instrument-type"><option value="">Все рынки</option><option value="spot">Spot</option><option value="perp">Perp</option></select></label>
-<button id="instrument-refresh" type="button">Обновить каталоги</button>
+<label>Поиск <input id="instrument-search" type="search" placeholder="Тикер или название"></label>
 </div>
 <p id="instrument-status" role="status"></p>
-<details><summary>Покрытие каталогов</summary><ul id="instrument-coverage"></ul></details>
+<details><summary>Источники и покрытие</summary><button id="instrument-refresh" type="button">Обновить каталоги</button><ul id="instrument-coverage"></ul></details>
 <p id="instrument-count" role="status"></p>
 <ul id="instrument-results" class="instrument-results"></ul>
 <div><button id="instrument-prev" type="button">Назад</button> <button id="instrument-next" type="button">Далее</button></div>
 </aside>
 <section id="instrument-detail" aria-labelledby="instrument-title">
   <div class="market-header">
-    <h2 id="instrument-title">Выберите инструмент</h2>
+    <h2 id="instrument-title">Выберите монету</h2>
+    <label>Рынок <select id="instrument-type"><option value="">Авто</option><option value="spot">Спот</option><option value="perp">Бессрочные</option></select></label>
     <button id="instrument-favorite" type="button" aria-pressed="false" aria-label="Добавить в избранное" disabled>☆</button>
   </div>
+  <p id="instrument-source" role="status">Источник выбирается автоматически</p>
   <div class="instrument-market">
     <div class="instrument-charts">
       <section class="instrument-panel" aria-labelledby="instrument-price-heading">
@@ -57,9 +56,10 @@
         <div id="instrument-chart" class="instrument-chart" hidden aria-label="Свечной график цены и объём"></div>
       </section>
       <section class="instrument-panel" aria-labelledby="instrument-cvd-heading">
-        <h3 id="instrument-cvd-heading">Свечной CVD · 5m</h3>
+        <h3 id="instrument-cvd-heading">CVD — накопленная дельта объёма</h3>
         <p id="instrument-cvd-status">—</p>
-        <p class="instrument-note">Приглушённые свечи — неполная выборка REST. Точка отмечает начало сегмента. Каждый сегмент начинается с нуля.</p>
+        <p id="instrument-cvd-ohlc" class="ohlc">O — · H — · L — · C —</p>
+        <p class="instrument-note">Покупки агрессора увеличивают CVD, продажи уменьшают. Приглушённые свечи — неполная история; точка отмечает новый сегмент.</p>
         <div id="instrument-cvd-chart" class="instrument-chart" aria-label="Свечной график накопленной дельты" hidden></div>
       </section>
     </div>
