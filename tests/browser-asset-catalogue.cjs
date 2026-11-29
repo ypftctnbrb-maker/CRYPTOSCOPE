@@ -86,7 +86,7 @@ async function main() {
       await page.goto(origin + '/');
       await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('OKX') &&
         document.querySelector('#instrument-cvd-chart').dataset.liveBars === '1');
-      assert.equal(await page.locator('html').getAttribute('data-theme'), 'green');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
       await page.locator('#instrument-theme').selectOption('amber');
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'amber');
       assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-theme-v1')), 'amber');

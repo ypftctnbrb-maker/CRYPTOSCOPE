@@ -203,13 +203,13 @@ body:has(.instrument-page) {
   .instrument-workspace { gap: 10px; }
 }
 
-:root {
+:root[data-theme=green] {
   --workspace-bg: #101a18; --panel-bg: #172420; --workspace-border: #355147;
   --workspace-ink: #e3eee6; --workspace-muted: #b5c9be;
   --accent: #b8d8bc; --accent-strong: #a5cbb0; --accent-surface: #2a4338;
   --sphere-rgb: 184,216,188;
 }
-:root[data-theme=lilac] {
+:root {
   --workspace-bg: #100b17; --panel-bg: #1d1526; --workspace-border: #483457;
   --workspace-ink: #f3eaf8; --workspace-muted: #d0bbde;
   --accent: #d5b4eb; --accent-strong: #c39add; --accent-surface: #3a284a; --sphere-rgb: 210,174,235;
