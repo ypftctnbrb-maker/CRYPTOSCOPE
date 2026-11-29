@@ -1,21 +1,57 @@
-import { mountMarketSphere } from './market-sphere.mjs';
 import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs';
 import { bybitAdapter } from './bybit-market.mjs';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs';
 import { bitfinexAdapter } from './bitfinex-market.mjs';
 import { mexcAdapter } from './mexc-market.mjs';
-import { candleStyle, chartStyle, createCvdChart, groupPriceBars, movingAverage } from './instrument-charts.mjs';
+import { candleStyle, themedChartStyle, createCvdChart, groupPriceBars, movingAverage } from './instrument-charts.mjs';
 import { trackTradeSegments, tradeHistory } from './instrument-trades.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
-const sphere = mountMarketSphere(element('sphere'), element('sphere-logo'));
+const theme = element('theme');
+const themeKey = 'cryptoscope-theme-v1';
+try {
+  const saved = localStorage.getItem(themeKey);
+  if ([...theme.options].some(option => option.value === saved)) theme.value = saved;
+} catch { /* Use the default theme when storage is blocked. */ }
+function applyTheme() {
+  document.documentElement.dataset.theme = theme.value;
+  window.dispatchEvent(new Event('cryptoscope-theme'));
+}
+applyTheme();
+theme.addEventListener('change', () => {
+  applyTheme();
+  try { localStorage.setItem(themeKey, theme.value); } catch { /* Session-only. */ }
+});
+
+let sphere, sphereMarket;
+const stage = element('sphere');
+const logo = element('sphere-logo');
+function selectSphere(market) {
+  sphereMarket = market;
+  if (sphere) sphere.select(market);
+  else logo.textContent = market?.base || market?.id || '';
+}
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    const load = () => import('./market-sphere.mjs').then(({ mountMarketSphere }) => {
+      sphere = mountMarketSphere(stage, logo);
+      sphere.select(sphereMarket);
+      stage.dataset.animated = 'true';
+    }).catch(() => { /* CSS sphere and ticker remain visible. */ });
+    if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 1200 });
+    else setTimeout(load, 0);
+  });
+  observer.observe(stage);
+}
 const storageKey = 'cryptoscope-venue-catalogue-v1';
 const pageSize = 50;
 const adapters = { bybit: bybitAdapter, okx: okxAdapter, hyperliquid: hyperliquidAdapter,
   bitfinex: bitfinexAdapter, mexc: mexcAdapter };
 let catalogue = {}, offset = 0, selection, selectedKey, selectedAsset, timeframe = 5, redrawPrice;
-let favoritesOnly = false;
+let category = 'all';
 const favoritesKey = 'cryptoscope-instrument-favorites-v1';
 let favorites = new Set();
 try {
@@ -31,8 +67,16 @@ const statusLabels = { complete: 'полный', partial: 'частичный', 
 const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' + unit : '');
 
 function render() {
+  const ranking = category === 'gainers' || category === 'losers';
+  const only = category === 'favorites' ? favorites : category === 'promising' ? new Set()
+    : ranking ? new Set([...quotes].filter(([, quote]) => category === 'gainers' ? quote.percent > 0 : quote.percent < 0).map(([key]) => key))
+      : undefined;
+  element('category-note').textContent = category === 'promising' ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
+    : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.'
+      : category === 'all' ? 'Поиск по пяти площадкам. Фильтр капитализации от $1 млн не активен: нет проверенных данных.'
+        : '';
   const { total, assets } = searchAssets(catalogue, element('search').value, {
-    offset, limit: pageSize, only: favoritesOnly ? favorites : undefined,
+    offset, limit: pageSize, only,
   });
   element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
   element('prev').disabled = offset === 0;
@@ -108,7 +152,7 @@ function stopSelection() {
 
 async function open(market, alternatives = [], fallback = false, unavailable = false) {
   stopSelection();
-  sphere.select(market);
+  selectSphere(market);
   quotes.delete(selectedKey);
   renderQuotes();
   element('source').textContent = fallback ? 'Смена источника · новый сегмент CVD' : 'Автоматический выбор источника';
@@ -214,7 +258,10 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     tradeRow.textContent = label + 'LIVE · Δ 5m (' + timestamp(segment.candle) + ') ' + amount(segment.delta, adapter.volumeUnit) +
       ' · сегмент с ' + timestamp(segment.start) + ' · ' + amount(segment.cumulative, adapter.volumeUnit) + ' · сделка ' + timestamp(segment.latest);
   });
+  const recolorPrice = () => chart?.applyOptions(themedChartStyle());
+  window.addEventListener('cryptoscope-theme', recolorPrice);
   selection = { market, stop() {
+    window.removeEventListener('cryptoscope-theme', recolorPrice);
     stopTrades();
     cvd.stop();
     cvdStatus.textContent = 'Обновление приостановлено';
@@ -236,12 +283,12 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   ];
   const requests = new Map([[adapter.getTrades, tradesRequest]]);
   for (const [name, load, format] of metrics) {
-    const row = text('li', name + ' · —');
+    const row = text('li', name + ' · — · ' + adapter.source);
     element('metrics').append(row);
     if (!requests.has(load)) requests.set(load, load(controller.signal));
     requests.get(load).then(snapshot => {
-      if (active()) row.textContent = name + ' · ' + (format(snapshot) ?? '—') + ' · ' + timestamp(snapshot.timestamp);
-    }).catch(() => { if (active()) row.textContent = name + ' · недоступно'; });
+      if (active()) row.textContent = name + ' · ' + (format(snapshot) ?? '—') + ' · ' + adapter.source + ' · ' + timestamp(snapshot.timestamp);
+    }).catch(() => { if (active()) row.textContent = name + ' · недоступно · ' + adapter.source; });
   }
 
   const step = adapter.priceStep;
@@ -271,7 +318,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       const recentQuote = dayQuote && Math.abs(priceTime - dayQuote.timestamp) <= 900000 ? dayQuote : null;
       const day = recentQuote?.change ?? (old?.close > 0 ? (native.close / old.close - 1) * 100 : null);
       quotes.set(selectedKey, { price: displayPrice(native.close) + ' ' + (market.quote ?? ''),
-        change: day === null ? '—' : displayPrice(day) + '%' + (recentQuote ? '' : ' ≈'),
+        percent: day, change: day === null ? '—' : displayPrice(day) + '%' + (recentQuote ? '' : ' ≈'),
         source: adapter.source, time: priceTime });
       renderQuotes();
     }
@@ -308,7 +355,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       if (!latest || Date.now() - latest.time * 1000 > 900000) throw Error('Missing or stale candles');
       if (!chart) {
         host.hidden = false;
-        chart = window.LightweightCharts.createChart(host, { ...chartStyle, width: host.clientWidth, height: host.clientHeight });
+        chart = window.LightweightCharts.createChart(host, { ...themedChartStyle(), width: host.clientWidth, height: host.clientHeight });
         chart.timeScale().subscribeVisibleTimeRangeChange(range => cvd.setRange(range));
         const priceFormat = step > 0 ? { type: 'price', minMove: step } : {
           type: 'custom', formatter: value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 10 }),
@@ -370,12 +417,12 @@ element('favorite').addEventListener('click', () => {
   else favorites.add(selectedKey);
   try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites])); } catch { /* Session-only favorites. */ }
   updateFavorite();
-  if (favoritesOnly) { offset = 0; render(); }
+  if (category === 'favorites') { offset = 0; render(); }
 });
-for (const name of ['all', 'favorites']) element(name).addEventListener('click', () => {
-  favoritesOnly = name === 'favorites';
-  element('all').setAttribute('aria-pressed', String(!favoritesOnly));
-  element('favorites').setAttribute('aria-pressed', String(favoritesOnly));
+const categories = ['all', 'favorites', 'promising', 'gainers', 'losers'];
+for (const name of categories) element(name).addEventListener('click', () => {
+  category = name;
+  for (const tab of categories) element(tab).setAttribute('aria-pressed', String(tab === name));
   offset = 0;
   render();
 });
@@ -399,7 +446,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     const { market } = selection;
     stopSelection();
-    selection = { market, stop() {} };
+    const recolorPrice = () => chart?.applyOptions(themedChartStyle());
+  window.addEventListener('cryptoscope-theme', recolorPrice);
+  selection = { market, stop() {
+    window.removeEventListener('cryptoscope-theme', recolorPrice);} };
     element('chart-status').textContent = 'Обновление приостановлено';
   } else if (selectedAsset) choose(selectedAsset);
 });
