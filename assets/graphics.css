@@ -35,3 +35,7 @@ body {
   width: 94%;
   filter: drop-shadow(0 0 .7rem var(--accent-strong));
 }
+
+.graphics .instrument-sphere-logo[data-asset="BTC"] img {
+  filter: drop-shadow(0 0 .7rem #f5bf4f);
+}
