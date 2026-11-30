@@ -86,14 +86,26 @@ async function main() {
           for (const e of list.getEntries()) if (!e.hadRecentInput) window.lab.cls += e.value;
         }).observe({ type: 'layout-shift', buffered: true });
       });
+      await page.addInitScript(() => {
+        if (!localStorage.getItem('cryptoscope-theme-v1')) localStorage.setItem('cryptoscope-theme-v1', innerWidth > 500 ? 'amber' : 'graphite');
+      });
       await page.goto(origin + '/');
       await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('новый сегмент CVD') &&
         document.querySelector('#instrument-cvd-chart').dataset.liveBars === '1');
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
-      await page.locator('#instrument-theme').selectOption('amber');
-      assert.equal(await page.locator('html').getAttribute('data-theme'), 'amber');
-      assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-theme-v1')), 'amber');
-      await page.locator('#instrument-theme').selectOption('green');
+      const themeButton = page.getByRole('button', { name: /Сменить тему/ });
+      assert.equal(await themeButton.count(), 1);
+      assert.equal(await themeButton.innerText(), '');
+      assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-theme-v1')), 'lilac');
+      await themeButton.focus();
+      await themeButton.press('Enter');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'green');
+      await themeButton.press('Space');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'blue');
+      assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-theme-v1')), 'blue');
+      await themeButton.click();
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
+      await themeButton.click();
       assert.match(await page.locator('#instrument-category-note').innerText(), /капитализации/);
       assert.equal(await page.getByRole('navigation').getByRole('link').count(), 7);
       assert.deepEqual(requests.slice(0, 2), ['Bybit', 'OKX']);
@@ -157,8 +169,9 @@ async function main() {
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
       const themeRgb = new Set(), emblemGradients = new Set();
-      for (const theme of ['lilac', 'green', 'blue', 'graphite', 'amber']) {
-        await page.locator('#instrument-theme').selectOption(theme);
+      for (const theme of ['blue', 'lilac', 'green']) {
+        await themeButton.click();
+        assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
         themeRgb.add(await sphereLogo.evaluate(logo => getComputedStyle(logo).getPropertyValue('--sphere-rgb')));
         assert.equal(await sphereLogo.locator('img').isVisible(), true);
         const treatment = await sphereLogo.evaluate(logo => {
@@ -173,8 +186,8 @@ async function main() {
           await sphereLogo.screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-xrp-' + theme + '-' + width + '.png') });
         }
       }
-      assert.equal(themeRgb.size, 5);
-      assert.equal(emblemGradients.size, 5);
+      assert.equal(themeRgb.size, 3);
+      assert.equal(emblemGradients.size, 3);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await search.fill('ATOM');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'atom-cosmos');
@@ -185,7 +198,7 @@ async function main() {
       assert.equal(await sphereLogo.evaluate(logo => getComputedStyle(logo).borderRadius), '50%');
       assert.deepEqual(remoteImages, []);
       assert.deepEqual(errors, []);
-      console.log(width, 'PASS: sphere logos in four catalogue tabs, five themes, reduced motion and local-only images');
+      console.log(width, 'PASS: sphere logos in four catalogue tabs, three themes, reduced motion and local-only images');
       await page.close();
     }
   } finally { await browser.close(); server.close(); }

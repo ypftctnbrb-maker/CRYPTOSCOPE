@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com:8443 wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=b3f941de3e68">
+<link rel="stylesheet" href="./assets/instruments.css?v=cfbf1c564cb5">
 <script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
-<script type="module" src="./assets/instruments.mjs?v=1055ee130f4f"></script>
+<script type="module" src="./assets/instruments.mjs?v=0f4e0dca3e24"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
 <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◈</span> CRYPTOSCOPE <span>4.0</span></a>
 <div class="workspace-links"><a href="#overview">Терминал</a><a href="#catalogue">Рынок</a><a href="#analysis">Аналитика</a><a href="#signals">Сигналы</a><a href="#news">Новости</a><a href="#onchain">Ончейн</a></div>
-<label class="theme-picker">Тема <select id="instrument-theme">
-  <option value="lilac">Сиреневая</option><option value="green">Зелёная</option>
-  <option value="blue">Синяя</option><option value="graphite">Графитовая</option><option value="amber">Янтарная</option>
-</select></label>
+<button class="theme-picker" id="instrument-theme" type="button" aria-label="Сменить тему">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <circle cx="12" cy="12" r="5.5"/>
+    <ellipse cx="12" cy="12" rx="10" ry="3" transform="rotate(-31 12 12)"/>
+  </svg>
+</button>
 </nav></header>
 <main class="instrument-page">
 <section class="market-hero" id="overview" aria-labelledby="workspace-title">

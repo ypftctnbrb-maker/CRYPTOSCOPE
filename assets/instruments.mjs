@@ -1,3 +1,4 @@
+import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
 import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs';
@@ -10,21 +11,7 @@ import { candleStyle, themedChartStyle, createCvdChart, groupPriceBars, movingAv
 import { trackTradeSegments, tradeHistory } from './instrument-trades.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
-const theme = element('theme');
-const themeKey = 'cryptoscope-theme-v1';
-try {
-  const saved = localStorage.getItem(themeKey);
-  if ([...theme.options].some(option => option.value === saved)) theme.value = saved;
-} catch { /* Use the default theme when storage is blocked. */ }
-function applyTheme() {
-  document.documentElement.dataset.theme = theme.value;
-  window.dispatchEvent(new Event('cryptoscope-theme'));
-}
-applyTheme();
-theme.addEventListener('change', () => {
-  applyTheme();
-  try { localStorage.setItem(themeKey, theme.value); } catch { /* Session-only. */ }
-});
+mountThemeButton(element('theme'));
 
 const stage = element('sphere');
 const showLogo = createLogoEngine(element('sphere-logo'), element('logo-status'));

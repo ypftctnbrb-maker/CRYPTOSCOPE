@@ -1,3 +1,4 @@
+import { mountThemeButton } from './workspace-theme.mjs';
 import { canonicalLogoIdForPicker, resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
 import { mountMarketSphere } from './market-sphere.mjs';
@@ -5,19 +6,7 @@ import { mountMarketSphere } from './market-sphere.mjs';
 const figure = document.querySelector('.instrument-sphere');
 const theme = document.querySelector('#theme');
 const asset = document.querySelector('#asset');
-const key = 'cryptoscope-theme-v1';
-
-try {
-  const saved = localStorage.getItem(key);
-  if ([...theme.options].some(option => option.value === saved)) theme.value = saved;
-} catch { /* The default is usable with storage disabled. */ }
-
-function applyTheme() {
-  document.documentElement.dataset.theme = theme.value;
-  window.dispatchEvent(new Event('cryptoscope-theme'));
-}
-
-applyTheme();
+mountThemeButton(theme);
 const scene = mountMarketSphere(figure, { referenceWaves: true });
 if (scene.animated) figure.dataset.animated = 'true';
 const search = document.querySelector('#asset-search');
@@ -89,7 +78,3 @@ asset.addEventListener('change', () => selectAsset(asset.value));
 search.addEventListener('input', applySearch);
 renderOptions();
 loadCatalogue();
-theme.addEventListener('change', () => {
-  applyTheme();
-  try { localStorage.setItem(key, theme.value); } catch { /* Session-only. */ }
-});
