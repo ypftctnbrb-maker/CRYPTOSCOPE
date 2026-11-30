@@ -115,22 +115,25 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
           const y = row / (fogFrame.height - 1);
           const vertical = y - .5;
           const radial = Math.hypot(horizontal, vertical) / Math.min(.44, aspect * .36);
-          // Suppress bright edges through the globe while preserving the soft current.
+          // Fade the current at the sphere boundary; keep its trajectory continuous behind it.
           const shellDepth = Math.max(0, 1 - radial * radial);
-          const ridgeVisibility = 1 - .94 * Math.sqrt(shellDepth);
+          const edge = Math.min(1, Math.max(0, (radial - .82) / .23));
+          const outside = edge * edge * (3 - 2 * edge);
           let opacity = 0;
           for (const { center, spread, gain, ridge } of streams) {
             const distance = (y - center) / spread;
             const falloff = distance < 0 ? .64 : 1.25;
             opacity += gain * (.19 * Math.exp(-distance * distance * falloff) +
               .065 * Math.exp(-distance * distance * .23) +
-              ridge * ridgeVisibility * Math.exp(-((distance + .24) ** 2) * 15));
+              ridge * Math.exp(-((distance + .24) ** 2) * 15));
           }
           const drift = Math.sin(x * 8 - y * 8 + phase) + Math.sin(x * 15 + y * 6 - phase);
           const cloud = .5 + .24 * drift;
-          const ambient = (.105 + .115 * cloud ** 2) * (1 - .66 * shellDepth);
+          const edgeFog = .12 * Math.abs(2 * vertical) ** 1.7;
+          const ambient = (.13 + edgeFog + .13 * cloud ** 2) * (1 - .56 * shellDepth);
+          const innerGlow = .025 * shellDepth * cloud;
           const folds = .84 + .16 * Math.sin(x * 47 + y * 15 + drift - phase) ** 2;
-          const density = ambient + opacity * folds * (1 - .63 * Math.sqrt(shellDepth));
+          const density = ambient + innerGlow + opacity * folds * outside;
           const highlight = Math.min(.27, density * .32);
           const index = (row * fogFrame.width + col) * 4;
           fogFrame.data[index] = red + (255 - red) * highlight;
