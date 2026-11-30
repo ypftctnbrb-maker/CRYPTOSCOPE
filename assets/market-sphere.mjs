@@ -99,8 +99,8 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
         const crossing = Math.exp(-(((x - .5) * width / height) ** 2) / .16);
         const fan = Math.sin(x * Math.PI * 2 + .3) ** 2;
         const rightOpening = Math.exp(-((x - .77) ** 2) / .033);
-        const streams = Array.from({ length: 5 }, (_, band) => ({
-          center: .5 + (band - 2) * (.135 - .075 * crossing) +
+        const streams = Array.from({ length: 7 }, (_, band) => ({
+          center: .5 + (band - 3) * (.108 - .063 * crossing) +
             (.17 - .06 * crossing) * Math.sin(x * 7 - phase + band * 1.6) +
             .065 * Math.sin(x * 14 + phase + band),
           spread: (.058 + .078 * fan + .042 * rightOpening +
@@ -116,7 +116,7 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
             const falloff = distance < 0 ? .64 : 1.25;
             opacity += gain * (.19 * Math.exp(-distance * distance * falloff) +
               .065 * Math.exp(-distance * distance * .23) +
-              ridge * Math.exp(-((distance + .24) ** 2) * 27));
+              ridge * Math.exp(-((distance + .24) ** 2) * 15));
           }
           const curtain = .78 + .22 * Math.sin(x * 49 + y * 9 - phase) ** 2;
           const texture = .88 + .12 * Math.sin(x * 67 + y * 27 - phase) *
@@ -125,7 +125,7 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
           fogFrame.data[index] = red;
           fogFrame.data[index + 1] = green;
           fogFrame.data[index + 2] = blue;
-          fogFrame.data[index + 3] = Math.round(255 * Math.min(.72, opacity * texture * curtain));
+          fogFrame.data[index + 3] = Math.round(255 * Math.min(.69, opacity * texture * curtain * (1 - .32 * crossing)));
         }
       }
       fogContext.putImageData(fogFrame, 0, 0);
