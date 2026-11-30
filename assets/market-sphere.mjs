@@ -32,7 +32,7 @@ function particles(count, shell) {
   });
 }
 
-export function mountMarketSphere(figure, logo, { referenceWaves = false } = {}) {
+export function mountMarketSphere(figure, logo, { referenceWaves = false, showTicker = true } = {}) {
   const canvas = figure.querySelector('canvas');
   const context = canvas.getContext('2d', { alpha: true });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,7 +46,10 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
     logo.dataset.asset = asset;
     logo.dataset.logo = image ?? '';
     logo.replaceChildren();
-    if (!image) { logo.textContent = asset; return; }
+    if (!image) {
+      if (showTicker) logo.textContent = asset;
+      return;
+    }
     const element = document.createElement('img');
     element.src = './assets/market-logos/' + image + '.svg';
     element.alt = '';

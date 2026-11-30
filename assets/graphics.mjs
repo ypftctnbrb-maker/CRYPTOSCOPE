@@ -16,7 +16,7 @@ function applyTheme() {
 }
 
 applyTheme();
-const scene = mountMarketSphere(figure, figure.querySelector('.instrument-sphere-logo'), { referenceWaves: true });
+const scene = mountMarketSphere(figure, figure.querySelector('.instrument-sphere-logo'), { referenceWaves: true, showTicker: false });
 if (scene.animated) figure.dataset.animated = 'true';
 const search = document.querySelector('#asset-search');
 const status = document.querySelector('#asset-status');
@@ -80,7 +80,7 @@ asset.addEventListener('change', () => {
     if (version === assetVersion) logo.replaceChildren(img);
   };
   img.onerror = () => {
-    if (version === assetVersion) status.textContent = 'Логотип недоступен. Показан тикер.';
+    if (version === assetVersion) status.textContent = 'Логотип сейчас недоступен.';
   };
   img.src = 'https://static.coinpaprika.com/coin/' + info.id + '/logo.png';
 });
