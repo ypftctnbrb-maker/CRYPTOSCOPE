@@ -79,33 +79,50 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
     }
   }
 
+  const fogCanvas = referenceWaves ? document.createElement('canvas') : null;
+  const fogContext = fogCanvas?.getContext('2d');
+  let fogFrame, fogTime, fogColor;
   function drawFogWaves(time) {
-    const phase = time / 3.6 * Math.PI * 2;
-    const light = context.createLinearGradient(0, 0, width, 0);
-    for (const [position, opacity] of [[0, .21], [.19, .33], [.48, .19], [.55, .20], [.79, .33], [1, .22]]) {
-      light.addColorStop(position, 'rgba(' + rgb + ',' + opacity + ')');
-    }
-    context.save();
-    context.strokeStyle = light;
-    context.lineJoin = 'round';
-    for (let band = 0; band < 4; band++) {
-      const center = .25 + band * .16;
-      context.beginPath();
-      for (let step = -9; step <= 73; step++) {
-        const u = step / 64;
-        const crest = Math.sin(u * Math.PI * 3.2 - phase + band * .72) * .12;
-        const swell = Math.sin(u * Math.PI * 1.6 + band * .9) * .09;
-        const y = height * (center + crest + swell);
-        if (step === -9) context.moveTo(u * width, y);
-        else context.lineTo(u * width, y);
+    if (!fogContext) return;
+    if (!fogFrame || Math.abs(time - fogTime) >= 1 / 30 || fogColor !== rgb) {
+      if (!fogFrame) {
+        fogCanvas.width = 180;
+        fogCanvas.height = 85;
+        fogFrame = fogContext.createImageData(fogCanvas.width, fogCanvas.height);
       }
-      for (const [thickness, opacity] of [[.37, .04], [.29, .05], [.22, .06], [.15, .09], [.085, .13], [.034, .22], [.009, .24]]) {
-        context.globalAlpha = opacity;
-        context.lineWidth = Math.max(1, height * thickness);
-        context.stroke();
+      fogTime = time;
+      fogColor = rgb;
+      const [red, green, blue] = rgb.split(',').map(Number);
+      const phase = time * Math.PI * 2 / 3.6;
+      for (let col = 0; col < fogFrame.width; col++) {
+        const x = col / (fogFrame.width - 1);
+        const fan = Math.sin(x * Math.PI * 2 + .3) ** 2;
+        const streams = Array.from({ length: 3 }, (_, band) => ({
+          center: .32 + band * .17 + .17 * Math.sin(x * 7 - phase + band * 1.6) +
+            .065 * Math.sin(x * 14 + phase + band),
+          spread: .025 + .052 * fan + .024 * Math.sin(x * 5 + phase + band) ** 2,
+          gain: .5 + .5 * Math.sin(x * 11 - phase + band * 2) ** 2,
+        }));
+        for (let row = 0; row < fogFrame.height; row++) {
+          const y = row / (fogFrame.height - 1);
+          let opacity = 0;
+          for (const { center, spread, gain } of streams) {
+            const distance = (y - center) / spread;
+            opacity += gain * (.16 * Math.exp(-distance * distance * .65) +
+              .19 * Math.exp(-distance * distance * 7));
+          }
+          const texture = .86 + .14 * Math.sin(x * 67 + y * 27 - phase) *
+            Math.sin(y * 47 - x * 23 + phase);
+          const index = (row * fogFrame.width + col) * 4;
+          fogFrame.data[index] = red;
+          fogFrame.data[index + 1] = green;
+          fogFrame.data[index + 2] = blue;
+          fogFrame.data[index + 3] = Math.round(255 * Math.min(.72, opacity * texture));
+        }
       }
+      fogContext.putImageData(fogFrame, 0, 0);
     }
-    context.restore();
+    context.drawImage(fogCanvas, 0, 0, width, height);
   }
 
   function draw() {
