@@ -84,25 +84,32 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
     const bandCount = front ? 2 : 3;
     for (let band = 0; band < bandCount; band++) {
       const center = (front ? .47 : .27) + band * .15;
+      const light = context.createLinearGradient(0, 0, width, 0);
+      const opacity = front ? .12 : .19;
+      for (const [position, intensity] of [[0, .35], [.22, 1], [.43, .42], [.56, .29], [.77, 1], [1, .46]]) {
+        light.addColorStop(position, 'rgba(' + rgb + ',' + opacity * intensity + ')');
+      }
       for (let filament = -4; filament <= 4; filament++) {
         context.beginPath();
         for (let step = 0; step <= 64; step++) {
           const u = step / 64;
-          const envelope = Math.sin(Math.PI * u);
+          const leftFan = Math.exp(-((u - .16) ** 2) / .026);
+          const rightFan = Math.exp(-((u - .76) ** 2) / .024);
           // Long crests drift left to right. All strands share the same
           // centerline, so the ribbon opens and closes without twisting.
           const crest = Math.sin(u * Math.PI * 3.2 - phase + band * .65) * .11;
           const swell = Math.sin(u * Math.PI * 1.6 + band * .7) * .08;
-          const spread = .024 + envelope * .039;
+          const spread = .012 + leftFan * .046 + rightFan * .069;
           const y = height * (center + crest + swell + filament / 4 * spread);
           if (step === 0) context.moveTo(0, y);
           else context.lineTo(u * width, y);
         }
-        const opacity = (front ? .11 : .14) * (1 - Math.abs(filament) / 5);
-        context.strokeStyle = 'rgba(' + rgb + ',' + opacity + ')';
+        context.strokeStyle = light;
+        context.globalAlpha = 1 - Math.abs(filament) / 5;
         context.lineWidth = Math.max(1, height * .016);
         context.stroke();
       }
+      context.globalAlpha = 1;
     }
   }
 
