@@ -3,11 +3,11 @@ const native = Object.freeze({
 });
 
 const external = Object.freeze({
-  XRP: { id: 'xrp-xrp', markets: ['okx:spot:XRP-USDT', 'bybit:spot:XRPUSDT', 'mexc:spot:XRPUSDT'] },
-  APT: { id: 'apt-aptos', markets: ['okx:spot:APT-USDT', 'bybit:spot:APTUSDT', 'mexc:spot:APTUSDT'] },
-  DGB: { id: 'dgb-digibyte', markets: ['okx:spot:DGB-USDT', 'okx:spot:DGB-USDC', 'okx:spot:DGB-EUR'] },
-  ATOM: { id: 'atom-cosmos', markets: ['okx:spot:ATOM-USDT', 'bybit:spot:ATOMUSDT', 'mexc:spot:ATOMUSDT'] },
-  HIVE: { id: 'hive-hive', markets: ['mexc:spot:HIVEUSDT', 'mexc:spot:HIVEUSDC', 'mexc:perp:HIVE_USDT', 'bybit:perp:HIVEUSDT'] },
+  XRP: { name: 'XRP', id: 'xrp-xrp', markets: ['okx:spot:XRP-USDT', 'bybit:spot:XRPUSDT', 'mexc:spot:XRPUSDT'] },
+  APT: { name: 'Aptos', id: 'apt-aptos', markets: ['okx:spot:APT-USDT', 'bybit:spot:APTUSDT', 'mexc:spot:APTUSDT'] },
+  DGB: { name: 'DigiByte', id: 'dgb-digibyte', markets: ['okx:spot:DGB-USDT', 'okx:spot:DGB-USDC', 'okx:spot:DGB-EUR'] },
+  ATOM: { name: 'Cosmos', id: 'atom-cosmos', markets: ['okx:spot:ATOM-USDT', 'bybit:spot:ATOMUSDT', 'mexc:spot:ATOMUSDT'] },
+  HIVE: { name: 'Hive', id: 'hive-hive', markets: ['mexc:spot:HIVEUSDT', 'mexc:spot:HIVEUSDC', 'mexc:perp:HIVE_USDT', 'bybit:perp:HIVEUSDT'] },
 });
 
 const assets = new Map();

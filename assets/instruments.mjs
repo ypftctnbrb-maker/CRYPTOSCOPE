@@ -71,6 +71,11 @@ const timestamp = value => value && Number.isFinite(new Date(value).valueOf())
 const statusLabels = { complete: 'полный', partial: 'частичный', unavailable: 'недоступен' };
 const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' + unit : '');
 
+let marketCaps = {};
+const capFormat = new Intl.NumberFormat('ru-RU', {
+  style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2,
+});
+
 function render() {
   const ranking = category === 'gainers' || category === 'losers';
   const only = category === 'favorites' ? favorites : category === 'promising' ? new Set()
@@ -78,10 +83,10 @@ function render() {
       : undefined;
   element('category-note').textContent = category === 'promising' ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
     : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.'
-      : category === 'all' ? 'Поиск по пяти площадкам. Фильтр капитализации от $1 млн не активен: нет проверенных данных.'
+      : category === 'all' ? 'Поиск по пяти площадкам. Порядок по капитализации USD · CoinGecko. Фильтр от $1 млн пока выключен.'
         : '';
   const { total, assets } = searchAssets(catalogue, element('search').value, {
-    offset, limit: pageSize, only,
+    offset, limit: pageSize, only, caps: marketCaps,
   });
   element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
   element('prev').disabled = offset === 0;
@@ -103,7 +108,9 @@ function render() {
     info.className = 'asset-info';
     const quote = text('small', '');
     quote.className = 'asset-quote';
-    info.append(text('strong', asset.ticker), description, quote);
+    const marketCap = text('small', asset.marketCap ? capFormat.format(asset.marketCap.usd) : 'Нет данных');
+    marketCap.title = asset.marketCap ? 'Капитализация USD · CoinGecko · ' + asset.marketCap.at : 'Капитализация USD';
+    info.append(text('strong', asset.ticker), description, marketCap, quote);
     button.append(logo, info);
     button.addEventListener('click', () => choose(asset));
     const row = document.createElement('li');
@@ -445,7 +452,7 @@ element('search').addEventListener('input', () => {
   offset = 0;
   const query = element('search').value.trim().toLowerCase();
   if (query) {
-    const exact = searchAssets(catalogue, query, { limit: Infinity }).assets.filter(asset =>
+    const exact = searchAssets(catalogue, query, { limit: Infinity, caps: marketCaps }).assets.filter(asset =>
       asset.ticker.toLowerCase() === query ||
       (asset.verified && asset.name.toLowerCase().split(' · ').includes(query)));
     const match = exact.find(asset => asset.verified) ?? (exact.length === 1 ? exact[0] : null);
@@ -480,6 +487,13 @@ try {
     if (scopes.some(scope => (scope.attemptedAt ?? scope.retrievedAt) >= seedTime)) catalogue[venue] = scopes;
   }
 } catch { /* Fall back to the packaged REST snapshot. */ }
+fetch('./assets/market-cap-snapshot.json').then(response => response.ok ? response.json() : null).then(snapshot => {
+  if (snapshot?.source === 'CoinGecko' && snapshot.currency === 'USD') {
+    marketCaps = snapshot.assets ?? {};
+    offset = 0;
+    render();
+  }
+}).catch(() => { /* Catalogue remains usable without a cap snapshot. */ });
 element('status').textContent = 'Сохранённые каталоги · проверьте время источника';
 render();
 if (document.body.hasAttribute('data-default-market')) {
