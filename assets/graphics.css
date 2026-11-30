@@ -31,11 +31,18 @@ body {
   aspect-ratio: 1;
   pointer-events: none;
 }
-.graphics .instrument-sphere-logo img {
-  width: 94%;
-  filter: drop-shadow(0 0 .7rem var(--accent-strong));
-}
+.graphics .instrument-sphere-logo[data-logo="bitcoin"] { --coin-mask: url('./market-logos/bitcoin.svg'); }
+.graphics .instrument-sphere-logo[data-logo="ethereum"] { --coin-mask: url('./market-logos/ethereum.svg'); }
+.graphics .instrument-sphere-logo[data-logo="solana"] { --coin-mask: url('./market-logos/solana.svg'); }
 
-.graphics .instrument-sphere-logo[data-asset="BTC"] img {
-  filter: drop-shadow(0 0 .7rem #f5bf4f);
+.graphics .instrument-sphere-logo:has(img) {
+  filter: drop-shadow(0 0 .6rem var(--accent-strong));
+}
+.graphics .instrument-sphere-logo img { visibility: hidden; }
+.graphics .instrument-sphere-logo:has(img)::after {
+  content: '';
+  position: absolute;
+  inset: 17%;
+  background: linear-gradient(152deg, var(--workspace-ink), var(--accent) 58%, var(--accent-strong));
+  mask: var(--coin-mask) center / contain no-repeat;
 }
