@@ -66,3 +66,11 @@ test('the base asset shares its local logo across verified BTC quote pairs', () 
   assert.equal(assets[0].logo, 'bitcoin.svg');
   assert.equal(assets[0].markets.length, 3);
 });
+
+test('Dogecoin logo is assigned only to reviewed spot markets', () => {
+  const market = { venue: 'okx', type: 'spot', id: 'DOGE-USDT', base: 'DOGE', quote: 'USDT', active: true };
+  const catalogue = { okx: scope([market, { ...market, id: 'DOGE-OTHER' }]) };
+  const { assets } = searchAssets(catalogue, 'DOGE');
+  assert.equal(assets.find(asset => asset.canonicalId === 'dogecoin')?.logo, 'dogecoin.svg');
+  assert.equal(assets.find(asset => !asset.canonicalId)?.logo, null);
+});

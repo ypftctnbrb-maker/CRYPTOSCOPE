@@ -1,3 +1,4 @@
+import reviewedSpotAssets from './reviewed-spot-logo-assets.json' with { type: 'json' };
 import localLogos from './market-logo-index.json' with { type: 'json' };
 
 const native = Object.freeze({
@@ -5,6 +6,7 @@ const native = Object.freeze({
 });
 
 const external = Object.freeze({
+  ...reviewedSpotAssets,
   XRP: { name: 'XRP', id: 'xrp-xrp', markets: ['okx:spot:XRP-USDT', 'bybit:spot:XRPUSDT', 'mexc:spot:XRPUSDT'] },
   APT: { name: 'Aptos', id: 'apt-aptos', markets: ['okx:spot:APT-USDT', 'bybit:spot:APTUSDT', 'mexc:spot:APTUSDT'] },
   DGB: { name: 'DigiByte', id: 'dgb-digibyte', markets: ['okx:spot:DGB-USDT', 'okx:spot:DGB-USDC', 'okx:spot:DGB-EUR'] },

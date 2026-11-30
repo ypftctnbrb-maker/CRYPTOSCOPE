@@ -15,7 +15,9 @@ const tickers = new Set(Object.values(catalogue).flatMap(scopes => scopes.flatMa
   [...scope.markets, ...(scope.unknownMarkets ?? [])].map(market => market.base))));
 // Only reviewed canonical identities from logo-resolver.mjs. Matching a ticker
 // in the npm package alone cannot establish that a market trades that asset.
+const reviewedSpotAssets = require('../assets/reviewed-spot-logo-assets.json');
 const ids = {
+  ...Object.fromEntries(Object.entries(reviewedSpotAssets).map(([symbol, entry]) => [symbol, entry.id])),
   APT: 'apt-aptos', ATOM: 'atom-cosmos', BTC: 'bitcoin', DGB: 'dgb-digibyte',
   ETH: 'ethereum', HIVE: 'hive-hive', SOL: 'solana', XRP: 'xrp-xrp',
 };

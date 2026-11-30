@@ -1,4 +1,39 @@
 {
+  "dogecoin": {
+    "symbol": "DOGE",
+    "file": "dogecoin.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "litecoin": {
+    "symbol": "LTC",
+    "file": "litecoin.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "bitcoin-cash": {
+    "symbol": "BCH",
+    "file": "bitcoin-cash.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "ethereum-classic": {
+    "symbol": "ETC",
+    "file": "ethereum-classic.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "stellar": {
+    "symbol": "XLM",
+    "file": "stellar.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "atom-cosmos": {
     "symbol": "ATOM",
     "file": "atom-cosmos.svg",

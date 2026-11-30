@@ -1,0 +1,57 @@
+{
+  "DOGE": {
+    "id": "dogecoin",
+    "name": "Dogecoin",
+    "markets": [
+      "bitfinex:spot:DOGE:USD",
+      "okx:spot:DOGE-USDC",
+      "okx:spot:DOGE-USDT"
+    ]
+  },
+  "LTC": {
+    "id": "litecoin",
+    "name": "Litecoin",
+    "markets": [
+      "bitfinex:spot:LTCUSD",
+      "bitfinex:spot:LTCUST",
+      "mexc:spot:LTCUSDC",
+      "mexc:spot:LTCUSDT",
+      "okx:spot:LTC-USDC",
+      "okx:spot:LTC-USDT"
+    ]
+  },
+  "BCH": {
+    "id": "bitcoin-cash",
+    "name": "Bitcoin Cash",
+    "markets": [
+      "mexc:spot:BCHUSDC",
+      "mexc:spot:BCHUSDT",
+      "okx:spot:BCH-USDC",
+      "okx:spot:BCH-USDT"
+    ]
+  },
+  "ETC": {
+    "id": "ethereum-classic",
+    "name": "Ethereum Classic",
+    "markets": [
+      "bitfinex:spot:ETCUSD",
+      "bitfinex:spot:ETCUST",
+      "mexc:spot:ETCUSDC",
+      "mexc:spot:ETCUSDT",
+      "okx:spot:ETC-USDC",
+      "okx:spot:ETC-USDT"
+    ]
+  },
+  "XLM": {
+    "id": "stellar",
+    "name": "Stellar",
+    "markets": [
+      "bitfinex:spot:XLMUSD",
+      "bitfinex:spot:XLMUST",
+      "mexc:spot:XLMUSDC",
+      "mexc:spot:XLMUSDT",
+      "okx:spot:XLM-USDC",
+      "okx:spot:XLM-USDT"
+    ]
+  }
+}

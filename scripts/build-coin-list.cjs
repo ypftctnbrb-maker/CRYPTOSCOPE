@@ -10,7 +10,9 @@ const { setTimeout: wait } = require('node:timers/promises');
 const localLogos = require('../assets/market-logo-index.json');
 
 // Crosswalk between reviewed CoinGecko identities and the local logo registry.
+const reviewedSpotAssets = require('../assets/reviewed-spot-logo-assets.json');
 const canonicalIds = {
+  ...Object.fromEntries(Object.values(reviewedSpotAssets).map(({ id }) => [id, id])),
   bitcoin: 'bitcoin',
   ethereum: 'ethereum',
   solana: 'solana',

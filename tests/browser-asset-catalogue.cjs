@@ -130,7 +130,7 @@ async function main() {
       assert.match(await page.locator('#instrument-results button').first().innerText(), /Бессрочный фьючерс/);
       await page.locator('#instrument-type').selectOption('spot');
       assert.match(await page.locator('#instrument-chart-status').innerText(), /метрики выбранного типа рынка недоступны/);
-      await search.fill('Bitcoin');
+      await search.fill('биткоин');
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       assert.match(await page.locator('#instrument-results button').innerText(), /Спот.*Бессрочный фьючерс/);
       assert.equal(await page.locator('#instrument-results button img').evaluate(img => img.complete && img.naturalWidth > 0), true);
@@ -163,6 +163,11 @@ async function main() {
       await page.locator('#instrument-favorites').click();
       await page.locator('[data-market-key="BTC"]').click();
       await page.locator('#instrument-all').click();
+      await search.fill('DOGE');
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.logo === 'dogecoin' && logo.querySelector('img')?.naturalWidth > 0;
+      });
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
       const themeRgb = new Set(), emblemGradients = new Set();
