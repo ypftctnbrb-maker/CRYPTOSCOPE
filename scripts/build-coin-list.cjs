@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
+const { execFileSync } = require('node:child_process');
+const os = require('node:os');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseArgs } = require('node:util');
@@ -62,13 +64,48 @@ function csvCell(value) {
   return '"' + safe.replaceAll('"', '""') + '"';
 }
 
+function writeArchive(out, meta, coins) {
+  const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'cryptoscope-10m-'));
+  try {
+    const logos = path.join(staging, 'logos');
+    fs.mkdirSync(logos);
+    const entries = coins.map(coin => {
+      const entry = coin.logo ? localLogos[canonicalIds[coin.id]] : null;
+      if (!entry) return coin;
+      const filename = coin.id + '.svg';
+      fs.copyFileSync(path.join(__dirname, '../assets/market-logos', entry.file), path.join(logos, filename));
+      return { ...coin, logo: 'logos/' + filename,
+        logoSource: entry.source, logoVersion: entry.version, logoLicense: entry.license };
+    });
+    fs.writeFileSync(path.join(staging, 'coins-10m.json'), JSON.stringify({ meta, coins: entries }, null, 2) + '\n');
+    const csv = ['id;name;ticker;market_cap_usd;logo;logo_source;logo_version;logo_license',
+      ...entries.map(coin => [coin.id, coin.name, coin.ticker, coin.marketCapUsd, coin.logo ?? '',
+        coin.logoSource ?? '', coin.logoVersion ?? '', coin.logoLicense ?? ''].map(csvCell).join(';'))];
+    fs.writeFileSync(path.join(staging, 'coins-10m.csv'), '\uFEFF' + csv.join('\r\n') + '\r\n');
+    const zipFile = path.join(staging, 'crypto_10m_plus.zip');
+    execFileSync('zip', ['-qr', zipFile, 'coins-10m.csv', 'coins-10m.json', 'logos'], { cwd: staging });
+    const temporaryOutput = path.join(out, '.crypto_10m_plus-' + process.pid + '.zip');
+    try {
+      fs.copyFileSync(zipFile, temporaryOutput, fs.constants.COPYFILE_EXCL);
+      fs.renameSync(temporaryOutput, path.join(out, 'crypto_10m_plus.zip'));
+    } finally {
+      fs.rmSync(temporaryOutput, { force: true });
+    }
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const { values } = parseArgs({ options: {
-    'min-cap': { type: 'string', default: '1000000' },
+    'min-cap': { type: 'string' },
+    'archive-10m': { type: 'boolean' },
     out: { type: 'string', default: 'data' },
     fixture: { type: 'string' },
   } });
-  const minCapUsd = Number(values['min-cap']);
+  const archive = values['archive-10m'];
+  if (archive && values['min-cap'] !== undefined) throw Error('--archive-10m uses a fixed $10M cutoff');
+  const minCapUsd = archive ? 10_000_000 : Number(values['min-cap'] ?? 1_000_000);
   if (!Number.isFinite(minCapUsd) || minCapUsd <= 0) throw Error('--min-cap must be a positive number');
   const rows = values.fixture ? JSON.parse(fs.readFileSync(values.fixture, 'utf8')) : await fetchCoins(minCapUsd);
   validateRows(rows);
@@ -88,6 +125,11 @@ async function main() {
     logoSource: 'cryptocurrency-icons@0.18.1 (CC0-1.0)', total: coins.length,
     withLogo: coins.filter(coin => coin.logo).length };
   fs.mkdirSync(values.out, { recursive: true });
+  if (archive) {
+    writeArchive(values.out, meta, coins);
+    console.log(JSON.stringify(meta));
+    return;
+  }
   fs.writeFileSync(path.join(values.out, 'coins-1m.json'), JSON.stringify({ meta, coins }, null, 2) + '\n');
   const csv = ['id,name,ticker,market_cap_usd,logo', ...coins.map(coin =>
     [coin.id, coin.name, coin.ticker, coin.marketCapUsd, coin.logo ?? ''].map(csvCell).join(','))];
