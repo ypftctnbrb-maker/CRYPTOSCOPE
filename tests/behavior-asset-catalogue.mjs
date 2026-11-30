@@ -22,3 +22,35 @@ test('CVD rollups preserve extrema and split same-bucket resets instead of joini
     [b(0,2,0,2,-3,-1)]);
   assert.deepEqual(groupCvdBars([b(0,1,0,4,-1,2),b(300000,1,2,6,1,3)],15),[b(0,1,0,6,-1,3)]);
 });
+
+test('search exposes spot-only, perpetual-only and mixed coverage without merging unverified tickers', () => {
+  const catalogue = {
+    bybit: scope([btc('bybit', 'BTCUSDT'), { ...btc('bybit', 'SPOTUSDT'), base: 'SPOT' }]),
+    okx: [{ ...scope([])[0], scope: 'perp', markets: [
+      { ...btc('okx', 'BTC-USDT-SWAP'), type: 'perp' },
+      { ...btc('okx', 'DERIV-USDT-SWAP'), base: 'DERIV', type: 'perp' },
+      { ...btc('okx', 'SPOT-USDT-SWAP'), base: 'SPOT', type: 'perp' },
+    ] }],
+  };
+  assert.deepEqual(searchAssets(catalogue, 'BTC').assets.map(asset => asset.marketTypes), [['spot', 'perp']]);
+  assert.deepEqual(searchAssets(catalogue, 'DERIV').assets.map(asset => asset.marketTypes), [['perp']]);
+  assert.deepEqual(searchAssets(catalogue, 'SPOT').assets.map(asset => asset.marketTypes), [['spot'], ['perp']]);
+  assert.equal(rankAssetSources(searchAssets(catalogue, 'DERIV').assets[0], 'spot').length, 0);
+});
+
+test('discovery distinguishes dated and perpetual contracts at both providers', async () => {
+  const { venues } = await import('../assets/venue-discovery-sources.mjs');
+  const bybit = await venues.bybit(async url => {
+    const category = new URL(url).searchParams.get('category');
+    const list = category === 'linear' ? ['LinearPerpetual', 'LinearFutures'].map(contractType => ({
+      symbol: contractType, baseCoin: 'BTC', quoteCoin: 'USDT', status: 'Trading', contractType,
+    })) : [];
+    return { retCode: 0, result: { list } };
+  });
+  assert.deepEqual(bybit.find(scope => scope.scope === 'linear').markets.map(market => market.type), ['perp', 'futures']);
+  const okx = await venues.okx(async url => {
+    const kind = new URL(url).searchParams.get('instType');
+    return { code: '0', data: [{ instId: 'BTC-USDT-' + kind, state: 'live' }] };
+  });
+  assert.deepEqual(okx.flatMap(scope => scope.markets.map(market => market.type)), ['spot', 'perp', 'futures']);
+});

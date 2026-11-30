@@ -1,3 +1,5 @@
+import { resolveLogo } from './logo-resolver.mjs';
+import { createLogoEngine } from './logo-engine.mjs';
 import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs';
 import { bybitAdapter } from './bybit-market.mjs';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
@@ -24,22 +26,25 @@ theme.addEventListener('change', () => {
   try { localStorage.setItem(themeKey, theme.value); } catch { /* Session-only. */ }
 });
 
-let sphere, sphereMarket;
+let sphere, sphereMarket, nativeLogoForMarket;
 const stage = element('sphere');
 const logo = element('sphere-logo');
+const showLogo = createLogoEngine(logo, element('logo-status'));
 function selectSphere(market) {
   sphereMarket = market;
-  if (sphere) sphere.select(market);
-  else logo.textContent = market?.base || market?.id || '';
+  if (!nativeLogoForMarket) return;
+  void showLogo(resolveLogo({ market, nativeLogo: nativeLogoForMarket(market),
+    network: market?.network, contract: market?.contract }), market?.base);
 }
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
     observer.disconnect();
-    const load = () => import('./market-sphere.mjs').then(({ mountMarketSphere }) => {
-      sphere = mountMarketSphere(stage, logo);
-      sphere.select(sphereMarket);
-      stage.dataset.animated = 'true';
+    const load = () => import('./market-sphere.mjs').then(({ mountMarketSphere, marketLogo }) => {
+      nativeLogoForMarket = marketLogo;
+      sphere = mountMarketSphere(stage, logo, { referenceWaves: true, showTicker: false });
+      selectSphere(sphereMarket);
+      if (sphere.animated) stage.dataset.animated = 'true';
     }).catch(() => { /* CSS sphere and ticker remain visible. */ });
     if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 1200 });
     else setTimeout(load, 0);
@@ -64,7 +69,16 @@ const text = (tag, content) => Object.assign(document.createElement(tag), { text
 const timestamp = value => value && Number.isFinite(new Date(value).valueOf())
   ? new Date(value).toLocaleString('ru-RU') : 'время неизвестно';
 const statusLabels = { complete: 'полный', partial: 'частичный', unavailable: 'недоступен' };
+const marketLabels = { spot: 'Спот', perp: 'Бессрочный фьючерс', futures: 'Фьючерс' };
+const marketLabel = type => marketLabels[type] ?? 'Тип рынка не подтверждён';
+const scopeLabels = { linear: 'Линейные деривативы', inverse: 'Обратные деривативы',
+  swap: marketLabels.perp, 'perp-dex-list': 'Каталоги бессрочных фьючерсов', venue: 'Каталог' };
 const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' + unit : '');
+
+let marketCaps = {};
+const capFormat = new Intl.NumberFormat('ru-RU', {
+  style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2,
+});
 
 function render() {
   const ranking = category === 'gainers' || category === 'losers';
@@ -73,10 +87,10 @@ function render() {
       : undefined;
   element('category-note').textContent = category === 'promising' ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
     : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.'
-      : category === 'all' ? 'Поиск по пяти площадкам. Фильтр капитализации от $1 млн не активен: нет проверенных данных.'
+      : category === 'all' ? 'Поиск по споту и фьючерсам пяти площадок. Порядок по капитализации USD · CoinGecko. Фильтр от $1 млн пока выключен.'
         : '';
   const { total, assets } = searchAssets(catalogue, element('search').value, {
-    offset, limit: pageSize, only,
+    offset, limit: pageSize, only, caps: marketCaps,
   });
   element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
   element('prev').disabled = offset === 0;
@@ -93,12 +107,15 @@ function render() {
     } else logo.setAttribute('aria-hidden', 'true');
     logo.className = 'asset-logo';
     const description = text('span', asset.name);
-    if (!asset.verified) description.textContent += ' · ' + venueNames[asset.markets[0].venue] + ' · ' + asset.markets[0].id;
+    description.textContent += ' · ' + asset.marketTypes.map(marketLabel).join(' / ');
+    if (!asset.verified) description.textContent += ' · ' + asset.markets[0].id;
     const info = text('span', '');
     info.className = 'asset-info';
     const quote = text('small', '');
     quote.className = 'asset-quote';
-    info.append(text('strong', asset.ticker), description, quote);
+    const marketCap = text('small', asset.marketCap ? capFormat.format(asset.marketCap.usd) : 'Нет данных');
+    marketCap.title = asset.marketCap ? 'Капитализация USD · CoinGecko · ' + asset.marketCap.at : 'Капитализация USD';
+    info.append(text('strong', asset.ticker), description, marketCap, quote);
     button.append(logo, info);
     button.addEventListener('click', () => choose(asset));
     const row = document.createElement('li');
@@ -106,16 +123,16 @@ function render() {
     return row;
   }));
   renderQuotes();
-  element('coverage').replaceChildren(...Object.entries(catalogue).flatMap(([venue, scopes]) => scopes.map(scope =>
-    text('li', [venueNames[venue], scope.scope, statusLabels[scope.status], show(scope.count),
-      timestamp(scope.retrievedAt), scope.attemptedAt && 'попытка ' + timestamp(scope.attemptedAt), scope.error].filter(Boolean).join(' · ')))));
+  element('coverage').replaceChildren(...Object.keys(venueNames).flatMap((venue, index) => (catalogue[venue] ?? []).map(scope =>
+    text('li', ['Источник ' + (index + 1), scopeLabels[scope.scope] ?? marketLabel(scope.scope.split(':')[0]), statusLabels[scope.status], show(scope.count),
+      timestamp(scope.retrievedAt), scope.attemptedAt && 'попытка ' + timestamp(scope.attemptedAt)].filter(Boolean).join(' · ')))));
 }
 
 function renderQuotes() {
   for (const button of element('results').querySelectorAll('button')) {
     const quote = quotes.get(button.dataset.marketKey);
     button.querySelector('.asset-quote').textContent = quote
-      ? quote.price + ' · 24ч ' + quote.change + ' · ' + quote.source + ' · ' + timestamp(quote.time)
+      ? quote.price + ' · 24ч ' + quote.change + ' · ' + marketLabel(quote.type) + ' · ' + timestamp(quote.time)
       : 'Цена — · 24ч —';
   }
 }
@@ -175,8 +192,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   element('cvd-chart').hidden = true;
   element('cvd-status').textContent = 'Данных о сделках пока нет';
   element('cvd-ohlc').textContent = 'O — · H — · L — · C —';
-  if (unavailable || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
-    element('chart-status').textContent = 'Метрики этого инструмента недоступны · каталог от ' + timestamp(market.observedAt);
+  const sourceLabel = marketLabel(market.type);
+  if (unavailable || market.type === 'futures' || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
+    element('chart-status').textContent = sourceLabel + ' · метрики выбранного типа рынка недоступны · каталог от ' + timestamp(market.observedAt);
     return;
   }
   const controller = new AbortController();
@@ -189,19 +207,19 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   };
   let instrument = market;
   if (market.venue === 'okx' && market.type === 'perp' && !market.contractSizeUnit) {
-    element('chart-status').textContent = 'OKX · загрузка спецификации контракта';
+    element('chart-status').textContent = sourceLabel + ' · загрузка спецификации контракта';
     try {
       instrument = await resolveOkxContract(market, controller.signal);
     } catch {
-      if (active() && !tryFallback()) element('chart-status').textContent = 'OKX · спецификация контракта недоступна';
+      if (active() && !tryFallback()) element('chart-status').textContent = sourceLabel + ' · спецификация контракта недоступна';
       return;
     }
     if (!active()) return;
   }
   const adapter = adapters[market.venue](instrument);
-  element('source').textContent = adapter.source + (fallback ? ' · смена источника · новый сегмент CVD' : ' · источник выбран автоматически');
+  element('source').textContent = sourceLabel + (fallback ? ' · смена источника · новый сегмент CVD' : ' · источник выбран автоматически');
   let chart, resize, closeSocket, timer, delay = 1000;
-  const status = message => { element('chart-status').textContent = adapter.source + ' · ' + (timeframe === 5 ? '5m' : timeframe + 'm из 5m · текущий интервал неполный') + ' · ' + message; };
+  const status = message => { element('chart-status').textContent = sourceLabel + ' · ' + (timeframe === 5 ? '5m' : timeframe + 'm из 5m · текущий интервал неполный') + ' · ' + message; };
   const cvd = createCvdChart(element('cvd-chart'), adapter.volumeUnit, element('cvd-ohlc'));
   cvd.setTimeframe(timeframe);
   const cvdStatus = element('cvd-status');
@@ -218,7 +236,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   function loadHistory() {
     const request = adapter.getTrades(controller.signal);
     currentTrades = request;
-    historyRows.replaceChildren(text('li', 'Загрузка ' + adapter.source));
+    historyRows.replaceChildren(text('li', 'Загрузка сделок · ' + sourceLabel));
     request.then(snapshot => {
       if (!active() || currentTrades !== request) return;
       const buckets = tradeHistory(snapshot.trades);
@@ -227,11 +245,11 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         ' · Δ ' + amount(bucket.delta, snapshot.unit) + ' · CVD ' + amount(bucket.cumulative, snapshot.unit) +
         ' · сегмент с ' + timestamp(bucket.segment) + ' · сделки ' +
         timestamp(bucket.first) + ' — ' + timestamp(bucket.last)));
-      historyRows.replaceChildren(text('li', adapter.source + ' · ' + timestamp(snapshot.timestamp)),
+      historyRows.replaceChildren(text('li', sourceLabel + ' · ' + timestamp(snapshot.timestamp)),
         ...(snapshot.coverageNote ? [text('li', snapshot.coverageNote)] : []),
         ...(rows.length ? rows : [text('li', 'Подтверждённых сделок нет')]));
     }).catch(() => {
-      if (active() && currentTrades === request) historyRows.replaceChildren(text('li', adapter.source + ' · история недоступна'));
+      if (active() && currentTrades === request) historyRows.replaceChildren(text('li', sourceLabel + ' · история недоступна'));
     });
     return request;
   }
@@ -242,18 +260,18 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     const label = 'CVD · ';
     if (state === 'waiting') {
       if (reconnecting) loadHistory();
-      cvdStatus.textContent = adapter.source + ' · ожидание свежих сделок';
+      cvdStatus.textContent = sourceLabel + ' · ожидание свежих сделок';
       tradeRow.textContent = label + 'ожидание сделок · история до сегмента недоступна';
       return;
     }
     if (state === 'stale') {
       reconnecting = true;
-      cvdStatus.textContent = adapter.source + ' · данные устарели · переподключение';
+      cvdStatus.textContent = sourceLabel + ' · данные устарели · переподключение';
       tradeRow.textContent = label + 'данные устарели · переподключение';
       return;
     }
     cvd.setLive(segment.bars);
-    cvdStatus.textContent = adapter.source + ' · LIVE · сделка ' + timestamp(segment.latest) +
+    cvdStatus.textContent = sourceLabel + ' · LIVE · сделка ' + timestamp(segment.latest) +
       ' · сегмент с ' + timestamp(segment.start);
     tradeRow.textContent = label + 'LIVE · Δ 5m (' + timestamp(segment.candle) + ') ' + amount(segment.delta, adapter.volumeUnit) +
       ' · сегмент с ' + timestamp(segment.start) + ' · ' + amount(segment.cumulative, adapter.volumeUnit) + ' · сделка ' + timestamp(segment.latest);
@@ -283,12 +301,12 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   ];
   const requests = new Map([[adapter.getTrades, tradesRequest]]);
   for (const [name, load, format] of metrics) {
-    const row = text('li', name + ' · — · ' + adapter.source);
+    const row = text('li', name + ' · — · ' + sourceLabel);
     element('metrics').append(row);
     if (!requests.has(load)) requests.set(load, load(controller.signal));
     requests.get(load).then(snapshot => {
-      if (active()) row.textContent = name + ' · ' + (format(snapshot) ?? '—') + ' · ' + adapter.source + ' · ' + timestamp(snapshot.timestamp);
-    }).catch(() => { if (active()) row.textContent = name + ' · недоступно · ' + adapter.source; });
+      if (active()) row.textContent = name + ' · ' + (format(snapshot) ?? '—') + ' · ' + sourceLabel + ' · ' + timestamp(snapshot.timestamp);
+    }).catch(() => { if (active()) row.textContent = name + ' · недоступно · ' + sourceLabel; });
   }
 
   const step = adapter.priceStep;
@@ -319,16 +337,16 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       const day = recentQuote?.change ?? (old?.close > 0 ? (native.close / old.close - 1) * 100 : null);
       quotes.set(selectedKey, { price: displayPrice(native.close) + ' ' + (market.quote ?? ''),
         percent: day, change: day === null ? '—' : displayPrice(day) + '%' + (recentQuote ? '' : ' ≈'),
-        source: adapter.source, time: priceTime });
+        source: adapter.source, type: market.type, time: priceTime });
       renderQuotes();
     }
     element('volume').textContent = show(last?.volume, priceSource);
     const change = last?.open > 0 ? (last.close / last.open - 1) * 100 : null;
     element('summary').textContent = change === null ? 'Нет непрерывной выборки для этого интервала.'
-      : 'Изменение внутри свечи: ' + displayPrice(change) + '% · ' + adapter.source + ' · ' + timestamp(priceTime);
+      : 'Изменение внутри свечи: ' + displayPrice(change) + '% · ' + sourceLabel + ' · ' + timestamp(priceTime);
     if (market.base === 'BTC' && last) {
       element('btc').textContent = displayPrice(last.close) + (market.quote ? ' ' + market.quote : '');
-      element('btc-source').textContent = adapter.source + ' · ' + priceState + ' · ' + timestamp(priceTime);
+      element('btc-source').textContent = sourceLabel + ' · ' + priceState + ' · ' + timestamp(priceTime);
     }
   }
   redrawPrice = () => paintPrice(true);
@@ -342,8 +360,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     quotes.delete(selectedKey);
     renderQuotes();
     status(priceState);
-    element('summary').textContent = 'Последняя свеча устарела. Переподключение к ' + adapter.source + '.';
-    if (market.base === 'BTC') element('btc-source').textContent = adapter.source + ' · данные устарели · ' + timestamp(priceTime);
+    element('summary').textContent = 'Последняя свеча устарела. Переподключение · ' + sourceLabel + '.';
+    if (market.base === 'BTC') element('btc-source').textContent = sourceLabel + ' · данные устарели · ' + timestamp(priceTime);
     timer = setTimeout(connect, Math.max(delay, retryAt - Date.now()));
     delay = Math.min(delay * 2, 30000);
   }
@@ -436,7 +454,18 @@ element('timeframes').addEventListener('click', event => {
   redrawPrice?.();
 });
 
-element('search').addEventListener('input', () => { offset = 0; render(); });
+element('search').addEventListener('input', () => {
+  offset = 0;
+  const query = element('search').value.trim().toLowerCase();
+  if (query) {
+    const exact = searchAssets(catalogue, query, { limit: Infinity, caps: marketCaps }).assets.filter(asset =>
+      asset.ticker.toLowerCase() === query ||
+      (asset.verified && asset.name.toLowerCase().split(' · ').includes(query)));
+    const match = exact.find(asset => asset.verified) ?? (exact.length === 1 ? exact[0] : null);
+    if (match && match.key !== selectedKey) choose(match);
+  }
+  render();
+});
 element('type').addEventListener('input', () => { if (selectedAsset) choose(selectedAsset); });
 element('prev').addEventListener('click', () => { offset -= pageSize; render(); });
 element('next').addEventListener('click', () => { offset += pageSize; render(); });
@@ -446,10 +475,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     const { market } = selection;
     stopSelection();
-    const recolorPrice = () => chart?.applyOptions(themedChartStyle());
-  window.addEventListener('cryptoscope-theme', recolorPrice);
-  selection = { market, stop() {
-    window.removeEventListener('cryptoscope-theme', recolorPrice);} };
+    selection = { market, stop() {} };
     element('chart-status').textContent = 'Обновление приостановлено';
   } else if (selectedAsset) choose(selectedAsset);
 });
@@ -467,6 +493,13 @@ try {
     if (scopes.some(scope => (scope.attemptedAt ?? scope.retrievedAt) >= seedTime)) catalogue[venue] = scopes;
   }
 } catch { /* Fall back to the packaged REST snapshot. */ }
+fetch('./assets/market-cap-snapshot.json').then(response => response.ok ? response.json() : null).then(snapshot => {
+  if (snapshot?.source === 'CoinGecko' && snapshot.currency === 'USD') {
+    marketCaps = snapshot.assets ?? {};
+    offset = 0;
+    render();
+  }
+}).catch(() => { /* Catalogue remains usable without a cap snapshot. */ });
 element('status').textContent = 'Сохранённые каталоги · проверьте время источника';
 render();
 if (document.body.hasAttribute('data-default-market')) {

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com:8443 wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' https://static.coinpaprika.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com:8443 wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=e56cff3e81f5">
+<link rel="stylesheet" href="./assets/instruments.css?v=7a61ee51855d">
 <script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
-<script type="module" src="./assets/instruments.mjs?v=4df9accccdae"></script>
+<script type="module" src="./assets/instruments.mjs?v=b8fb5c116bc1"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -25,6 +25,7 @@
   <canvas aria-hidden="true"></canvas>
   <div id="instrument-sphere-logo" class="instrument-sphere-logo" aria-hidden="true"></div>
 </figure>
+<p id="instrument-logo-status" class="instrument-note" role="status"></p>
 </section>
 <div class="instrument-workspace">
 <aside id="catalogue" class="instrument-panel instrument-catalogue" aria-label="Каталог инструментов">
@@ -46,7 +47,7 @@
 <section id="instrument-detail" aria-labelledby="instrument-title">
   <div class="market-header">
     <h2 id="instrument-title">Выберите монету</h2>
-    <label>Рынок <select id="instrument-type"><option value="">Авто</option><option value="spot">Спот</option><option value="perp">Бессрочные</option></select></label>
+    <label>Рынок <select id="instrument-type"><option value="">Авто</option><option value="spot">Спот</option><option value="perp">Бессрочные</option><option value="futures">Срочные</option></select></label>
     <button id="instrument-favorite" type="button" aria-pressed="false" aria-label="Добавить в избранное" disabled>☆</button>
   </div>
   <p id="instrument-source" role="status">Источник выбирается автоматически</p>

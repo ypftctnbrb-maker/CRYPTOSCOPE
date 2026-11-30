@@ -48,13 +48,13 @@ async function hyperliquid(json) {
 }
 
 function okx(json) {
-  return Promise.all(['SPOT', 'SWAP'].map(kind => collect(kind.toLowerCase(), async () => {
+  return Promise.all(['SPOT', 'SWAP', 'FUTURES'].map(kind => collect(kind.toLowerCase(), async () => {
     const url = okxHost + '/api/v5/public/instruments?instType=' + kind;
     const result = await json(url);
     if (result.code !== '0') throw Error('OKX ' + result.code + ': ' + result.msg);
     return { rows: result.data.map(row => {
       const [base, quote] = row.instId.split('-');
-      return instrument('okx', kind === 'SPOT' ? 'spot' : 'perp', row.instId, {
+      return instrument('okx', kind === 'SPOT' ? 'spot' : kind === 'SWAP' ? 'perp' : 'futures', row.instId, {
         base: row.baseCcy || base, quote: row.quoteCcy || quote, settle: row.settleCcy || null,
         active: row.state ? row.state === 'live' : null,
         precision: { price: row.tickSz || null, amount: row.lotSz || null, mode: 'tick-size' },

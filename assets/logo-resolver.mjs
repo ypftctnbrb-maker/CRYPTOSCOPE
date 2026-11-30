@@ -1,0 +1,36 @@
+const native = Object.freeze({
+  BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana',
+});
+
+const external = Object.freeze({
+  XRP: { name: 'XRP', id: 'xrp-xrp', markets: ['okx:spot:XRP-USDT', 'bybit:spot:XRPUSDT', 'mexc:spot:XRPUSDT'] },
+  APT: { name: 'Aptos', id: 'apt-aptos', markets: ['okx:spot:APT-USDT', 'bybit:spot:APTUSDT', 'mexc:spot:APTUSDT'] },
+  DGB: { name: 'DigiByte', id: 'dgb-digibyte', markets: ['okx:spot:DGB-USDT', 'okx:spot:DGB-USDC', 'okx:spot:DGB-EUR'] },
+  ATOM: { name: 'Cosmos', id: 'atom-cosmos', markets: ['okx:spot:ATOM-USDT', 'bybit:spot:ATOMUSDT', 'mexc:spot:ATOMUSDT'] },
+  HIVE: { name: 'Hive', id: 'hive-hive', markets: ['mexc:spot:HIVEUSDT', 'mexc:spot:HIVEUSDC', 'mexc:perp:HIVE_USDT', 'bybit:perp:HIVEUSDT'] },
+});
+
+const assets = new Map();
+for (const [ticker, id] of Object.entries(native)) {
+  assets.set(id, { ticker, id, local: true, source: 'Bundled emblem' });
+}
+for (const [ticker, entry] of Object.entries(external)) {
+  assets.set(entry.id, { ticker, ...entry, local: false, source: 'CoinPaprika' });
+}
+
+export function resolveLogo({ canonicalId, market, nativeLogo, network, contract } = {}) {
+  // This registry currently contains only canonical native assets. A contract
+  // must have an exact network/address registration before it can resolve.
+  if (network || contract) return null;
+  const id = canonicalId ?? (nativeLogo && Object.hasOwn(native, market?.base) ? native[market.base] : external[market?.base]?.id);
+  const entry = assets.get(id);
+  if (!entry) return null;
+  if (market && (market.base !== entry.ticker || (entry.local ? nativeLogo !== entry.id :
+      !entry.markets.includes([market.venue, market.type, market.id].join(':'))))) return null;
+  return entry;
+}
+
+export function canonicalLogoIdForPicker(ticker) {
+  return Object.hasOwn(native, ticker) ? native[ticker] :
+    Object.hasOwn(external, ticker) ? external[ticker].id : null;
+}

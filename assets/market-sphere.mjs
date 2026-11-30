@@ -14,7 +14,7 @@ export function marketLogo(market) {
   return asset && market.base === asset ? logos[asset] : null;
 }
 
-function particles(count) {
+function particles(count, shell) {
   let seed = 8291;
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -24,14 +24,15 @@ function particles(count) {
     const y = random() * 2 - 1;
     const angle = random() * Math.PI * 2;
     // Interior points fill the disk. Concentrating every point on the skin produces a ring.
-    const radius = .97 * Math.cbrt(random());
+    const sample = random();
+    const radius = shell && sample > .28 ? .86 + .13 * sample : .97 * Math.cbrt(sample);
     const horizontal = Math.sqrt(1 - y * y) * radius;
     return { x: Math.cos(angle) * horizontal, y: y * radius, z: Math.sin(angle) * horizontal,
       size: .45 + random() * .86 };
   });
 }
 
-export function mountMarketSphere(figure, logo) {
+export function mountMarketSphere(figure, logo, { referenceWaves = false, showTicker = true } = {}) {
   const canvas = figure.querySelector('canvas');
   const context = canvas.getContext('2d', { alpha: true });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,7 +46,10 @@ export function mountMarketSphere(figure, logo) {
     logo.dataset.asset = asset;
     logo.dataset.logo = image ?? '';
     logo.replaceChildren();
-    if (!image) { logo.textContent = asset; return; }
+    if (!image) {
+      if (showTicker) logo.textContent = asset;
+      return;
+    }
     const element = document.createElement('img');
     element.src = './assets/market-logos/' + image + '.svg';
     element.alt = '';
@@ -78,26 +82,116 @@ export function mountMarketSphere(figure, logo) {
     }
   }
 
+  const fogCanvas = referenceWaves ? document.createElement('canvas') : null;
+  const fogContext = fogCanvas?.getContext('2d');
+  let fogFrame, fogTime, fogColor, fogAspect;
+  function drawFogWaves(time) {
+    if (!fogContext) return;
+    const aspect = width / height;
+    if (!fogFrame || Math.abs(time - fogTime) >= 1 / 30 || fogColor !== rgb || fogAspect !== aspect) {
+      if (!fogFrame) {
+        fogCanvas.width = 180;
+        fogCanvas.height = 85;
+        fogFrame = fogContext.createImageData(fogCanvas.width, fogCanvas.height);
+      }
+      fogTime = time;
+      fogColor = rgb;
+      fogAspect = aspect;
+      const [red, green, blue] = rgb.split(',').map(Number);
+      const phase = time * Math.PI * 2 / 3.6;
+      for (let col = 0; col < fogFrame.width; col++) {
+        const x = col / (fogFrame.width - 1);
+        const horizontal = (x - .5) * aspect;
+        const crossing = Math.exp(-(horizontal ** 2) / .115);
+        const fan = Math.sin(x * Math.PI * 2 + .3) ** 2;
+        const rightOpening = Math.exp(-((x - .77) ** 2) / .033);
+        const streams = Array.from({ length: 7 }, (_, band) => ({
+          center: .5 + (band - 3) * (.115 - .085 * crossing) +
+            (.18 - .115 * crossing) * Math.sin(x * 7 - phase + band * 1.6) +
+            .054 * (1 - .76 * crossing) * Math.sin(x * 14 + phase + band),
+          spread: (.058 + .078 * fan + .042 * rightOpening +
+            .034 * Math.sin(x * 5 + phase + band) ** 2) * (1 - .46 * crossing),
+          gain: .55 + .45 * Math.sin(x * 11 - phase + band * 2) ** 2,
+          ridge: .04 + .19 * Math.max(0, Math.sin(x * 9 + phase + band)) ** 2,
+        }));
+        for (let row = 0; row < fogFrame.height; row++) {
+          const y = row / (fogFrame.height - 1);
+          const vertical = y - .5;
+          const radial = Math.hypot(horizontal, vertical) / Math.min(.44, aspect * .36);
+          // Fade the current at the sphere boundary; keep its trajectory continuous behind it.
+          const shellDepth = Math.max(0, 1 - radial * radial);
+          const edge = Math.min(1, Math.max(0, (radial - .82) / .23));
+          const outside = edge * edge * (3 - 2 * edge);
+          let opacity = 0;
+          for (const { center, spread, gain, ridge } of streams) {
+            const distance = (y - center) / spread;
+            const falloff = distance < 0 ? .64 : 1.25;
+            opacity += gain * (.19 * Math.exp(-distance * distance * falloff) +
+              .065 * Math.exp(-distance * distance * .23) +
+              ridge * Math.exp(-((distance + .24) ** 2) * 15));
+          }
+          const drift = Math.sin(x * 8 - y * 8 + phase) + Math.sin(x * 15 + y * 6 - phase);
+          const cloud = .5 + .24 * drift;
+          const edgeFog = .12 * Math.abs(2 * vertical) ** 1.7;
+          const ambient = (.13 + edgeFog + .13 * cloud ** 2) * (1 - .56 * shellDepth);
+          const innerGlow = shellDepth * (.035 + .04 * cloud);
+          const folds = .84 + .16 * Math.sin(x * 47 + y * 15 + drift - phase) ** 2;
+          const density = ambient + innerGlow + opacity * folds * outside;
+          const highlight = Math.min(.27, density * .32);
+          const index = (row * fogFrame.width + col) * 4;
+          fogFrame.data[index] = red + (255 - red) * highlight;
+          fogFrame.data[index + 1] = green + (255 - green) * highlight;
+          fogFrame.data[index + 2] = blue + (255 - blue) * highlight;
+          fogFrame.data[index + 3] = Math.round(255 * .76 * (1 - Math.exp(-density)));
+        }
+      }
+      fogContext.putImageData(fogFrame, 0, 0);
+    }
+    context.drawImage(fogCanvas, 0, 0, width, height);
+  }
+
   function draw() {
     if (!context || !width || !height) return;
     context.clearRect(0, 0, width, height);
     const time = elapsed / 1000;
-    waves(time, false);
+    if (!referenceWaves) waves(time, false);
     const angle = time * .26;
     const cosine = Math.cos(angle), sine = Math.sin(angle);
     const radius = Math.min(height * .44, width * .36);
-    for (const p of points) {
-      const x = cosine * p.x + sine * p.z;
-      const z = cosine * p.z - sine * p.x;
-      const y = .96 * p.y + .28 * z;
-      const scale = 1 + z * .13;
-      const cx = width / 2 + x * radius * scale;
-      const cy = height / 2 + y * radius * scale;
-      const size = p.size * scale;
-      context.fillStyle = 'rgba(' + rgb + (z > .4 ? ',.68)' : z > -.15 ? ',.47)' : ',.26)');
-      context.fillRect(cx, cy, size, size);
+    if (referenceWaves) {
+      const glow = context.createRadialGradient(width / 2, height / 2, radius * .68,
+        width / 2, height / 2, radius * 1.12);
+      glow.addColorStop(0, 'rgba(' + rgb + ',0)');
+      glow.addColorStop(.65, 'rgba(' + rgb + ',.10)');
+      glow.addColorStop(.74, 'rgba(' + rgb + ',.18)');
+      glow.addColorStop(1, 'rgba(' + rgb + ',0)');
+      context.fillStyle = glow;
+      context.fillRect(width / 2 - radius * 1.12, height / 2 - radius * 1.12,
+        radius * 2.24, radius * 2.24);
     }
-    waves(time, true);
+    function paintParticles(front) {
+      for (const p of points) {
+        const x = cosine * p.x + sine * p.z;
+        const z = cosine * p.z - sine * p.x;
+        if (front !== undefined && (z >= 0) !== front) continue;
+        const y = .96 * p.y + .28 * z;
+        const scale = 1 + z * .13;
+        const cx = width / 2 + x * radius * scale;
+        const cy = height / 2 + y * radius * scale;
+        const size = p.size * scale;
+        const rim = referenceWaves && Math.hypot(x, y) > .82;
+        context.fillStyle = 'rgba(' + rgb + (rim ? ',.88)' : z > .4 ? ',.68)' : z > -.15 ? ',.47)' : ',.26)');
+        context.fillRect(cx, cy, size, size);
+      }
+    }
+    if (referenceWaves) {
+      paintParticles(false);
+      drawFogWaves(time);
+      paintParticles(true);
+    } else {
+      paintParticles();
+    }
+    if (!referenceWaves) waves(time, true);
   }
 
   function tick(now) {
@@ -126,7 +220,7 @@ export function mountMarketSphere(figure, logo) {
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
-    points = particles(width < 500 ? 950 : 2250);
+    points = particles(width < 500 ? 950 : 2250, referenceWaves);
     draw();
     update();
   }
@@ -151,5 +245,5 @@ export function mountMarketSphere(figure, logo) {
   document.addEventListener('visibilitychange', update);
   window.addEventListener('pagehide', () => { pageActive = false; update(); });
   window.addEventListener('pageshow', () => { pageActive = true; update(); });
-  return { select };
+  return { select, animated: true };
 }

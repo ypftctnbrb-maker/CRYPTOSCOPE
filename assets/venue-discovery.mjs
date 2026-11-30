@@ -98,9 +98,9 @@ export function bybit(json) {
     const response = await json(url);
     if (response.retCode !== 0) throw Error('Bybit ' + response.retCode + ': ' + response.retMsg);
     const spot = category === 'spot';
-    const rows = response.result.list.filter(row => spot || /Perpetual$/.test(row.contractType));
+    const rows = response.result.list.filter(row => spot || /(?:Perpetual|Futures)$/.test(row.contractType));
     return {
-      rows: rows.map(row => instrument('bybit', spot ? 'spot' : 'perp', row.symbol, {
+      rows: rows.map(row => instrument('bybit', spot ? 'spot' : row.contractType.endsWith('Futures') ? 'futures' : 'perp', row.symbol, {
         base: row.baseCoin, quote: row.quoteCoin, settle: row.settleCoin || null,
         active: row.status ? row.status === 'Trading' : null,
         precision: { price: row.priceFilter?.tickSize ?? null,
