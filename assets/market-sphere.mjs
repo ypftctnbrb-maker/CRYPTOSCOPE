@@ -81,10 +81,11 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
 
   const fogCanvas = referenceWaves ? document.createElement('canvas') : null;
   const fogContext = fogCanvas?.getContext('2d');
-  let fogFrame, fogTime, fogColor;
+  let fogFrame, fogTime, fogColor, fogAspect;
   function drawFogWaves(time) {
     if (!fogContext) return;
-    if (!fogFrame || Math.abs(time - fogTime) >= 1 / 30 || fogColor !== rgb) {
+    const aspect = width / height;
+    if (!fogFrame || Math.abs(time - fogTime) >= 1 / 30 || fogColor !== rgb || fogAspect !== aspect) {
       if (!fogFrame) {
         fogCanvas.width = 180;
         fogCanvas.height = 85;
@@ -92,40 +93,50 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
       }
       fogTime = time;
       fogColor = rgb;
+      fogAspect = aspect;
       const [red, green, blue] = rgb.split(',').map(Number);
       const phase = time * Math.PI * 2 / 3.6;
       for (let col = 0; col < fogFrame.width; col++) {
         const x = col / (fogFrame.width - 1);
-        const crossing = Math.exp(-(((x - .5) * width / height) ** 2) / .16);
+        const horizontal = (x - .5) * aspect;
+        const crossing = Math.exp(-(horizontal ** 2) / .115);
         const fan = Math.sin(x * Math.PI * 2 + .3) ** 2;
         const rightOpening = Math.exp(-((x - .77) ** 2) / .033);
         const streams = Array.from({ length: 7 }, (_, band) => ({
-          center: .5 + (band - 3) * (.108 - .063 * crossing) +
-            (.17 - .06 * crossing) * Math.sin(x * 7 - phase + band * 1.6) +
-            .065 * Math.sin(x * 14 + phase + band),
+          center: .5 + (band - 3) * (.115 - .085 * crossing) +
+            (.18 - .115 * crossing) * Math.sin(x * 7 - phase + band * 1.6) +
+            .054 * (1 - .76 * crossing) * Math.sin(x * 14 + phase + band),
           spread: (.058 + .078 * fan + .042 * rightOpening +
-            .034 * Math.sin(x * 5 + phase + band) ** 2) * (1 - .50 * crossing),
+            .034 * Math.sin(x * 5 + phase + band) ** 2) * (1 - .46 * crossing),
           gain: .55 + .45 * Math.sin(x * 11 - phase + band * 2) ** 2,
           ridge: .04 + .19 * Math.max(0, Math.sin(x * 9 + phase + band)) ** 2,
         }));
         for (let row = 0; row < fogFrame.height; row++) {
           const y = row / (fogFrame.height - 1);
+          const vertical = y - .5;
+          const radial = Math.hypot(horizontal, vertical) / Math.min(.44, aspect * .36);
+          // Suppress bright edges through the globe while preserving the soft current.
+          const shellDepth = Math.max(0, 1 - radial * radial);
+          const ridgeVisibility = 1 - .94 * Math.sqrt(shellDepth);
           let opacity = 0;
           for (const { center, spread, gain, ridge } of streams) {
             const distance = (y - center) / spread;
             const falloff = distance < 0 ? .64 : 1.25;
             opacity += gain * (.19 * Math.exp(-distance * distance * falloff) +
               .065 * Math.exp(-distance * distance * .23) +
-              ridge * Math.exp(-((distance + .24) ** 2) * 15));
+              ridge * ridgeVisibility * Math.exp(-((distance + .24) ** 2) * 15));
           }
-          const curtain = .78 + .22 * Math.sin(x * 49 + y * 9 - phase) ** 2;
-          const texture = .88 + .12 * Math.sin(x * 67 + y * 27 - phase) *
-            Math.sin(y * 47 - x * 23 + phase);
+          const drift = Math.sin(x * 8 - y * 8 + phase) + Math.sin(x * 15 + y * 6 - phase);
+          const cloud = .5 + .24 * drift;
+          const ambient = (.105 + .115 * cloud ** 2) * (1 - .66 * shellDepth);
+          const folds = .84 + .16 * Math.sin(x * 47 + y * 15 + drift - phase) ** 2;
+          const density = ambient + opacity * folds * (1 - .63 * Math.sqrt(shellDepth));
+          const highlight = Math.min(.27, density * .32);
           const index = (row * fogFrame.width + col) * 4;
-          fogFrame.data[index] = red;
-          fogFrame.data[index + 1] = green;
-          fogFrame.data[index + 2] = blue;
-          fogFrame.data[index + 3] = Math.round(255 * Math.min(.69, opacity * texture * curtain * (1 - .32 * crossing)));
+          fogFrame.data[index] = red + (255 - red) * highlight;
+          fogFrame.data[index + 1] = green + (255 - green) * highlight;
+          fogFrame.data[index + 2] = blue + (255 - blue) * highlight;
+          fogFrame.data[index + 3] = Math.round(255 * .76 * (1 - Math.exp(-density)));
         }
       }
       fogContext.putImageData(fogFrame, 0, 0);
