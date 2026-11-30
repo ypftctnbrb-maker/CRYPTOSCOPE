@@ -24,22 +24,42 @@ theme.addEventListener('change', () => {
   try { localStorage.setItem(themeKey, theme.value); } catch { /* Session-only. */ }
 });
 
-let sphere, sphereMarket;
+let sphere, sphereMarket, sphereSelection;
+let logoIndex;
 const stage = element('sphere');
 const logo = element('sphere-logo');
 function selectSphere(market) {
+  if (sphereMarket?.base === market?.base && sphereMarket?.id === market?.id &&
+      sphereMarket?.venue === market?.venue && sphereSelection) return;
   sphereMarket = market;
-  if (sphere) sphere.select(market);
-  else logo.textContent = market?.base || market?.id || '';
+  if (!sphere) return;
+  const version = sphereSelection = Symbol();
+  sphere.select(market);
+  if (!market?.base || logo.querySelector('img')) return;
+  logoIndex ??= fetch('./assets/graphics-logo-index.json').then(response =>
+    response.ok ? response.json() : {}).catch(() => ({}));
+  logoIndex.then(index => {
+    if (sphereSelection !== version || !Object.hasOwn(index, market.base)) return;
+    const { id } = index[market.base];
+    if (!/^[a-z0-9-]+$/.test(id)) return;
+    const image = new Image();
+    image.alt = '';
+    image.className = 'catalogue-coin-logo';
+    image.referrerPolicy = 'no-referrer';
+    image.onload = () => {
+      if (sphereSelection === version) logo.replaceChildren(image);
+    };
+    image.src = 'https://static.coinpaprika.com/coin/' + id + '/logo.png';
+  });
 }
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
     observer.disconnect();
     const load = () => import('./market-sphere.mjs').then(({ mountMarketSphere }) => {
-      sphere = mountMarketSphere(stage, logo);
-      sphere.select(sphereMarket);
-      stage.dataset.animated = 'true';
+      sphere = mountMarketSphere(stage, logo, { referenceWaves: true, showTicker: false });
+      selectSphere(sphereMarket);
+      if (sphere.animated) stage.dataset.animated = 'true';
     }).catch(() => { /* CSS sphere and ticker remain visible. */ });
     if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 1200 });
     else setTimeout(load, 0);
@@ -436,7 +456,18 @@ element('timeframes').addEventListener('click', event => {
   redrawPrice?.();
 });
 
-element('search').addEventListener('input', () => { offset = 0; render(); });
+element('search').addEventListener('input', () => {
+  offset = 0;
+  const query = element('search').value.trim().toLowerCase();
+  if (query) {
+    const exact = searchAssets(catalogue, query, { limit: Infinity }).assets.filter(asset =>
+      asset.ticker.toLowerCase() === query ||
+      (asset.verified && asset.name.toLowerCase().split(' · ').includes(query)));
+    const match = exact.find(asset => asset.verified) ?? (exact.length === 1 ? exact[0] : null);
+    if (match && match.key !== selectedKey) choose(match);
+  }
+  render();
+});
 element('type').addEventListener('input', () => { if (selectedAsset) choose(selectedAsset); });
 element('prev').addEventListener('click', () => { offset -= pageSize; render(); });
 element('next').addEventListener('click', () => { offset += pageSize; render(); });
@@ -446,10 +477,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     const { market } = selection;
     stopSelection();
-    const recolorPrice = () => chart?.applyOptions(themedChartStyle());
-  window.addEventListener('cryptoscope-theme', recolorPrice);
-  selection = { market, stop() {
-    window.removeEventListener('cryptoscope-theme', recolorPrice);} };
+    selection = { market, stop() {} };
     element('chart-status').textContent = 'Обновление приостановлено';
   } else if (selectedAsset) choose(selectedAsset);
 });
