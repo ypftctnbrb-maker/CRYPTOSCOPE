@@ -1,0 +1,28 @@
+body {
+  margin: 0;
+  background: var(--workspace-bg);
+  color: var(--workspace-ink);
+  font: 1rem system-ui, sans-serif;
+}
+.graphics {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: clamp(.75rem, 3vw, 2rem);
+}
+.graphics h1 { margin: 0; font-size: clamp(1rem, 3vw, 1.4rem); }
+.graphics h1 span { color: var(--accent); }
+.graphics-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.graphics select {
+  min-height: 44px;
+  padding: .4rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: .5rem;
+  background: var(--panel-bg);
+  color: var(--workspace-ink);
+}
+.graphics .instrument-sphere {
+  height: clamp(220px, 42vw, 520px);
+  margin-block: 1rem;
+  background: radial-gradient(ellipse at center, var(--accent-surface), var(--workspace-bg) 72%);
+}
+.graphics .instrument-sphere-logo { opacity: .76; }

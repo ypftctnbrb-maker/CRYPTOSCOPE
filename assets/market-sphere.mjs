@@ -14,7 +14,7 @@ export function marketLogo(market) {
   return asset && market.base === asset ? logos[asset] : null;
 }
 
-function particles(count) {
+function particles(count, shell) {
   let seed = 8291;
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -24,14 +24,15 @@ function particles(count) {
     const y = random() * 2 - 1;
     const angle = random() * Math.PI * 2;
     // Interior points fill the disk. Concentrating every point on the skin produces a ring.
-    const radius = .97 * Math.cbrt(random());
+    const sample = random();
+    const radius = shell && sample > .28 ? .86 + .13 * sample : .97 * Math.cbrt(sample);
     const horizontal = Math.sqrt(1 - y * y) * radius;
     return { x: Math.cos(angle) * horizontal, y: y * radius, z: Math.sin(angle) * horizontal,
       size: .45 + random() * .86 };
   });
 }
 
-export function mountMarketSphere(figure, logo) {
+export function mountMarketSphere(figure, logo, { referenceWaves = false } = {}) {
   const canvas = figure.querySelector('canvas');
   const context = canvas.getContext('2d', { alpha: true });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -78,11 +79,37 @@ export function mountMarketSphere(figure, logo) {
     }
   }
 
+  function ribbons(time, front) {
+    const phase = time / 3.6 * Math.PI * 2;
+    const span = width / 54;
+    for (let band = 0; band < 3; band++) {
+      for (let filament = -5; filament <= 5; filament++) {
+        context.beginPath();
+        for (let step = 0; step <= 54; step++) {
+          const u = step / 54;
+          const along = u * Math.PI * 2;
+          const strand = filament / 5;
+          const center = .5 + Math.sin(along * 1.3 + phase + band * 1.4) * .19 +
+            Math.sin(along * .65 - phase + band) * .07;
+          const spread = .024 + .055 * Math.abs(Math.sin(along + phase + band));
+          const y = height * (center + strand * spread + (front ? .035 : -.04));
+          if (step === 0) context.moveTo(0, y);
+          else context.lineTo(step * span, y);
+        }
+        const edge = Math.abs(filament);
+        context.strokeStyle = 'rgba(' + rgb + ',' + ((front ? .13 : .19) * (1 - edge / 7)) + ')';
+        context.lineWidth = Math.max(1, height * (edge ? .009 : .014));
+        context.stroke();
+      }
+    }
+  }
+
   function draw() {
     if (!context || !width || !height) return;
     context.clearRect(0, 0, width, height);
     const time = elapsed / 1000;
-    waves(time, false);
+    const paintWaves = referenceWaves ? ribbons : waves;
+    paintWaves(time, false);
     const angle = time * .26;
     const cosine = Math.cos(angle), sine = Math.sin(angle);
     const radius = Math.min(height * .44, width * .36);
@@ -97,7 +124,7 @@ export function mountMarketSphere(figure, logo) {
       context.fillStyle = 'rgba(' + rgb + (z > .4 ? ',.68)' : z > -.15 ? ',.47)' : ',.26)');
       context.fillRect(cx, cy, size, size);
     }
-    waves(time, true);
+    paintWaves(time, true);
   }
 
   function tick(now) {
@@ -126,7 +153,7 @@ export function mountMarketSphere(figure, logo) {
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
-    points = particles(width < 500 ? 950 : 2250);
+    points = particles(width < 500 ? 950 : 2250, referenceWaves);
     draw();
     update();
   }
@@ -151,5 +178,5 @@ export function mountMarketSphere(figure, logo) {
   document.addEventListener('visibilitychange', update);
   window.addEventListener('pagehide', () => { pageActive = false; update(); });
   window.addEventListener('pageshow', () => { pageActive = true; update(); });
-  return { select };
+  return { select, animated: true };
 }
