@@ -96,21 +96,26 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
       const phase = time * Math.PI * 2 / 3.6;
       for (let col = 0; col < fogFrame.width; col++) {
         const x = col / (fogFrame.width - 1);
+        const crossing = Math.exp(-(((x - .5) * width / height) ** 2) / .16);
         const fan = Math.sin(x * Math.PI * 2 + .3) ** 2;
+        const rightOpening = Math.exp(-((x - .77) ** 2) / .033);
         const streams = Array.from({ length: 3 }, (_, band) => ({
-          center: .32 + band * .17 + .17 * Math.sin(x * 7 - phase + band * 1.6) +
+          center: .5 + (band - 1) * (.19 - .11 * crossing) +
+            (.17 - .06 * crossing) * Math.sin(x * 7 - phase + band * 1.6) +
             .065 * Math.sin(x * 14 + phase + band),
-          spread: .046 + .073 * fan + .034 * Math.sin(x * 5 + phase + band) ** 2,
-          gain: .5 + .5 * Math.sin(x * 11 - phase + band * 2) ** 2,
+          spread: (.046 + .065 * fan + .035 * rightOpening +
+            .034 * Math.sin(x * 5 + phase + band) ** 2) * (1 - .50 * crossing),
+          gain: .55 + .45 * Math.sin(x * 11 - phase + band * 2) ** 2,
+          ridge: .04 + .19 * Math.max(0, Math.sin(x * 9 + phase + band)) ** 2,
         }));
         for (let row = 0; row < fogFrame.height; row++) {
           const y = row / (fogFrame.height - 1);
           let opacity = 0;
-          for (const { center, spread, gain } of streams) {
+          for (const { center, spread, gain, ridge } of streams) {
             const distance = (y - center) / spread;
             const falloff = distance < 0 ? .64 : 1.25;
             opacity += gain * (.23 * Math.exp(-distance * distance * falloff) +
-              .12 * Math.exp(-((distance + .22) ** 2) * 11));
+              ridge * Math.exp(-((distance + .24) ** 2) * 27));
           }
           const curtain = .78 + .22 * Math.sin(x * 49 + y * 9 - phase) ** 2;
           const texture = .88 + .12 * Math.sin(x * 67 + y * 27 - phase) *
