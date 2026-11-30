@@ -37,3 +37,20 @@ test('search exposes spot-only, perpetual-only and mixed coverage without mergin
   assert.deepEqual(searchAssets(catalogue, 'SPOT').assets.map(asset => asset.marketTypes), [['spot'], ['perp']]);
   assert.equal(rankAssetSources(searchAssets(catalogue, 'DERIV').assets[0], 'spot').length, 0);
 });
+
+test('discovery distinguishes dated and perpetual contracts at both providers', async () => {
+  const { venues } = await import('../assets/venue-discovery-sources.mjs');
+  const bybit = await venues.bybit(async url => {
+    const category = new URL(url).searchParams.get('category');
+    const list = category === 'linear' ? ['LinearPerpetual', 'LinearFutures'].map(contractType => ({
+      symbol: contractType, baseCoin: 'BTC', quoteCoin: 'USDT', status: 'Trading', contractType,
+    })) : [];
+    return { retCode: 0, result: { list } };
+  });
+  assert.deepEqual(bybit.find(scope => scope.scope === 'linear').markets.map(market => market.type), ['perp', 'futures']);
+  const okx = await venues.okx(async url => {
+    const kind = new URL(url).searchParams.get('instType');
+    return { code: '0', data: [{ instId: 'BTC-USDT-' + kind, state: 'live' }] };
+  });
+  assert.deepEqual(okx.flatMap(scope => scope.markets.map(market => market.type)), ['spot', 'perp', 'futures']);
+});
