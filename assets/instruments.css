@@ -269,53 +269,30 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   .workspace-links { order: 3; gap: 0 .85rem; }
 }
 
-#instrument-sphere-logo[data-logo="bitcoin"] { --coin-mask: url('./market-logos/bitcoin.svg'); }
-#instrument-sphere-logo[data-logo="ethereum"] { --coin-mask: url('./market-logos/ethereum.svg'); }
-#instrument-sphere-logo[data-logo="solana"] { --coin-mask: url('./market-logos/solana.svg'); }
-
-#instrument-sphere-logo:has(img) {
-  filter: drop-shadow(0 0 .6rem var(--accent-strong));
+#instrument-sphere-logo {
+  width: clamp(60px, 10vw, 140px);
+  height: auto;
+  aspect-ratio: 1;
 }
-#instrument-sphere-logo img { visibility: hidden; }
-#instrument-sphere-logo:has(img)::after {
-  content: '';
-  position: absolute;
-  inset: 17%;
-  background: linear-gradient(152deg, var(--workspace-ink), var(--accent) 58%, var(--accent-strong));
-  mask: var(--coin-mask) center / contain no-repeat;
-}
-
-#instrument-sphere-logo:has(img:not(.catalogue-coin-logo))::after {
-  inset: 10%;
-  background: linear-gradient(155deg, #fff 7%, var(--accent) 42%, var(--accent-strong) 74%, var(--workspace-ink));
-}
-#instrument-sphere-logo:has(.catalogue-coin-logo)::after { content: none; }
-#instrument-sphere-logo .catalogue-coin-logo {
-  visibility: visible;
+.instrument-sphere-logo img {
   width: 79%;
   height: 79%;
   object-fit: contain;
-  filter: drop-shadow(0 0 .65rem var(--accent-strong));
+  filter: drop-shadow(0 0 .55rem var(--accent-strong));
 }
-
-#instrument-sphere-logo { width: clamp(60px, 10vw, 140px); height: auto; aspect-ratio: 1; }
-#instrument-sphere-logo img:not(.catalogue-coin-logo) { visibility: hidden; }
-
-.instrument-sphere-logo[data-logo-state="unavailable"]::after {
-  content: '';
-  position: absolute;
-  inset: 34%;
+.instrument-sphere-logo[data-logo-state="unavailable"],
+#instrument-sphere-logo[data-logo-state="unavailable"] {
+  width: min(80px, 85%);
+  height: auto;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: .35rem;
   border: 1px solid var(--workspace-muted);
-  border-radius: 24%;
-  transform: rotate(45deg);
-  opacity: .58;
-  box-shadow: 0 0 .7rem var(--accent-surface);
-}
-.instrument-sphere-logo .catalogue-coin-logo {
-  animation: sphere-logo-appear .32s ease both;
-  filter: saturate(.7) brightness(1.04) drop-shadow(0 0 .65rem var(--accent-strong));
-}
-@media (prefers-reduced-motion: reduce) {
-  .instrument-sphere-logo .catalogue-coin-logo { animation: none; }
+  border-radius: 50%;
+  background: var(--panel-bg);
+  color: var(--workspace-ink);
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 #instrument-logo-status:empty { display: none; }

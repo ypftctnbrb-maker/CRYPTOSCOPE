@@ -26,24 +26,14 @@ theme.addEventListener('change', () => {
   try { localStorage.setItem(themeKey, theme.value); } catch { /* Session-only. */ }
 });
 
-let sphere, sphereMarket, nativeLogoForMarket;
 const stage = element('sphere');
-const logo = element('sphere-logo');
-const showLogo = createLogoEngine(logo, element('logo-status'));
-function selectSphere(market) {
-  sphereMarket = market;
-  if (!nativeLogoForMarket) return;
-  void showLogo(resolveLogo({ market, nativeLogo: nativeLogoForMarket(market),
-    network: market?.network, contract: market?.contract }), market?.base);
-}
+const showLogo = createLogoEngine(element('sphere-logo'), element('logo-status'));
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
     observer.disconnect();
-    const load = () => import('./market-sphere.mjs').then(({ mountMarketSphere, marketLogo }) => {
-      nativeLogoForMarket = marketLogo;
-      sphere = mountMarketSphere(stage, logo, { referenceWaves: true, showTicker: false });
-      selectSphere(sphereMarket);
+    const load = () => import('./market-sphere.mjs').then(({ mountMarketSphere }) => {
+      const sphere = mountMarketSphere(stage, { referenceWaves: true });
       if (sphere.animated) stage.dataset.animated = 'true';
     }).catch(() => { /* CSS sphere and ticker remain visible. */ });
     if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 1200 });
@@ -102,7 +92,7 @@ function render() {
     button.setAttribute('aria-pressed', String(asset.key === selectedKey));
     const logo = asset.logo ? document.createElement('img') : text('span', '◈');
     if (asset.logo) {
-      logo.src = './assets/market-logos/' + asset.logo + '.svg';
+      logo.src = './assets/market-logos/' + asset.logo;
       logo.alt = '';
     } else logo.setAttribute('aria-hidden', 'true');
     logo.className = 'asset-logo';
@@ -138,6 +128,9 @@ function renderQuotes() {
 }
 
 function choose(asset) {
+  if (selectedAsset?.key !== asset.key) {
+    void showLogo(resolveLogo({ canonicalId: asset.canonicalId }), asset.markets[0].base);
+  }
   selectedAsset = asset;
   selectedKey = asset.key;
   const ranked = rankAssetSources(asset, element('type').value);
@@ -169,7 +162,6 @@ function stopSelection() {
 
 async function open(market, alternatives = [], fallback = false, unavailable = false) {
   stopSelection();
-  selectSphere(market);
   quotes.delete(selectedKey);
   renderQuotes();
   element('source').textContent = fallback ? 'Смена источника · новый сегмент CVD' : 'Автоматический выбор источника';

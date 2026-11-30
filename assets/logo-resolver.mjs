@@ -1,3 +1,5 @@
+import localLogos from './market-logo-index.json' with { type: 'json' };
+
 const native = Object.freeze({
   BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana',
 });
@@ -12,10 +14,10 @@ const external = Object.freeze({
 
 const assets = new Map();
 for (const [ticker, id] of Object.entries(native)) {
-  assets.set(id, { ticker, id, local: true, source: 'Bundled emblem' });
+  assets.set(id, { ticker, id, ...localLogos[id] });
 }
 for (const [ticker, entry] of Object.entries(external)) {
-  assets.set(entry.id, { ticker, ...entry, local: false, source: 'CoinPaprika' });
+  assets.set(entry.id, { ticker, ...entry, ...localLogos[entry.id] });
 }
 
 export function resolveLogo({ canonicalId, market, nativeLogo, network, contract } = {}) {
@@ -25,7 +27,7 @@ export function resolveLogo({ canonicalId, market, nativeLogo, network, contract
   const id = canonicalId ?? (nativeLogo && Object.hasOwn(native, market?.base) ? native[market.base] : external[market?.base]?.id);
   const entry = assets.get(id);
   if (!entry) return null;
-  if (market && (market.base !== entry.ticker || (entry.local ? nativeLogo !== entry.id :
+  if (market && (market.base !== entry.ticker || (Object.hasOwn(native, entry.ticker) ? nativeLogo !== entry.id :
       !entry.markets.includes([market.venue, market.type, market.id].join(':'))))) return null;
   return entry;
 }

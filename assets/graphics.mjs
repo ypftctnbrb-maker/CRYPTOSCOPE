@@ -18,7 +18,7 @@ function applyTheme() {
 }
 
 applyTheme();
-const scene = mountMarketSphere(figure, figure.querySelector('.instrument-sphere-logo'), { referenceWaves: true, showTicker: false });
+const scene = mountMarketSphere(figure, { referenceWaves: true });
 if (scene.animated) figure.dataset.animated = 'true';
 const search = document.querySelector('#asset-search');
 const status = document.querySelector('#asset-status');

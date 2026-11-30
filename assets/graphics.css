@@ -31,22 +31,6 @@ body {
   aspect-ratio: 1;
   pointer-events: none;
 }
-.graphics .instrument-sphere-logo[data-logo="bitcoin"] { --coin-mask: url('./market-logos/bitcoin.svg'); }
-.graphics .instrument-sphere-logo[data-logo="ethereum"] { --coin-mask: url('./market-logos/ethereum.svg'); }
-.graphics .instrument-sphere-logo[data-logo="solana"] { --coin-mask: url('./market-logos/solana.svg'); }
-
-.graphics .instrument-sphere-logo:has(img) {
-  filter: drop-shadow(0 0 .6rem var(--accent-strong));
-}
-.graphics .instrument-sphere-logo img { visibility: hidden; }
-.graphics .instrument-sphere-logo:has(img)::after {
-  content: '';
-  position: absolute;
-  inset: 17%;
-  background: linear-gradient(152deg, var(--workspace-ink), var(--accent) 58%, var(--accent-strong));
-  mask: var(--coin-mask) center / contain no-repeat;
-}
-
 .graphics-assets { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; align-items: center; }
 .graphics-assets label { display: grid; gap: .35rem; max-width: 100%; }
 .graphics-assets input {
@@ -61,15 +45,3 @@ body {
 }
 .graphics-assets select { max-width: min(100%, 19rem); }
 #asset-status { margin: 0; color: var(--workspace-muted); }
-.graphics .instrument-sphere-logo:has(img:not(.catalogue-coin-logo))::after {
-  inset: 10%;
-  background: linear-gradient(155deg, #fff 7%, var(--accent) 42%, var(--accent-strong) 74%, var(--workspace-ink));
-}
-.graphics .instrument-sphere-logo:has(.catalogue-coin-logo)::after { content: none; }
-.graphics .instrument-sphere-logo .catalogue-coin-logo {
-  visibility: visible;
-  width: 79%;
-  height: 79%;
-  object-fit: contain;
-  filter: drop-shadow(0 0 .65rem var(--accent-strong));
-}

@@ -54,3 +54,15 @@ test('discovery distinguishes dated and perpetual contracts at both providers', 
   });
   assert.deepEqual(okx.flatMap(scope => scope.markets.map(market => market.type)), ['spot', 'perp', 'futures']);
 });
+
+test('the base asset shares its local logo across verified BTC quote pairs', () => {
+  const catalogue = {
+    okx: scope([btc('okx', 'BTC-USDT')]),
+    bybit: scope([btc('bybit', 'BTCUSDT')]),
+    bitfinex: scope([{ ...btc('bitfinex', 'BTCUSD'), quote: 'USD' }]),
+  };
+  const { assets } = searchAssets(catalogue, 'BTC');
+  assert.equal(assets.length, 1);
+  assert.equal(assets[0].logo, 'bitcoin.svg');
+  assert.equal(assets[0].markets.length, 3);
+});

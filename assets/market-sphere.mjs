@@ -1,19 +1,4 @@
 // The scene projects 3D particles to Canvas 2D and has no WebGL or market-data dependency.
-const logos = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana' };
-const matches = {
-  bybit: /^(BTC|ETH|SOL)(?:USDT|USDC|USD)$/,
-  okx: /^(BTC|ETH|SOL)-(?:USDT|USDC|USD)(?:-SWAP)?$/,
-  hyperliquid: /^(BTC|ETH|SOL)$/,
-  bitfinex: /^(BTC|ETH|SOL)(?:USD|UST|F0:USTF0)$/,
-  mexc: /^(BTC|ETH|SOL)_?USDT$/,
-};
-
-export function marketLogo(market) {
-  if (!market) return null;
-  const asset = matches[market.venue]?.exec?.(market.id)?.[1];
-  return asset && market.base === asset ? logos[asset] : null;
-}
-
 function particles(count, shell) {
   let seed = 8291;
   const random = () => {
@@ -32,30 +17,12 @@ function particles(count, shell) {
   });
 }
 
-export function mountMarketSphere(figure, logo, { referenceWaves = false, showTicker = true } = {}) {
+export function mountMarketSphere(figure, { referenceWaves = false } = {}) {
   const canvas = figure.querySelector('canvas');
   const context = canvas.getContext('2d', { alpha: true });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let width = 0, height = 0, points = [], frame = null, visible = true, pageActive = true;
   let elapsed = 0, previous;
-
-  function select(market) {
-    const asset = market?.base || market?.id || '';
-    const image = marketLogo(market);
-    if (logo.dataset.asset === asset && logo.dataset.logo === (image ?? '')) return;
-    logo.dataset.asset = asset;
-    logo.dataset.logo = image ?? '';
-    logo.replaceChildren();
-    if (!image) {
-      if (showTicker) logo.textContent = asset;
-      return;
-    }
-    const element = document.createElement('img');
-    element.src = './assets/market-logos/' + image + '.svg';
-    element.alt = '';
-    element.addEventListener('error', () => element.remove(), { once: true });
-    logo.append(element);
-  }
 
   let rgb = '184,216,188';
   function waves(time, front) {
@@ -225,14 +192,13 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false, showTi
     update();
   }
 
-  select();
   function recolor() {
     rgb = getComputedStyle(figure).getPropertyValue('--sphere-rgb').trim() || '184,216,188';
     draw();
   }
   recolor();
   window.addEventListener('cryptoscope-theme', recolor);
-  if (!context) return { select };
+  if (!context) return { animated: false };
   const sizeObserver = new ResizeObserver(resize);
   sizeObserver.observe(figure);
   const viewObserver = new IntersectionObserver(([entry]) => {
@@ -245,5 +211,5 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false, showTi
   document.addEventListener('visibilitychange', update);
   window.addEventListener('pagehide', () => { pageActive = false; update(); });
   window.addEventListener('pageshow', () => { pageActive = true; update(); });
-  return { select, animated: true };
+  return { animated: true };
 }

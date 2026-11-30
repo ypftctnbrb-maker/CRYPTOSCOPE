@@ -102,7 +102,7 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, c
     if (!groups.has(key)) groups.set(key, {
       key, canonicalId, ticker: market.base || market.id, verified: Boolean(entry),
       name: native?.[0] ?? entry?.name ?? (entry ? entry.ticker : 'Название не подтверждено'),
-      logo: entry?.local ? entry.id : null, marketCap, markets: [], marketTypes: [],
+      logo: entry?.file ?? null, marketCap, markets: [], marketTypes: [],
     });
     const asset = groups.get(key);
     asset.markets.push(market);

@@ -1,0 +1,44 @@
+{
+  "atom-cosmos": {
+    "symbol": "ATOM",
+    "file": "atom-cosmos.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "bitcoin": {
+    "symbol": "BTC",
+    "file": "bitcoin.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "dgb-digibyte": {
+    "symbol": "DGB",
+    "file": "dgb-digibyte.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "ethereum": {
+    "symbol": "ETH",
+    "file": "ethereum.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "solana": {
+    "symbol": "SOL",
+    "file": "solana.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "xrp-xrp": {
+    "symbol": "XRP",
+    "file": "xrp-xrp.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  }
+}

@@ -2,8 +2,7 @@ const cache = new Map();
 const maxCached = 48;
 
 function loadLogo(entry) {
-  const url = entry.local ? new URL('./market-logos/' + entry.id + '.svg', import.meta.url).href :
-    'https://static.coinpaprika.com/coin/' + entry.id + '/logo.png';
+  const url = new URL('./market-logos/' + entry.file, import.meta.url).href;
   if (cache.has(url)) return cache.get(url);
   const load = new Promise((resolve, reject) => {
     const image = new Image();
@@ -31,15 +30,15 @@ export function createLogoEngine(host, status, load = loadLogo) {
 
     const unavailable = () => {
       host.dataset.logoState = 'unavailable';
+      host.textContent = ticker;
       status.textContent = 'Логотип недоступен · ' + ticker;
     };
-    if (!entry) { unavailable(); return; }
+    if (!entry?.license || !/^[a-z0-9-]+\.svg$/.test(entry.file ?? '')) { unavailable(); return; }
     try {
       const loaded = await load(entry);
       if (selection !== version) return;
       const image = loaded.cloneNode();
       image.alt = '';
-      if (!entry.local) image.className = 'catalogue-coin-logo';
       host.dataset.logo = entry.id;
       host.append(image);
     } catch {

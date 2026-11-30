@@ -25,7 +25,10 @@ async function main() {
   try {
     for (const [width, height] of [[320, 740], [390, 844], [430, 932], [1920, 1080]]) {
       const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
-      const requests = [], errors = [];
+      const requests = [], errors = [], remoteImages = [];
+      page.on('request', request => {
+        if (request.resourceType() === 'image' && !request.url().startsWith(origin)) remoteImages.push(request.url());
+      });
       page.on('pageerror', error => errors.push(error.message));
       const now = Date.now();
       const minute = Math.floor(now / 300000) * 300000;
@@ -54,7 +57,7 @@ async function main() {
         const rows = {
           candles: Array.from({ length: 30 }, (_, i) =>
             [String(minute - i * 300000), '61000', '61200', '60900', '61010', '5']),
-          ticker: [{ instId: id, open24h: '60000', last: '61010', ts: String(now) }],
+          ticker: [{ instId: id, open24h: id?.startsWith('ETH') ? '62000' : '60000', last: '61010', ts: String(now) }],
           'history-trades': [
             { instId: id, tradeId: 'history-buy', ts: String(minute - 2000), px: '61000', sz: '2', side: 'buy' },
             { instId: id, tradeId: 'history-sell', ts: String(minute - 1000), px: '61000', sz: '1', side: 'sell' },
@@ -137,6 +140,40 @@ async function main() {
       }));
       console.log('LAB', width, JSON.stringify(lab));
       console.log(width, 'PASS: assets, Bybit → OKX fallback, 24h, CVD OHLC and price/CVD 15m, ETH selection');
+      await search.fill('Ethereum');
+      await page.waitForFunction(() => /24ч -/.test(document.querySelector('.asset-quote')?.textContent));
+      await search.fill('');
+      await page.locator('#instrument-gainers').click();
+      await page.locator('[data-market-key="BTC"]').click();
+      const sphereLogo = page.locator('#instrument-sphere-logo');
+      await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'bitcoin');
+      await page.locator('#instrument-favorite').click();
+      await page.locator('#instrument-losers').click();
+      await page.locator('[data-market-key="ETH"]').click();
+      await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'ethereum');
+      await page.locator('#instrument-favorites').click();
+      await page.locator('[data-market-key="BTC"]').click();
+      await page.locator('#instrument-all').click();
+      await search.fill('XRP');
+      await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
+      const themeRgb = new Set();
+      for (const theme of ['lilac', 'green', 'blue', 'graphite', 'amber']) {
+        await page.locator('#instrument-theme').selectOption(theme);
+        themeRgb.add(await sphereLogo.evaluate(logo => getComputedStyle(logo).getPropertyValue('--sphere-rgb')));
+        assert.equal(await sphereLogo.locator('img').isVisible(), true);
+      }
+      assert.equal(themeRgb.size, 5);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await search.fill('ATOM');
+      await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'atom-cosmos');
+      assert.equal(await sphereLogo.locator('img').evaluate(img => getComputedStyle(img).animationName), 'none');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await search.fill('APT');
+      assert.equal(await sphereLogo.innerText(), 'APT');
+      assert.equal(await sphereLogo.evaluate(logo => getComputedStyle(logo).borderRadius), '50%');
+      assert.deepEqual(remoteImages, []);
+      assert.deepEqual(errors, []);
+      console.log(width, 'PASS: sphere logos in four catalogue tabs, five themes, reduced motion and local-only images');
       await page.close();
     }
   } finally { await browser.close(); server.close(); }
