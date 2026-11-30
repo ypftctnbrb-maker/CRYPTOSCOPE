@@ -1,3 +1,5 @@
+import { resolveLogo } from './logo-resolver.mjs';
+import { createLogoEngine } from './logo-engine.mjs';
 import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs';
 import { bybitAdapter } from './bybit-market.mjs';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
@@ -24,39 +26,22 @@ theme.addEventListener('change', () => {
   try { localStorage.setItem(themeKey, theme.value); } catch { /* Session-only. */ }
 });
 
-let sphere, sphereMarket, sphereSelection;
-let logoIndex;
+let sphere, sphereMarket, nativeLogoForMarket;
 const stage = element('sphere');
 const logo = element('sphere-logo');
+const showLogo = createLogoEngine(logo, element('logo-status'));
 function selectSphere(market) {
-  if (sphereMarket?.base === market?.base && sphereMarket?.id === market?.id &&
-      sphereMarket?.venue === market?.venue && sphereSelection) return;
   sphereMarket = market;
-  if (!sphere) return;
-  const version = sphereSelection = Symbol();
-  sphere.select(market);
-  if (!market?.base || logo.querySelector('img')) return;
-  logoIndex ??= fetch('./assets/graphics-logo-index.json').then(response =>
-    response.ok ? response.json() : {}).catch(() => ({}));
-  logoIndex.then(index => {
-    if (sphereSelection !== version || !Object.hasOwn(index, market.base)) return;
-    const { id } = index[market.base];
-    if (!/^[a-z0-9-]+$/.test(id)) return;
-    const image = new Image();
-    image.alt = '';
-    image.className = 'catalogue-coin-logo';
-    image.referrerPolicy = 'no-referrer';
-    image.onload = () => {
-      if (sphereSelection === version) logo.replaceChildren(image);
-    };
-    image.src = 'https://static.coinpaprika.com/coin/' + id + '/logo.png';
-  });
+  if (!nativeLogoForMarket) return;
+  void showLogo(resolveLogo({ market, nativeLogo: nativeLogoForMarket(market),
+    network: market?.network, contract: market?.contract }), market?.base);
 }
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
     observer.disconnect();
-    const load = () => import('./market-sphere.mjs').then(({ mountMarketSphere }) => {
+    const load = () => import('./market-sphere.mjs').then(({ mountMarketSphere, marketLogo }) => {
+      nativeLogoForMarket = marketLogo;
       sphere = mountMarketSphere(stage, logo, { referenceWaves: true, showTicker: false });
       selectSphere(sphereMarket);
       if (sphere.animated) stage.dataset.animated = 'true';

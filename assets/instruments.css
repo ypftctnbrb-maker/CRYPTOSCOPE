@@ -300,3 +300,22 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 
 #instrument-sphere-logo { width: clamp(60px, 10vw, 140px); height: auto; aspect-ratio: 1; }
 #instrument-sphere-logo img:not(.catalogue-coin-logo) { visibility: hidden; }
+
+.instrument-sphere-logo[data-logo-state="unavailable"]::after {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border: 1px solid var(--workspace-muted);
+  border-radius: 24%;
+  transform: rotate(45deg);
+  opacity: .58;
+  box-shadow: 0 0 .7rem var(--accent-surface);
+}
+.instrument-sphere-logo .catalogue-coin-logo {
+  animation: sphere-logo-appear .32s ease both;
+  filter: saturate(.7) brightness(1.04) drop-shadow(0 0 .65rem var(--accent-strong));
+}
+@media (prefers-reduced-motion: reduce) {
+  .instrument-sphere-logo .catalogue-coin-logo { animation: none; }
+}
+#instrument-logo-status:empty { display: none; }

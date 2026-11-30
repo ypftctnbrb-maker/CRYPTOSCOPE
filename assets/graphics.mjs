@@ -1,3 +1,5 @@
+import { canonicalLogoIdForPicker, resolveLogo } from './logo-resolver.mjs';
+import { createLogoEngine } from './logo-engine.mjs';
 import { mountMarketSphere } from './market-sphere.mjs';
 
 const figure = document.querySelector('.instrument-sphere');
@@ -24,7 +26,7 @@ const logo = figure.querySelector('.instrument-sphere-logo');
 const localMarks = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' };
 const entries = new Map(Object.entries(localMarks).map(([ticker, name]) => [ticker, { name }]));
 let selected = '';
-let assetVersion = 0;
+const showLogo = createLogoEngine(logo, status);
 
 function renderOptions() {
   const query = search.value.trim().toLowerCase();
@@ -67,23 +69,8 @@ async function loadCatalogue() {
 function selectAsset(ticker) {
   if (selected === ticker) return;
   selected = ticker;
-  const version = ++assetVersion;
-  const info = entries.get(selected);
-  const native = Object.hasOwn(localMarks, selected);
-  scene.select(selected ? (native ? { base: selected, id: selected + '-USDT', venue: 'okx' } : { base: selected }) : null);
-  status.textContent = selected && !native && !info?.id ? 'Подтверждённого логотипа нет.' : '';
-  if (!info?.id || native || !/^[a-z0-9-]+$/.test(info.id)) return;
-  const img = new Image();
-  img.alt = '';
-  img.className = 'catalogue-coin-logo';
-  img.referrerPolicy = 'no-referrer';
-  img.onload = () => {
-    if (version === assetVersion) logo.replaceChildren(img);
-  };
-  img.onerror = () => {
-    if (version === assetVersion) status.textContent = 'Логотип сейчас недоступен.';
-  };
-  img.src = 'https://static.coinpaprika.com/coin/' + info.id + '/logo.png';
+  const id = canonicalLogoIdForPicker(selected);
+  void showLogo(resolveLogo({ canonicalId: id }), selected);
 }
 
 function applySearch() {
