@@ -58,14 +58,15 @@ async function loadCatalogue() {
         }
       }
     }
-    renderOptions();
+    applySearch();
   } catch {
     status.textContent = 'Каталог сейчас недоступен.';
   }
 }
 
-asset.addEventListener('change', () => {
-  selected = asset.value;
+function selectAsset(ticker) {
+  if (selected === ticker) return;
+  selected = ticker;
   const version = ++assetVersion;
   const info = entries.get(selected);
   const native = Object.hasOwn(localMarks, selected);
@@ -83,8 +84,22 @@ asset.addEventListener('change', () => {
     if (version === assetVersion) status.textContent = 'Логотип сейчас недоступен.';
   };
   img.src = 'https://static.coinpaprika.com/coin/' + info.id + '/logo.png';
-});
-search.addEventListener('input', renderOptions);
+}
+
+function applySearch() {
+  const query = search.value.trim().toLowerCase();
+  const ticker = query.toUpperCase();
+  const aliases = { 'биткоин': 'BTC', 'эфириум': 'ETH', 'солана': 'SOL' };
+  const exactNames = [...entries].filter(([, entry]) => entry.name?.toLowerCase() === query);
+  const match = entries.has(ticker) ? ticker :
+    (aliases[query] ?? (exactNames.length === 1 ? exactNames[0][0] : ''));
+  if (match) selectAsset(match);
+  renderOptions();
+  asset.value = selected;
+}
+
+asset.addEventListener('change', () => selectAsset(asset.value));
+search.addEventListener('input', applySearch);
 renderOptions();
 loadCatalogue();
 theme.addEventListener('change', () => {
