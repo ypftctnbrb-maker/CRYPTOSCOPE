@@ -99,11 +99,11 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
         const crossing = Math.exp(-(((x - .5) * width / height) ** 2) / .16);
         const fan = Math.sin(x * Math.PI * 2 + .3) ** 2;
         const rightOpening = Math.exp(-((x - .77) ** 2) / .033);
-        const streams = Array.from({ length: 3 }, (_, band) => ({
-          center: .5 + (band - 1) * (.19 - .11 * crossing) +
+        const streams = Array.from({ length: 5 }, (_, band) => ({
+          center: .5 + (band - 2) * (.135 - .075 * crossing) +
             (.17 - .06 * crossing) * Math.sin(x * 7 - phase + band * 1.6) +
             .065 * Math.sin(x * 14 + phase + band),
-          spread: (.046 + .065 * fan + .035 * rightOpening +
+          spread: (.058 + .078 * fan + .042 * rightOpening +
             .034 * Math.sin(x * 5 + phase + band) ** 2) * (1 - .50 * crossing),
           gain: .55 + .45 * Math.sin(x * 11 - phase + band * 2) ** 2,
           ridge: .04 + .19 * Math.max(0, Math.sin(x * 9 + phase + band)) ** 2,
@@ -114,7 +114,8 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
           for (const { center, spread, gain, ridge } of streams) {
             const distance = (y - center) / spread;
             const falloff = distance < 0 ? .64 : 1.25;
-            opacity += gain * (.23 * Math.exp(-distance * distance * falloff) +
+            opacity += gain * (.19 * Math.exp(-distance * distance * falloff) +
+              .065 * Math.exp(-distance * distance * .23) +
               ridge * Math.exp(-((distance + .24) ** 2) * 27));
           }
           const curtain = .78 + .22 * Math.sin(x * 49 + y * 9 - phase) ** 2;
