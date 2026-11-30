@@ -5,7 +5,8 @@ const coin = { venue:'okx',type:'spot',id:'XRP-USDT',base:'XRP' };
 assert.equal(resolveLogo({market:coin}).id,'xrp-xrp');
 assert.equal(resolveLogo({market:{...coin,id:'XRP-UNKNOWN'}}),null);
 assert.equal(resolveLogo({market:coin,network:'ethereum',contract:'0x123'}),null);
-const host={dataset:{},children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)},
+const styles = new Map();
+const host={dataset:{},style:{setProperty:(key,value)=>styles.set(key,value),removeProperty:key=>styles.delete(key)},children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)},
   removeAttribute(){delete this.dataset.logoState}};
 const status={textContent:''};
 const pending=new Map();
@@ -18,6 +19,7 @@ pending.get('xrp-xrp').resolve({cloneNode:()=>({})});
 await first;
 assert.equal(host.dataset.logo,'atom-cosmos');
 assert.equal(host.children.length,1);
+assert.match(styles.get('--coin-emblem') ?? '', /atom-cosmos\.svg/);
 const third=show(resolveLogo({canonicalId:'dgb-digibyte'}),'DGB');
 pending.get('dgb-digibyte').reject(new Error());
 await third;
@@ -25,6 +27,7 @@ assert.equal(host.dataset.logo,'');
 assert.equal(host.dataset.logoState,'unavailable');
 assert.match(status.textContent,/DGB/);
 assert.equal(host.textContent, 'DGB');
+assert.equal(styles.has('--coin-emblem'), false);
 await show(resolveLogo({ canonicalId: 'apt-aptos' }), 'APT');
 assert.equal(host.textContent, 'APT');
 assert.equal(pending.has('apt-aptos'), false);

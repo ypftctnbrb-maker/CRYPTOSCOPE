@@ -1,8 +1,10 @@
 const cache = new Map();
 const maxCached = 48;
 
+const logoUrl = file => new URL('./market-logos/' + file, import.meta.url).href;
+
 function loadLogo(entry) {
-  const url = new URL('./market-logos/' + entry.file, import.meta.url).href;
+  const url = logoUrl(entry.file);
   if (cache.has(url)) return cache.get(url);
   const load = new Promise((resolve, reject) => {
     const image = new Image();
@@ -22,6 +24,7 @@ export function createLogoEngine(host, status, load = loadLogo) {
   return async (entry, ticker) => {
     const version = ++selection;
     host.replaceChildren();
+    host.style.removeProperty('--coin-emblem');
     host.dataset.asset = ticker ?? '';
     host.dataset.logo = '';
     host.removeAttribute('data-logo-state');
@@ -39,6 +42,7 @@ export function createLogoEngine(host, status, load = loadLogo) {
       if (selection !== version) return;
       const image = loaded.cloneNode();
       image.alt = '';
+      host.style.setProperty('--coin-emblem', 'url("' + logoUrl(entry.file) + '")');
       host.dataset.logo = entry.id;
       host.append(image);
     } catch {

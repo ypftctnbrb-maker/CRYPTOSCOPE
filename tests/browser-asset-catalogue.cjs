@@ -156,13 +156,25 @@ async function main() {
       await page.locator('#instrument-all').click();
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
-      const themeRgb = new Set();
+      const themeRgb = new Set(), emblemGradients = new Set();
       for (const theme of ['lilac', 'green', 'blue', 'graphite', 'amber']) {
         await page.locator('#instrument-theme').selectOption(theme);
         themeRgb.add(await sphereLogo.evaluate(logo => getComputedStyle(logo).getPropertyValue('--sphere-rgb')));
         assert.equal(await sphereLogo.locator('img').isVisible(), true);
+        const treatment = await sphereLogo.evaluate(logo => {
+          const plate = getComputedStyle(logo, '::before');
+          return { mask: plate.maskImage, gradient: plate.backgroundImage,
+            blend: getComputedStyle(logo.querySelector('img')).mixBlendMode };
+        });
+        assert.match(treatment.mask, /market-logos\/xrp-xrp\.svg/);
+        assert.equal(treatment.blend, 'luminosity');
+        emblemGradients.add(treatment.gradient);
+        if (process.env.EVIDENCE && [390, 1920].includes(width)) {
+          await sphereLogo.screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-xrp-' + theme + '-' + width + '.png') });
+        }
       }
       assert.equal(themeRgb.size, 5);
+      assert.equal(emblemGradients.size, 5);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await search.fill('ATOM');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'atom-cosmos');

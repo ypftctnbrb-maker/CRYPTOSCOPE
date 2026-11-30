@@ -280,6 +280,31 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   object-fit: contain;
   filter: drop-shadow(0 0 .55rem var(--accent-strong));
 }
+/* Blend the artwork luminance over a theme-colored plate clipped to the SVG.
+   The grayscale image retains the boundaries inside multicolor graphics. */
+@supports (mix-blend-mode: luminosity) and (mask-image: url("")) {
+  .instrument-sphere-logo[data-logo]:has(img) { isolation: isolate; }
+  .instrument-sphere-logo[data-logo]:has(img)::before {
+    display: block;
+    position: static;
+    grid-area: 1 / 1;
+    width: 79%;
+    height: 79%;
+    border: 0;
+    border-radius: 0;
+    transform: none;
+    aspect-ratio: auto;
+    opacity: 1;
+    background: linear-gradient(148deg, var(--workspace-ink), var(--accent) 45%,
+      var(--accent-strong) 72%, var(--accent-surface));
+    mask: var(--coin-emblem) center / contain no-repeat;
+  }
+  .instrument-sphere-logo[data-logo] img {
+    grid-area: 1 / 1;
+    filter: grayscale(1) contrast(.78) brightness(1.12);
+    mix-blend-mode: luminosity;
+  }
+}
 .instrument-sphere-logo[data-logo-state="unavailable"],
 #instrument-sphere-logo[data-logo-state="unavailable"] {
   width: min(80px, 85%);
