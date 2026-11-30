@@ -25,4 +25,13 @@ body {
   margin-block: 1rem;
   background: radial-gradient(ellipse at center, var(--accent-surface), var(--workspace-bg) 72%);
 }
-.graphics .instrument-sphere-logo { opacity: .76; }
+.graphics .instrument-sphere-logo {
+  width: min(clamp(88px, 17vw, 200px), 31%);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.graphics .instrument-sphere-logo img {
+  width: 94%;
+  filter: drop-shadow(0 0 .7rem var(--accent-strong));
+}

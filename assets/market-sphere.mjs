@@ -122,6 +122,17 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
     const angle = time * .26;
     const cosine = Math.cos(angle), sine = Math.sin(angle);
     const radius = Math.min(height * .44, width * .36);
+    if (referenceWaves) {
+      const glow = context.createRadialGradient(width / 2, height / 2, radius * .68,
+        width / 2, height / 2, radius * 1.12);
+      glow.addColorStop(0, 'rgba(' + rgb + ',0)');
+      glow.addColorStop(.65, 'rgba(' + rgb + ',.10)');
+      glow.addColorStop(.74, 'rgba(' + rgb + ',.18)');
+      glow.addColorStop(1, 'rgba(' + rgb + ',0)');
+      context.fillStyle = glow;
+      context.fillRect(width / 2 - radius * 1.12, height / 2 - radius * 1.12,
+        radius * 2.24, radius * 2.24);
+    }
     for (const p of points) {
       const x = cosine * p.x + sine * p.z;
       const z = cosine * p.z - sine * p.x;
@@ -130,7 +141,8 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
       const cx = width / 2 + x * radius * scale;
       const cy = height / 2 + y * radius * scale;
       const size = p.size * scale;
-      context.fillStyle = 'rgba(' + rgb + (z > .4 ? ',.68)' : z > -.15 ? ',.47)' : ',.26)');
+      const rim = referenceWaves && Math.hypot(x, y) > .82;
+      context.fillStyle = 'rgba(' + rgb + (rim ? ',.88)' : z > .4 ? ',.68)' : z > -.15 ? ',.47)' : ',.26)');
       context.fillRect(cx, cy, size, size);
     }
     paintWaves(time, true);
