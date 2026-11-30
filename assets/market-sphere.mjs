@@ -81,24 +81,26 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
 
   function ribbons(time, front) {
     const phase = time / 3.6 * Math.PI * 2;
-    const span = width / 54;
-    for (let band = 0; band < 3; band++) {
-      for (let filament = -5; filament <= 5; filament++) {
+    const bandCount = front ? 2 : 3;
+    for (let band = 0; band < bandCount; band++) {
+      const center = (front ? .47 : .27) + band * .15;
+      for (let filament = -4; filament <= 4; filament++) {
         context.beginPath();
-        for (let step = 0; step <= 54; step++) {
-          const u = step / 54;
-          const along = u * Math.PI * 2;
-          const strand = filament / 5;
-          const center = .5 + Math.sin(along * 1.3 + phase + band * 1.4) * .19 +
-            Math.sin(along * .65 - phase + band) * .07;
-          const spread = .024 + .055 * Math.abs(Math.sin(along + phase + band));
-          const y = height * (center + strand * spread + (front ? .035 : -.04));
+        for (let step = 0; step <= 64; step++) {
+          const u = step / 64;
+          const envelope = Math.sin(Math.PI * u);
+          // Long crests drift left to right. All strands share the same
+          // centerline, so the ribbon opens and closes without twisting.
+          const crest = Math.sin(u * Math.PI * 3.2 - phase + band * .65) * .11;
+          const swell = Math.sin(u * Math.PI * 1.6 + band * .7) * .08;
+          const spread = .024 + envelope * .039;
+          const y = height * (center + crest + swell + filament / 4 * spread);
           if (step === 0) context.moveTo(0, y);
-          else context.lineTo(step * span, y);
+          else context.lineTo(u * width, y);
         }
-        const edge = Math.abs(filament);
-        context.strokeStyle = 'rgba(' + rgb + ',' + ((front ? .13 : .19) * (1 - edge / 7)) + ')';
-        context.lineWidth = Math.max(1, height * (edge ? .009 : .014));
+        const opacity = (front ? .11 : .14) * (1 - Math.abs(filament) / 5);
+        context.strokeStyle = 'rgba(' + rgb + ',' + opacity + ')';
+        context.lineWidth = Math.max(1, height * .016);
         context.stroke();
       }
     }
