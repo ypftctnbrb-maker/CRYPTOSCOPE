@@ -84,7 +84,7 @@ async function main() {
         }).observe({ type: 'layout-shift', buffered: true });
       });
       await page.goto(origin + '/');
-      await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('OKX') &&
+      await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('новый сегмент CVD') &&
         document.querySelector('#instrument-cvd-chart').dataset.liveBars === '1');
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
       await page.locator('#instrument-theme').selectOption('amber');
@@ -99,7 +99,7 @@ async function main() {
       const search = page.locator('#instrument-search');
       await search.fill('биткоин');
       assert.equal(await page.locator('#instrument-results button').count(), 1);
-      await page.waitForFunction(() => /24ч.+%.*OKX/.test(document.querySelector('.asset-quote')?.textContent));
+      await page.waitForFunction(() => /24ч.+%.*Спот/.test(document.querySelector('.asset-quote')?.textContent));
       assert.match(await page.locator('#instrument-cvd-ohlc').innerText(), /O 0 BTC · H 4 BTC · L 0 BTC · C 3 BTC/);
       await page.getByRole('button', { name: '15м', exact: true }).click();
       await page.waitForFunction(() => document.querySelector('#instrument-cvd-chart').dataset.minutes === '15');
@@ -111,7 +111,18 @@ async function main() {
       }
       await search.fill('Ethereum');
       await page.locator('#instrument-results button').first().click();
-      await page.waitForFunction(() => /ETH/.test(document.querySelector('#instrument-source').textContent));
+      await page.waitForFunction(() => /ETH/.test(document.querySelector('#instrument-title').textContent));
+      await search.fill('ALKN');
+      assert.match(await page.locator('#instrument-results button').first().innerText(), /Спот/);
+      await search.fill('BVIV');
+      assert.match(await page.locator('#instrument-results button').first().innerText(), /Бессрочный фьючерс/);
+      await page.locator('#instrument-type').selectOption('spot');
+      assert.match(await page.locator('#instrument-chart-status').innerText(), /метрики выбранного типа рынка недоступны/);
+      await search.fill('Bitcoin');
+      assert.equal(await page.locator('#instrument-results button').count(), 1);
+      assert.match(await page.locator('#instrument-results button').innerText(), /Спот.*Бессрочный фьючерс/);
+      assert.equal(await page.locator('#instrument-results button img').evaluate(img => img.complete && img.naturalWidth > 0), true);
+      assert.doesNotMatch(await page.locator('body').innerText(), /Bybit|OKX|Hyperliquid|Bitfinex|MEXC/i);
       assert.deepEqual(errors, []);
       await page.evaluate(() => scrollTo(0, 0));
       await page.locator('#instrument-sphere[data-animated]').waitFor();

@@ -94,16 +94,19 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, c
     const entry = resolveLogo({ market, nativeLogo: native?.[1],
       network: market.network, contract: market.contract });
     const canonicalId = entry?.id ?? null;
-    const key = entry?.local ? market.base : canonicalId ?? identity(market);
+    const nativeKey = Object.keys(verifiedAssets).find(base => verifiedAssets[base][1] === canonicalId);
+    const key = nativeKey ?? canonicalId ?? identity(market);
     const cap = canonicalId && Object.hasOwn(caps, canonicalId) ? caps[canonicalId] : null;
     const marketCap = Number.isFinite(cap?.usd) && cap.usd > 0 && Number.isFinite(Date.parse(cap.at)) ? cap : null;
     if (only && !only.has(key)) continue;
     if (!groups.has(key)) groups.set(key, {
       key, canonicalId, ticker: market.base || market.id, verified: Boolean(entry),
       name: native?.[0] ?? entry?.name ?? (entry ? entry.ticker : 'Название не подтверждено'),
-      logo: entry?.local ? entry.id : null, marketCap, markets: [],
+      logo: entry?.local ? entry.id : null, marketCap, markets: [], marketTypes: [],
     });
-    groups.get(key).markets.push(market);
+    const asset = groups.get(key);
+    asset.markets.push(market);
+    if (!asset.marketTypes.includes(market.type)) asset.marketTypes.push(market.type);
   }
   const terms = query.toLowerCase().trim().split(/\s+/);
   const assets = [...groups.values()].filter(asset => {
