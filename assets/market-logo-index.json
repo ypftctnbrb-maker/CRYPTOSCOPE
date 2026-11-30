@@ -34,6 +34,27 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "monero": {
+    "symbol": "XMR",
+    "file": "monero.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "dash": {
+    "symbol": "DASH",
+    "file": "dash.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "zcash": {
+    "symbol": "ZEC",
+    "file": "zcash.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "atom-cosmos": {
     "symbol": "ATOM",
     "file": "atom-cosmos.svg",

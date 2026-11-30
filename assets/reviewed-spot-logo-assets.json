@@ -53,5 +53,30 @@
       "okx:spot:XLM-USDC",
       "okx:spot:XLM-USDT"
     ]
+  },
+  "XMR": {
+    "id": "monero",
+    "name": "Monero",
+    "markets": [
+      "bitfinex:spot:XMRUSD",
+      "bitfinex:spot:XMRUST"
+    ]
+  },
+  "DASH": {
+    "id": "dash",
+    "name": "Dash",
+    "markets": [
+      "okx:spot:DASH-EUR",
+      "okx:spot:DASH-USDT"
+    ]
+  },
+  "ZEC": {
+    "id": "zcash",
+    "name": "Zcash",
+    "markets": [
+      "okx:spot:ZEC-EUR",
+      "okx:spot:ZEC-USDC",
+      "okx:spot:ZEC-USDT"
+    ]
   }
 }
