@@ -131,7 +131,7 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
           const cloud = .5 + .24 * drift;
           const edgeFog = .12 * Math.abs(2 * vertical) ** 1.7;
           const ambient = (.13 + edgeFog + .13 * cloud ** 2) * (1 - .56 * shellDepth);
-          const innerGlow = .025 * shellDepth * cloud;
+          const innerGlow = shellDepth * (.035 + .04 * cloud);
           const folds = .84 + .16 * Math.sin(x * 47 + y * 15 + drift - phase) ** 2;
           const density = ambient + innerGlow + opacity * folds * outside;
           const highlight = Math.min(.27, density * .32);
