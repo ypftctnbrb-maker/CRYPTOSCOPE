@@ -7,8 +7,8 @@ import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs';
 import { bitfinexAdapter } from './bitfinex-market.mjs';
 import { mexcAdapter } from './mexc-market.mjs';
-import { candleStyle, themedChartStyle, createCvdChart, groupPriceBars, movingAverage } from './instrument-charts.mjs';
-import { trackTradeSegments, tradeHistory } from './instrument-trades.mjs';
+import { candleStyle, themedChartStyle, groupPriceBars, movingAverage } from './instrument-charts.mjs';
+import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
 mountThemeButton(element('theme'));
@@ -114,6 +114,62 @@ function renderQuotes() {
   }
 }
 
+const cvdPeriod = element('cvd-period');
+const cvdValue = element('cvd-value');
+const cvdStatus = element('cvd-status');
+let cvdController, cvdTimer, cvdSample;
+
+function renderCvd() {
+  cvdValue.textContent = '—';
+  const period = cvdPeriod.selectedOptions[0].textContent;
+  if (!cvdSample) {
+    cvdStatus.textContent = period + ' · ожидание сделок';
+    return;
+  }
+  const { type, sources, end } = cvdSample;
+  const start = end - Number(cvdPeriod.value) * 1000;
+  const { value, venues } = aggregateCvd(sources, type, start, end);
+  if (value !== null) cvdValue.textContent = value.toLocaleString('ru-RU', {
+    signDisplay: 'always', maximumFractionDigits: 2,
+  }) + ' USD';
+  cvdStatus.textContent = [period, marketLabel(type),
+    value === null ? 'нет сопоставимых сделок в USD' : 'неполная выборка REST',
+    venues + ' из 5 источников', new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].join(' · ');
+}
+
+function stopCvd() {
+  cvdController?.abort();
+  clearTimeout(cvdTimer);
+  cvdSample = null;
+}
+
+function startCvd(asset, type) {
+  stopCvd();
+  renderCvd();
+  const controller = new AbortController();
+  cvdController = controller;
+  const markets = new Map();
+  for (const market of rankAssetSources(asset, type)) {
+    if (market.quote === 'USD' && Object.hasOwn(adapters, market.venue) && !markets.has(market.venue)) {
+      markets.set(market.venue, market);
+    }
+  }
+  async function refreshCvd() {
+    const end = Date.now();
+    const outcomes = await Promise.allSettled([...markets.values()].map(async market => {
+      const instrument = market.venue === 'okx' && type === 'perp'
+        ? await resolveOkxContract(market, controller.signal) : market;
+      return { market, snapshot: await adapters[market.venue](instrument).getTrades(controller.signal) };
+    }));
+    if (controller.signal.aborted) return;
+    cvdSample = { type, end, sources: outcomes.flatMap(result => result.status === 'fulfilled' ? [result.value] : []) };
+    renderCvd();
+    if (markets.size) cvdTimer = setTimeout(refreshCvd, 30000);
+  }
+  void refreshCvd();
+}
+cvdPeriod.addEventListener('change', renderCvd);
+
 function choose(asset) {
   if (selectedAsset?.key !== asset.key) {
     void showLogo(resolveLogo({ canonicalId: asset.canonicalId }), asset.markets[0].base);
@@ -122,6 +178,7 @@ function choose(asset) {
   selectedKey = asset.key;
   const ranked = rankAssetSources(asset, element('type').value);
   const [market, ...alternatives] = ranked;
+  startCvd(asset, market?.type ?? element('type').value);
   open(market ?? asset.markets[0], alternatives, false, !market);
 }
 
@@ -151,7 +208,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   stopSelection();
   quotes.delete(selectedKey);
   renderQuotes();
-  element('source').textContent = fallback ? 'Смена источника · новый сегмент CVD' : 'Автоматический выбор источника';
+  element('source').textContent = fallback ? 'Смена источника' : 'Автоматический выбор источника';
   updateFavorite();
   element('ohlc').textContent = 'O — · H — · L — · C —';
   element('volume').textContent = '—';
@@ -164,13 +221,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   element('detail').hidden = false;
   element('title').textContent = selectedAsset.ticker + (selectedAsset.verified ? ' · ' + selectedAsset.name.split(' · ')[0] : '');
   element('metrics').replaceChildren();
-  const history = element('history');
-  history.hidden = true;
-  element('history-rows').replaceChildren();
   element('chart').hidden = true;
-  element('cvd-chart').hidden = true;
-  element('cvd-status').textContent = 'Данных о сделках пока нет';
-  element('cvd-ohlc').textContent = 'O — · H — · L — · C —';
   const sourceLabel = marketLabel(market.type);
   if (unavailable || market.type === 'futures' || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
     element('chart-status').textContent = sourceLabel + ' · метрики выбранного типа рынка недоступны · каталог от ' + timestamp(market.observedAt);
@@ -196,73 +247,17 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     if (!active()) return;
   }
   const adapter = adapters[market.venue](instrument);
-  element('source').textContent = sourceLabel + (fallback ? ' · смена источника · новый сегмент CVD' : ' · источник выбран автоматически');
+  element('source').textContent = sourceLabel + (fallback ? ' · смена источника' : ' · источник выбран автоматически');
   let chart, resize, closeSocket, timer, delay = 1000;
   const status = message => { element('chart-status').textContent = sourceLabel + ' · ' + (timeframe === 5 ? '5m' : timeframe + 'm из 5m · текущий интервал неполный') + ' · ' + message; };
-  const cvd = createCvdChart(element('cvd-chart'), adapter.volumeUnit, element('cvd-ohlc'));
-  cvd.setTimeframe(timeframe);
-  const cvdStatus = element('cvd-status');
   let dayQuote;
   adapter.getQuote24?.(controller.signal).then(quote => {
     if (active()) { dayQuote = quote; paintPrice(false); }
   }).catch(() => { /* 24h remains unavailable. */ });
-  const amount = (value, unit) => show(Number(value.toPrecision(12)), unit);
-  const tradeRow = text('li', '');
-  element('metrics').append(tradeRow);
-  const historyRows = element('history-rows');
-  history.hidden = false;
-  let currentTrades;
-  function loadHistory() {
-    const request = adapter.getTrades(controller.signal);
-    currentTrades = request;
-    historyRows.replaceChildren(text('li', 'Загрузка сделок · ' + sourceLabel));
-    request.then(snapshot => {
-      if (!active() || currentTrades !== request) return;
-      const buckets = tradeHistory(snapshot.trades);
-      cvd.setHistory(buckets);
-      const rows = buckets.map(bucket => text('li', timestamp(bucket.time) +
-        ' · Δ ' + amount(bucket.delta, snapshot.unit) + ' · CVD ' + amount(bucket.cumulative, snapshot.unit) +
-        ' · сегмент с ' + timestamp(bucket.segment) + ' · сделки ' +
-        timestamp(bucket.first) + ' — ' + timestamp(bucket.last)));
-      historyRows.replaceChildren(text('li', sourceLabel + ' · ' + timestamp(snapshot.timestamp)),
-        ...(snapshot.coverageNote ? [text('li', snapshot.coverageNote)] : []),
-        ...(rows.length ? rows : [text('li', 'Подтверждённых сделок нет')]));
-    }).catch(() => {
-      if (active() && currentTrades === request) historyRows.replaceChildren(text('li', sourceLabel + ' · история недоступна'));
-    });
-    return request;
-  }
-
-  const tradesRequest = loadHistory();
-  let reconnecting = false;
-  const stopTrades = trackTradeSegments(adapter, ({ state, segment }) => {
-    const label = 'CVD · ';
-    if (state === 'waiting') {
-      if (reconnecting) loadHistory();
-      cvdStatus.textContent = sourceLabel + ' · ожидание свежих сделок';
-      tradeRow.textContent = label + 'ожидание сделок · история до сегмента недоступна';
-      return;
-    }
-    if (state === 'stale') {
-      reconnecting = true;
-      cvdStatus.textContent = sourceLabel + ' · данные устарели · переподключение';
-      tradeRow.textContent = label + 'данные устарели · переподключение';
-      return;
-    }
-    cvd.setLive(segment.bars);
-    cvdStatus.textContent = sourceLabel + ' · LIVE · сделка ' + timestamp(segment.latest) +
-      ' · сегмент с ' + timestamp(segment.start);
-    tradeRow.textContent = label + 'LIVE · Δ 5m (' + timestamp(segment.candle) + ') ' + amount(segment.delta, adapter.volumeUnit) +
-      ' · сегмент с ' + timestamp(segment.start) + ' · ' + amount(segment.cumulative, adapter.volumeUnit) + ' · сделка ' + timestamp(segment.latest);
-  });
   const recolorPrice = () => chart?.applyOptions(themedChartStyle());
   window.addEventListener('cryptoscope-theme', recolorPrice);
   selection = { market, stop() {
     window.removeEventListener('cryptoscope-theme', recolorPrice);
-    stopTrades();
-    cvd.stop();
-    cvdStatus.textContent = 'Обновление приостановлено';
-    tradeRow.textContent = 'CVD · обновление приостановлено';
     controller.abort();
     clearTimeout(timer);
     closeSocket?.();
@@ -272,13 +267,10 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
 
   const metrics = [
     ['Последние сделки', adapter.getTrades, snapshot => snapshot.trades.length ? snapshot.trades.length : null],
-    ['CVD снимка сделок', adapter.getTrades, snapshot => snapshot.trades.length
-      ? show(snapshot.trades.reduce((sum, trade) => sum + (trade.side === 'Buy' ? trade.quantity : -trade.quantity), 0), snapshot.unit)
-      : '—'],
     ['OI', adapter.getOI, snapshot => show(snapshot.value, snapshot.unit)],
     ['Funding', adapter.getFunding, snapshot => snapshot.value === null ? '—' : show(snapshot.value * 100, '%')],
   ];
-  const requests = new Map([[adapter.getTrades, tradesRequest]]);
+  const requests = new Map();
   for (const [name, load, format] of metrics) {
     const row = text('li', name + ' · — · ' + sourceLabel);
     element('metrics').append(row);
@@ -297,13 +289,10 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   function paintPrice(fit) {
     if (!chart) return;
     const rows = groupPriceBars(rawBars, timeframe);
-    cvd.setTimeframe(timeframe);
-    cvd.setAxis(rows.map(row => row.time));
     prices.setData(rows);
     volumes.setData(rows.filter(row => row.volume != null).map(volumeBar));
     average.setData(movingAverage(rows, 7, timeframe * 60));
     if (fit) chart.timeScale().fitContent();
-    cvd.setRange(chart.timeScale().getVisibleRange());
     status(priceState + ' · ' + timestamp(priceTime) + ' · объём: ' + show(priceSource));
     const last = rows.at(-1);
     element('ohlc').textContent = last
@@ -353,7 +342,6 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       if (!chart) {
         host.hidden = false;
         chart = window.LightweightCharts.createChart(host, { ...themedChartStyle(), width: host.clientWidth, height: host.clientHeight });
-        chart.timeScale().subscribeVisibleTimeRangeChange(range => cvd.setRange(range));
         const priceFormat = step > 0 ? { type: 'price', minMove: step } : {
           type: 'custom', formatter: value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 10 }),
         };
@@ -454,11 +442,14 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     const { market } = selection;
     stopSelection();
+    stopCvd();
+    cvdValue.textContent = '—';
+    cvdStatus.textContent = 'Обновление приостановлено';
     selection = { market, stop() {} };
     element('chart-status').textContent = 'Обновление приостановлено';
   } else if (selectedAsset) choose(selectedAsset);
 });
-window.addEventListener('pagehide', stopSelection);
+window.addEventListener('pagehide', () => { stopSelection(); stopCvd(); });
 
 try {
   const seed = await fetch('./assets/venue-catalogue.json', { cache: 'no-cache' });

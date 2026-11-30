@@ -7,7 +7,7 @@
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
 <link rel="stylesheet" href="./assets/instruments.css?v=cfbf1c564cb5">
 <script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
-<script type="module" src="./assets/instruments.mjs?v=0f4e0dca3e24"></script>
+<script type="module" src="./assets/instruments.mjs?v=3de9e15f4672"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -68,10 +68,15 @@
       </section>
       <section class="instrument-panel" aria-labelledby="instrument-cvd-heading">
         <h3 id="instrument-cvd-heading">CVD — накопленная дельта объёма</h3>
+        <label>Период CVD <select id="instrument-cvd-period">
+          <option value="300">5m</option><option value="900">15m</option>
+          <option value="1800">30m</option><option value="3600">1h</option>
+          <option value="14400">4h</option><option value="21600">6h</option>
+          <option value="86400">1d</option><option value="604800">1w</option>
+        </select></label>
+        <output id="instrument-cvd-value" for="instrument-cvd-period">—</output>
         <p id="instrument-cvd-status">—</p>
-        <p id="instrument-cvd-ohlc" class="ohlc">O — · H — · L — · C —</p>
-        <p class="instrument-note">Покупки агрессора увеличивают CVD, продажи уменьшают. Приглушённые свечи — неполная история; точка отмечает новый сегмент.</p>
-        <div id="instrument-cvd-chart" class="instrument-chart" aria-label="Свечной график накопленной дельты" hidden></div>
+        <p class="instrument-note">Покупки агрессора минус продажи в USD по доступным сделкам. Спот и бессрочные рынки считаются отдельно.</p>
       </section>
     </div>
     <aside id="analysis" class="instrument-panel instrument-metrics" aria-labelledby="instrument-metrics-heading">
@@ -85,10 +90,6 @@
       <h3 class="analysis-heading">Сводный анализ</h3>
       <p id="instrument-summary">Выберите рынок для сводки цены и объёма.</p>
       <p class="instrument-note">Ликвидации и доминирование: источник для этой сборки не подключён.</p>
-      <details id="instrument-history" hidden>
-        <summary>Исторический CVD 5m · неполная выборка REST</summary>
-        <ul id="instrument-history-rows"></ul>
-      </details>
     </aside>
   </div>
 </section>

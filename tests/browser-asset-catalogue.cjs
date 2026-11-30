@@ -66,17 +66,9 @@ async function main() {
         if (url.pathname.endsWith('/candles')) requests.push('OKX');
         return route.fulfill({ json: { code: '0', data: rows[url.pathname.split('/').at(-1)] ?? [] } });
       });
-      await page.routeWebSocket('wss://ws.okx.com:8443/**', socket => {
-        socket.onMessage(message => {
-          if (message === 'ping') return;
-          const [arg] = JSON.parse(message).args;
-          if (arg.channel !== 'trades-all') return;
-          socket.send(JSON.stringify({ arg, data: [
-            { instId: arg.instId, tradeId: 'buy', ts: String(Date.now() - 1), px: '61010', sz: '4', side: 'buy' },
-            { instId: arg.instId, tradeId: 'sell', ts: String(Date.now()), px: '61010', sz: '1', side: 'sell' },
-          ] }));
-        });
-      });
+      await page.routeWebSocket('wss://ws.okx.com:8443/**', () => {});
+      await page.route('https://api-pub.bitfinex.com/v2/trades/**', route =>
+        route.fulfill({ json: [[1, now - 1000, 2, 10], [2, now - 600000, -1, 30]] }));
       await page.addInitScript(() => {
         window.lab = { lcp: null, cls: 0 };
         new PerformanceObserver(list => {
@@ -90,8 +82,8 @@ async function main() {
         if (!localStorage.getItem('cryptoscope-theme-v1')) localStorage.setItem('cryptoscope-theme-v1', innerWidth > 500 ? 'amber' : 'graphite');
       });
       await page.goto(origin + '/');
-      await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('новый сегмент CVD') &&
-        document.querySelector('#instrument-cvd-chart').dataset.liveBars === '1');
+      await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('смена источника') &&
+        document.querySelector('#instrument-cvd-value').textContent === '+20 USD');
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
       const themeButton = page.getByRole('button', { name: /Сменить тему/ });
       assert.equal(await themeButton.count(), 1);
@@ -109,15 +101,19 @@ async function main() {
       assert.match(await page.locator('#instrument-category-note').innerText(), /капитализации/);
       assert.equal(await page.getByRole('navigation').getByRole('link').count(), 7);
       assert.deepEqual(requests.slice(0, 2), ['Bybit', 'OKX']);
-      assert.match(await page.locator('#instrument-source').innerText(), /новый сегмент CVD/);
+      assert.match(await page.locator('#instrument-source').innerText(), /смена источника/);
       assert.equal(await page.locator('#instrument-venue, select[aria-label="Биржа"]').count(), 0);
       const search = page.locator('#instrument-search');
       await search.fill('биткоин');
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       await page.waitForFunction(() => /24ч.+%.*Спот/.test(document.querySelector('.asset-quote')?.textContent));
-      assert.match(await page.locator('#instrument-cvd-ohlc').innerText(), /O 0 BTC · H 4 BTC · L 0 BTC · C 3 BTC/);
+      assert.equal(await page.locator('#instrument-cvd-chart').count(), 0);
+      assert.equal(await page.locator('#instrument-cvd-period option').count(), 8);
+      assert.match(await page.locator('#instrument-cvd-status').innerText(), /5m.*неполная.*1 из 5/);
+      await page.locator('#instrument-cvd-period').selectOption('900');
+      assert.equal(await page.locator('#instrument-cvd-value').innerText(), '-10 USD');
+      assert.match(await page.locator('#instrument-cvd-status').innerText(), /^15m/);
       await page.getByRole('button', { name: '15м', exact: true }).click();
-      await page.waitForFunction(() => document.querySelector('#instrument-cvd-chart').dataset.minutes === '15');
       assert.match(await page.locator('#instrument-chart-status').innerText(), /15m/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (process.env.EVIDENCE) {
@@ -128,6 +124,7 @@ async function main() {
       await page.locator('#instrument-results button').first().click();
       await page.waitForFunction(() => /ETH/.test(document.querySelector('#instrument-title').textContent));
       await search.fill('ALKN');
+      assert.equal(await page.locator('#instrument-cvd-value').innerText(), '—');
       assert.match(await page.locator('#instrument-results button').first().innerText(), /Спот/);
       await search.fill('BVIV');
       assert.match(await page.locator('#instrument-results button').first().innerText(), /Бессрочный фьючерс/);
@@ -151,7 +148,7 @@ async function main() {
         requestAnimationFrame(frame);
       }));
       console.log('LAB', width, JSON.stringify(lab));
-      console.log(width, 'PASS: assets, Bybit → OKX fallback, 24h, CVD OHLC and price/CVD 15m, ETH selection');
+      console.log(width, 'PASS: assets, Bybit → OKX fallback, 24h, numeric CVD and price 15m, ETH selection');
       await search.fill('Ethereum');
       await page.waitForFunction(() => /24ч -/.test(document.querySelector('.asset-quote')?.textContent));
       await search.fill('');
