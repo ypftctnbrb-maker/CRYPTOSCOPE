@@ -100,7 +100,7 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
         const streams = Array.from({ length: 3 }, (_, band) => ({
           center: .32 + band * .17 + .17 * Math.sin(x * 7 - phase + band * 1.6) +
             .065 * Math.sin(x * 14 + phase + band),
-          spread: .025 + .052 * fan + .024 * Math.sin(x * 5 + phase + band) ** 2,
+          spread: .046 + .073 * fan + .034 * Math.sin(x * 5 + phase + band) ** 2,
           gain: .5 + .5 * Math.sin(x * 11 - phase + band * 2) ** 2,
         }));
         for (let row = 0; row < fogFrame.height; row++) {
@@ -108,16 +108,18 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
           let opacity = 0;
           for (const { center, spread, gain } of streams) {
             const distance = (y - center) / spread;
-            opacity += gain * (.16 * Math.exp(-distance * distance * .65) +
-              .19 * Math.exp(-distance * distance * 7));
+            const falloff = distance < 0 ? .64 : 1.25;
+            opacity += gain * (.23 * Math.exp(-distance * distance * falloff) +
+              .12 * Math.exp(-((distance + .22) ** 2) * 11));
           }
-          const texture = .86 + .14 * Math.sin(x * 67 + y * 27 - phase) *
+          const curtain = .78 + .22 * Math.sin(x * 49 + y * 9 - phase) ** 2;
+          const texture = .88 + .12 * Math.sin(x * 67 + y * 27 - phase) *
             Math.sin(y * 47 - x * 23 + phase);
           const index = (row * fogFrame.width + col) * 4;
           fogFrame.data[index] = red;
           fogFrame.data[index + 1] = green;
           fogFrame.data[index + 2] = blue;
-          fogFrame.data[index + 3] = Math.round(255 * Math.min(.72, opacity * texture));
+          fogFrame.data[index + 3] = Math.round(255 * Math.min(.72, opacity * texture * curtain));
         }
       }
       fogContext.putImageData(fogFrame, 0, 0);
@@ -129,8 +131,7 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
     if (!context || !width || !height) return;
     context.clearRect(0, 0, width, height);
     const time = elapsed / 1000;
-    if (referenceWaves) drawFogWaves(time);
-    else waves(time, false);
+    if (!referenceWaves) waves(time, false);
     const angle = time * .26;
     const cosine = Math.cos(angle), sine = Math.sin(angle);
     const radius = Math.min(height * .44, width * .36);
@@ -145,17 +146,27 @@ export function mountMarketSphere(figure, logo, { referenceWaves = false } = {})
       context.fillRect(width / 2 - radius * 1.12, height / 2 - radius * 1.12,
         radius * 2.24, radius * 2.24);
     }
-    for (const p of points) {
-      const x = cosine * p.x + sine * p.z;
-      const z = cosine * p.z - sine * p.x;
-      const y = .96 * p.y + .28 * z;
-      const scale = 1 + z * .13;
-      const cx = width / 2 + x * radius * scale;
-      const cy = height / 2 + y * radius * scale;
-      const size = p.size * scale;
-      const rim = referenceWaves && Math.hypot(x, y) > .82;
-      context.fillStyle = 'rgba(' + rgb + (rim ? ',.88)' : z > .4 ? ',.68)' : z > -.15 ? ',.47)' : ',.26)');
-      context.fillRect(cx, cy, size, size);
+    function paintParticles(front) {
+      for (const p of points) {
+        const x = cosine * p.x + sine * p.z;
+        const z = cosine * p.z - sine * p.x;
+        if (front !== undefined && (z >= 0) !== front) continue;
+        const y = .96 * p.y + .28 * z;
+        const scale = 1 + z * .13;
+        const cx = width / 2 + x * radius * scale;
+        const cy = height / 2 + y * radius * scale;
+        const size = p.size * scale;
+        const rim = referenceWaves && Math.hypot(x, y) > .82;
+        context.fillStyle = 'rgba(' + rgb + (rim ? ',.88)' : z > .4 ? ',.68)' : z > -.15 ? ',.47)' : ',.26)');
+        context.fillRect(cx, cy, size, size);
+      }
+    }
+    if (referenceWaves) {
+      paintParticles(false);
+      drawFogWaves(time);
+      paintParticles(true);
+    } else {
+      paintParticles();
     }
     if (!referenceWaves) waves(time, true);
   }
