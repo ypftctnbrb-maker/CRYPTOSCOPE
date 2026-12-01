@@ -212,6 +212,13 @@ async function main() {
         });
         assert.match(treatment.mask, /market-logos\/xrp-xrp\.svg/);
         assert.equal(treatment.blend, 'luminosity');
+        const rim = await sphereLogo.evaluate(logo => {
+          const style = getComputedStyle(logo, '::after');
+          return { opacity: style.opacity, mask: style.maskImage, color: style.backgroundColor };
+        });
+        assert.equal(rim.opacity, '0.24');
+        assert.match(rim.mask, /radial-gradient/);
+        assert.match(rim.color, /^color\(srgb /);
         emblemGradients.add(treatment.gradient);
         if (process.env.EVIDENCE && [390, 1920].includes(width)) {
           await sphereLogo.screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-xrp-' + theme + '-' + width + '.png') });
