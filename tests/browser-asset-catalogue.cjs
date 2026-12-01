@@ -112,7 +112,7 @@ async function main() {
         assert.match(await page.locator('#instrument-fear-greed-status').innerText(), /недоступен/);
       } else {
         assert.equal(await page.locator('#instrument-fear-greed-status').innerText(),
-          width === 430 ? 'Жадность' : 'Экстремальный страх');
+          width === 430 ? 'Жадность' : 'Крайний страх');
         assert.equal(await page.locator('#instrument-fear-greed-time').getAttribute('datetime'),
           new Date(Math.floor(now / 1000) * 1000).toISOString());
       }

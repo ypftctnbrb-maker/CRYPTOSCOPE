@@ -12,11 +12,11 @@ import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
 const sentimentLabels = {
-  'Extreme Fear': ['extreme-fear', 'Экстремальный страх', 'M9 16q3-4 6 0'],
+  'Extreme Fear': ['extreme-fear', 'Крайний страх', 'M9 16q3-4 6 0'],
   Fear: ['fear', 'Страх', 'M9 16q3-4 6 0'],
   Neutral: ['neutral', 'Нейтрально', 'M9 15h6'],
   Greed: ['greed', 'Жадность', 'M9 14q3 4 6 0'],
-  'Extreme Greed': ['extreme-greed', 'Экстремальная жадность', 'M9 14q3 4 6 0'],
+  'Extreme Greed': ['extreme-greed', 'Крайняя жадность', 'M9 14q3 4 6 0'],
 };
 const dayMs = 86400000;
 
@@ -72,7 +72,7 @@ async function loadFearGreed() {
       deltaEl.textContent = delta > 0 ? '▲ +' + delta : delta < 0 ? '▼ −' + Math.abs(delta) : '0';
     }
   } catch {
-    statusEl.textContent = 'Индекс BTC сейчас недоступен';
+    statusEl.textContent = 'Индекс недоступен';
   }
 }
 

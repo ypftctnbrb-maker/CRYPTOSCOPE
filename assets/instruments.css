@@ -259,7 +259,7 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   --sentiment-color: #9eb6c3;
   display: grid;
   grid-column: span 2;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
   align-items: center;
   gap: .4rem clamp(.35rem, 2vw, 1.15rem);
   min-width: 0;
@@ -326,7 +326,9 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   font-variant-numeric: tabular-nums;
 }
 .sentiment-updated { min-height: 2lh; text-align: right; line-height: 1.25; }
+.sentiment-source { grid-column: 1 / -1; }
 .sentiment-source a { color: inherit; }
+.sentiment-card:not([data-sentiment]) .sentiment-badge svg { display: none; }
 @media (max-width: 600px) {
   .market-cards .sentiment-card { grid-column: 1 / -1; }
 }
