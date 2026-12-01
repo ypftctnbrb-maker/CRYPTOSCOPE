@@ -195,7 +195,7 @@ body:has(.instrument-page) {
 .asset-info { display: grid; min-width: 0; }
 .asset-info > span, .asset-quote { color: #c6b8d2; font-size: .8rem; }
 #instrument-source { color: #c6b8d2; margin-block: 0 10px; }
-#instrument-chart { height: clamp(285px, 24vw, 420px); }
+#instrument-chart { height: clamp(320px, 29vw, 480px); }
 #instrument-cvd-chart { height: clamp(255px, 20vw, 350px); }
 @media (max-width: 600px) {
   .instrument-sphere { height: 240px; }

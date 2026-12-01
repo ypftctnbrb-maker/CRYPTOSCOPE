@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com:8443 wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=87e3fa6fa9fe">
+<link rel="stylesheet" href="./assets/instruments.css?v=3707a845da67">
 <script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
-<script type="module" src="./assets/instruments.mjs?v=4a514558eca4"></script>
+<script type="module" src="./assets/instruments.mjs?v=e3bf33e61822"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -58,9 +58,20 @@
       <section class="instrument-panel" aria-labelledby="instrument-price-heading">
         <div class="panel-heading"><h3 id="instrument-price-heading">Цена и объём</h3>
         <div id="instrument-timeframes" class="timeframes" aria-label="Интервал цены">
+          <button type="button" disabled title="Нет источника для 1м">1м</button>
+          <button type="button" disabled title="Нет источника для 3м">3м</button>
           <button type="button" data-minutes="5" aria-pressed="true">5м</button>
           <button type="button" data-minutes="15" aria-pressed="false">15м</button>
+          <button type="button" data-minutes="30" aria-pressed="false">30м</button>
           <button type="button" data-minutes="60" aria-pressed="false">1ч</button>
+          <button type="button" data-minutes="120" aria-pressed="false">2ч</button>
+          <button type="button" data-minutes="240" aria-pressed="false">4ч</button>
+          <button type="button" data-minutes="360" aria-pressed="false">6ч</button>
+          <button type="button" data-minutes="720" aria-pressed="false">12ч</button>
+          <button type="button" data-minutes="1440" aria-pressed="false">1д</button>
+          <button type="button" data-minutes="4320" aria-pressed="false">3д</button>
+          <button type="button" data-minutes="10080" aria-pressed="false">1н</button>
+          <button type="button" disabled title="Нет источника для календарных месячных свечей">1М</button>
         </div></div>
         <p id="instrument-ohlc" class="ohlc" aria-label="Открытие, максимум, минимум, закрытие">O — · H — · L — · C —</p>
         <p id="instrument-chart-status" role="status">Выберите рынок из каталога</p>

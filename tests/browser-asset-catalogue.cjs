@@ -26,6 +26,7 @@ async function main() {
     for (const [width, height] of [[320, 740], [375, 812], [390, 844], [430, 932], [1920, 1080]]) {
       const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
       const requests = [], errors = [], remoteImages = [];
+      let olderCandles = 0;
       page.on('request', request => {
         if (request.resourceType() === 'image' && !request.url().startsWith(origin)) remoteImages.push(request.url());
       });
@@ -54,6 +55,12 @@ async function main() {
       await page.route('https://www.okx.com/**', route => {
         const url = new URL(route.request().url());
         const id = url.searchParams.get('instId');
+        if (url.pathname.endsWith('/history-candles')) {
+          olderCandles++;
+          const before = Number(url.searchParams.get('after'));
+          return route.fulfill({ json: { code: '0', data: Array.from({ length: 20 }, (_, i) =>
+            [String(before - (i + 1) * 300000), '60500', '61200', '60400', '61000', '7']) } });
+        }
         const rows = {
           candles: Array.from({ length: 30 }, (_, i) =>
             [String(minute - i * 300000), '61000', '61200', '60900', '61010', '5']),
@@ -117,6 +124,16 @@ async function main() {
       await page.locator('#instrument-cvd-period').selectOption('900');
       assert.equal(await page.locator('#instrument-cvd-value').innerText(), '-10 USD');
       assert.match(await page.locator('#instrument-cvd-status').innerText(), /^15m/);
+      if (width === 1920) {
+        const chart = page.locator('#instrument-chart');
+        await chart.scrollIntoViewIfNeeded();
+        const bounds = await chart.boundingBox();
+        await page.mouse.move(bounds.x + bounds.width * .35, bounds.y + 80);
+        await page.mouse.wheel(-3500, 0);
+        await page.waitForFunction(() => document.querySelector('#instrument-chart canvas') !== null);
+        for (let i = 0; !olderCandles && i < 15; i++) await new Promise(resolve => setTimeout(resolve, 100));
+        assert.ok(olderCandles > 0, 'scrolling left requests older candles');
+      }
       await page.getByRole('button', { name: '15м', exact: true }).click();
       assert.match(await page.locator('#instrument-chart-status').innerText(), /15m/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

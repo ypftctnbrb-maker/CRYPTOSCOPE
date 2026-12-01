@@ -88,3 +88,16 @@ test('public catalogue uses confirmed canonical identities with USD caps at or a
   assert.equal(searchAssets(catalogue, '', { ...options, offset:1, limit:1 }).assets[0].canonicalId, 'dogecoin');
   assert.equal(searchAssets(catalogue, '', { ...options, minCapUsd:1e6+1 }).total,1);
 });
+
+test('price viewport limits visible candles to a readable width', async () => {
+  const { initialPriceRange } = await import('../assets/instrument-charts.mjs');
+  assert.deepEqual(initialPriceRange(120, 280), { from: 96, to: 121 });
+  assert.deepEqual(initialPriceRange(20, 1400), { from: 0, to: 21 });
+});
+
+test('backfill prepends only distinct strictly older candles', async () => {
+  const { prependPriceBars } = await import('../assets/instrument-charts.mjs');
+  const current = [{ time:600 }, { time:900 }];
+  assert.deepEqual(prependPriceBars(current, [{ time:300 }, { time:300 }, { time:900 }]), [{ time:300 }, ...current]);
+  assert.equal(prependPriceBars(current, [{ time:300 }], 2), current);
+});

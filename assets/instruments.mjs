@@ -7,7 +7,7 @@ import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs';
 import { bitfinexAdapter } from './bitfinex-market.mjs';
 import { mexcAdapter } from './mexc-market.mjs';
-import { candleStyle, themedChartStyle, groupPriceBars, movingAverage } from './instrument-charts.mjs';
+import { candleStyle, themedChartStyle, groupPriceBars, movingAverage, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
@@ -287,19 +287,53 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const volumeBar = row => ({ time: row.time, value: row.volume,
     color: row.close >= row.open ? 'rgba(131,169,149,.35)' : 'rgba(183,119,123,.35)' });
   let prices, volumes, average, rawBars = [], priceSource, priceTime, priceState = 'история';
+  let renderedRows = [], loadingOlder = false, exhausted = false, nextHistoryAt = 0;
+  let hovered;
+  const periodLabel = () => element('timeframes').querySelector('[aria-pressed="true"]')?.textContent ?? '5м';
+
   const displayPrice = value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 9 });
+  function renderOhlc(row) {
+    element('ohlc').textContent = row
+      ? ['O', 'H', 'L', 'C'].map((label, i) => label + ' ' + displayPrice(row[['open', 'high', 'low', 'close'][i]])).join(' · ')
+      : 'O — · H — · L — · C —';
+  }
+  async function loadOlder(range) {
+    if (!range || range.from > 3 || !active() || loadingOlder || exhausted || !rawBars.length ||
+        !adapter.getOlderCandles || rawBars.length >= 3000 || Date.now() < nextHistoryAt) return;
+    loadingOlder = true;
+    const start = rawBars[0].time;
+    try {
+      const older = await adapter.getOlderCandles(start, controller.signal);
+      if (!active() || rawBars[0]?.time !== start) return;
+      const merged = prependPriceBars(rawBars, older);
+      exhausted = merged.length === rawBars.length;
+      if (exhausted) return;
+      const viewport = chart.timeScale().getVisibleLogicalRange();
+      const anchor = renderedRows[0]?.time;
+      rawBars = merged;
+      paintPrice(false);
+      const shift = renderedRows.findIndex(row => row.time === anchor);
+      if (viewport && shift > 0) chart.timeScale().setVisibleLogicalRange({
+        from: viewport.from + shift, to: viewport.to + shift,
+      });
+    } catch (error) {
+      nextHistoryAt = Math.max(Date.now() + 5000, error.retryAt ?? 0);
+    } finally {
+      loadingOlder = false;
+    }
+  }
   function paintPrice(fit) {
     if (!chart) return;
     const rows = groupPriceBars(rawBars, timeframe);
+    renderedRows = rows;
     prices.setData(rows);
     volumes.setData(rows.filter(row => row.volume != null).map(volumeBar));
     average.setData(movingAverage(rows, 7, timeframe * 60));
-    if (fit) chart.timeScale().fitContent();
-    status(priceState + ' · ' + timestamp(priceTime) + ' · объём: ' + show(priceSource));
+    if (fit && rows.length) chart.timeScale().setVisibleLogicalRange(initialPriceRange(rows.length, host.clientWidth));
+    status(rows.length ? priceState + ' · ' + timestamp(priceTime) + ' · объём: ' + show(priceSource)
+      : periodLabel() + ' · недостаточно истории для свечи этого интервала');
     const last = rows.at(-1);
-    element('ohlc').textContent = last
-      ? ['O', 'H', 'L', 'C'].map((label, index) => label + ' ' + displayPrice(last[['open','high','low','close'][index]])).join(' · ')
-      : 'O — · H — · L — · C —';
+    renderOhlc(hovered ?? last);
     const native = rawBars.at(-1);
     if (native) {
       const old = rawBars.find(bar => bar.time === native.time - 86400);
@@ -319,7 +353,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       element('btc-source').textContent = sourceLabel + ' · ' + priceState + ' · ' + timestamp(priceTime);
     }
   }
-  redrawPrice = () => paintPrice(true);
+  redrawPrice = () => { hovered = null; paintPrice(true); };
   function retry(retryAt = 0) {
     if (!active()) return;
     clearTimeout(timer);
@@ -343,18 +377,33 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       if (!latest || Date.now() - latest.time * 1000 > 900000) throw Error('Missing or stale candles');
       if (!chart) {
         host.hidden = false;
-        chart = window.LightweightCharts.createChart(host, { ...themedChartStyle(), width: host.clientWidth, height: host.clientHeight });
+        chart = window.LightweightCharts.createChart(host, { ...themedChartStyle(), width: host.clientWidth, height: host.clientHeight,
+          timeScale: { barSpacing: 11, minBarSpacing: 3, rightOffset: 2 },
+          handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true },
+          handleScroll: { horzTouchDrag: true, vertTouchDrag: false, mouseWheel: true, pressedMouseMove: true },
+        });
         const priceFormat = step > 0 ? { type: 'price', minMove: step } : {
           type: 'custom', formatter: value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 10 }),
         };
-        prices = chart.addCandlestickSeries({ ...candleStyle, priceFormat });
+        prices = chart.addCandlestickSeries({ ...candleStyle, priceFormat, lastValueVisible: true });
+        chart.subscribeCrosshairMove(event => {
+          hovered = event.seriesData.get(prices);
+          renderOhlc(hovered ?? renderedRows.at(-1));
+        });
+        chart.timeScale().subscribeVisibleLogicalRangeChange(loadOlder);
         average = chart.addLineSeries({ color: '#c49bef', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, title: 'MA 7' });
         volumes = chart.addHistogramSeries({ priceScaleId: 'volume', priceFormat: { type: 'volume' } });
         chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
         resize = new ResizeObserver(() => chart.applyOptions({ width: host.clientWidth, height: host.clientHeight }));
         resize.observe(host);
       }
-      rawBars = snapshot.candles.slice();
+      const fresh = snapshot.candles.slice();
+      if (rawBars.length && fresh[0].time <= rawBars.at(-1).time + 300) {
+        rawBars = prependPriceBars(fresh, rawBars);
+      } else {
+        rawBars = fresh;
+        exhausted = false;
+      }
       priceSource = snapshot.unit;
       priceTime = snapshot.timestamp;
       priceState = 'история';
@@ -371,7 +420,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         if (candle.time === lastTime) rawBars[rawBars.length - 1] = candle;
         else {
           rawBars.push(candle);
-          if (rawBars.length > 600) rawBars.shift();
+          if (rawBars.length > 3000) rawBars.shift();
         }
         priceTime = eventTime;
         priceState = 'LIVE';
