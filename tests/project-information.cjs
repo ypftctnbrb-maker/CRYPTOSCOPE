@@ -7,8 +7,10 @@ const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 
+const logoIndex = require('../assets/market-logo-index.json');
 const pages = ['index.html', 'about.html', 'methodology.html', 'disclaimer.html'];
-const expectedFiles = [...pages, 'where-to-trade.html', 'assets/app.js', 'assets/lightweight-charts-4.2.3.js', 'assets/lightweight-charts-LICENSE.txt', 'assets/styles.css', 'assets/information.css', 'assets/config.js', 'assets/referrals.js', 'assets/referrals.css', 'assets/referral-market.js', 'instruments.html', 'assets/venue-catalogue.json', 'assets/graphics-logo-index.json', 'assets/market-cap-snapshot.json', 'assets/logo-resolver.mjs', 'assets/logo-engine.mjs', 'assets/venue-catalogue.mjs', 'assets/bybit-market.mjs', 'assets/okx-market.mjs', 'assets/public-market.mjs', 'assets/hyperliquid-market.mjs', 'assets/bitfinex-market.mjs', 'assets/mexc-market.mjs', 'assets/mexc-protobuf.mjs', 'assets/market-sphere.mjs', 'assets/market-logo-index.json', 'assets/market-logos/atom-cosmos.svg', 'assets/market-logos/dgb-digibyte.svg', 'assets/market-logos/xrp-xrp.svg', 'assets/market-logos/bitcoin.svg', 'assets/market-logos/bitcoin-cash.svg', 'assets/market-logos/dogecoin.svg', 'assets/market-logos/ethereum-classic.svg', 'assets/market-logos/litecoin.svg', 'assets/market-logos/stellar.svg', 'assets/market-logos/monero.svg', 'assets/market-logos/dash.svg', 'assets/market-logos/zcash.svg', 'assets/market-logos/cardano.svg', 'assets/market-logos/tron.svg', 'assets/market-logos/avalanche-2.svg', 'assets/market-logos/polkadot.svg', 'assets/reviewed-spot-logo-assets.json', 'assets/market-logos/ethereum.svg', 'assets/market-logos/solana.svg', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
+const expectedFiles = [...pages, 'where-to-trade.html', 'assets/app.js', 'assets/lightweight-charts-4.2.3.js', 'assets/lightweight-charts-LICENSE.txt', 'assets/styles.css', 'assets/information.css', 'assets/config.js', 'assets/referrals.js', 'assets/referrals.css', 'assets/referral-market.js', 'instruments.html', 'assets/venue-catalogue.json', 'assets/graphics-logo-index.json', 'assets/market-cap-snapshot.json', 'assets/logo-resolver.mjs', 'assets/logo-engine.mjs', 'assets/venue-catalogue.mjs', 'assets/bybit-market.mjs', 'assets/okx-market.mjs', 'assets/public-market.mjs', 'assets/hyperliquid-market.mjs', 'assets/bitfinex-market.mjs', 'assets/mexc-market.mjs', 'assets/mexc-protobuf.mjs', 'assets/market-sphere.mjs', 'assets/market-logo-index.json',
+  ...Object.keys(logoIndex).map(id => 'assets/market-logos/' + id + '.svg'), 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
 const read = file => fs.readFileSync(file, 'utf8');
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? walk(path.join(dir, entry.name)).map(file => entry.name + '/' + file) : [entry.name]);
@@ -18,6 +20,13 @@ test('Pages artifact contains all information pages and only public allowlisted 
   t.after(() => fs.rmSync(output, { recursive: true, force: true }));
   const result = spawnSync(process.execPath, ['scripts/prepare-public.cjs', output], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
+  for (const [id, entry] of Object.entries(logoIndex)) {
+    assert.match(id, /^[a-z0-9][a-z0-9-]*$/);
+    assert.equal(entry.file, id + '.svg');
+    assert.equal(entry.source, 'cryptocurrency-icons');
+    assert.equal(entry.license, 'CC0-1.0');
+    assert.equal(entry.version, '0.18.1');
+  }
   assert.deepEqual(walk(output).sort(), expectedFiles);
   for (const file of expectedFiles.filter(file => file !== '.nojekyll')) {
     assert.equal(read(path.join(output, file)), read(file), file + ' must match source');
