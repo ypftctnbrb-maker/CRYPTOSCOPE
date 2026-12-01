@@ -11,6 +11,39 @@ import { candleStyle, themedChartStyle, groupPriceBars, movingAverage, initialPr
 import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
+const sentimentLabels = {
+  'Extreme Fear': 'Крайний страх', Fear: 'Страх', Neutral: 'Нейтрально',
+  Greed: 'Жадность', 'Extreme Greed': 'Крайняя жадность',
+};
+
+async function loadFearGreed() {
+  const valueEl = element('fear-greed');
+  const statusEl = element('fear-greed-status');
+  try {
+    const response = await fetch('https://api.alternative.me/fng/?limit=1', {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw Error('Index unavailable');
+    const { data, metadata } = await response.json();
+    const entry = data?.[0];
+    const value = Number(entry?.value);
+    const time = Number(entry?.timestamp) * 1000;
+    const age = Date.now() - time;
+    const classification = entry?.value_classification;
+    if (metadata?.error || !/^\d{1,3}$/.test(entry?.value ?? '') ||
+        !Number.isInteger(value) || value < 0 || value > 100 || !Number.isFinite(age) ||
+        age < -300000 || age > 48 * 3600000 || !Object.hasOwn(sentimentLabels, classification)) {
+      throw Error('Invalid or stale index');
+    }
+    valueEl.textContent = String(value);
+    statusEl.textContent = 'BTC · ' + sentimentLabels[classification] + ' · ' +
+      new Date(time).toISOString().slice(0, 10) + ' UTC';
+  } catch {
+    statusEl.textContent = 'Индекс BTC сейчас недоступен';
+  }
+}
+
+void loadFearGreed();
 mountThemeButton(element('theme'));
 
 const stage = element('sphere');

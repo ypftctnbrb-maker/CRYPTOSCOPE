@@ -88,7 +88,16 @@ async function main() {
       await page.addInitScript(() => {
         if (!localStorage.getItem('cryptoscope-theme-v1')) localStorage.setItem('cryptoscope-theme-v1', innerWidth > 500 ? 'amber' : 'graphite');
       });
+      await page.route('https://api.alternative.me/fng/**', route =>
+        route.fulfill(width === 320 ? { status: 503 } : { json: {
+          data: [{ value: '12', value_classification: 'Extreme Fear', timestamp: String(Math.floor(now / 1000)) }],
+          metadata: { error: null },
+        } }));
       await page.goto(origin + '/');
+      await page.waitForFunction(() => !document.querySelector('#instrument-fear-greed-status').textContent.includes('Загрузка'));
+      assert.equal(await page.locator('#instrument-fear-greed').innerText(), width === 320 ? '—' : '12');
+      assert.match(await page.locator('#instrument-fear-greed-status').innerText(),
+        width === 320 ? /недоступен/ : /Крайний страх.*UTC/);
       await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('смена источника') &&
         document.querySelector('#instrument-cvd-value').textContent === '+20 USD');
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');

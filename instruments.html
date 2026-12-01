@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com:8443 wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com:8443 wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
 <link rel="stylesheet" href="./assets/instruments.css?v=fa38b6fd2141">
 <script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
-<script type="module" src="./assets/instruments.mjs?v=e3bf33e61822"></script>
+<script type="module" src="./assets/instruments.mjs?v=cdf81aa78a68"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -107,7 +107,7 @@
 </div>
 <section class="market-cards" aria-label="Рыночные индикаторы">
   <article><h2>Биткоин</h2><p id="instrument-btc">—</p><small id="instrument-btc-source">Котировка появится при выборе рынка BTC</small></article>
-  <article><h2>Страх и жадность</h2><p class="fg-ring" aria-label="Индекс недоступен">—</p><small>Источник не подключён</small></article>
+  <article><h2>Страх и жадность</h2><p class="fg-ring" id="instrument-fear-greed" aria-live="polite">—</p><small id="instrument-fear-greed-status">Загрузка индекса BTC</small><br><small><a href="https://alternative.me/crypto/fear-and-greed-index/">Alternative.me</a></small></article>
   <article><h2>Long / Short</h2><p>—</p><small>Источник не подключён</small></article>
   <article><h2>Ликвидации</h2><p>—</p><small>Источник не подключён</small></article>
   <article><h2>Потоки капитала</h2><p>—</p><small>Источник не подключён</small></article>
