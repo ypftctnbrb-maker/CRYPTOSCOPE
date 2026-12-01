@@ -74,3 +74,17 @@ test('Dogecoin logo is assigned only to reviewed spot markets', () => {
   assert.equal(assets.find(asset => asset.canonicalId === 'dogecoin')?.logo, 'dogecoin.svg');
   assert.equal(assets.find(asset => !asset.canonicalId)?.logo, null);
 });
+
+test('public catalogue uses confirmed canonical identities with USD caps at or above $1m', () => {
+  const catalogue = { okx: scope([btc('okx', 'BTC-USDT'), { ...btc('okx', 'BTC-USDT-SWAP'), type:'perp' },
+    { venue:'okx', base:'DOGE', quote:'USDT', id:'DOGE-USDT', type:'spot', active:true },
+    { venue:'okx', base:'DOGE', quote:'USDT', id:'DOGE-OTHER', type:'spot', active:true }]) };
+  const at = '2026-11-30T14:41:53Z';
+  const options = { minCapUsd: 1e6, caps:{bitcoin:{usd:2e6,at},dogecoin:{usd:1e6,at}} };
+  const all = searchAssets(catalogue, '', options);
+  assert.deepEqual(all.assets.map(asset => asset.canonicalId), ['bitcoin','dogecoin']);
+  assert.equal(all.hiddenUnverified, 1);
+  assert.equal(searchAssets(catalogue, 'DOGE', options).assets.length, 1);
+  assert.equal(searchAssets(catalogue, '', { ...options, offset:1, limit:1 }).assets[0].canonicalId, 'dogecoin');
+  assert.equal(searchAssets(catalogue, '', { ...options, minCapUsd:1e6+1 }).total,1);
+});

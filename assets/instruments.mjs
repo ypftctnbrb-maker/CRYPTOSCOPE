@@ -52,6 +52,7 @@ const scopeLabels = { linear: 'Линейные деривативы', inverse: 
   swap: marketLabels.perp, 'perp-dex-list': 'Каталоги бессрочных фьючерсов', venue: 'Каталог' };
 const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' + unit : '');
 
+const minCapUsd = 1_000_000;
 let marketCaps = {};
 const capFormat = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2,
@@ -64,11 +65,12 @@ function render() {
       : undefined;
   element('category-note').textContent = category === 'promising' ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
     : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.'
-      : category === 'all' ? 'Поиск по споту и фьючерсам пяти площадок. Порядок по капитализации USD · CoinGecko. Фильтр от $1 млн пока выключен.'
+      : category === 'all' ? 'Подтверждённые активы с капитализацией от $1 млн · CoinGecko.'
         : '';
-  const { total, assets } = searchAssets(catalogue, element('search').value, {
-    offset, limit: pageSize, only, caps: marketCaps,
+  const { total, assets, hiddenUnverified } = searchAssets(catalogue, element('search').value, {
+    offset, limit: pageSize, only, caps: marketCaps, minCapUsd,
   });
+  element('count').title = 'Без подтверждённого ID: ' + hiddenUnverified + ' инструментов';
   element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
   element('prev').disabled = offset === 0;
   element('next').disabled = offset + pageSize >= total;
@@ -425,7 +427,7 @@ element('search').addEventListener('input', () => {
   offset = 0;
   const query = element('search').value.trim().toLowerCase();
   if (query) {
-    const exact = searchAssets(catalogue, query, { limit: Infinity, caps: marketCaps }).assets.filter(asset =>
+    const exact = searchAssets(catalogue, query, { limit: Infinity, caps: marketCaps, minCapUsd }).assets.filter(asset =>
       asset.ticker.toLowerCase() === query ||
       (asset.verified && asset.name.toLowerCase().split(' · ').includes(query)));
     const match = exact.find(asset => asset.verified) ?? (exact.length === 1 ? exact[0] : null);
@@ -463,7 +465,7 @@ try {
     if (scopes.some(scope => (scope.attemptedAt ?? scope.retrievedAt) >= seedTime)) catalogue[venue] = scopes;
   }
 } catch { /* Fall back to the packaged REST snapshot. */ }
-fetch('./assets/market-cap-snapshot.json').then(response => response.ok ? response.json() : null).then(snapshot => {
+await fetch('./assets/market-cap-snapshot.json').then(response => response.ok ? response.json() : null).then(snapshot => {
   if (snapshot?.source === 'CoinGecko' && snapshot.currency === 'USD') {
     marketCaps = snapshot.assets ?? {};
     offset = 0;
@@ -473,6 +475,6 @@ fetch('./assets/market-cap-snapshot.json').then(response => response.ok ? respon
 element('status').textContent = 'Сохранённые каталоги · проверьте время источника';
 render();
 if (document.body.hasAttribute('data-default-market')) {
-  const initial = searchAssets(catalogue, 'bitcoin').assets.find(asset => asset.key === 'BTC');
+  const initial = searchAssets(catalogue, 'bitcoin', { caps: marketCaps, minCapUsd }).assets.find(asset => asset.key === 'BTC');
   if (initial) choose(initial);
 }

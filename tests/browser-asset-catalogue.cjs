@@ -98,12 +98,16 @@ async function main() {
       await themeButton.click();
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
       await themeButton.click();
-      assert.match(await page.locator('#instrument-category-note').innerText(), /капитализации/);
+      assert.match(await page.locator('#instrument-category-note').innerText(), /капитализаци/);
       assert.equal(await page.getByRole('navigation').getByRole('link').count(), 7);
       assert.deepEqual(requests.slice(0, 2), ['Bybit', 'OKX']);
       assert.match(await page.locator('#instrument-source').innerText(), /смена источника/);
       assert.equal(await page.locator('#instrument-venue, select[aria-label="Биржа"]').count(), 0);
       const search = page.locator('#instrument-search');
+      const keys = await page.locator('#instrument-results button').evaluateAll(rows => rows.map(row => row.dataset.marketKey));
+      assert.ok(keys.length > 0);
+      assert.equal(keys.length, new Set(keys).size);
+
       await search.fill('биткоин');
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       await page.waitForFunction(() => /24ч.+%.*Спот/.test(document.querySelector('.asset-quote')?.textContent));
@@ -124,12 +128,9 @@ async function main() {
       await page.locator('#instrument-results button').first().click();
       await page.waitForFunction(() => /ETH/.test(document.querySelector('#instrument-title').textContent));
       await search.fill('ALKN');
-      assert.equal(await page.locator('#instrument-cvd-value').innerText(), '—');
-      assert.match(await page.locator('#instrument-results button').first().innerText(), /Спот/);
+      assert.equal(await page.locator('#instrument-results button').count(), 0);
       await search.fill('BVIV');
-      assert.match(await page.locator('#instrument-results button').first().innerText(), /Бессрочный фьючерс/);
-      await page.locator('#instrument-type').selectOption('spot');
-      assert.match(await page.locator('#instrument-chart-status').innerText(), /метрики выбранного типа рынка недоступны/);
+      assert.equal(await page.locator('#instrument-results button').count(), 0);
       await search.fill('биткоин');
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       assert.match(await page.locator('#instrument-results button').innerText(), /Спот.*Бессрочный фьючерс/);
