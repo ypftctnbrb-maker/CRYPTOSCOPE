@@ -101,3 +101,26 @@ test('backfill prepends only distinct strictly older candles', async () => {
   assert.deepEqual(prependPriceBars(current, [{ time:300 }, { time:300 }, { time:900 }]), [{ time:300 }, ...current]);
   assert.equal(prependPriceBars(current, [{ time:300 }], 2), current);
 });
+
+test('the published seed includes the first batch of 100 distinct confirmed assets', async () => {
+  const { default: seed } = await import('../assets/venue-catalogue.json', { with: { type: 'json' } });
+  const { default: snapshot } = await import('../assets/market-cap-snapshot.json', { with: { type: 'json' } });
+  const { default: logos } = await import('../assets/market-logo-index.json', { with: { type: 'json' } });
+  const { existsSync } = await import('node:fs');
+  const { assets, total } = searchAssets(seed.catalogue, '', { limit: Infinity, caps: snapshot.assets, minCapUsd: 1_000_000 });
+  assert.ok(total >= 100, 'confirmed assets: ' + total);
+  assert.equal(new Set(assets.map(asset => asset.canonicalId)).size, total);
+  assert.ok(assets.every((asset, index) => asset.marketCap.usd >= 1_000_000 &&
+    (index === 0 || assets[index - 1].marketCap.usd >= asset.marketCap.usd) &&
+    asset.markets.some(market => market.active)));
+  assert.equal(assets.find(asset => asset.canonicalId === 'beam-2')?.logo, null,
+    'the gaming token must not get the privacy coin’s SVG');
+  assert.equal(assets.find(asset => asset.canonicalId === 'aave')?.logo, 'aave.svg');
+  const marketKeys = assets.flatMap(asset => asset.markets.map(market => [market.venue, market.type, market.id].join(':')));
+  assert.equal(new Set(marketKeys).size, marketKeys.length);
+  for (const asset of assets.filter(asset => asset.logo)) {
+    assert.equal(logos[asset.canonicalId]?.file, asset.logo);
+    assert.equal(logos[asset.canonicalId]?.license, 'CC0-1.0');
+    assert.ok(existsSync(new URL('../assets/market-logos/' + asset.logo, import.meta.url)));
+  }
+});

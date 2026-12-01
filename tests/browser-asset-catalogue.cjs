@@ -230,6 +230,18 @@ async function main() {
         const logo = document.querySelector('#instrument-sphere-logo');
         return logo.dataset.logo === 'cardano' && logo.querySelector('img')?.naturalWidth > 0;
       });
+      await search.fill('AAVE');
+      await page.locator('[data-market-key="aave"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.logo === 'aave' && logo.querySelector('img')?.naturalWidth > 0;
+      });
+      await search.fill('BEAM');
+      await page.locator('[data-market-key="beam-2"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.asset === 'BEAM' && !logo.querySelector('img');
+      });
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
       const themeRgb = new Set(), emblemGradients = new Set();

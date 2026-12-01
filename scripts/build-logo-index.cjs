@@ -17,7 +17,9 @@ const tickers = new Set(Object.values(catalogue).flatMap(scopes => scopes.flatMa
 // in the npm package alone cannot establish that a market trades that asset.
 const reviewedSpotAssets = require('../assets/reviewed-spot-logo-assets.json');
 const ids = {
-  ...Object.fromEntries(Object.entries(reviewedSpotAssets).map(([symbol, entry]) => [symbol, entry.id])),
+  ...Object.fromEntries(Object.entries(reviewedSpotAssets)
+    .filter(([symbol, entry]) => !entry.evidence || entry.logoSymbol === symbol)
+    .map(([symbol, entry]) => [symbol, entry.id])),
   APT: 'apt-aptos', ATOM: 'atom-cosmos', BTC: 'bitcoin', DGB: 'dgb-digibyte',
   ETH: 'ethereum', HIVE: 'hive-hive', SOL: 'solana', XRP: 'xrp-xrp',
 };

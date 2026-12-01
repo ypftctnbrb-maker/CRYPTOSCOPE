@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+'use strict';
+
+const { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } = require('node:fs');
+const path = require('node:path');
+const { parseArgs } = require('node:util');
+const { catalogue } = require('../assets/venue-catalogue.json');
+const registry = require('../assets/reviewed-spot-logo-assets.json');
+const snapshot = require('../assets/market-cap-snapshot.json');
+
+// Inputs are saved JSON responses from these public endpoints. Keep the raw
+// responses outside the public artefact so reruns can use the same evidence.
+const official = {
+  bybit: ['https://api.bybit.com/v5/market/instruments-info?category=spot&limit=1000',
+    data => data.retCode === 0 && !data.result?.nextPageCursor &&
+      data.result?.list.filter(row => row.status === 'Trading').map(row => row.symbol)],
+  okx: ['https://www.okx.com/api/v5/public/instruments?instType=SPOT',
+    data => data.code === '0' && data.data.filter(row => row.state === 'live').map(row => row.instId)],
+  bitfinex: ['https://api-pub.bitfinex.com/v2/conf/pub:list:pair:exchange', data => data[0]],
+  mexc: ['https://api.mexc.com/api/v3/exchangeInfo',
+    data => data.symbols?.filter(row => String(row.status) === '1' && row.isSpotTradingAllowed === true).map(row => row.symbol)],
+};
+const exchanges = { bybit: 'bybit_spot', okx: 'okex', bitfinex: 'bitfinex', mexc: 'mxc' };
+const marketsUrl = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=';
+const tickersUrl = id => 'https://api.coingecko.com/api/v3/exchanges/' + id + '/tickers?page=';
+const coinsListUrl = 'https://api.coingecko.com/api/v3/coins/list';
+const cutoff = 1_000_000;
+const day = 86_400_000;
+const establishedIds = new Map(Object.entries({
+  BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', XRP: 'xrp-xrp', APT: 'apt-aptos',
+  ATOM: 'atom-cosmos', DGB: 'dgb-digibyte', HIVE: 'hive-hive',
+}));
+const aliases = new Map(Object.entries({
+  'xrp-xrp': 'ripple', 'apt-aptos': 'aptos', 'atom-cosmos': 'cosmos',
+  'dgb-digibyte': 'digibyte', 'hive-hive': 'hive',
+}));
+const normalizeName = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+const pair = (base, quote) => base + ':' + quote;
+const fresh = (time, now) => Number.isFinite(Date.parse(time)) && now - Date.parse(time) <= 2 * day &&
+  Date.parse(time) - now <= 5 * 60_000;
+
+function main() {
+  const { values } = parseArgs({ options: {
+    inputs: { type: 'string' }, icons: { type: 'string' }, out: { type: 'string' },
+    at: { type: 'string' }, target: { type: 'string', default: '100' }, endpoints: { type: 'boolean' },
+  } });
+  if (values.endpoints) {
+    for (const [venue, [url]] of Object.entries(official)) console.log('official.' + venue + '.json', url);
+    for (const id of Object.values(exchanges)) console.log(id + '.1.json', tickersUrl(id) + '1');
+    console.log('cap.1.json', marketsUrl + '1');
+    console.log('coins-list.json', coinsListUrl);
+    return;
+  }
+  const { inputs, icons, out, at } = values;
+  const target = Number(values.target);
+  const now = Date.parse(at);
+  if (!inputs || !icons || !out || !Number.isFinite(now) || !Number.isSafeInteger(target) || target < 100) {
+    throw Error('Usage: --inputs DIR --icons PACKAGE --out DIR --at ISO_TIMESTAMP [--target 100]');
+  }
+  const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
+  const inputFiles = readdirSync(inputs).sort();
+  const inputsFor = prefix => inputFiles.filter(file => file.startsWith(prefix + '.') && /^\d+\.json$/.test(file.slice(prefix.length + 1)));
+  const caps = new Map();
+  const skipped = { badResponses: [], noActivePair: 0, invalidTicker: 0, idConflict: 0, noCap: 0, noLicensedMatch: 0 };
+  const inputPages = [];
+  for (const file of inputsFor('cap')) {
+    const data = readJson(path.join(inputs, file));
+    if (!Array.isArray(data)) { skipped.badResponses.push(file); continue; }
+    inputPages.push(file);
+    for (const row of data) {
+      if (!row || typeof row.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(row.id) ||
+          typeof row.name !== 'string' || !row.name.trim() || typeof row.symbol !== 'string' ||
+          !Number.isFinite(row.market_cap) || row.market_cap < cutoff || !fresh(row.last_updated, now)) continue;
+      const last = caps.get(row.id);
+      if (!last || Date.parse(row.last_updated) > Date.parse(last.last_updated)) caps.set(row.id, row);
+    }
+  }
+
+  const byMarket = new Map();
+  const idsByTicker = new Map();
+  for (const [venue, id] of Object.entries(exchanges)) {
+    const names = inputsFor(id);
+    if (names.length === 0) continue;
+    const [url, liveIds] = official[venue];
+    const live = liveIds(readJson(path.join(inputs, 'official.' + venue + '.json')));
+    if (!Array.isArray(live) || live.length === 0) throw Error('Invalid official spot response: ' + url);
+    const liveSet = new Set(live);
+    const byPair = new Map();
+    for (const scope of catalogue[venue].filter(scope => scope.scope === 'spot' && scope.status === 'complete')) {
+      for (const market of scope.markets) {
+        if (!market.active || !market.base || !market.quote || market.network || market.contract || !liveSet.has(market.id)) continue;
+        // Bitfinex's official pair code for Tether is UST.
+        const quote = venue === 'bitfinex' && market.quote === 'UST' ? 'USDT' : market.quote;
+        const key = pair(market.base, quote);
+        const matches = byPair.get(key) ?? [];
+        matches.push(market.id);
+        byPair.set(key, matches);
+      }
+    }
+    for (const file of names) {
+      const data = readJson(path.join(inputs, file));
+      if (!Array.isArray(data.tickers)) { skipped.badResponses.push(file); continue; }
+      inputPages.push(file);
+      for (const ticker of data.tickers) {
+        const { base, target: quote, coin_id: coinId } = ticker ?? {};
+        if (ticker?.market?.identifier !== id || ticker.is_stale !== false || ticker.is_anomaly !== false ||
+            !fresh(ticker.last_traded_at, now) || typeof base !== 'string' ||
+            !/^[A-Z0-9]{1,24}$/.test(base) || !/^[a-z0-9][a-z0-9-]*$/.test(coinId ?? '')) {
+          skipped.invalidTicker++;
+          continue;
+        }
+        const normalizedQuote = venue === 'bitfinex' && quote === 'UST' && ticker.target_coin_id === 'tether' ? 'USDT' : quote;
+        const matches = byPair.get(pair(base, normalizedQuote));
+        if (matches?.length !== 1) { skipped.noActivePair++; continue; }
+        const key = venue + ':spot:' + matches[0];
+        const observed = byMarket.get(key) ?? { base, ids: new Set(), pages: new Set() };
+        observed.ids.add(coinId);
+        observed.pages.add(file);
+        byMarket.set(key, observed);
+        const ids = idsByTicker.get(base) ?? new Set();
+        ids.add(coinId);
+        idsByTicker.set(base, ids);
+      }
+    }
+  }
+
+  const candidates = new Map();
+  for (const [market, { base, ids }] of byMarket) {
+    if (ids.size !== 1 || idsByTicker.get(base).size !== 1) { skipped.idConflict++; continue; }
+    const [id] = ids;
+    if (establishedIds.has(base) || Object.hasOwn(registry, base) && !registry[base].evidence) continue;
+    const data = caps.get(id);
+    if (!data || data.symbol.toUpperCase() !== base) { skipped.noCap++; continue; }
+    const candidate = candidates.get(id) ?? { id, base, data, markets: [] };
+    candidate.markets.push(market);
+    candidates.set(id, candidate);
+  }
+
+  const manualRegistry = Object.fromEntries(Object.entries(registry).filter(([, entry]) => !entry.evidence));
+  for (const [base, entry] of Object.entries(manualRegistry)) establishedIds.set(base, entry.id);
+  const reservedIds = new Set(establishedIds.values());
+  const chosen = [...candidates.values()].filter(candidate => !reservedIds.has(candidate.id)).sort((a, b) => b.data.market_cap - a.data.market_cap || a.id.localeCompare(b.id))
+    .slice(0, Math.max(0, target - establishedIds.size));
+  if (chosen.length + establishedIds.size < target) {
+    throw Error(JSON.stringify({ target, existing: establishedIds.size, candidates: candidates.size, skipped, inputPages }));
+  }
+
+  const pkg = readJson(path.join(icons, 'package.json'));
+  if (pkg.name !== 'cryptocurrency-icons' || pkg.version !== '0.18.1' || pkg.license !== 'CC0-1.0') {
+    throw Error('Expected cryptocurrency-icons@0.18.1 (CC0-1.0)');
+  }
+  const manifest = readJson(path.join(icons, 'manifest.json'));
+  const identities = readJson(path.join(inputs, 'coins-list.json'));
+  if (!Array.isArray(identities) || identities.length === 0) throw Error('Invalid CoinGecko coin list');
+  const idsByNameAndTicker = new Map();
+  for (const coin of identities) {
+    if (typeof coin?.name !== 'string' || typeof coin.symbol !== 'string' || typeof coin.id !== 'string') continue;
+    const key = pair(coin.symbol.toUpperCase(), normalizeName(coin.name));
+    const ids = idsByNameAndTicker.get(key) ?? new Set();
+    ids.add(coin.id);
+    idsByNameAndTicker.set(key, ids);
+  }
+  const nextRegistry = { ...manualRegistry };
+  const capFor = row => ({ usd: row.market_cap, at: new Date(row.last_updated).toISOString() });
+  const nextCaps = Object.fromEntries([...establishedIds.values()].map(id => {
+    const current = caps.get(aliases.get(id) ?? id);
+    const stored = snapshot.assets[id];
+    const cap = current ? capFor(current) : stored;
+    if (!cap || cap.usd < cutoff || !Number.isFinite(Date.parse(cap.at))) throw Error('Missing capitalization: ' + id);
+    return [id, cap];
+  }));
+  for (const { id, base, data, markets } of chosen) {
+    const name = normalizeName(data.name);
+    const matchingIcons = manifest.filter(icon => icon.symbol === base && name && normalizeName(icon.name) === name);
+    const nameMatches = idsByNameAndTicker.get(pair(base, name));
+    const logoSymbol = matchingIcons.length === 1 && nameMatches?.size === 1 && nameMatches.has(id) && existsSync(path.join(icons, 'svg/color', base.toLowerCase() + '.svg')) ? base : null;
+    if (!logoSymbol) skipped.noLicensedMatch++;
+    const evidence = Object.fromEntries(markets.sort().map(market => [market, [...byMarket.get(market).pages].sort()]));
+    nextRegistry[base] = { id, name: data.name, markets, ...(logoSymbol && { logoSymbol }), evidence };
+    nextCaps[id] = capFor(data);
+  }
+  const nextSnapshot = {
+    source: 'CoinGecko', currency: 'USD', verifiedAt: new Date(now).toISOString(),
+    marketSources: { identity: coinsListUrl, spot: exchanges, instruments: Object.fromEntries(Object.entries(official).map(([venue, [url]]) => [venue, url])) },
+    assets: nextCaps,
+  };
+  mkdirSync(out, { recursive: true });
+  const write = (file, data) => writeFileSync(path.join(out, file), JSON.stringify(data, null, 2) + '\n');
+  write('reviewed-spot-logo-assets.json', nextRegistry);
+  write('market-cap-snapshot.json', nextSnapshot);
+  const report = { target, existing: establishedIds.size, candidates: candidates.size, accepted: chosen.length,
+    inputPages, matchedSpotMarkets: byMarket.size, skipped };
+  write('catalogue-report.json', report);
+  console.log(JSON.stringify(report));
+}
+
+try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }

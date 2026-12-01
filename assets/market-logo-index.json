@@ -83,6 +83,90 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "tether": {
+    "symbol": "USDT",
+    "file": "tether.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "chainlink": {
+    "symbol": "LINK",
+    "file": "chainlink.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "uniswap": {
+    "symbol": "UNI",
+    "file": "uniswap.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "quant-network": {
+    "symbol": "QNT",
+    "file": "quant-network.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "pax-gold": {
+    "symbol": "PAXG",
+    "file": "pax-gold.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "aave": {
+    "symbol": "AAVE",
+    "file": "aave.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "internet-computer": {
+    "symbol": "ICP",
+    "file": "internet-computer.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "algorand": {
+    "symbol": "ALGO",
+    "file": "algorand.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "blockstack": {
+    "symbol": "STX",
+    "file": "blockstack.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "raydium": {
+    "symbol": "RAY",
+    "file": "raydium.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "tezos": {
+    "symbol": "XTZ",
+    "file": "tezos.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "gnosis": {
+    "symbol": "GNO",
+    "file": "gnosis.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "atom-cosmos": {
     "symbol": "ATOM",
     "file": "atom-cosmos.svg",
