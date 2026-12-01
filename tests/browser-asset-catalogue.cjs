@@ -88,16 +88,40 @@ async function main() {
       await page.addInitScript(() => {
         if (!localStorage.getItem('cryptoscope-theme-v1')) localStorage.setItem('cryptoscope-theme-v1', innerWidth > 500 ? 'amber' : 'graphite');
       });
-      await page.route('https://api.alternative.me/fng/**', route =>
-        route.fulfill(width === 320 ? { status: 503 } : { json: {
-          data: [{ value: '12', value_classification: 'Extreme Fear', timestamp: String(Math.floor(now / 1000)) }],
+      await page.route('https://api.alternative.me/fng/**', route => {
+        assert.equal(new URL(route.request().url()).searchParams.get('limit'), '2');
+        return route.fulfill(width === 320 ? { status: 503 } : { json: {
+          data: [
+            { value: width === 430 ? '72' : '12', value_classification: width === 430 ? 'Greed' : 'Extreme Fear',
+              timestamp: String(Math.floor(now / 1000)) },
+            { value: '14', timestamp: String(Math.floor(now / 1000) - (width === 375 ? 3600 : 86400)) },
+          ],
           metadata: { error: null },
-        } }));
+        } });
+      });
       await page.goto(origin + '/');
+      const sentiment = page.locator('#fear-and-greed');
+      assert.equal(await sentiment.count(), 1, 'ring and value belong to the same sentiment card');
       await page.waitForFunction(() => !document.querySelector('#instrument-fear-greed-status').textContent.includes('Загрузка'));
-      assert.equal(await page.locator('#instrument-fear-greed').innerText(), width === 320 ? '—' : '12');
-      assert.match(await page.locator('#instrument-fear-greed-status').innerText(),
-        width === 320 ? /недоступен/ : /Крайний страх.*UTC/);
+      assert.equal(await page.locator('#instrument-fear-greed').innerText(), width === 320 ? '—' : width === 430 ? '72' : '12');
+      assert.equal(await page.locator('#instrument-fear-greed-delta').innerText(),
+        width === 320 || width === 375 ? '—' : width === 430 ? '▲ +58' : '▼ −2');
+      assert.equal(await page.locator('#instrument-fear-greed-needle').isVisible(), width !== 320);
+      assert.equal(await page.locator('#instrument-fear-greed-sector').isVisible(), width !== 320);
+      if (width === 320) {
+        assert.match(await page.locator('#instrument-fear-greed-status').innerText(), /недоступен/);
+      } else {
+        assert.equal(await page.locator('#instrument-fear-greed-status').innerText(),
+          width === 430 ? 'Жадность' : 'Экстремальный страх');
+        assert.equal(await page.locator('#instrument-fear-greed-time').getAttribute('datetime'),
+          new Date(Math.floor(now / 1000) * 1000).toISOString());
+      }
+      const gaugeBounds = await page.locator('.sentiment-gauge').boundingBox();
+      const cardBounds = await sentiment.boundingBox();
+      assert.ok(gaugeBounds.x + gaugeBounds.width <= cardBounds.x + cardBounds.width);
+      if (process.env.PREVIEW_SCREENSHOTS) {
+        await sentiment.screenshot({ path: path.join(process.env.PREVIEW_SCREENSHOTS, 'sentiment-' + width + '.png') });
+      }
       await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('смена источника') &&
         document.querySelector('#instrument-cvd-value').textContent === '+20 USD');
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');

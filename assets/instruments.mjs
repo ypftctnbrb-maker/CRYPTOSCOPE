@@ -12,32 +12,65 @@ import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
 const sentimentLabels = {
-  'Extreme Fear': 'Крайний страх', Fear: 'Страх', Neutral: 'Нейтрально',
-  Greed: 'Жадность', 'Extreme Greed': 'Крайняя жадность',
+  'Extreme Fear': ['extreme-fear', 'Экстремальный страх', 'M9 16q3-4 6 0'],
+  Fear: ['fear', 'Страх', 'M9 16q3-4 6 0'],
+  Neutral: ['neutral', 'Нейтрально', 'M9 15h6'],
+  Greed: ['greed', 'Жадность', 'M9 14q3 4 6 0'],
+  'Extreme Greed': ['extreme-greed', 'Экстремальная жадность', 'M9 14q3 4 6 0'],
 };
+const dayMs = 86400000;
+
+function readSentimentEntry(entry) {
+  if (!/^\d{1,3}$/.test(entry?.value ?? '') || !/^\d{10}$/.test(entry?.timestamp ?? '')) return null;
+  const value = Number(entry.value);
+  if (value > 100) return null;
+  return { value, time: Number(entry.timestamp) * 1000 };
+}
 
 async function loadFearGreed() {
-  const valueEl = element('fear-greed');
   const statusEl = element('fear-greed-status');
   try {
-    const response = await fetch('https://api.alternative.me/fng/?limit=1', {
+    const response = await fetch('https://api.alternative.me/fng/?limit=2', {
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw Error('Index unavailable');
     const { data, metadata } = await response.json();
-    const entry = data?.[0];
-    const value = Number(entry?.value);
-    const time = Number(entry?.timestamp) * 1000;
-    const age = Date.now() - time;
-    const classification = entry?.value_classification;
-    if (metadata?.error || !/^\d{1,3}$/.test(entry?.value ?? '') ||
-        !Number.isInteger(value) || value < 0 || value > 100 || !Number.isFinite(age) ||
-        age < -300000 || age > 48 * 3600000 || !Object.hasOwn(sentimentLabels, classification)) {
-      throw Error('Invalid or stale index');
+    const current = readSentimentEntry(data?.[0]);
+    const classification = data?.[0]?.value_classification;
+    if (metadata?.error || !current || !Object.hasOwn(sentimentLabels, classification)) {
+      throw Error('Invalid index');
     }
-    valueEl.textContent = String(value);
-    statusEl.textContent = 'BTC · ' + sentimentLabels[classification] + ' · ' +
-      new Date(time).toISOString().slice(0, 10) + ' UTC';
+    const { value, time } = current;
+    const age = Date.now() - time;
+    if (age < -300000 || age > 2 * dayMs) throw Error('Stale index');
+
+    const [sentiment, label, mouth] = sentimentLabels[classification];
+    document.getElementById('fear-and-greed').dataset.sentiment = sentiment;
+    element('fear-greed').textContent = String(value);
+    statusEl.textContent = label;
+    element('fear-greed-mouth').setAttribute('d', mouth);
+    const timestamp = new Date(time).toISOString();
+    const timeEl = element('fear-greed-time');
+    timeEl.dateTime = timestamp;
+    timeEl.textContent = 'Обновлено ' + timestamp.slice(8, 10) + '.' + timestamp.slice(5, 7) + '.' +
+      timestamp.slice(0, 4) + ', ' + timestamp.slice(11, 16) + ' UTC';
+    timeEl.hidden = false;
+
+    const needle = element('fear-greed-needle');
+    needle.setAttribute('transform', 'rotate(' + (225 + value * 2.7) + ' 124 124)');
+    needle.removeAttribute('hidden');
+    const sector = element('fear-greed-sector');
+    const band = Math.min(4, Math.floor(value / 20));
+    sector.setAttribute('transform', 'rotate(' + (135 + band * 54) + ' 124 124)');
+    sector.removeAttribute('hidden');
+
+    const previous = readSentimentEntry(data?.[1]);
+    if (previous && Math.abs(time - previous.time - dayMs) <= 2 * 3600000) {
+      const delta = value - previous.value;
+      const deltaEl = element('fear-greed-delta');
+      deltaEl.dataset.trend = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+      deltaEl.textContent = delta > 0 ? '▲ +' + delta : delta < 0 ? '▼ −' + Math.abs(delta) : '0';
+    }
   } catch {
     statusEl.textContent = 'Индекс BTC сейчас недоступен';
   }
