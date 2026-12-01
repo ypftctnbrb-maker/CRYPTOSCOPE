@@ -23,7 +23,7 @@ async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {
-    for (const [width, height] of [[320, 740], [390, 844], [430, 932], [1920, 1080]]) {
+    for (const [width, height] of [[320, 740], [375, 812], [390, 844], [430, 932], [1920, 1080]]) {
       const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
       const requests = [], errors = [], remoteImages = [];
       page.on('request', request => {
@@ -120,6 +120,17 @@ async function main() {
       await page.getByRole('button', { name: '15м', exact: true }).click();
       assert.match(await page.locator('#instrument-chart-status').innerText(), /15m/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      const layout = await page.evaluate(() => {
+        const nav = document.querySelector('.workspace-links');
+        const selectors = '.workspace-links, .workspace-links a, .instrument-panel, .instrument-results, .market-cards article, #instrument-chart canvas';
+        return { navColumns: getComputedStyle(nav).gridTemplateColumns,
+          clipped: [...document.querySelectorAll(selectors)].some(node => {
+            const bounds = node.getBoundingClientRect();
+            return bounds.width > 0 && (bounds.left < -1 || bounds.right > innerWidth + 1);
+          }) };
+      });
+      assert.equal(layout.clipped, false);
+      if (width <= 430) assert.equal(layout.navColumns.split(' ').length, 3);
       if (process.env.EVIDENCE) {
         await page.evaluate(() => scrollTo(0, 0));
         await page.screenshot({ path: path.join(process.env.EVIDENCE, 'green-' + width + '.png'), fullPage: width === 390 });
@@ -164,10 +175,10 @@ async function main() {
       await page.locator('#instrument-favorites').click();
       await page.locator('[data-market-key="BTC"]').click();
       await page.locator('#instrument-all').click();
-      await search.fill('DOGE');
+      await search.fill('ADA');
       await page.waitForFunction(() => {
         const logo = document.querySelector('#instrument-sphere-logo');
-        return logo.dataset.logo === 'dogecoin' && logo.querySelector('img')?.naturalWidth > 0;
+        return logo.dataset.logo === 'cardano' && logo.querySelector('img')?.naturalWidth > 0;
       });
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');

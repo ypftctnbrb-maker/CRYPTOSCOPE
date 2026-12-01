@@ -78,5 +78,53 @@
       "okx:spot:ZEC-USDC",
       "okx:spot:ZEC-USDT"
     ]
+  },
+  "TRX": {
+    "id": "tron",
+    "name": "TRON",
+    "markets": [
+      "bitfinex:spot:TRXUSD",
+      "bitfinex:spot:TRXUST",
+      "mexc:spot:TRXUSDC",
+      "mexc:spot:TRXUSDT",
+      "okx:spot:TRX-USDC",
+      "okx:spot:TRX-USDT"
+    ]
+  },
+  "ADA": {
+    "id": "cardano",
+    "name": "Cardano",
+    "markets": [
+      "bitfinex:spot:ADAUSD",
+      "bitfinex:spot:ADAUST",
+      "mexc:spot:ADAUSDC",
+      "mexc:spot:ADAUSDT",
+      "okx:spot:ADA-USDC",
+      "okx:spot:ADA-USDT"
+    ]
+  },
+  "AVAX": {
+    "id": "avalanche-2",
+    "name": "Avalanche",
+    "markets": [
+      "bitfinex:spot:AVAX:USD",
+      "bitfinex:spot:AVAX:UST",
+      "mexc:spot:AVAXUSDC",
+      "mexc:spot:AVAXUSDT",
+      "okx:spot:AVAX-USDC",
+      "okx:spot:AVAX-USDT"
+    ]
+  },
+  "DOT": {
+    "id": "polkadot",
+    "name": "Polkadot",
+    "markets": [
+      "bitfinex:spot:DOTUSD",
+      "bitfinex:spot:DOTUST",
+      "mexc:spot:DOTUSDC",
+      "mexc:spot:DOTUSDT",
+      "okx:spot:DOT-USDC",
+      "okx:spot:DOT-USDT"
+    ]
   }
 }

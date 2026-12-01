@@ -27,11 +27,11 @@ for (const [symbol, id] of Object.entries(ids)) {
   const input = path.join(packageDir, 'svg', 'color', symbol.toLowerCase() + '.svg');
   if (!fs.existsSync(input)) continue;
   const svg = fs.readFileSync(input, 'utf8');
-  // The pinned color set needs basic drawing elements and local gradient
+  // The pinned color set needs basic drawing elements, shadow filters and local
   // references only. Reject executable, linked or embedded resources.
   if (!/^<svg\s/i.test(svg) ||
       [...svg.matchAll(/<\/?([\w:-]+)\b/g)].some(([, tag]) =>
-        !/^(svg|g|path|circle|ellipse|rect|polygon|polyline|line|defs|linearGradient|radialGradient|stop|use|mask|clipPath|title|desc)$/.test(tag)) ||
+        !/^(svg|g|path|circle|ellipse|rect|polygon|polyline|line|defs|linearGradient|radialGradient|stop|use|mask|clipPath|filter|feOffset|feGaussianBlur|feColorMatrix|title|desc)$/.test(tag)) ||
       /<!|<\?|\s(?:[\w-]+:)?on[\w-]+\s*=|\sstyle\s*=|@import|&#/i.test(svg) ||
       [...svg.matchAll(/(?:\bhref\s*=\s*["']([^"']*)|\burl\(\s*["']?([^"'\s)]*))/gi)]
         .some(([, href, url]) => !/^#[\w.-]+$/.test(href ?? url))) {

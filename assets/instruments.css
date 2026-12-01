@@ -314,3 +314,19 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   text-align: center;
 }
 #instrument-logo-status:empty { display: none; }
+
+
+@media (max-width: 600px) {
+  .workspace-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1 1 100%;
+    min-inline-size: 0;
+    gap: 0 .65rem;
+  }
+  .workspace-links a { overflow-wrap: anywhere; }
+  .instrument-chart, .instrument-results { max-inline-size: 100%; min-inline-size: 0; }
+  .instrument-controls :is(input, select) { inline-size: 100%; }
+  #instrument-cvd-period { vertical-align: middle; }
+  #instrument-cvd-status { overflow-wrap: anywhere; }
+}

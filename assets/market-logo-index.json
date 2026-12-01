@@ -55,6 +55,34 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "tron": {
+    "symbol": "TRX",
+    "file": "tron.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "cardano": {
+    "symbol": "ADA",
+    "file": "cardano.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "avalanche-2": {
+    "symbol": "AVAX",
+    "file": "avalanche-2.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "polkadot": {
+    "symbol": "DOT",
+    "file": "polkadot.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "atom-cosmos": {
     "symbol": "ATOM",
     "file": "atom-cosmos.svg",
