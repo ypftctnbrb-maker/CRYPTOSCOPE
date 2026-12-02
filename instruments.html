@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com:8443 wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=57144eefd01c">
+<link rel="stylesheet" href="./assets/instruments.css?v=a2330b3e4a91">
 <script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
 <script type="module" src="./assets/instruments.mjs?v=5be156440c94"></script>
 </head>
@@ -108,9 +108,9 @@
 <section class="market-cards" aria-label="Рыночные индикаторы">
   <article><h2>Биткоин</h2><p id="instrument-btc">—</p><small id="instrument-btc-source">Котировка появится при выборе рынка BTC</small></article>
   <article class="sentiment-card" id="fear-and-greed" aria-labelledby="instrument-fear-greed-title">
+    <h2 id="instrument-fear-greed-title">Индекс страха и жадности</h2>
     <div class="sentiment-reading" aria-live="polite">
-      <h2 id="instrument-fear-greed-title">Индекс<br>страха и жадности</h2>
-      <p id="instrument-fear-greed" class="sentiment-value">—</p>
+      <p class="sentiment-value"><span id="instrument-fear-greed">—</span><small>из 100</small></p>
       <p class="sentiment-change"><span id="instrument-fear-greed-delta">—</span><span>за 24 ч</span></p>
       <p class="sentiment-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
@@ -122,20 +122,20 @@
     <div class="sentiment-dial">
       <svg class="sentiment-gauge" viewBox="0 0 248 248" aria-hidden="true" focusable="false">
         <defs>
-          <linearGradient id="sentiment-track" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
-            <stop stop-color="#1b3741"/><stop offset=".48" stop-color="#385762"/><stop offset="1" stop-color="#14282f"/>
+          <linearGradient id="sentiment-track" x2=".42" y2="1">
+            <stop class="sentiment-track-light"/><stop offset="1" class="sentiment-track-dark"/>
           </linearGradient>
-          <linearGradient id="sentiment-edge" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
-            <stop stop-color="#375662"/><stop offset=".5" stop-color="#7895a0"/><stop offset="1" stop-color="#233b44"/>
-          </linearGradient>
+          <radialGradient id="sentiment-face" cy=".35">
+            <stop class="sentiment-face-light"/><stop offset="1" class="sentiment-face-dark"/>
+          </radialGradient>
         </defs>
-        <circle cx="124" cy="124" r="115" fill="none" stroke="#223940" stroke-opacity=".58"/>
-        <circle cx="124" cy="124" r="101" fill="none" stroke="url(#sentiment-track)" stroke-width="14" pathLength="100" stroke-dasharray="75 25" transform="rotate(135 124 124)"/>
-        <circle cx="124" cy="124" r="108" fill="none" stroke="url(#sentiment-edge)" pathLength="100" stroke-dasharray="75 25" transform="rotate(135 124 124)"/>
-        <circle cx="124" cy="124" r="94" fill="none" stroke="#496571" stroke-opacity=".6" pathLength="100" stroke-dasharray="75 25" transform="rotate(135 124 124)"/>
-        <circle cx="124" cy="124" r="101" fill="none" stroke="#7798a5" stroke-opacity=".7" stroke-width="14" pathLength="100" stroke-dasharray=".16 14.84 .16 14.84 .16 14.84 .16 14.84 .16 14.84 .16 24.84" transform="rotate(135 124 124)"/>
-        <circle cx="124" cy="124" r="72" fill="none" stroke="#405963" stroke-opacity=".5" pathLength="100" stroke-dasharray="75 25" transform="rotate(135 124 124)"/>
-        <circle class="sentiment-sector" id="instrument-fear-greed-sector" cx="124" cy="124" r="101" fill="none" stroke="currentColor" stroke-width="14" pathLength="100" stroke-dasharray="14.7 85.3" hidden="hidden"/>
+        <circle class="sentiment-rim" cx="124" cy="124" r="115" fill="url(#sentiment-face)"/>
+        <g transform="rotate(135 124 124)" fill="none">
+          <circle class="sentiment-rail" cx="124" cy="124" r="108" pathLength="100" stroke-dasharray="75 25"/>
+          <circle cx="124" cy="124" r="101" stroke="url(#sentiment-track)" stroke-width="12" pathLength="100" stroke-dasharray="14.6 .4 14.6 .4 14.6 .4 14.6 .4 14.6 25.4"/>
+          <circle class="sentiment-rail sentiment-rail-inner" cx="124" cy="124" r="89" pathLength="100" stroke-dasharray="75 25"/>
+        </g>
+        <circle class="sentiment-sector" id="instrument-fear-greed-sector" cx="124" cy="124" r="101" fill="none" stroke="currentColor" stroke-width="12" pathLength="100" stroke-dasharray="14.6 85.4" hidden="hidden"/>
         <g class="sentiment-needle" id="instrument-fear-greed-needle" hidden="hidden">
           <path d="M124 37 131 68 124 62 117 68Z" fill="currentColor"/>
           <path d="M124 37v25l-7 6Z" fill="#fff" opacity=".34"/>
@@ -144,9 +144,11 @@
           <path d="m124 108 14 8v16l-14 8-14-8v-16Zm0 0v16m14-8-14 8 14 8m-14-8v16m-14-8 14-8-14-8m0 0 14 24 14-24"/>
         </g>
       </svg>
-      <small class="sentiment-updated"><time id="instrument-fear-greed-time" hidden></time></small>
     </div>
-    <small class="sentiment-source">BTC · <a href="https://alternative.me/crypto/fear-and-greed-index/">Alternative.me</a></small>
+    <footer class="sentiment-meta">
+      <small class="sentiment-source">BTC · <a href="https://alternative.me/crypto/fear-and-greed-index/">Alternative.me</a></small>
+      <small class="sentiment-updated"><time id="instrument-fear-greed-time" hidden></time></small>
+    </footer>
   </article>
   <article><h2>Long / Short</h2><p>—</p><small>Источник не подключён</small></article>
   <article><h2>Ликвидации</h2><p>—</p><small>Источник не подключён</small></article>

@@ -119,6 +119,28 @@ async function main() {
       const gaugeBounds = await page.locator('.sentiment-gauge').boundingBox();
       const cardBounds = await sentiment.boundingBox();
       assert.ok(gaugeBounds.x + gaugeBounds.width <= cardBounds.x + cardBounds.width);
+      assert.equal(await sentiment.locator('a').getAttribute('href'),
+        'https://alternative.me/crypto/fear-and-greed-index/');
+      if (width <= 430) {
+        const mobile = await page.evaluate(() => {
+          const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+          return {
+            titleAboveGauge: bounds('#instrument-fear-greed-title').bottom <= bounds('.sentiment-gauge').top,
+            gaugeWidth: bounds('.sentiment-gauge').width,
+            heroTitleAboveSphere: bounds('.market-hero-copy').bottom <= bounds('.instrument-sphere').top,
+            intervalsWidth: bounds('.timeframes').width,
+            chartPanelWidth: document.querySelector('.timeframes').closest('.instrument-panel').clientWidth,
+            inputFont: parseFloat(getComputedStyle(document.querySelector('#instrument-search')).fontSize),
+            navTouch: Math.min(...[...document.querySelectorAll('.workspace-links a')].map(a => a.offsetHeight)),
+          };
+        });
+        assert.ok(mobile.titleAboveGauge, 'mobile sentiment heading uses a separate row');
+        assert.ok(mobile.gaugeWidth >= 136, 'mobile gauge remains readable at 320 px');
+        assert.ok(mobile.heroTitleAboveSphere, 'mobile title leaves the sphere artwork unobstructed');
+        assert.ok(mobile.intervalsWidth >= mobile.chartPanelWidth - 24, 'mobile intervals fill the available row');
+        assert.ok(mobile.inputFont >= 16, 'mobile search input uses at least 16 px');
+        assert.ok(mobile.navTouch >= 44, 'mobile navigation has 44 px tap targets');
+      }
       if (process.env.PREVIEW_SCREENSHOTS) {
         await sentiment.screenshot({ path: path.join(process.env.PREVIEW_SCREENSHOTS, 'sentiment-' + width + '.png') });
       }
