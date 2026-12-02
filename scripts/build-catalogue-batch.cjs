@@ -22,6 +22,7 @@ const official = {
     data => data.symbols?.filter(row => String(row.status) === '1' && row.isSpotTradingAllowed === true).map(row => row.symbol)],
 };
 const exchanges = { bybit: 'bybit_spot', okx: 'okex', bitfinex: 'bitfinex', mexc: 'mxc' };
+const hyperliquid = 'https://api.hyperliquid.xyz/info';
 const marketsUrl = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=';
 const tickersUrl = id => 'https://api.coingecko.com/api/v3/exchanges/' + id + '/tickers?page=';
 const coinsListUrl = 'https://api.coingecko.com/api/v3/coins/list';
@@ -61,6 +62,16 @@ function main() {
   const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
   const inputFiles = readdirSync(inputs).sort();
   const inputsFor = prefix => inputFiles.filter(file => file.startsWith(prefix + '.') && /^\d+\.json$/.test(file.slice(prefix.length + 1)));
+  const identities = readJson(path.join(inputs, 'coins-list.json'));
+  if (!Array.isArray(identities) || identities.length === 0) throw Error('Invalid CoinGecko coin list');
+  const idsByNameAndTicker = new Map();
+  for (const coin of identities) {
+    if (typeof coin?.name !== 'string' || typeof coin.symbol !== 'string' || typeof coin.id !== 'string') continue;
+    const key = pair(coin.symbol.toUpperCase(), normalizeName(coin.name));
+    const ids = idsByNameAndTicker.get(key) ?? new Set();
+    ids.add(coin.id);
+    idsByNameAndTicker.set(key, ids);
+  }
   const caps = new Map();
   const skipped = { badResponses: [], noActivePair: 0, invalidTicker: 0, idConflict: 0, noCap: 0, noLicensedMatch: 0 };
   const inputPages = [];
@@ -78,23 +89,48 @@ function main() {
   }
 
   const byMarket = new Map();
+  const hyperliquidAssets = new Map();
   const idsByTicker = new Map();
-  for (const [venue, id] of Object.entries(exchanges)) {
+  const spotSources = { ...exchanges };
+  const instrumentSources = Object.fromEntries(Object.entries(official).map(([venue, [url]]) => [venue, url]));
+  if (inputsFor('hyperliquid-spot').length) {
+    spotSources.hyperliquid = 'hyperliquid-spot';
+    instrumentSources.hyperliquid = hyperliquid;
+  }
+  let independentlyNamedMarkets = 0;
+  for (const [venue, id] of Object.entries(spotSources)) {
     const names = inputsFor(id);
     if (names.length === 0) continue;
-    const [url, liveIds] = official[venue];
-    const live = liveIds(readJson(path.join(inputs, 'official.' + venue + '.json')));
-    if (!Array.isArray(live) || live.length === 0) throw Error('Invalid official spot response: ' + url);
-    const liveSet = new Set(live);
+    const officialFile = 'official.' + venue + '.json';
+    const response = readJson(path.join(inputs, officialFile));
+    let isLive;
+    if (venue === 'hyperliquid') {
+      if (!Array.isArray(response.tokens) || !Array.isArray(response.universe) || !response.universe.length) {
+        throw Error('Invalid official spot response: ' + hyperliquid);
+      }
+      const tokens = new Map(response.tokens.map(token => [token.index, token]));
+      const pairTokens = new Map(response.universe.map(market => [market.name, market.tokens.map(index => tokens.get(index))]));
+      isLive = market => {
+        const [base, quote] = pairTokens.get(market.id) ?? [];
+        return base?.name === market.base && quote?.name === market.quote &&
+          market.assetIds?.length === 2 && market.assetIds[0] === base.tokenId && market.assetIds[1] === quote.tokenId;
+      };
+    } else {
+      const [url, liveIds] = official[venue];
+      const live = liveIds(response);
+      if (!Array.isArray(live) || live.length === 0) throw Error('Invalid official spot response: ' + url);
+      const liveSet = new Set(live);
+      isLive = market => liveSet.has(market.id);
+    }
     const byPair = new Map();
     for (const scope of catalogue[venue].filter(scope => scope.scope === 'spot' && scope.status === 'complete')) {
       for (const market of scope.markets) {
-        if (!market.active || !market.base || !market.quote || market.network || market.contract || !liveSet.has(market.id)) continue;
+        if (!market.active || !market.base || !market.quote || market.network || market.contract || !isLive(market)) continue;
         // Bitfinex's official pair code for Tether is UST.
         const quote = venue === 'bitfinex' && market.quote === 'UST' ? 'USDT' : market.quote;
         const key = pair(market.base, quote);
         const matches = byPair.get(key) ?? [];
-        matches.push(market.id);
+        matches.push(market);
         byPair.set(key, matches);
       }
     }
@@ -113,15 +149,65 @@ function main() {
         const normalizedQuote = venue === 'bitfinex' && quote === 'UST' && ticker.target_coin_id === 'tether' ? 'USDT' : quote;
         const matches = byPair.get(pair(base, normalizedQuote));
         if (matches?.length !== 1) { skipped.noActivePair++; continue; }
-        const key = venue + ':spot:' + matches[0];
-        const observed = byMarket.get(key) ?? { base, ids: new Set(), pages: new Set() };
-        observed.ids.add(coinId);
-        observed.pages.add(file);
-        byMarket.set(key, observed);
-        const ids = idsByTicker.get(base) ?? new Set();
-        ids.add(coinId);
-        idsByTicker.set(base, ids);
+        const [market] = matches;
+        const key = venue + ':spot:' + market.id;
+        if (venue === 'hyperliquid') {
+          hyperliquidAssets.set(key, market.assetIds);
+          observe(key, base, coinId, file, officialFile);
+        } else {
+          observe(key, base, coinId, file);
+        }
       }
+    }
+  }
+
+  function observe(market, base, id, ...files) {
+    const observed = byMarket.get(market) ?? { base, ids: new Set(), pages: new Set() };
+    observed.ids.add(id);
+    for (const file of files) observed.pages.add(file);
+    byMarket.set(market, observed);
+    const ids = idsByTicker.get(base) ?? new Set();
+    ids.add(id);
+    idsByTicker.set(base, ids);
+  }
+
+  // Fall back to the official full project name for MEXC pairs absent from
+  // CoinGecko's ticker pages. Reject ambiguity before recording any identity.
+  const mexcFile = 'official.mexc.json';
+  if (inputFiles.includes(mexcFile)) {
+    const marketById = new Map(catalogue.mexc.filter(scope => scope.scope === 'spot' && scope.status === 'complete')
+      .flatMap(scope => scope.markets.filter(market => market.active && !market.network && !market.contract))
+      .map(market => [market.id, market]));
+    const mexc = readJson(path.join(inputs, mexcFile));
+    const namedMarkets = new Map();
+    const namedIdsByTicker = new Map();
+    const observedAt = new Date(mexc.serverTime);
+    if (Number.isFinite(observedAt.getTime()) && fresh(observedAt.toISOString(), now)) {
+      for (const listing of mexc.symbols) {
+        const market = marketById.get(listing.symbol);
+        if (!market || listing.isSpotTradingAllowed !== true || String(listing.status) !== '1' ||
+            !/^[A-Z0-9]{1,24}$/.test(market.base) || listing.baseAsset !== market.base ||
+            listing.quoteAsset !== market.quote || typeof listing.fullName !== 'string') continue;
+        const name = normalizeName(listing.fullName);
+        const ids = name && idsByNameAndTicker.get(pair(market.base, name));
+        if (ids?.size !== 1) continue;
+        const [id] = ids;
+        const marketKey = 'mexc:spot:' + market.id;
+        if (namedMarkets.has(marketKey)) throw Error('Duplicate MEXC listing: ' + market.id);
+        namedMarkets.set(marketKey, { base: market.base, id, name });
+        const namedIds = namedIdsByTicker.get(market.base) ?? new Set();
+        namedIds.add(id);
+        namedIdsByTicker.set(market.base, namedIds);
+      }
+    }
+    for (const [market, { base, id, name }] of namedMarkets) {
+      const data = caps.get(id);
+      const knownIds = idsByTicker.get(base);
+      if (byMarket.has(market) || namedIdsByTicker.get(base).size !== 1 ||
+          knownIds && (knownIds.size !== 1 || !knownIds.has(id)) ||
+          !data || data.symbol.toUpperCase() !== base || normalizeName(data.name) !== name) continue;
+      observe(market, base, id, mexcFile, 'coins-list.json');
+      independentlyNamedMarkets++;
     }
   }
 
@@ -151,7 +237,7 @@ function main() {
   const eligibleIds = new Set(eligible.map(candidate => candidate.id));
   const retained = new Set(Object.values(registry).filter(entry => entry.evidence && eligibleIds.has(entry.id)).map(entry => entry.id));
   const report = { target, existing: establishedIds.size, candidates: eligible.length, retained: retained.size,
-    maximum: establishedIds.size + eligible.length, inputPages, matchedSpotMarkets: byMarket.size,
+    maximum: establishedIds.size + eligible.length, inputPages, matchedSpotMarkets: byMarket.size, independentlyNamedMarkets,
     missingCaps: [...missingCaps].sort(), symbolMismatches: [...symbolMismatches].sort(), skipped };
   if (values.audit) {
     console.log(JSON.stringify(report));
@@ -168,16 +254,6 @@ function main() {
     throw Error('Expected cryptocurrency-icons@0.18.1 (CC0-1.0)');
   }
   const manifest = readJson(path.join(icons, 'manifest.json'));
-  const identities = readJson(path.join(inputs, 'coins-list.json'));
-  if (!Array.isArray(identities) || identities.length === 0) throw Error('Invalid CoinGecko coin list');
-  const idsByNameAndTicker = new Map();
-  for (const coin of identities) {
-    if (typeof coin?.name !== 'string' || typeof coin.symbol !== 'string' || typeof coin.id !== 'string') continue;
-    const key = pair(coin.symbol.toUpperCase(), normalizeName(coin.name));
-    const ids = idsByNameAndTicker.get(key) ?? new Set();
-    ids.add(coin.id);
-    idsByNameAndTicker.set(key, ids);
-  }
   const nextRegistry = { ...manualRegistry };
   const capFor = row => ({ usd: row.market_cap, at: new Date(row.last_updated).toISOString() });
   const nextCaps = Object.fromEntries([...establishedIds.values()].map(id => {
@@ -199,12 +275,15 @@ function main() {
       existsSync(path.join(icons, 'svg/color', packageSymbol.toLowerCase() + '.svg')) ? packageSymbol : null;
     if (!logoSymbol) skipped.noLicensedMatch++;
     const evidence = Object.fromEntries(markets.sort().map(market => [market, [...byMarket.get(market).pages].sort()]));
-    nextRegistry[base] = { id, name: data.name, markets, ...(logoSymbol && { logoSymbol }), evidence };
+    const marketAssetIds = Object.fromEntries(markets.filter(market => hyperliquidAssets.has(market))
+      .map(market => [market, hyperliquidAssets.get(market)]));
+    nextRegistry[base] = { id, name: data.name, markets, ...(logoSymbol && { logoSymbol }),
+      ...(Object.keys(marketAssetIds).length && { marketAssetIds }), evidence };
     nextCaps[id] = capFor(data);
   }
   const nextSnapshot = {
     source: 'CoinGecko', currency: 'USD', verifiedAt: new Date(now).toISOString(),
-    marketSources: { identity: coinsListUrl, spot: exchanges, instruments: Object.fromEntries(Object.entries(official).map(([venue, [url]]) => [venue, url])) },
+    marketSources: { identity: coinsListUrl, spot: spotSources, instruments: instrumentSources },
     assets: nextCaps,
   };
   mkdirSync(out, { recursive: true });

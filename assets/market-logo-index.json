@@ -130,6 +130,14 @@
     "version": "0.18.1",
     "identitySource": "https://support.bitfinex.com/hc/en-us/articles/360023342674-Unus-Sed-LEO-LEO"
   },
+  "wrapped-bitcoin": {
+    "symbol": "WBTC",
+    "file": "wrapped-bitcoin.svg",
+    "emblem": "wrapped-bitcoin-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "chainlink": {
     "symbol": "LINK",
     "file": "chainlink.svg",
@@ -276,6 +284,14 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "decred": {
+    "symbol": "DCR",
+    "file": "decred.svg",
+    "emblem": "decred-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "the-graph": {
     "symbol": "GRT",
     "file": "the-graph.svg",
@@ -357,6 +373,14 @@
     "symbol": "SNX",
     "file": "havven.svg",
     "emblem": "havven-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "quantum-resistant-ledger": {
+    "symbol": "QRL",
+    "file": "quantum-resistant-ledger.svg",
+    "emblem": "quantum-resistant-ledger-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -510,6 +534,38 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "iexec-rlc": {
+    "symbol": "RLC",
+    "file": "iexec-rlc.svg",
+    "emblem": "iexec-rlc-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "steem": {
+    "symbol": "STEEM",
+    "file": "steem.svg",
+    "emblem": "steem-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "verge": {
+    "symbol": "XVG",
+    "file": "verge.svg",
+    "emblem": "verge-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "iotex": {
+    "symbol": "IOTX",
+    "file": "iotex.svg",
+    "emblem": "iotex-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "iostoken": {
     "symbol": "IOST",
     "file": "iostoken.svg",
@@ -523,6 +579,22 @@
     "symbol": "UMA",
     "file": "uma.svg",
     "emblem": "uma-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "zelcash": {
+    "symbol": "FLUX",
+    "file": "zelcash.svg",
+    "emblem": "zelcash-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "electroneum": {
+    "symbol": "ETN",
+    "file": "electroneum.svg",
+    "emblem": "electroneum-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -603,10 +675,58 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "peercoin": {
+    "symbol": "PPC",
+    "file": "peercoin.svg",
+    "emblem": "peercoin-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "loopring": {
     "symbol": "LRC",
     "file": "loopring.svg",
     "emblem": "loopring-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "omisego": {
+    "symbol": "OMG",
+    "file": "omisego.svg",
+    "emblem": "omisego-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "storj": {
+    "symbol": "STORJ",
+    "file": "storj.svg",
+    "emblem": "storj-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "pivx": {
+    "symbol": "PIVX",
+    "file": "pivx.svg",
+    "emblem": "pivx-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "syscoin": {
+    "symbol": "SYS",
+    "file": "syscoin.svg",
+    "emblem": "syscoin-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "particl": {
+    "symbol": "PART",
+    "file": "particl.svg",
+    "emblem": "particl-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"

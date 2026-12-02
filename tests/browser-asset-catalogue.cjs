@@ -411,6 +411,35 @@ async function main() {
         return [style.borderRadius, style.borderTopWidth, style.backgroundColor];
       });
       assert.deepEqual(fallback, ['0px', '0px', 'rgba(0, 0, 0, 0)']);
+      if (width === 390 || width === 1920) {
+        await search.fill('');
+        const count = page.locator('#instrument-count');
+        const next = page.locator('#instrument-next');
+        const prev = page.locator('#instrument-prev');
+        const rows = page.locator('#instrument-results button');
+        const keys = new Set();
+        assert.equal(await prev.isDisabled(), true);
+        for (let offset = 0; offset < 1000; offset += 50) {
+          assert.equal(await count.innerText(), 'Активов: 1000 · ' + (offset + 1) + '–' + (offset + 50));
+          const pageKeys = await rows.evaluateAll(items => items.map(item => item.dataset.marketKey));
+          assert.equal(pageKeys.length, 50);
+          pageKeys.forEach(key => keys.add(key));
+          if (offset < 950) await next.click();
+        }
+        assert.equal(keys.size, 1000);
+        assert.equal(await next.isDisabled(), true);
+        const last = await rows.last().evaluate(row => ({ key: row.dataset.marketKey, ticker: row.querySelector('strong').textContent }));
+        await prev.click();
+        assert.equal(await count.innerText(), 'Активов: 1000 · 901–950');
+        await search.fill(last.ticker);
+        assert.equal(await prev.isDisabled(), true);
+        const result = page.locator('#instrument-results button[data-market-key=' + JSON.stringify(last.key) + ']');
+        while (!await result.count() && !await next.isDisabled()) await next.click();
+        assert.equal(await result.count(), 1, 'search includes assets on the last page');
+        await search.fill('');
+        assert.equal(await count.innerText(), 'Активов: 1000 · 1–50');
+        console.log(width, 'PASS: 20 pages, 1000 unique assets, both directions and search reset');
+      }
       assert.deepEqual(remoteImages, []);
       assert.deepEqual(errors, []);
       console.log(width, 'PASS: sphere logos in four catalogue tabs, three themes, reduced motion and local-only images');

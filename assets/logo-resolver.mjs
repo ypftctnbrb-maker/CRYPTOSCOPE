@@ -29,8 +29,14 @@ export function resolveLogo({ canonicalId, market, nativeLogo, network, contract
   const id = canonicalId ?? (nativeLogo && Object.hasOwn(native, market?.base) ? native[market.base] : external[market?.base]?.id);
   const entry = assets.get(id);
   if (!entry) return null;
-  if (market && (market.base !== entry.ticker || (Object.hasOwn(native, entry.ticker) ? nativeLogo !== entry.id :
-      !entry.markets.includes([market.venue, market.type, market.id].join(':'))))) return null;
+  if (market) {
+    const key = [market.venue, market.type, market.id].join(':');
+    if (market.base !== entry.ticker || (Object.hasOwn(native, entry.ticker) ? nativeLogo !== entry.id :
+      !entry.markets.includes(key))) return null;
+    const expectedIds = entry.marketAssetIds?.[key];
+    if (expectedIds && (!Array.isArray(market.assetIds) || expectedIds.length !== market.assetIds.length ||
+        !expectedIds.every((expected, index) => expected === market.assetIds[index]))) return null;
+  }
   return entry;
 }
 
