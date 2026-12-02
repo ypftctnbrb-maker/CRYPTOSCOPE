@@ -16,9 +16,14 @@ const tickers = new Set(Object.values(catalogue).flatMap(scopes => scopes.flatMa
 // Only reviewed canonical identities from logo-resolver.mjs. Matching a ticker
 // in the npm package alone cannot establish that a market trades that asset.
 const reviewedSpotAssets = require('../assets/reviewed-spot-logo-assets.json');
+const reviewedPackageNames = require('./reviewed-package-logo-identities.json');
+function identityFor(id, symbol) {
+  const identity = Object.hasOwn(reviewedPackageNames, id) ? reviewedPackageNames[id] : null;
+  return identity?.symbol === symbol ? identity : null;
+}
 const ids = {
   ...Object.fromEntries(Object.entries(reviewedSpotAssets)
-    .filter(([symbol, entry]) => !entry.evidence || entry.logoSymbol === symbol)
+    .filter(([symbol, entry]) => !entry.evidence || entry.logoSymbol === (identityFor(entry.id, symbol)?.packageSymbol ?? symbol))
     .map(([symbol, entry]) => [symbol, entry.id])),
   APT: 'apt-aptos', ATOM: 'atom-cosmos', BTC: 'bitcoin', DGB: 'dgb-digibyte',
   ETH: 'ethereum', HIVE: 'hive-hive', SOL: 'solana', XRP: 'xrp-xrp',
@@ -26,7 +31,9 @@ const ids = {
 const logos = [];
 for (const [symbol, id] of Object.entries(ids)) {
   if (!tickers.has(symbol)) continue;
-  const input = path.join(packageDir, 'svg', 'color', symbol.toLowerCase() + '.svg');
+  const identity = identityFor(id, symbol);
+  const packageSymbol = identity?.packageSymbol ?? symbol;
+  const input = path.join(packageDir, 'svg', 'color', packageSymbol.toLowerCase() + '.svg');
   if (!fs.existsSync(input)) continue;
   const svg = fs.readFileSync(input, 'utf8');
   // The pinned color set needs basic drawing elements, shadow filters and local
@@ -49,7 +56,9 @@ for (const [symbol, id] of Object.entries(ids)) {
   });
   if (removed !== 1) throw Error('Expected one logo background disc: ' + symbol);
   logos.push({ id, svg, emblem, entry: { symbol, file: id + '.svg', emblem: id + '-emblem.svg',
-    source: name, license, version } });
+    source: name, license, version,
+    ...(identity && { identitySource: identity.identitySource }),
+    ...(packageSymbol !== symbol && { packageSymbol }) } });
 }
 
 const destination = path.join(root, 'assets', 'market-logos');

@@ -7,6 +7,7 @@ const { parseArgs } = require('node:util');
 const { catalogue } = require('../assets/venue-catalogue.json');
 const registry = require('../assets/reviewed-spot-logo-assets.json');
 const snapshot = require('../assets/market-cap-snapshot.json');
+const reviewedPackageNames = require('./reviewed-package-logo-identities.json');
 
 // Inputs are saved JSON responses from these public endpoints. Keep the raw
 // responses outside the public artefact so reruns can use the same evidence.
@@ -188,9 +189,14 @@ function main() {
   }));
   for (const { id, base, data, markets } of chosen) {
     const name = normalizeName(data.name);
-    const matchingIcons = manifest.filter(icon => icon.symbol === base && name && normalizeName(icon.name) === name);
+    const alias = Object.hasOwn(reviewedPackageNames, id) ? reviewedPackageNames[id] : null;
+    const reviewedAlias = alias?.symbol === base && alias.catalogueName === data.name ? alias : null;
+    const packageSymbol = reviewedAlias?.packageSymbol ?? base;
+    const packageName = reviewedAlias ? normalizeName(reviewedAlias.packageName) : name;
+    const matchingIcons = manifest.filter(icon => icon.symbol === packageSymbol && packageName && normalizeName(icon.name) === packageName);
     const nameMatches = idsByNameAndTicker.get(pair(base, name));
-    const logoSymbol = matchingIcons.length === 1 && nameMatches?.size === 1 && nameMatches.has(id) && existsSync(path.join(icons, 'svg/color', base.toLowerCase() + '.svg')) ? base : null;
+    const logoSymbol = matchingIcons.length === 1 && nameMatches?.size === 1 && nameMatches.has(id) &&
+      existsSync(path.join(icons, 'svg/color', packageSymbol.toLowerCase() + '.svg')) ? packageSymbol : null;
     if (!logoSymbol) skipped.noLicensedMatch++;
     const evidence = Object.fromEntries(markets.sort().map(market => [market, [...byMarket.get(market).pages].sort()]));
     nextRegistry[base] = { id, name: data.name, markets, ...(logoSymbol && { logoSymbol }), evidence };

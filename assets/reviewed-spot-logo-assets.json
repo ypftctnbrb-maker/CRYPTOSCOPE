@@ -204,6 +204,7 @@
       "okx:spot:BNB-USDC",
       "okx:spot:BNB-USDT"
     ],
+    "logoSymbol": "BNB",
     "evidence": {
       "bybit:spot:BNBUSDC": [
         "bybit_spot.3.json"
@@ -246,6 +247,7 @@
       "okx:spot:USDC-TRY",
       "okx:spot:USDC-USDT"
     ],
+    "logoSymbol": "USDC",
     "evidence": {
       "bybit:spot:USDCEUR": [
         "bybit_spot.1.json"
@@ -328,6 +330,7 @@
       "bitfinex:spot:LEOUST",
       "okx:spot:LEO-USDT"
     ],
+    "logoSymbol": "LEO",
     "evidence": {
       "bitfinex:spot:LEOUSD": [
         "bitfinex.1.json"
@@ -1428,6 +1431,7 @@
     "markets": [
       "bybit:spot:KCSUSDT"
     ],
+    "logoSymbol": "KCS",
     "evidence": {
       "bybit:spot:KCSUSDT": [
         "bybit_spot.5.json"
@@ -2198,6 +2202,7 @@
       "mexc:spot:CRVUSDT",
       "okx:spot:CRV-USDT"
     ],
+    "logoSymbol": "CRV",
     "evidence": {
       "bybit:spot:CRVUSDT": [
         "bybit_spot.1.json"
@@ -2901,6 +2906,7 @@
       "okx:spot:IOTA-USDC",
       "okx:spot:IOTA-USDT"
     ],
+    "logoSymbol": "MIOTA",
     "evidence": {
       "okx:spot:IOTA-USDC": [
         "okex.6.json"
@@ -3196,6 +3202,7 @@
       "okx:spot:BAT-USDC",
       "okx:spot:BAT-USDT"
     ],
+    "logoSymbol": "BAT",
     "evidence": {
       "bybit:spot:BATUSDT": [
         "bybit_spot.3.json"
@@ -3437,6 +3444,7 @@
     "markets": [
       "okx:spot:GLM-USDT"
     ],
+    "logoSymbol": "GNT",
     "evidence": {
       "okx:spot:GLM-USDT": [
         "okex.6.json"
@@ -3679,6 +3687,7 @@
       "bybit:spot:1INCHUSDT",
       "okx:spot:1INCH-USDT"
     ],
+    "logoSymbol": "1INCH",
     "evidence": {
       "bybit:spot:1INCHUSDT": [
         "bybit_spot.3.json"
@@ -3930,6 +3939,7 @@
       "bybit:spot:ZRXUSDT",
       "okx:spot:ZRX-USDT"
     ],
+    "logoSymbol": "ZRX",
     "evidence": {
       "bybit:spot:ZRXUSDT": [
         "bybit_spot.5.json"
@@ -4179,6 +4189,7 @@
     "markets": [
       "okx:spot:LPT-USDT"
     ],
+    "logoSymbol": "LPT",
     "evidence": {
       "okx:spot:LPT-USDT": [
         "okex.3.json"
@@ -4571,6 +4582,7 @@
       "okx:spot:SUSHI-USDC",
       "okx:spot:SUSHI-USDT"
     ],
+    "logoSymbol": "SUSHI",
     "evidence": {
       "bybit:spot:SUSHIUSDT": [
         "bybit_spot.2.json"
@@ -4633,6 +4645,7 @@
     "markets": [
       "bybit:spot:VTHOUSDT"
     ],
+    "logoSymbol": "VTHO",
     "evidence": {
       "bybit:spot:VTHOUSDT": [
         "bybit_spot.4.json"
@@ -6197,6 +6210,7 @@
       "okx:spot:IOST-USDC",
       "okx:spot:IOST-USDT"
     ],
+    "logoSymbol": "IOST",
     "evidence": {
       "okx:spot:IOST-USDC": [
         "okex.6.json"
@@ -6802,6 +6816,7 @@
     "markets": [
       "okx:spot:SKL-USDT"
     ],
+    "logoSymbol": "SKL",
     "evidence": {
       "okx:spot:SKL-USDT": [
         "okex.4.json"
@@ -6839,6 +6854,7 @@
       "bybit:spot:GMTUSDT",
       "okx:spot:GMT-USDT"
     ],
+    "logoSymbol": "GMT",
     "evidence": {
       "bybit:spot:GMTUSDT": [
         "bybit_spot.4.json"
@@ -6867,6 +6883,7 @@
       "bybit:spot:WAXPUSDT",
       "okx:spot:WAXP-USDT"
     ],
+    "logoSymbol": "WAX",
     "evidence": {
       "bybit:spot:WAXPUSDT": [
         "bybit_spot.4.json"

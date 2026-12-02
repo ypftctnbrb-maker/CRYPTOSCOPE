@@ -361,6 +361,23 @@ async function main() {
       assert.equal(await sphereLogo.innerText(), 'EURC');
       await page.waitForFunction(() => document.querySelector('#instrument-cvd-status').textContent.includes('нет подходящих рынков'));
       assert.equal(await page.locator('#instrument-cvd-value').innerText(), '—');
+      if (width === 390) {
+        for (const [ticker, id] of [['BNB', 'binancecoin'], ['USDC', 'usd-coin'], ['1INCH', '1inch'], ['IOTA', 'iota']]) {
+          await search.fill(ticker);
+          const button = page.locator('[data-market-key="' + id + '"]');
+          await button.click();
+          await page.waitForFunction(expected => {
+            const logo = document.querySelector('#instrument-sphere-logo');
+            return logo.dataset.logo === expected && logo.querySelector('img')?.naturalWidth > 0;
+          }, id);
+          assert.match(await button.locator('img').getAttribute('src'), new RegExp('/' + id + '\\.svg$'));
+          assert.match(await sphereLogo.locator('img').getAttribute('src'), new RegExp('/' + id + '-emblem\\.svg$'));
+        }
+        await search.fill('SAFE');
+        await page.locator('[data-market-key="safe"]').click();
+        assert.equal(await sphereLogo.innerText(), 'SAFE');
+        assert.equal(await sphereLogo.locator('img').count(), 0);
+      }
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
       const themeRgb = new Set(), emblemGradients = new Set();

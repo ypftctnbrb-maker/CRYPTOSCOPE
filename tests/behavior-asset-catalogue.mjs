@@ -116,11 +116,25 @@ test('the published seed includes 500 distinct confirmed assets', async () => {
   assert.equal(assets.find(asset => asset.canonicalId === 'beam-2')?.logo, null,
     'the gaming token must not get the privacy coin’s SVG');
   assert.equal(assets.find(asset => asset.canonicalId === 'aave')?.logo, 'aave.svg');
+  const { default: aliases } = await import('../scripts/reviewed-package-logo-identities.json', { with: { type: 'json' } });
+  for (const [id, alias] of Object.entries(aliases)) {
+    const asset = assets.find(asset => asset.canonicalId === id);
+    assert.equal(asset?.ticker, alias.symbol, id);
+    assert.equal(asset.logo, id + '.svg', id);
+    assert.equal(logos[id].identitySource, alias.identitySource, id);
+    assert.equal(logos[id].packageSymbol, alias.packageSymbol, id);
+  }
+  for (const id of ['beam-2', 'safe', 'canton-network', 'sky', 'gas', 'story-2', 'nexst']) {
+    assert.equal(assets.find(asset => asset.canonicalId === id)?.logo, null, id);
+  }
   const marketKeys = assets.flatMap(asset => asset.markets.map(market => [market.venue, market.type, market.id].join(':')));
   assert.equal(new Set(marketKeys).size, marketKeys.length);
   for (const asset of assets.filter(asset => asset.logo)) {
     assert.equal(logos[asset.canonicalId]?.file, asset.logo);
     assert.equal(logos[asset.canonicalId]?.license, 'CC0-1.0');
     assert.ok(existsSync(new URL('../assets/market-logos/' + asset.logo, import.meta.url)));
+    const emblem = logos[asset.canonicalId]?.emblem;
+    assert.equal(emblem, asset.canonicalId + '-emblem.svg');
+    assert.ok(existsSync(new URL('../assets/market-logos/' + emblem, import.meta.url)));
   }
 });

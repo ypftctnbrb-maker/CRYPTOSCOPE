@@ -369,11 +369,11 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(circle, rgb(255 255 255 / .52) 0 .65px, transparent .95px) 0 0 / 4px 4px,
-      repeating-linear-gradient(0deg, rgb(12 9 23 / .32) 0 1px, transparent 1px 5px),
+      radial-gradient(circle, rgb(255 255 255 / .35) 0 .6px, transparent .85px) 0 0 / 4px 4px,
+      repeating-linear-gradient(0deg, rgb(12 9 23 / .21) 0 1px, transparent 1px 5px),
       linear-gradient(140deg, var(--workspace-ink), var(--accent) 42%, var(--accent-strong) 72%, var(--accent-surface));
     mask: var(--coin-emblem) center / contain no-repeat;
-    opacity: .85;
+    opacity: .74;
   }
 }
 @keyframes sphere-emblem-rise {

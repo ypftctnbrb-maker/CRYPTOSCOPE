@@ -103,6 +103,33 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "binancecoin": {
+    "symbol": "BNB",
+    "file": "binancecoin.svg",
+    "emblem": "binancecoin-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://www.binance.com/en/blog/ecosystem/421499824684903436"
+  },
+  "usd-coin": {
+    "symbol": "USDC",
+    "file": "usd-coin.svg",
+    "emblem": "usd-coin-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://www.circle.com/blog/usd-coin-and-euro-coin-are-now-exclusively-usdc-and-eurc"
+  },
+  "leo-token": {
+    "symbol": "LEO",
+    "file": "leo-token.svg",
+    "emblem": "leo-token-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://support.bitfinex.com/hc/en-us/articles/360023342674-Unus-Sed-LEO-LEO"
+  },
   "chainlink": {
     "symbol": "LINK",
     "file": "chainlink.svg",
@@ -150,6 +177,15 @@
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
+  },
+  "kucoin-shares": {
+    "symbol": "KCS",
+    "file": "kucoin-shares.svg",
+    "emblem": "kucoin-shares-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://www.kucoin.com/announcement/en-kcs-smart-contract-upgrade"
   },
   "algorand": {
     "symbol": "ALGO",
@@ -207,6 +243,15 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "curve-dao-token": {
+    "symbol": "CRV",
+    "file": "curve-dao-token.svg",
+    "emblem": "curve-dao-token-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://resources.curve.finance/developer/documentation-overview"
+  },
   "tezos": {
     "symbol": "XTZ",
     "file": "tezos.svg",
@@ -239,6 +284,16 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "iota": {
+    "symbol": "IOTA",
+    "file": "iota.svg",
+    "emblem": "iota-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://blog.iota.org/stardust-upgrade-iota-tokenomics/",
+    "packageSymbol": "MIOTA"
+  },
   "theta-token": {
     "symbol": "THETA",
     "file": "theta-token.svg",
@@ -246,6 +301,15 @@
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
+  },
+  "basic-attention-token": {
+    "symbol": "BAT",
+    "file": "basic-attention-token.svg",
+    "emblem": "basic-attention-token-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://basicattentiontoken.org/faq/"
   },
   "decentraland": {
     "symbol": "MANA",
@@ -279,6 +343,16 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "golem": {
+    "symbol": "GLM",
+    "file": "golem.svg",
+    "emblem": "golem-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://www.golem.network/glm",
+    "packageSymbol": "GNT"
+  },
   "havven": {
     "symbol": "SNX",
     "file": "havven.svg",
@@ -286,6 +360,15 @@
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
+  },
+  "1inch": {
+    "symbol": "1INCH",
+    "file": "1inch.svg",
+    "emblem": "1inch-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://1inch.com/blog/post/1inch-token-pioneering-defi-governance-and-utility"
   },
   "qtum": {
     "symbol": "QTUM",
@@ -311,6 +394,15 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "0x": {
+    "symbol": "ZRX",
+    "file": "0x.svg",
+    "emblem": "0x-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://help.0x.org/articles/3953981845-how-to-get-support-for-0x-protocol-0x-governance-or-zrx-staking-questions"
+  },
   "holotoken": {
     "symbol": "HOT",
     "file": "holotoken.svg",
@@ -327,6 +419,15 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "livepeer": {
+    "symbol": "LPT",
+    "file": "livepeer.svg",
+    "emblem": "livepeer-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://livepeer.org/token"
+  },
   "numeraire": {
     "symbol": "NMR",
     "file": "numeraire.svg",
@@ -342,6 +443,24 @@
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
+  },
+  "sushi": {
+    "symbol": "SUSHI",
+    "file": "sushi.svg",
+    "emblem": "sushi-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://www.sushi.com/blog/sushi-2023-roadmap"
+  },
+  "vethor-token": {
+    "symbol": "VTHO",
+    "file": "vethor-token.svg",
+    "emblem": "vethor-token-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://docs.vechain.org/introduction-to-vechain/dual-token-economic-model/vethor-vtho"
   },
   "enjincoin": {
     "symbol": "ENJ",
@@ -391,6 +510,15 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "iostoken": {
+    "symbol": "IOST",
+    "file": "iostoken.svg",
+    "emblem": "iostoken-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://docs.iost.io/layer2-solutions/developer/connect"
+  },
   "uma": {
     "symbol": "UMA",
     "file": "uma.svg",
@@ -406,6 +534,34 @@
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
+  },
+  "skale": {
+    "symbol": "SKL",
+    "file": "skale.svg",
+    "emblem": "skale-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://www.skale.space/tokenomics"
+  },
+  "stepn": {
+    "symbol": "GMT",
+    "file": "stepn.svg",
+    "emblem": "stepn-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://support.stepn.com/hc/en-us/articles/6693272573465-Official-Links"
+  },
+  "wax": {
+    "symbol": "WAXP",
+    "file": "wax.svg",
+    "emblem": "wax-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1",
+    "identitySource": "https://www.wax.io/token-swap-terms/",
+    "packageSymbol": "WAX"
   },
   "waves": {
     "symbol": "WAVES",
