@@ -356,7 +356,7 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 0 .45rem var(--accent-strong));
-  animation: sphere-emblem-rise .68s cubic-bezier(.16, 1, .32, 1) both;
+  animation: sphere-emblem-rise 1.2s cubic-bezier(.42, 0, .42, 1) both;
 }
 .sphere-emblem img { display: block; width: 100%; height: 100%; object-fit: contain; }
 @supports (mask-image: url("")) {
@@ -376,14 +376,13 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 @keyframes sphere-emblem-rise {
   from {
     opacity: 0;
-    transform: translateY(20%) scale(.46);
-    filter: blur(7px) drop-shadow(0 0 .15rem var(--accent));
+    transform: translateY(26%) scale(.56);
+    filter: blur(9px) drop-shadow(0 0 .7rem var(--accent-strong));
   }
-  52% { opacity: .9; }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: drop-shadow(0 0 .45rem var(--accent-strong));
+    filter: blur(0px) drop-shadow(0 0 .45rem var(--accent-strong));
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -271,16 +271,42 @@ async function main() {
       assert.match(await btcMark.locator('img').getAttribute('src'), /bitcoin-emblem\.svg$/);
       const motion = await btcMark.evaluate(mark => {
         const [rise] = mark.getAnimations();
-        return {
-          name: getComputedStyle(mark).animationName,
-          start: rise?.effect.getKeyframes()[0].transform,
-          end: rise?.effect.getKeyframes().at(-1).transform,
-        };
+        const name = getComputedStyle(mark).animationName;
+        const { duration } = rise.effect.getTiming();
+        const elapsed = rise.currentTime;
+        rise.pause();
+        const frames = [0, .25, .5, .8, 1].map(progress => {
+          rise.currentTime = duration * progress;
+          const style = getComputedStyle(mark);
+          const matrix = new DOMMatrixReadOnly(style.transform);
+          return { opacity: Number(style.opacity), scale: matrix.a, depth: matrix.f / mark.offsetHeight,
+            blur: Number(style.filter.match(/blur\(([\d.]+)px\)/)?.[1] ?? 0) };
+        });
+        rise.currentTime = elapsed;
+        rise.play();
+        return { name, duration, frames };
       });
       assert.equal(motion.name, 'sphere-emblem-rise');
-      assert.match(motion.start, /translateY\(20%\) scale\(0\.46\)/);
-      assert.match(motion.end, /translateY\(0px\) scale\(1\)/);
+      assert.ok(motion.duration >= 1000, 'allow time for the emblem to emerge from the sphere');
+      const [inDepth, soft, halfway, nearCenter, settled] = motion.frames;
+      assert.equal(inDepth.opacity, 0);
+      assert.ok(inDepth.depth >= .2 && inDepth.blur >= 6);
+      assert.ok(soft.opacity > .04 && soft.opacity < .24 && soft.depth > .14);
+      assert.ok(halfway.opacity > .3 && halfway.opacity < .72 && halfway.blur > 1 && halfway.depth > .045);
+      assert.ok(nearCenter.opacity > halfway.opacity && nearCenter.scale > halfway.scale && nearCenter.depth < halfway.depth);
+      assert.deepEqual(settled, { opacity: 1, scale: 1, depth: 0, blur: 0 });
       if (process.env.EVIDENCE && [390, 1920].includes(width)) {
+        if (width === 390) {
+          for (const [label, progress] of [['depth', .25], ['rising', .5], ['focus', .8]]) {
+            await btcMark.evaluate((mark, progress) => {
+              const [rise] = mark.getAnimations();
+              rise.pause();
+              rise.currentTime = rise.effect.getTiming().duration * progress;
+            }, progress);
+            await page.locator('#instrument-sphere').screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-btc-' + label + '-390.png') });
+          }
+          await btcMark.evaluate(mark => mark.getAnimations().forEach(animation => animation.play()));
+        }
         await btcMark.evaluate(mark => Promise.all(mark.getAnimations().map(animation => animation.finished)));
         await page.locator('#instrument-sphere').screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-btc-' + width + '.png') });
       }
