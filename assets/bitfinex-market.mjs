@@ -24,6 +24,26 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
     }, disconnect);
   }
 
+  function tradeSnapshot(signal) {
+    const timeout = AbortSignal.timeout(5000);
+    const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    deadline.throwIfAborted();
+    return new Promise((resolve, reject) => {
+      const finish = (settle, value) => {
+        deadline.removeEventListener('abort', cancel);
+        close();
+        settle(value);
+      };
+      const cancel = () => finish(reject, deadline.reason);
+      const close = stream({ channel: 'trades', symbol }, ([, rows]) => {
+        if (Array.isArray(rows) && (!rows.length || Array.isArray(rows[0]))) {
+          finish(resolve, snapshot(source, unit, rows.map(marketTrade), 'trades'));
+        }
+      }, () => finish(reject, Error('Bitfinex trade snapshot disconnected')));
+      deadline.addEventListener('abort', cancel);
+    });
+  }
+
   let statusRequest;
   function status(signal) {
     statusRequest ??= getJson(host + 'status/deriv?keys=' + encodeURIComponent(symbol), signal).then(rows =>
@@ -37,7 +57,14 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
       return snapshot(source, unit, rows.filter(Array.isArray).map(marketCandle), 'candles');
     },
     async getTrades(signal) {
-      const rows = await getJson(host + 'trades/' + symbol + '/hist?limit=100', signal);
+      let rows;
+      try {
+        rows = await getJson(host + 'trades/' + symbol + '/hist?limit=100', signal);
+      } catch (error) {
+        // A browser can reject public REST at the network layer without a CORS header.
+        if (!(error instanceof TypeError) || signal?.aborted) throw error;
+        return tradeSnapshot(signal);
+      }
       return snapshot(source, unit, rows.filter(Array.isArray).map(marketTrade), 'trades');
     },
     async getOI(signal) {

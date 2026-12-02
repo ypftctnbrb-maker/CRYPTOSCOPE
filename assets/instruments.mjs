@@ -119,6 +119,10 @@ const scopeLabels = { linear: 'Линейные деривативы', inverse: 
 const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' + unit : '');
 
 const minCapUsd = 1_000_000;
+const qualifiedNote = element('category-note').textContent;
+const metricRows = Array.from(element('metrics').children, row => ({
+  value: row.querySelector('span'), time: row.querySelector('small'),
+}));
 let marketCaps = {};
 const capFormat = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2,
@@ -131,7 +135,7 @@ function render() {
       : undefined;
   element('category-note').textContent = category === 'promising' ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
     : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.'
-      : category === 'all' ? 'Подтверждённые активы с капитализацией от $1 млн · CoinGecko.'
+      : category === 'all' ? qualifiedNote
         : '';
   const { total, assets, hiddenUnverified } = searchAssets(catalogue, element('search').value, {
     offset, limit: pageSize, only, caps: marketCaps, minCapUsd,
@@ -194,14 +198,17 @@ function renderCvd() {
     cvdStatus.textContent = period + ' · ожидание сделок';
     return;
   }
-  const { type, sources, end } = cvdSample;
+  const { type, sources, candidates, end } = cvdSample;
   const start = end - Number(cvdPeriod.value) * 1000;
   const { value, venues } = aggregateCvd(sources, type, start, end);
   if (value !== null) cvdValue.textContent = value.toLocaleString('ru-RU', {
     signDisplay: 'always', maximumFractionDigits: 2,
   }) + ' USD';
-  cvdStatus.textContent = [period, marketLabel(type),
-    value === null ? 'нет сопоставимых сделок в USD' : 'неполная выборка REST',
+  let coverage = 'неполная выборка сделок';
+  if (!candidates) coverage = 'нет подходящих рынков с котировкой в USD';
+  else if (!sources.length) coverage = 'источники сделок в USD недоступны';
+  else if (value === null) coverage = 'нет сопоставимых сделок в USD за период';
+  cvdStatus.textContent = [period, marketLabel(type), coverage,
     venues + ' из 5 источников', new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].join(' · ');
 }
 
@@ -230,7 +237,8 @@ function startCvd(asset, type) {
       return { market, snapshot: await adapters[market.venue](instrument).getTrades(controller.signal) };
     }));
     if (controller.signal.aborted) return;
-    cvdSample = { type, end, sources: outcomes.flatMap(result => result.status === 'fulfilled' ? [result.value] : []) };
+    cvdSample = { type, end, candidates: markets.size,
+      sources: outcomes.flatMap(result => result.status === 'fulfilled' ? [result.value] : []) };
     renderCvd();
     if (markets.size) cvdTimer = setTimeout(refreshCvd, 30000);
   }
@@ -287,8 +295,12 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     button.setAttribute('aria-pressed', String(button.dataset.marketKey === selectedKey));
   }
   element('detail').hidden = false;
+  element('detail').dataset.marketSelected = '';
   element('title').textContent = selectedAsset.ticker + (selectedAsset.verified ? ' · ' + selectedAsset.name.split(' · ')[0] : '');
-  element('metrics').replaceChildren();
+  for (const { value, time } of metricRows) {
+    value.textContent = ' · —';
+    time.textContent = '';
+  }
   element('chart').hidden = true;
   const sourceLabel = marketLabel(market.type);
   if (unavailable || market.type === 'futures' || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
@@ -334,18 +346,20 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   } };
 
   const metrics = [
-    ['Последние сделки', adapter.getTrades, snapshot => snapshot.trades.length ? snapshot.trades.length : null],
-    ['OI', adapter.getOI, snapshot => show(snapshot.value, snapshot.unit)],
-    ['Funding', adapter.getFunding, snapshot => snapshot.value === null ? '—' : show(snapshot.value * 100, '%')],
+    [adapter.getTrades, snapshot => snapshot.trades.length || '—'],
+    [adapter.getOI, snapshot => show(snapshot.value, snapshot.unit)],
+    [adapter.getFunding, snapshot => snapshot.value === null ? '—' : show(snapshot.value * 100, '%')],
   ];
   const requests = new Map();
-  for (const [name, load, format] of metrics) {
-    const row = text('li', name + ' · — · ' + sourceLabel);
-    element('metrics').append(row);
+  for (const [index, [load, format]] of metrics.entries()) {
+    const { value, time } = metricRows[index];
+    value.textContent = ' · — · ' + sourceLabel;
     if (!requests.has(load)) requests.set(load, load(controller.signal));
     requests.get(load).then(snapshot => {
-      if (active()) row.textContent = name + ' · ' + (format(snapshot) ?? '—') + ' · ' + sourceLabel + ' · ' + timestamp(snapshot.timestamp);
-    }).catch(() => { if (active()) row.textContent = name + ' · недоступно · ' + sourceLabel; });
+      if (!active()) return;
+      value.textContent = ' · ' + format(snapshot) + ' · ' + sourceLabel;
+      time.textContent = timestamp(snapshot.timestamp);
+    }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
   }
 
   const step = adapter.priceStep;

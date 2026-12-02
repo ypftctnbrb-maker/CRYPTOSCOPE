@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com:8443 wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=3d294eafe040">
+<link rel="stylesheet" href="./assets/instruments.css?v=85f16aa891f8">
 <script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
-<script type="module" src="./assets/instruments.mjs?v=5be156440c94"></script>
+<script type="module" src="./assets/instruments.mjs?v=88561ae3fb26"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -36,13 +36,13 @@
 <button id="instrument-promising" aria-pressed="false" type="button">Перспективные</button>
 <button id="instrument-gainers" aria-pressed="false" type="button">Рост</button>
 <button id="instrument-losers" aria-pressed="false" type="button">Падение</button></div>
-<p id="instrument-category-note" class="instrument-note"></p>
+<p id="instrument-category-note" class="instrument-note">Подтверждённые активы с капитализацией от $1 млн · CoinGecko.</p>
 <div class="instrument-controls">
 <label>Поиск <input id="instrument-search" type="search" placeholder="Тикер или название"></label>
 </div>
-<p id="instrument-status" role="status"></p>
+<p id="instrument-status" role="status">Загрузка сохранённых каталогов…</p>
 <details><summary>Источники и покрытие</summary><button id="instrument-refresh" type="button">Обновить каталоги</button><ul id="instrument-coverage"></ul></details>
-<p id="instrument-count" role="status"></p>
+<p id="instrument-count" role="status">Активов: —</p>
 <ul id="instrument-results" class="instrument-results"></ul>
 <div><button id="instrument-prev" type="button">Назад</button> <button id="instrument-next" type="button">Далее</button></div>
 </aside>
@@ -92,7 +92,11 @@
     </div>
     <aside id="analysis" class="instrument-panel instrument-metrics" aria-labelledby="instrument-metrics-heading">
       <h3 id="instrument-metrics-heading">Метрики рынка</h3>
-      <ul id="instrument-metrics"></ul>
+      <ul id="instrument-metrics">
+        <li>Последние сделки<span> · —</span><small class="metric-time"></small></li>
+        <li>OI<span> · —</span><small class="metric-time"></small></li>
+        <li>Funding<span> · —</span><small class="metric-time"></small></li>
+      </ul>
       <dl class="metric-summary">
         <div><dt>Объём свечи</dt><dd id="instrument-volume">—</dd></div>
         <div><dt>Ликвидации</dt><dd>—</dd></div>

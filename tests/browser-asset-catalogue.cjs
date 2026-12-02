@@ -24,9 +24,13 @@ async function main() {
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {
     for (const [width, height] of [[320, 740], [375, 812], [390, 844], [430, 932], [1920, 1080]]) {
-      const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
+      const mobile = width <= 430;
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile,
+        reducedMotion: 'no-preference' });
       const requests = [], errors = [], remoteImages = [];
       let olderCandles = 0;
+      let releaseCandles;
+      const initialCandles = new Promise(resolve => { releaseCandles = resolve; });
       page.on('request', request => {
         if (request.resourceType() === 'image' && !request.url().startsWith(origin)) remoteImages.push(request.url());
       });
@@ -52,7 +56,7 @@ async function main() {
         return route.fulfill({ status: 503 });
       });
       await page.routeWebSocket('wss://stream.bybit.com/**', () => {});
-      await page.route('https://www.okx.com/**', route => {
+      await page.route('https://www.okx.com/**', async route => {
         const url = new URL(route.request().url());
         const id = url.searchParams.get('instId');
         if (url.pathname.endsWith('/history-candles')) {
@@ -70,12 +74,24 @@ async function main() {
             { instId: id, tradeId: 'history-sell', ts: String(minute - 1000), px: '61000', sz: '1', side: 'sell' },
           ],
         };
-        if (url.pathname.endsWith('/candles')) requests.push('OKX');
+        if (url.pathname.endsWith('/candles')) {
+          requests.push('OKX');
+          await initialCandles;
+        }
         return route.fulfill({ json: { code: '0', data: rows[url.pathname.split('/').at(-1)] ?? [] } });
       });
       await page.routeWebSocket('wss://ws.okx.com:8443/**', () => {});
-      await page.route('https://api-pub.bitfinex.com/v2/trades/**', route =>
-        route.fulfill({ json: [[1, now - 1000, 2, 10], [2, now - 600000, -1, 30]] }));
+      const bitfinexTrades = [[1, now - 1000, 2, 10], [2, now - 600000, -1, 30]];
+      await page.route('https://api-pub.bitfinex.com/v2/trades/**', route => width === 390
+        ? route.abort('failed') : route.fulfill({ json: bitfinexTrades }));
+      await page.routeWebSocket('wss://api-pub.bitfinex.com/ws/2', socket => {
+        socket.onMessage(message => {
+          const sub = JSON.parse(message);
+          if (sub.symbol !== 'tBTCUSD' || sub.channel !== 'trades') return;
+          socket.send(JSON.stringify({ event: 'subscribed', channel: 'trades', symbol: sub.symbol, chanId: 7 }));
+          socket.send(JSON.stringify([7, bitfinexTrades]));
+        });
+      });
       await page.addInitScript(() => {
         window.lab = { lcp: null, cls: 0 };
         new PerformanceObserver(list => {
@@ -99,7 +115,16 @@ async function main() {
           metadata: { error: null },
         } });
       });
+      const firstCandlesRequest = page.waitForRequest(request =>
+        new URL(request.url()).pathname === '/api/v5/market/candles');
       await page.goto(origin + '/');
+      await firstCandlesRequest;
+      const chartFrame = page.locator('#instrument-chart');
+      const awaitingCandles = await chartFrame.evaluate(node => node.clientHeight);
+      releaseCandles();
+      assert.ok(awaitingCandles >= 224, 'reserve the price chart while waiting for candles');
+      await chartFrame.locator('canvas').first().waitFor();
+      assert.equal(await chartFrame.evaluate(node => node.clientHeight), awaitingCandles);
       const sentiment = page.locator('#fear-and-greed');
       assert.equal(await sentiment.count(), 1, 'ring and value belong to the same sentiment card');
       await page.waitForFunction(() => !document.querySelector('#instrument-fear-greed-status').textContent.includes('Загрузка'));
@@ -232,6 +257,7 @@ async function main() {
         requestAnimationFrame(frame);
       }));
       console.log('LAB', width, JSON.stringify(lab));
+      assert.ok(lab.cls <= 0.1, 'layout shift at ' + width + ' px was ' + lab.cls);
       console.log(width, 'PASS: assets, Bybit → OKX fallback, 24h, numeric CVD and price 15m, ETH selection');
       await search.fill('Ethereum');
       await page.waitForFunction(() => /24ч -/.test(document.querySelector('.asset-quote')?.textContent));
@@ -303,6 +329,8 @@ async function main() {
       await search.fill('EURC');
       await page.locator('[data-market-key="euro-coin"]').click();
       assert.equal(await sphereLogo.innerText(), 'EURC');
+      await page.waitForFunction(() => document.querySelector('#instrument-cvd-status').textContent.includes('нет подходящих рынков'));
+      assert.equal(await page.locator('#instrument-cvd-value').innerText(), '—');
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
       const themeRgb = new Set(), emblemGradients = new Set();
