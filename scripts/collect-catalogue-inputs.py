@@ -44,9 +44,10 @@ def collect(out, name, url):
     target = out / name
     if target.exists():
         try:
-            if valid(name, json.loads(target.read_text())):
+            data = json.loads(target.read_text())
+            if valid(name, data):
                 print('reuse', name, flush=True)
-                return
+                return data
         except (OSError, ValueError):
             pass
     for attempt in range(3):
@@ -63,7 +64,7 @@ def collect(out, name, url):
                 if valid(name, data):
                     body.replace(target)
                     time.sleep(6)
-                    return
+                    return data
             if status != '429':
                 raise RuntimeError(f'{name}: HTTP {status}, curl exit {run.returncode}; invalid or unavailable response')
             delay = retry_delay(headers.read_text(), attempt)
@@ -88,10 +89,16 @@ def main():
     for name, url in sources.items():
         if '.1.json' not in name:
             collect(args.out, name, url)
+    exhausted = set()
     for page in range(1, max(args.cap_pages, args.ticker_pages) + 1):
         for name, url in sources.items():
-            if name.endswith('.1.json') and page <= (args.cap_pages if name.startswith('cap.') else args.ticker_pages):
-                collect(args.out, name.replace('.1.json', f'.{page}.json'), url[:-1] + str(page))
+            is_cap = name.startswith('cap.')
+            if (not name.endswith('.1.json') or name in exhausted
+                    or page > (args.cap_pages if is_cap else args.ticker_pages)):
+                continue
+            data = collect(args.out, name.replace('.1.json', f'.{page}.json'), url[:-1] + str(page))
+            if not (data if is_cap else data['tickers']):
+                exhausted.add(name)
 
 
 if __name__ == '__main__':

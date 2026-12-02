@@ -102,13 +102,13 @@ test('backfill prepends only distinct strictly older candles', async () => {
   assert.equal(prependPriceBars(current, [{ time:300 }], 2), current);
 });
 
-test('the published seed includes the second batch of 250 distinct confirmed assets', async () => {
+test('the published seed includes 500 distinct confirmed assets', async () => {
   const { default: seed } = await import('../assets/venue-catalogue.json', { with: { type: 'json' } });
   const { default: snapshot } = await import('../assets/market-cap-snapshot.json', { with: { type: 'json' } });
   const { default: logos } = await import('../assets/market-logo-index.json', { with: { type: 'json' } });
   const { existsSync } = await import('node:fs');
   const { assets, total } = searchAssets(seed.catalogue, '', { limit: Infinity, caps: snapshot.assets, minCapUsd: 1_000_000 });
-  assert.ok(total >= 250, 'confirmed assets: ' + total);
+  assert.ok(total >= 500, 'confirmed assets: ' + total);
   assert.equal(new Set(assets.map(asset => asset.canonicalId)).size, total);
   assert.ok(assets.every((asset, index) => asset.marketCap.usd >= 1_000_000 &&
     (index === 0 || assets[index - 1].marketCap.usd >= asset.marketCap.usd) &&

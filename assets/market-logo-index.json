@@ -199,6 +199,14 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "bitcoin-cash-sv": {
+    "symbol": "BSV",
+    "file": "bitcoin-cash-sv.svg",
+    "emblem": "bitcoin-cash-sv-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "tezos": {
     "symbol": "XTZ",
     "file": "tezos.svg",
@@ -271,6 +279,14 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "havven": {
+    "symbol": "SNX",
+    "file": "havven.svg",
+    "emblem": "havven-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "qtum": {
     "symbol": "QTUM",
     "file": "qtum.svg",
@@ -295,10 +311,26 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "holotoken": {
+    "symbol": "HOT",
+    "file": "holotoken.svg",
+    "emblem": "holotoken-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "yearn-finance": {
     "symbol": "YFI",
     "file": "yearn-finance.svg",
     "emblem": "yearn-finance-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "numeraire": {
+    "symbol": "NMR",
+    "file": "numeraire.svg",
+    "emblem": "numeraire-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -311,10 +343,114 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "enjincoin": {
+    "symbol": "ENJ",
+    "file": "enjincoin.svg",
+    "emblem": "enjincoin-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "ontology": {
+    "symbol": "ONT",
+    "file": "ontology.svg",
+    "emblem": "ontology-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "ankr": {
     "symbol": "ANKR",
     "file": "ankr.svg",
     "emblem": "ankr-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "siacoin": {
+    "symbol": "SC",
+    "file": "siacoin.svg",
+    "emblem": "siacoin-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "lisk": {
+    "symbol": "LSK",
+    "file": "lisk.svg",
+    "emblem": "lisk-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "status": {
+    "symbol": "SNT",
+    "file": "status.svg",
+    "emblem": "status-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "uma": {
+    "symbol": "UMA",
+    "file": "uma.svg",
+    "emblem": "uma-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "zilliqa": {
+    "symbol": "ZIL",
+    "file": "zilliqa.svg",
+    "emblem": "zilliqa-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "waves": {
+    "symbol": "WAVES",
+    "file": "waves.svg",
+    "emblem": "waves-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "civic": {
+    "symbol": "CVC",
+    "file": "civic.svg",
+    "emblem": "civic-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "ravencoin": {
+    "symbol": "RVN",
+    "file": "ravencoin.svg",
+    "emblem": "ravencoin-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "harmony": {
+    "symbol": "ONE",
+    "file": "harmony.svg",
+    "emblem": "harmony-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "bonfida": {
+    "symbol": "FIDA",
+    "file": "bonfida.svg",
+    "emblem": "bonfida-emblem.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "loopring": {
+    "symbol": "LRC",
+    "file": "loopring.svg",
+    "emblem": "loopring-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"

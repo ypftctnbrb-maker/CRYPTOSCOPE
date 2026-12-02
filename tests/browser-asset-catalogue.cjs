@@ -294,6 +294,15 @@ async function main() {
         const logo = document.querySelector('#instrument-sphere-logo');
         return logo.dataset.asset === 'OP' && !logo.querySelector('img');
       });
+      await search.fill('Numeraire');
+      await page.locator('[data-market-key="numeraire"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.logo === 'numeraire' && logo.querySelector('img')?.naturalWidth > 0;
+      });
+      await search.fill('EURC');
+      await page.locator('[data-market-key="euro-coin"]').click();
+      assert.equal(await sphereLogo.innerText(), 'EURC');
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
       const themeRgb = new Set(), emblemGradients = new Set();
