@@ -54,3 +54,107 @@ test('discovery distinguishes dated and perpetual contracts at both providers', 
   });
   assert.deepEqual(okx.flatMap(scope => scope.markets.map(market => market.type)), ['spot', 'perp', 'futures']);
 });
+
+test('the base asset shares its local logo across verified BTC quote pairs', () => {
+  const catalogue = {
+    okx: scope([btc('okx', 'BTC-USDT')]),
+    bybit: scope([btc('bybit', 'BTCUSDT')]),
+    bitfinex: scope([{ ...btc('bitfinex', 'BTCUSD'), quote: 'USD' }]),
+  };
+  const { assets } = searchAssets(catalogue, 'BTC');
+  assert.equal(assets.length, 1);
+  assert.equal(assets[0].logo, 'bitcoin.svg');
+  assert.equal(assets[0].markets.length, 3);
+});
+
+test('Dogecoin logo is assigned only to reviewed spot markets', () => {
+  const market = { venue: 'okx', type: 'spot', id: 'DOGE-USDT', base: 'DOGE', quote: 'USDT', active: true };
+  const catalogue = { okx: scope([market, { ...market, id: 'DOGE-OTHER' }]) };
+  const { assets } = searchAssets(catalogue, 'DOGE');
+  assert.equal(assets.find(asset => asset.canonicalId === 'dogecoin')?.logo, 'dogecoin.svg');
+  assert.equal(assets.find(asset => !asset.canonicalId)?.logo, null);
+});
+
+test('public catalogue uses confirmed canonical identities with USD caps at or above $1m', () => {
+  const catalogue = { okx: scope([btc('okx', 'BTC-USDT'), { ...btc('okx', 'BTC-USDT-SWAP'), type:'perp' },
+    { venue:'okx', base:'DOGE', quote:'USDT', id:'DOGE-USDT', type:'spot', active:true },
+    { venue:'okx', base:'DOGE', quote:'USDT', id:'DOGE-OTHER', type:'spot', active:true }]) };
+  const at = '2026-11-30T14:41:53Z';
+  const options = { minCapUsd: 1e6, caps:{bitcoin:{usd:2e6,at},dogecoin:{usd:1e6,at}} };
+  const all = searchAssets(catalogue, '', options);
+  assert.deepEqual(all.assets.map(asset => asset.canonicalId), ['bitcoin','dogecoin']);
+  assert.equal(all.hiddenUnverified, 1);
+  assert.equal(searchAssets(catalogue, 'DOGE', options).assets.length, 1);
+  assert.equal(searchAssets(catalogue, '', { ...options, offset:1, limit:1 }).assets[0].canonicalId, 'dogecoin');
+  assert.equal(searchAssets(catalogue, '', { ...options, minCapUsd:1e6+1 }).total,1);
+});
+
+test('a Hyperliquid spot market requires both reviewed native token IDs', async () => {
+  const { default: seed } = await import('../assets/venue-catalogue.json', { with: { type: 'json' } });
+  const { resolveLogo } = await import('../assets/logo-resolver.mjs');
+  const market = seed.catalogue.hyperliquid.find(scope => scope.scope === 'spot').markets
+    .find(market => market.id === 'PURR/USDC');
+  assert.equal(resolveLogo({ market })?.id, 'purr-2');
+  assert.equal(resolveLogo({ market: { ...market, assetIds: ['other', market.assetIds[1]] } }), null);
+  assert.equal(resolveLogo({ market: { ...market, assetIds: [market.assetIds[0], 'other'] } }), null);
+  assert.equal(resolveLogo({ market: { ...market, assetIds: undefined } }), null);
+});
+
+test('price viewport limits visible candles to a readable width', async () => {
+  const { initialPriceRange } = await import('../assets/instrument-charts.mjs');
+  assert.deepEqual(initialPriceRange(120, 280), { from: 96, to: 121 });
+  assert.deepEqual(initialPriceRange(20, 1400), { from: 0, to: 21 });
+});
+
+test('backfill prepends only distinct strictly older candles', async () => {
+  const { prependPriceBars } = await import('../assets/instrument-charts.mjs');
+  const current = [{ time:600 }, { time:900 }];
+  assert.deepEqual(prependPriceBars(current, [{ time:300 }, { time:300 }, { time:900 }]), [{ time:300 }, ...current]);
+  assert.equal(prependPriceBars(current, [{ time:300 }], 2), current);
+});
+
+test('the published seed includes 1000 distinct confirmed assets in stable 50-row pages', async () => {
+  const { default: seed } = await import('../assets/venue-catalogue.json', { with: { type: 'json' } });
+  const { default: snapshot } = await import('../assets/market-cap-snapshot.json', { with: { type: 'json' } });
+  const { default: logos } = await import('../assets/market-logo-index.json', { with: { type: 'json' } });
+  const { existsSync } = await import('node:fs');
+  const { assets, total } = searchAssets(seed.catalogue, '', { limit: Infinity, caps: snapshot.assets, minCapUsd: 1_000_000 });
+  assert.equal(total, 1000, 'confirmed assets');
+  assert.equal(Object.keys(snapshot.assets).length, total);
+  assert.equal(new Set(assets.map(asset => asset.canonicalId)).size, total);
+  assert.ok(assets.every((asset, index) => asset.marketCap.usd >= 1_000_000 &&
+    (index === 0 || assets[index - 1].marketCap.usd >= asset.marketCap.usd) &&
+    asset.markets.some(market => market.active)));
+  assert.equal(assets.find(asset => asset.canonicalId === 'beam-2')?.logo, null,
+    'the gaming token must not get the privacy coin’s SVG');
+  assert.equal(assets.find(asset => asset.canonicalId === 'aave')?.logo, 'aave.svg');
+  const { default: aliases } = await import('../scripts/reviewed-package-logo-identities.json', { with: { type: 'json' } });
+  for (const [id, alias] of Object.entries(aliases)) {
+    const asset = assets.find(asset => asset.canonicalId === id);
+    assert.equal(asset?.ticker, alias.symbol, id);
+    assert.equal(asset.logo, id + '.svg', id);
+    assert.equal(logos[id].identitySource, alias.identitySource, id);
+    assert.equal(logos[id].packageSymbol, alias.packageSymbol, id);
+  }
+  for (const id of ['beam-2', 'safe', 'canton-network', 'sky', 'gas', 'story-2', 'nexst']) {
+    assert.equal(assets.find(asset => asset.canonicalId === id)?.logo, null, id);
+  }
+  const marketKeys = assets.flatMap(asset => asset.markets.map(market => [market.venue, market.type, market.id].join(':')));
+  assert.equal(new Set(marketKeys).size, marketKeys.length);
+  const paged = [];
+  for (let offset = 0; offset < total; offset += 50) {
+    const page = searchAssets(seed.catalogue, '', { offset, limit: 50, caps: snapshot.assets, minCapUsd: 1_000_000 });
+    assert.equal(page.total, total);
+    assert.equal(page.assets.length, 50);
+    paged.push(...page.assets.map(asset => asset.key));
+  }
+  assert.deepEqual(paged, assets.map(asset => asset.key));
+  for (const asset of assets.filter(asset => asset.logo)) {
+    assert.equal(logos[asset.canonicalId]?.file, asset.logo);
+    assert.equal(logos[asset.canonicalId]?.license, 'CC0-1.0');
+    assert.ok(existsSync(new URL('../assets/market-logos/' + asset.logo, import.meta.url)));
+    const emblem = logos[asset.canonicalId]?.emblem;
+    assert.equal(emblem, asset.canonicalId + '-emblem.svg');
+    assert.ok(existsSync(new URL('../assets/market-logos/' + emblem, import.meta.url)));
+  }
+});

@@ -1,8 +1,12 @@
+import reviewedSpotAssets from './reviewed-spot-logo-assets.json' with { type: 'json' };
+import localLogos from './market-logo-index.json' with { type: 'json' };
+
 const native = Object.freeze({
   BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana',
 });
 
 const external = Object.freeze({
+  ...reviewedSpotAssets,
   XRP: { name: 'XRP', id: 'xrp-xrp', markets: ['okx:spot:XRP-USDT', 'bybit:spot:XRPUSDT', 'mexc:spot:XRPUSDT'] },
   APT: { name: 'Aptos', id: 'apt-aptos', markets: ['okx:spot:APT-USDT', 'bybit:spot:APTUSDT', 'mexc:spot:APTUSDT'] },
   DGB: { name: 'DigiByte', id: 'dgb-digibyte', markets: ['okx:spot:DGB-USDT', 'okx:spot:DGB-USDC', 'okx:spot:DGB-EUR'] },
@@ -12,10 +16,10 @@ const external = Object.freeze({
 
 const assets = new Map();
 for (const [ticker, id] of Object.entries(native)) {
-  assets.set(id, { ticker, id, local: true, source: 'Bundled emblem' });
+  assets.set(id, { ticker, id, ...localLogos[id] });
 }
 for (const [ticker, entry] of Object.entries(external)) {
-  assets.set(entry.id, { ticker, ...entry, local: false, source: 'CoinPaprika' });
+  assets.set(entry.id, { ticker, ...entry, ...localLogos[entry.id] });
 }
 
 export function resolveLogo({ canonicalId, market, nativeLogo, network, contract } = {}) {
@@ -25,8 +29,14 @@ export function resolveLogo({ canonicalId, market, nativeLogo, network, contract
   const id = canonicalId ?? (nativeLogo && Object.hasOwn(native, market?.base) ? native[market.base] : external[market?.base]?.id);
   const entry = assets.get(id);
   if (!entry) return null;
-  if (market && (market.base !== entry.ticker || (entry.local ? nativeLogo !== entry.id :
-      !entry.markets.includes([market.venue, market.type, market.id].join(':'))))) return null;
+  if (market) {
+    const key = [market.venue, market.type, market.id].join(':');
+    if (market.base !== entry.ticker || (Object.hasOwn(native, entry.ticker) ? nativeLogo !== entry.id :
+      !entry.markets.includes(key))) return null;
+    const expectedIds = entry.marketAssetIds?.[key];
+    if (expectedIds && (!Array.isArray(market.assetIds) || expectedIds.length !== market.assetIds.length ||
+        !expectedIds.every((expected, index) => expected === market.assetIds[index]))) return null;
+  }
   return entry;
 }
 

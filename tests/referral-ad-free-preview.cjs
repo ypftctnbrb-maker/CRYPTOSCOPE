@@ -33,5 +33,5 @@ test('dashboard PREVIEW artifact excludes legacy entry points, advertising and t
   assert.match(html, /CRYPTOSCOPE PREVIEW/);
   assert.match(html, /id="instrument-sphere"/);
   assert.match(html, /id="instrument-chart"/);
-  assert.match(html, /id="instrument-cvd-chart"/);
+  assert.match(html, /id="instrument-cvd-value"/);
 });

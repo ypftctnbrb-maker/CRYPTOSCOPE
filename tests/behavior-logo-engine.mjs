@@ -3,27 +3,44 @@ import { resolveLogo } from '../assets/logo-resolver.mjs';
 import { createLogoEngine } from '../assets/logo-engine.mjs';
 const coin = { venue:'okx',type:'spot',id:'XRP-USDT',base:'XRP' };
 assert.equal(resolveLogo({market:coin}).id,'xrp-xrp');
+assert.equal(resolveLogo({market:coin}).emblem,'xrp-xrp-emblem.svg');
 assert.equal(resolveLogo({market:{...coin,id:'XRP-UNKNOWN'}}),null);
 assert.equal(resolveLogo({market:coin,network:'ethereum',contract:'0x123'}),null);
-const host={dataset:{},children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)},
-  removeAttribute(){delete this.dataset.logoState}};
+const styles = new Map();
+const host = {
+  dataset: {}, children: [],
+  ownerDocument: { createElement: () => ({ style: { setProperty: (key, value) => styles.set(key, value) },
+    append(image) { this.image = image; } }) },
+  replaceChildren() { this.children = []; this.textContent = ''; },
+  append(emblem) { this.children.push(emblem); },
+  removeAttribute() { delete this.dataset.logoState; },
+};
 const status={textContent:''};
 const pending=new Map();
 const show=createLogoEngine(host,status,entry=>new Promise((resolve,reject)=>pending.set(entry.id,{resolve,reject})));
 const first=show(resolveLogo({canonicalId:'xrp-xrp'}),'XRP');
-const second=show(resolveLogo({canonicalId:'apt-aptos'}),'APT');
-pending.get('apt-aptos').resolve({cloneNode:()=>({})});
+const second=show(resolveLogo({canonicalId:'atom-cosmos'}),'ATOM');
+pending.get('atom-cosmos').resolve({cloneNode:()=>({})});
 await second;
 pending.get('xrp-xrp').resolve({cloneNode:()=>({})});
 await first;
-assert.equal(host.dataset.logo,'apt-aptos');
+assert.equal(host.dataset.logo,'atom-cosmos');
 assert.equal(host.children.length,1);
-const third=show(resolveLogo({canonicalId:'hive-hive'}),'HIVE');
-pending.get('hive-hive').reject(new Error());
+assert.equal(host.children[0].className, 'sphere-emblem');
+assert.match(styles.get('--coin-emblem') ?? '', /atom-cosmos-emblem\.svg/);
+const third=show(resolveLogo({canonicalId:'dgb-digibyte'}),'DGB');
+pending.get('dgb-digibyte').reject(new Error());
 await third;
 assert.equal(host.dataset.logo,'');
 assert.equal(host.dataset.logoState,'unavailable');
-assert.match(status.textContent,/HIVE/);
+assert.match(status.textContent,/DGB/);
+assert.equal(host.textContent, 'DGB');
+assert.equal(host.children.length, 0);
+await show(resolveLogo({ canonicalId: 'apt-aptos' }), 'APT');
+assert.equal(host.textContent, 'APT');
+assert.equal(pending.has('apt-aptos'), false);
+await show({ emblem: 'https://example.com/token-emblem.svg', license: 'CC0-1.0' }, 'TOKEN');
+assert.equal(host.textContent, 'TOKEN');
 await show(null,null);
 assert.equal(status.textContent,'');
 console.log('Logo identity, race and fallback PASS');

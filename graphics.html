@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' https://static.coinpaprika.com; connect-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; connect-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none';">
 <title>Графическое ядро · CRYPTOSCOPE 4.0</title>
 <link rel="stylesheet" href="./assets/instruments.css">
 <link rel="stylesheet" href="./assets/graphics.css">
@@ -13,10 +13,12 @@
 <main class="graphics">
 <header class="graphics-controls">
 <h1>CRYPTOSCOPE <span>4.0</span></h1>
-<label>Тема <select id="theme">
-<option value="lilac">Сиреневая</option><option value="green">Зелёная</option>
-<option value="blue">Синяя</option><option value="graphite">Графитовая</option><option value="amber">Янтарная</option>
-</select></label>
+<button class="theme-picker" id="theme" type="button" aria-label="Сменить тему">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <circle cx="12" cy="12" r="5.5"/>
+    <ellipse cx="12" cy="12" rx="10" ry="3" transform="rotate(-31 12 12)"/>
+  </svg>
+</button>
 </header>
 <figure class="instrument-sphere" aria-label="Сфера с полупрозрачными волнами">
   <canvas aria-hidden="true"></canvas>

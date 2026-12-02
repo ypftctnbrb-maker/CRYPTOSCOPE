@@ -86,9 +86,10 @@ function verifiedMarket(market) {
   return keys[venue]?.includes(id) ?? false;
 }
 
-export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, caps = {} } = {}) {
+export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, caps = {}, minCapUsd } = {}) {
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
+  let hiddenUnverified = 0;
   for (const market of markets) {
     const native = verifiedMarket(market) ? verifiedAssets[market.base] : null;
     const entry = resolveLogo({ market, nativeLogo: native?.[1],
@@ -98,11 +99,15 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, c
     const key = nativeKey ?? canonicalId ?? identity(market);
     const cap = canonicalId && Object.hasOwn(caps, canonicalId) ? caps[canonicalId] : null;
     const marketCap = Number.isFinite(cap?.usd) && cap.usd > 0 && Number.isFinite(Date.parse(cap.at)) ? cap : null;
+    if (minCapUsd !== undefined) {
+      if (!canonicalId) { hiddenUnverified++; continue; }
+      if (!marketCap || marketCap.usd < minCapUsd) continue;
+    }
     if (only && !only.has(key)) continue;
     if (!groups.has(key)) groups.set(key, {
       key, canonicalId, ticker: market.base || market.id, verified: Boolean(entry),
       name: native?.[0] ?? entry?.name ?? (entry ? entry.ticker : 'Название не подтверждено'),
-      logo: entry?.local ? entry.id : null, marketCap, markets: [], marketTypes: [],
+      logo: entry?.file ?? null, marketCap, markets: [], marketTypes: [],
     });
     const asset = groups.get(key);
     asset.markets.push(market);
@@ -114,7 +119,7 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, c
     return terms.every(term => haystack.includes(term));
   }).sort((a, b) => (b.marketCap?.usd ?? -1) - (a.marketCap?.usd ?? -1) ||
     (a.canonicalId ?? a.key).localeCompare(b.canonicalId ?? b.key));
-  return { total: assets.length, assets: assets.slice(offset, offset + limit) };
+  return { hiddenUnverified, total: assets.length, assets: assets.slice(offset, offset + limit) };
 }
 
 export function rankAssetSources(asset, type = '') {

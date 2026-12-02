@@ -23,9 +23,17 @@ async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {
-    for (const [width, height] of [[320, 740], [390, 844], [430, 932], [1920, 1080]]) {
-      const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
-      const requests = [], errors = [];
+    for (const [width, height] of [[320, 740], [375, 812], [390, 844], [430, 932], [1920, 1080]]) {
+      const mobile = width <= 430;
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile,
+        reducedMotion: 'no-preference' });
+      const requests = [], errors = [], remoteImages = [];
+      let olderCandles = 0;
+      let releaseCandles;
+      const initialCandles = new Promise(resolve => { releaseCandles = resolve; });
+      page.on('request', request => {
+        if (request.resourceType() === 'image' && !request.url().startsWith(origin)) remoteImages.push(request.url());
+      });
       page.on('pageerror', error => errors.push(error.message));
       const now = Date.now();
       const minute = Math.floor(now / 300000) * 300000;
@@ -48,30 +56,40 @@ async function main() {
         return route.fulfill({ status: 503 });
       });
       await page.routeWebSocket('wss://stream.bybit.com/**', () => {});
-      await page.route('https://www.okx.com/**', route => {
+      await page.route('https://www.okx.com/**', async route => {
         const url = new URL(route.request().url());
         const id = url.searchParams.get('instId');
+        if (url.pathname.endsWith('/history-candles')) {
+          olderCandles++;
+          const before = Number(url.searchParams.get('after'));
+          return route.fulfill({ json: { code: '0', data: Array.from({ length: 20 }, (_, i) =>
+            [String(before - (i + 1) * 300000), '60500', '61200', '60400', '61000', '7']) } });
+        }
         const rows = {
           candles: Array.from({ length: 30 }, (_, i) =>
             [String(minute - i * 300000), '61000', '61200', '60900', '61010', '5']),
-          ticker: [{ instId: id, open24h: '60000', last: '61010', ts: String(now) }],
+          ticker: [{ instId: id, open24h: id?.startsWith('ETH') ? '62000' : '60000', last: '61010', ts: String(now) }],
           'history-trades': [
             { instId: id, tradeId: 'history-buy', ts: String(minute - 2000), px: '61000', sz: '2', side: 'buy' },
             { instId: id, tradeId: 'history-sell', ts: String(minute - 1000), px: '61000', sz: '1', side: 'sell' },
           ],
         };
-        if (url.pathname.endsWith('/candles')) requests.push('OKX');
+        if (url.pathname.endsWith('/candles')) {
+          requests.push('OKX');
+          await initialCandles;
+        }
         return route.fulfill({ json: { code: '0', data: rows[url.pathname.split('/').at(-1)] ?? [] } });
       });
-      await page.routeWebSocket('wss://ws.okx.com:8443/**', socket => {
+      await page.routeWebSocket('wss://ws.okx.com:8443/**', () => {});
+      const bitfinexTrades = [[1, now - 1000, 2, 10], [2, now - 600000, -1, 30]];
+      await page.route('https://api-pub.bitfinex.com/v2/trades/**', route => width === 390
+        ? route.abort('failed') : route.fulfill({ json: bitfinexTrades }));
+      await page.routeWebSocket('wss://api-pub.bitfinex.com/ws/2', socket => {
         socket.onMessage(message => {
-          if (message === 'ping') return;
-          const [arg] = JSON.parse(message).args;
-          if (arg.channel !== 'trades-all') return;
-          socket.send(JSON.stringify({ arg, data: [
-            { instId: arg.instId, tradeId: 'buy', ts: String(Date.now() - 1), px: '61010', sz: '4', side: 'buy' },
-            { instId: arg.instId, tradeId: 'sell', ts: String(Date.now()), px: '61010', sz: '1', side: 'sell' },
-          ] }));
+          const sub = JSON.parse(message);
+          if (sub.symbol !== 'tBTCUSD' || sub.channel !== 'trades') return;
+          socket.send(JSON.stringify({ event: 'subscribed', channel: 'trades', symbol: sub.symbol, chanId: 7 }));
+          socket.send(JSON.stringify([7, bitfinexTrades]));
         });
       });
       await page.addInitScript(() => {
@@ -83,28 +101,133 @@ async function main() {
           for (const e of list.getEntries()) if (!e.hadRecentInput) window.lab.cls += e.value;
         }).observe({ type: 'layout-shift', buffered: true });
       });
+      await page.addInitScript(() => {
+        if (!localStorage.getItem('cryptoscope-theme-v1')) localStorage.setItem('cryptoscope-theme-v1', innerWidth > 500 ? 'amber' : 'graphite');
+      });
+      await page.route('https://api.alternative.me/fng/**', route => {
+        assert.equal(new URL(route.request().url()).searchParams.get('limit'), '2');
+        return route.fulfill(width === 320 ? { status: 503 } : { json: {
+          data: [
+            { value: width === 430 ? '72' : '12', value_classification: width === 430 ? 'Greed' : 'Extreme Fear',
+              timestamp: String(Math.floor(now / 1000)) },
+            { value: '14', timestamp: String(Math.floor(now / 1000) - (width === 375 ? 3600 : 86400)) },
+          ],
+          metadata: { error: null },
+        } });
+      });
+      const firstCandlesRequest = page.waitForRequest(request =>
+        new URL(request.url()).pathname === '/api/v5/market/candles');
       await page.goto(origin + '/');
-      await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('новый сегмент CVD') &&
-        document.querySelector('#instrument-cvd-chart').dataset.liveBars === '1');
+      await firstCandlesRequest;
+      const chartFrame = page.locator('#instrument-chart');
+      const awaitingCandles = await chartFrame.evaluate(node => node.clientHeight);
+      releaseCandles();
+      assert.ok(awaitingCandles >= 224, 'reserve the price chart while waiting for candles');
+      await chartFrame.locator('canvas').first().waitFor();
+      assert.equal(await chartFrame.evaluate(node => node.clientHeight), awaitingCandles);
+      const sentiment = page.locator('#fear-and-greed');
+      assert.equal(await sentiment.count(), 1, 'ring and value belong to the same sentiment card');
+      await page.waitForFunction(() => !document.querySelector('#instrument-fear-greed-status').textContent.includes('Загрузка'));
+      assert.equal(await page.locator('#instrument-fear-greed').innerText(), width === 320 ? '—' : width === 430 ? '72' : '12');
+      assert.equal(await page.locator('#instrument-fear-greed-delta').innerText(),
+        width === 320 || width === 375 ? '—' : width === 430 ? '▲ +58' : '▼ −2');
+      assert.equal(await page.locator('#instrument-fear-greed-needle').isVisible(), width !== 320);
+      assert.equal(await page.locator('#instrument-fear-greed-sector').isVisible(), width !== 320);
+      if (width === 320) {
+        assert.match(await page.locator('#instrument-fear-greed-status').innerText(), /недоступен/);
+      } else {
+        assert.equal(await page.locator('#instrument-fear-greed-status').innerText(),
+          width === 430 ? 'Жадность' : 'Крайний страх');
+        assert.equal(await page.locator('#instrument-fear-greed-time').getAttribute('datetime'),
+          new Date(Math.floor(now / 1000) * 1000).toISOString());
+      }
+      const gaugeBounds = await page.locator('.sentiment-gauge').boundingBox();
+      const cardBounds = await sentiment.boundingBox();
+      assert.ok(gaugeBounds.x + gaugeBounds.width <= cardBounds.x + cardBounds.width);
+      assert.equal(await sentiment.locator('a').getAttribute('href'),
+        'https://alternative.me/crypto/fear-and-greed-index/');
+      if (width <= 430) {
+        const mobile = await page.evaluate(() => {
+          const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+          return {
+            titleAboveGauge: bounds('#instrument-fear-greed-title').bottom <= bounds('.sentiment-gauge').top,
+            gaugeWidth: bounds('.sentiment-gauge').width,
+            heroTitleAboveSphere: bounds('.market-hero-copy').bottom <= bounds('.instrument-sphere').top,
+            intervalsWidth: bounds('.timeframes').width,
+            chartPanelWidth: document.querySelector('.timeframes').closest('.instrument-panel').clientWidth,
+            inputFont: parseFloat(getComputedStyle(document.querySelector('#instrument-search')).fontSize),
+            navTouch: Math.min(...[...document.querySelectorAll('.workspace-links a')].map(a => a.offsetHeight)),
+          };
+        });
+        assert.ok(mobile.titleAboveGauge, 'mobile sentiment heading uses a separate row');
+        assert.ok(mobile.gaugeWidth >= 136, 'mobile gauge remains readable at 320 px');
+        assert.ok(mobile.heroTitleAboveSphere, 'mobile title leaves the sphere artwork unobstructed');
+        assert.ok(mobile.intervalsWidth >= mobile.chartPanelWidth - 24, 'mobile intervals fill the available row');
+        assert.ok(mobile.inputFont >= 16, 'mobile search input uses at least 16 px');
+        assert.ok(mobile.navTouch >= 44, 'mobile navigation has 44 px tap targets');
+      }
+      if (process.env.PREVIEW_SCREENSHOTS) {
+        await sentiment.screenshot({ path: path.join(process.env.PREVIEW_SCREENSHOTS, 'sentiment-' + width + '.png') });
+      }
+      await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('смена источника') &&
+        document.querySelector('#instrument-cvd-value').textContent === '+20 USD');
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
-      await page.locator('#instrument-theme').selectOption('amber');
-      assert.equal(await page.locator('html').getAttribute('data-theme'), 'amber');
-      assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-theme-v1')), 'amber');
-      await page.locator('#instrument-theme').selectOption('green');
-      assert.match(await page.locator('#instrument-category-note').innerText(), /капитализации/);
+      const themeButton = page.getByRole('button', { name: /Сменить тему/ });
+      assert.equal(await themeButton.count(), 1);
+      assert.equal(await themeButton.innerText(), '');
+      assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-theme-v1')), 'lilac');
+      await themeButton.focus();
+      await themeButton.press('Enter');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'green');
+      await themeButton.press('Space');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'blue');
+      assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-theme-v1')), 'blue');
+      await themeButton.click();
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
+      await themeButton.click();
+      assert.match(await page.locator('#instrument-category-note').innerText(), /капитализаци/);
       assert.equal(await page.getByRole('navigation').getByRole('link').count(), 7);
       assert.deepEqual(requests.slice(0, 2), ['Bybit', 'OKX']);
-      assert.match(await page.locator('#instrument-source').innerText(), /новый сегмент CVD/);
+      assert.match(await page.locator('#instrument-source').innerText(), /смена источника/);
       assert.equal(await page.locator('#instrument-venue, select[aria-label="Биржа"]').count(), 0);
       const search = page.locator('#instrument-search');
+      const keys = await page.locator('#instrument-results button').evaluateAll(rows => rows.map(row => row.dataset.marketKey));
+      assert.ok(keys.length > 0);
+      assert.equal(keys.length, new Set(keys).size);
+
       await search.fill('биткоин');
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       await page.waitForFunction(() => /24ч.+%.*Спот/.test(document.querySelector('.asset-quote')?.textContent));
-      assert.match(await page.locator('#instrument-cvd-ohlc').innerText(), /O 0 BTC · H 4 BTC · L 0 BTC · C 3 BTC/);
+      assert.equal(await page.locator('#instrument-cvd-chart').count(), 0);
+      assert.equal(await page.locator('#instrument-cvd-period option').count(), 8);
+      assert.match(await page.locator('#instrument-cvd-status').innerText(), /5m.*неполная.*1 из 5/);
+      await page.locator('#instrument-cvd-period').selectOption('900');
+      assert.equal(await page.locator('#instrument-cvd-value').innerText(), '-10 USD');
+      assert.match(await page.locator('#instrument-cvd-status').innerText(), /^15m/);
+      if (width === 1920) {
+        const chart = page.locator('#instrument-chart');
+        await chart.scrollIntoViewIfNeeded();
+        const bounds = await chart.boundingBox();
+        await page.mouse.move(bounds.x + bounds.width * .35, bounds.y + 80);
+        await page.mouse.wheel(-3500, 0);
+        await page.waitForFunction(() => document.querySelector('#instrument-chart canvas') !== null);
+        for (let i = 0; !olderCandles && i < 15; i++) await new Promise(resolve => setTimeout(resolve, 100));
+        assert.ok(olderCandles > 0, 'scrolling left requests older candles');
+      }
       await page.getByRole('button', { name: '15м', exact: true }).click();
-      await page.waitForFunction(() => document.querySelector('#instrument-cvd-chart').dataset.minutes === '15');
       assert.match(await page.locator('#instrument-chart-status').innerText(), /15m/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      const layout = await page.evaluate(() => {
+        const nav = document.querySelector('.workspace-links');
+        const selectors = '.workspace-links, .workspace-links a, .instrument-panel, .instrument-results, .market-cards article, #instrument-chart canvas';
+        return { navColumns: getComputedStyle(nav).gridTemplateColumns,
+          clipped: [...document.querySelectorAll(selectors)].some(node => {
+            const bounds = node.getBoundingClientRect();
+            return bounds.width > 0 && (bounds.left < -1 || bounds.right > innerWidth + 1);
+          }) };
+      });
+      assert.equal(layout.clipped, false);
+      if (width <= 430) assert.equal(layout.navColumns.split(' ').length, 3);
       if (process.env.EVIDENCE) {
         await page.evaluate(() => scrollTo(0, 0));
         await page.screenshot({ path: path.join(process.env.EVIDENCE, 'green-' + width + '.png'), fullPage: width === 390 });
@@ -113,12 +236,10 @@ async function main() {
       await page.locator('#instrument-results button').first().click();
       await page.waitForFunction(() => /ETH/.test(document.querySelector('#instrument-title').textContent));
       await search.fill('ALKN');
-      assert.match(await page.locator('#instrument-results button').first().innerText(), /Спот/);
+      assert.equal(await page.locator('#instrument-results button').count(), 0);
       await search.fill('BVIV');
-      assert.match(await page.locator('#instrument-results button').first().innerText(), /Бессрочный фьючерс/);
-      await page.locator('#instrument-type').selectOption('spot');
-      assert.match(await page.locator('#instrument-chart-status').innerText(), /метрики выбранного типа рынка недоступны/);
-      await search.fill('Bitcoin');
+      assert.equal(await page.locator('#instrument-results button').count(), 0);
+      await search.fill('биткоин');
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       assert.match(await page.locator('#instrument-results button').innerText(), /Спот.*Бессрочный фьючерс/);
       assert.equal(await page.locator('#instrument-results button img').evaluate(img => img.complete && img.naturalWidth > 0), true);
@@ -136,7 +257,192 @@ async function main() {
         requestAnimationFrame(frame);
       }));
       console.log('LAB', width, JSON.stringify(lab));
-      console.log(width, 'PASS: assets, Bybit → OKX fallback, 24h, CVD OHLC and price/CVD 15m, ETH selection');
+      assert.ok(lab.cls <= 0.1, 'layout shift at ' + width + ' px was ' + lab.cls);
+      console.log(width, 'PASS: assets, Bybit → OKX fallback, 24h, numeric CVD and price 15m, ETH selection');
+      await search.fill('Ethereum');
+      await page.waitForFunction(() => /24ч -/.test(document.querySelector('.asset-quote')?.textContent));
+      await search.fill('');
+      await page.locator('#instrument-gainers').click();
+      await page.locator('[data-market-key="BTC"]').click();
+      const sphereLogo = page.locator('#instrument-sphere-logo');
+      await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'bitcoin');
+      const btcMark = sphereLogo.locator('.sphere-emblem');
+      await btcMark.waitFor();
+      assert.match(await btcMark.locator('img').getAttribute('src'), /bitcoin-emblem\.svg$/);
+      const motion = await btcMark.evaluate(mark => {
+        const animations = mark.getAnimations();
+        const [rise] = animations;
+        const { duration } = rise.effect.getTiming();
+        const elapsed = animations.map(animation => animation.currentTime);
+        animations.forEach(animation => animation.pause());
+        const frames = [0, .25, .5, .75, .9, 1].map(progress => {
+          animations.forEach(animation => { animation.currentTime = duration * progress; });
+          const style = getComputedStyle(mark);
+          const matrix = new DOMMatrixReadOnly(style.transform);
+          return { opacity: Number(style.opacity), scale: matrix.a, depth: matrix.f / mark.offsetHeight,
+            blur: Number(style.filter.match(/blur\(([\d.]+)px\)/)?.[1] ?? 0) };
+        });
+        animations.forEach((animation, index) => {
+          animation.currentTime = elapsed[index];
+          animation.play();
+        });
+        return { duration, frames };
+      });
+      const [inDepth, soft, halfway, nearCenter, landing, settled] = motion.frames;
+      assert.equal(inDepth.opacity, 0);
+      assert.ok(inDepth.depth >= .2 && inDepth.blur >= 3);
+      assert.ok(soft.opacity > .04 && soft.opacity < .24 && soft.depth > .14);
+      assert.ok(halfway.blur < 1, 'bring the emblem into focus gradually before it reaches the centre');
+      assert.ok(motion.duration >= 1500, 'leave time for a gradual rise and landing');
+      assert.ok(halfway.opacity > .35 && halfway.opacity < .65 && halfway.depth > .08);
+      assert.ok(nearCenter.opacity > halfway.opacity && nearCenter.scale > halfway.scale && nearCenter.depth > .015);
+      assert.ok(landing.opacity > .95 && landing.depth < .008 && landing.blur < .1);
+      assert.deepEqual(settled, { opacity: 1, scale: 1, depth: 0, blur: 0 });
+      if (process.env.EVIDENCE && [390, 1920].includes(width)) {
+        if (width === 390) {
+          for (const [label, progress] of [['depth', .25], ['rising', .5], ['focus', .75], ['landing', .9]]) {
+            await btcMark.evaluate((mark, progress) => {
+              for (const animation of mark.getAnimations()) {
+                animation.pause();
+                animation.currentTime = animation.effect.getTiming().duration * progress;
+              }
+            }, progress);
+            await page.locator('#instrument-sphere').screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-btc-' + label + '-390.png') });
+          }
+          await btcMark.evaluate(mark => mark.getAnimations().forEach(animation => animation.play()));
+        }
+        await btcMark.evaluate(mark => Promise.all(mark.getAnimations().map(animation => animation.finished)));
+        await page.locator('#instrument-sphere').screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-btc-' + width + '.png') });
+      }
+      await page.locator('#instrument-favorite').click();
+      await page.locator('#instrument-losers').click();
+      await page.locator('[data-market-key="ETH"]').click();
+      await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'ethereum');
+      await page.locator('#instrument-favorites').click();
+      await page.locator('[data-market-key="BTC"]').click();
+      await page.locator('#instrument-all').click();
+      await search.fill('ADA');
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.logo === 'cardano' && logo.querySelector('img')?.naturalWidth > 0;
+      });
+      await search.fill('AAVE');
+      await page.locator('[data-market-key="aave"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.logo === 'aave' && logo.querySelector('img')?.naturalWidth > 0;
+      });
+      await search.fill('BEAM');
+      await page.locator('[data-market-key="beam-2"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.asset === 'BEAM' && !logo.querySelector('img');
+      });
+      await search.fill('NEO');
+      await page.locator('[data-market-key="neo"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.logo === 'neo' && logo.querySelector('img')?.naturalWidth > 0;
+      });
+      await search.fill('Optimism');
+      await page.locator('[data-market-key="optimism"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.asset === 'OP' && !logo.querySelector('img');
+      });
+      await search.fill('Numeraire');
+      await page.locator('[data-market-key="numeraire"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.logo === 'numeraire' && logo.querySelector('img')?.naturalWidth > 0;
+      });
+      await search.fill('EURC');
+      await page.locator('[data-market-key="euro-coin"]').click();
+      assert.equal(await sphereLogo.innerText(), 'EURC');
+      await page.waitForFunction(() => document.querySelector('#instrument-cvd-status').textContent.includes('нет подходящих рынков'));
+      assert.equal(await page.locator('#instrument-cvd-value').innerText(), '—');
+      if (width === 390) {
+        for (const [ticker, id] of [['BNB', 'binancecoin'], ['USDC', 'usd-coin'], ['1INCH', '1inch'], ['IOTA', 'iota']]) {
+          await search.fill(ticker);
+          const button = page.locator('[data-market-key="' + id + '"]');
+          await button.click();
+          await page.waitForFunction(expected => {
+            const logo = document.querySelector('#instrument-sphere-logo');
+            return logo.dataset.logo === expected && logo.querySelector('img')?.naturalWidth > 0;
+          }, id);
+          assert.match(await button.locator('img').getAttribute('src'), new RegExp('/' + id + '\\.svg$'));
+          assert.match(await sphereLogo.locator('img').getAttribute('src'), new RegExp('/' + id + '-emblem\\.svg$'));
+        }
+        await search.fill('SAFE');
+        await page.locator('[data-market-key="safe"]').click();
+        assert.equal(await sphereLogo.innerText(), 'SAFE');
+        assert.equal(await sphereLogo.locator('img').count(), 0);
+      }
+      await search.fill('XRP');
+      await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
+      const themeRgb = new Set(), emblemGradients = new Set();
+      for (const theme of ['blue', 'lilac', 'green']) {
+        await themeButton.click();
+        assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+        themeRgb.add(await sphereLogo.evaluate(logo => getComputedStyle(logo).getPropertyValue('--sphere-rgb')));
+        assert.equal(await sphereLogo.locator('img').isVisible(), true);
+        const treatment = await sphereLogo.locator('.sphere-emblem').evaluate(mark => {
+          const texture = getComputedStyle(mark, '::after');
+          return { mask: texture.maskImage, gradient: texture.backgroundImage };
+        });
+        assert.match(treatment.mask, /market-logos\/xrp-xrp-emblem\.svg/);
+        assert.match(treatment.gradient, /radial-gradient.*repeating-linear-gradient/);
+        emblemGradients.add(treatment.gradient);
+        if (process.env.EVIDENCE && [390, 1920].includes(width)) {
+          await sphereLogo.screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-xrp-' + theme + '-' + width + '.png') });
+        }
+      }
+      assert.equal(themeRgb.size, 3);
+      assert.equal(emblemGradients.size, 3);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await search.fill('ATOM');
+      await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'atom-cosmos');
+      assert.equal(await sphereLogo.locator('.sphere-emblem').evaluate(mark => getComputedStyle(mark).animationName), 'none');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await search.fill('APT');
+      assert.equal(await sphereLogo.innerText(), 'APT');
+      const fallback = await sphereLogo.evaluate(logo => {
+        const style = getComputedStyle(logo);
+        return [style.borderRadius, style.borderTopWidth, style.backgroundColor];
+      });
+      assert.deepEqual(fallback, ['0px', '0px', 'rgba(0, 0, 0, 0)']);
+      if (width === 390 || width === 1920) {
+        await search.fill('');
+        const count = page.locator('#instrument-count');
+        const next = page.locator('#instrument-next');
+        const prev = page.locator('#instrument-prev');
+        const rows = page.locator('#instrument-results button');
+        const keys = new Set();
+        assert.equal(await prev.isDisabled(), true);
+        for (let offset = 0; offset < 1000; offset += 50) {
+          assert.equal(await count.innerText(), 'Активов: 1000 · ' + (offset + 1) + '–' + (offset + 50));
+          const pageKeys = await rows.evaluateAll(items => items.map(item => item.dataset.marketKey));
+          assert.equal(pageKeys.length, 50);
+          pageKeys.forEach(key => keys.add(key));
+          if (offset < 950) await next.click();
+        }
+        assert.equal(keys.size, 1000);
+        assert.equal(await next.isDisabled(), true);
+        const last = await rows.last().evaluate(row => ({ key: row.dataset.marketKey, ticker: row.querySelector('strong').textContent }));
+        await prev.click();
+        assert.equal(await count.innerText(), 'Активов: 1000 · 901–950');
+        await search.fill(last.ticker);
+        assert.equal(await prev.isDisabled(), true);
+        const result = page.locator('#instrument-results button[data-market-key=' + JSON.stringify(last.key) + ']');
+        while (!await result.count() && !await next.isDisabled()) await next.click();
+        assert.equal(await result.count(), 1, 'search includes assets on the last page');
+        await search.fill('');
+        assert.equal(await count.innerText(), 'Активов: 1000 · 1–50');
+        console.log(width, 'PASS: 20 pages, 1000 unique assets, both directions and search reset');
+      }
+      assert.deepEqual(remoteImages, []);
+      assert.deepEqual(errors, []);
+      console.log(width, 'PASS: sphere logos in four catalogue tabs, three themes, reduced motion and local-only images');
       await page.close();
     }
   } finally { await browser.close(); server.close(); }

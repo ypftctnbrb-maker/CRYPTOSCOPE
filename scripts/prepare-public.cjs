@@ -3,10 +3,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 
+const localLogos = require('../assets/market-logo-index.json');
 const publicFiles = ['index.html', 'about.html', 'methodology.html', 'disclaimer.html', 'where-to-trade.html',
   'assets/app.js', 'assets/lightweight-charts-4.2.3.js', 'assets/lightweight-charts-LICENSE.txt', 'assets/styles.css', 'assets/information.css',
   'assets/config.js', 'assets/referrals.js', 'assets/referrals.css', 'assets/referral-market.js',
-  'instruments.html', 'assets/venue-catalogue.json', 'assets/graphics-logo-index.json', 'assets/market-cap-snapshot.json', 'assets/logo-resolver.mjs', 'assets/logo-engine.mjs', 'assets/venue-catalogue.mjs', 'assets/bybit-market.mjs', 'assets/okx-market.mjs', 'assets/public-market.mjs', 'assets/hyperliquid-market.mjs', 'assets/bitfinex-market.mjs', 'assets/mexc-market.mjs', 'assets/mexc-protobuf.mjs', 'assets/market-sphere.mjs', 'assets/market-logos/bitcoin.svg', 'assets/market-logos/ethereum.svg', 'assets/market-logos/solana.svg', 'assets/instruments.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs'];
+  'instruments.html', 'assets/venue-catalogue.json', 'assets/graphics-logo-index.json', 'assets/market-cap-snapshot.json', 'assets/logo-resolver.mjs', 'assets/logo-engine.mjs', 'assets/venue-catalogue.mjs', 'assets/bybit-market.mjs', 'assets/okx-market.mjs', 'assets/public-market.mjs', 'assets/hyperliquid-market.mjs', 'assets/bitfinex-market.mjs', 'assets/mexc-market.mjs', 'assets/mexc-protobuf.mjs', 'assets/market-sphere.mjs', 'assets/market-logo-index.json', 'assets/reviewed-spot-logo-assets.json', ...Object.values(localLogos).flatMap(({ file, emblem }) => [file, emblem].map(name => 'assets/market-logos/' + name)), 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs'];
 
 function preparePublic(source, destination) {
   const reports = path.join(source, 'reports');

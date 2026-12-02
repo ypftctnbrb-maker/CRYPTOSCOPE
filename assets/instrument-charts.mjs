@@ -91,13 +91,26 @@ export function createCvdChart(host, unit, tooltip) {
   };
 }
 
+export function initialPriceRange(count, width) {
+  const visible = Math.max(12, Math.min(80, Math.floor(width / 11) - 1));
+  return { from: Math.max(0, count - visible), to: count + 1 };
+}
+
+export function prependPriceBars(current, history, limit = 3000) {
+  if (!current.length || current.length >= limit) return current;
+  const distinct = new Map(history.filter(row => row.time < current[0].time).map(row => [row.time, row]));
+  return [...distinct.values()].sort((a, b) => a.time - b.time)
+    .slice(-(limit - current.length)).concat(current);
+}
+
 // The venue adapters all supply five-minute bars. Larger intervals keep only
 // contiguous coverage and allow a partial bucket at the right edge.
 export function groupPriceBars(rows, minutes) {
   const width = minutes * 60;
   const buckets = [];
   for (const row of rows) {
-    const time = Math.floor(row.time / width) * width;
+    const offset = minutes === 10080 ? 4 * 86400 : 0;
+    const time = Math.floor((row.time - offset) / width) * width + offset;
     let bucket = buckets.at(-1);
     if (bucket?.time !== time) {
       bucket = { ...row, time, complete: row.time === time, last: row.time };

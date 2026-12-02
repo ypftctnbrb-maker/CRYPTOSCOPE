@@ -101,6 +101,10 @@ export function okxAdapter(instrument, getJson = publicJson) {
       const candles = rows.map(candle).filter(Boolean).reverse();
       return { source, timestamp: candles.at(-1)?.time * 1000 || null, unit: volumeUnit, candles };
     },
+    async getOlderCandles(before, signal) {
+      const rows = await query('market/history-candles', { bar: '5m', limit: '100', after: String(before * 1000) }, signal);
+      return rows.map(candle).filter(Boolean);
+    },
     async getQuote24(signal) {
       const rows = await query('market/ticker', {}, signal);
       const row = rows.find(item => item.instId === instId);

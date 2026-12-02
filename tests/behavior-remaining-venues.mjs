@@ -45,6 +45,50 @@ assert.deepEqual((await bf.getTrades()).trades, [{ id: '1', time, price: 50001, 
 assert.equal((await bf.getOI()).value, 5);
 assert.equal((await bf.getFunding()).value, -0.001);
 
+const market = { type: 'spot', id: 'BTCUSD', base: 'BTC' };
+const originalWebSocket = globalThis.WebSocket;
+const sockets = [];
+class TestSocket {
+  constructor(url) {
+    assert.equal(url, 'wss://api-pub.bitfinex.com/ws/2');
+    sockets.push(this);
+  }
+  send(message) {
+    assert.deepEqual(JSON.parse(message), { event: 'subscribe', channel: 'trades', symbol: 'tBTCUSD' });
+  }
+  close() { this.closed = true; }
+  emit(data) { this.onmessage?.({ data: JSON.stringify(data) }); }
+}
+try {
+  globalThis.WebSocket = TestSocket;
+  const adapter = bitfinexAdapter(market, async () => { throw new TypeError('REST unavailable in browser'); });
+  const pending = adapter.getTrades();
+  await Promise.resolve();
+  const socket = sockets.at(-1);
+  socket.onopen();
+  socket.emit([7, [[1, time, 2, 10]]]);
+  assert.equal(socket.closed, undefined);
+  socket.emit({ event: 'subscribed', channel: 'trades', symbol: 'tBTCUSD', chanId: 7 });
+  socket.emit([7, 'te', [1, time, 2, 10]]);
+  assert.equal(socket.closed, undefined);
+  socket.emit([7, [[1, time, 2, 10]]]);
+  assert.deepEqual((await pending).trades, [{ id: '1', time, price: 10, quantity: 2, side: 'Buy' }]);
+  assert.equal(socket.closed, true);
+
+  const controller = new AbortController();
+  const cancelled = adapter.getTrades(controller.signal);
+  await Promise.resolve();
+  controller.abort();
+  await assert.rejects(cancelled, { name: 'AbortError' });
+  assert.equal(sockets.at(-1).closed, true);
+
+  const rateLimit = Object.assign(new Error('REST rate limited'), { retryAt: time });
+  await assert.rejects(bitfinexAdapter(market, async () => { throw rateLimit; }).getTrades(), error => error === rateLimit);
+  assert.equal(sockets.length, 2);
+} finally {
+  globalThis.WebSocket = originalWebSocket;
+}
+
 const mx = mexcAdapter({ type: 'perp', id: 'BTC_USDT', base: 'BTC', precision: { price: 0.1 } }, async url => {
   assert.match(url, /BTC_USDT/);
   const data = url.includes('/kline/') ? { time: [time / 1000], open: [50001], high: [50002], low: [50000], close: [50002], vol: [8] }
