@@ -350,13 +350,16 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 }
 .instrument-sphere-logo { pointer-events: none; }
 .sphere-emblem {
+  --emblem-reveal-duration: 1.65s;
   position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 0 .45rem var(--accent-strong));
-  animation: sphere-emblem-rise 1.2s cubic-bezier(.42, 0, .42, 1) both;
+  animation:
+    sphere-emblem-rise var(--emblem-reveal-duration) ease-in-out both,
+    sphere-emblem-focus var(--emblem-reveal-duration) cubic-bezier(.18, .48, .44, 1) both;
 }
 .sphere-emblem img { display: block; width: 100%; height: 100%; object-fit: contain; }
 @supports (mask-image: url("")) {
@@ -376,14 +379,16 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 @keyframes sphere-emblem-rise {
   from {
     opacity: 0;
-    transform: translateY(26%) scale(.56);
-    filter: blur(9px) drop-shadow(0 0 .7rem var(--accent-strong));
+    transform: translateY(24%) scale(.76);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0px) drop-shadow(0 0 .45rem var(--accent-strong));
   }
+}
+@keyframes sphere-emblem-focus {
+  from { filter: blur(4px) drop-shadow(0 0 .45rem var(--accent-strong)); }
+  to { filter: blur(0px) drop-shadow(0 0 .45rem var(--accent-strong)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sphere-emblem { animation: none; }

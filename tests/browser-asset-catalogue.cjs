@@ -270,38 +270,42 @@ async function main() {
       await btcMark.waitFor();
       assert.match(await btcMark.locator('img').getAttribute('src'), /bitcoin-emblem\.svg$/);
       const motion = await btcMark.evaluate(mark => {
-        const [rise] = mark.getAnimations();
-        const name = getComputedStyle(mark).animationName;
+        const animations = mark.getAnimations();
+        const [rise] = animations;
         const { duration } = rise.effect.getTiming();
-        const elapsed = rise.currentTime;
-        rise.pause();
-        const frames = [0, .25, .5, .8, 1].map(progress => {
-          rise.currentTime = duration * progress;
+        const elapsed = animations.map(animation => animation.currentTime);
+        animations.forEach(animation => animation.pause());
+        const frames = [0, .25, .5, .75, .9, 1].map(progress => {
+          animations.forEach(animation => { animation.currentTime = duration * progress; });
           const style = getComputedStyle(mark);
           const matrix = new DOMMatrixReadOnly(style.transform);
           return { opacity: Number(style.opacity), scale: matrix.a, depth: matrix.f / mark.offsetHeight,
             blur: Number(style.filter.match(/blur\(([\d.]+)px\)/)?.[1] ?? 0) };
         });
-        rise.currentTime = elapsed;
-        rise.play();
-        return { name, duration, frames };
+        animations.forEach((animation, index) => {
+          animation.currentTime = elapsed[index];
+          animation.play();
+        });
+        return { duration, frames };
       });
-      assert.equal(motion.name, 'sphere-emblem-rise');
-      assert.ok(motion.duration >= 1000, 'allow time for the emblem to emerge from the sphere');
-      const [inDepth, soft, halfway, nearCenter, settled] = motion.frames;
+      const [inDepth, soft, halfway, nearCenter, landing, settled] = motion.frames;
       assert.equal(inDepth.opacity, 0);
-      assert.ok(inDepth.depth >= .2 && inDepth.blur >= 6);
+      assert.ok(inDepth.depth >= .2 && inDepth.blur >= 3);
       assert.ok(soft.opacity > .04 && soft.opacity < .24 && soft.depth > .14);
-      assert.ok(halfway.opacity > .3 && halfway.opacity < .72 && halfway.blur > 1 && halfway.depth > .045);
-      assert.ok(nearCenter.opacity > halfway.opacity && nearCenter.scale > halfway.scale && nearCenter.depth < halfway.depth);
+      assert.ok(halfway.blur < 1, 'bring the emblem into focus gradually before it reaches the centre');
+      assert.ok(motion.duration >= 1500, 'leave time for a gradual rise and landing');
+      assert.ok(halfway.opacity > .35 && halfway.opacity < .65 && halfway.depth > .08);
+      assert.ok(nearCenter.opacity > halfway.opacity && nearCenter.scale > halfway.scale && nearCenter.depth > .015);
+      assert.ok(landing.opacity > .95 && landing.depth < .008 && landing.blur < .1);
       assert.deepEqual(settled, { opacity: 1, scale: 1, depth: 0, blur: 0 });
       if (process.env.EVIDENCE && [390, 1920].includes(width)) {
         if (width === 390) {
-          for (const [label, progress] of [['depth', .25], ['rising', .5], ['focus', .8]]) {
+          for (const [label, progress] of [['depth', .25], ['rising', .5], ['focus', .75], ['landing', .9]]) {
             await btcMark.evaluate((mark, progress) => {
-              const [rise] = mark.getAnimations();
-              rise.pause();
-              rise.currentTime = rise.effect.getTiming().duration * progress;
+              for (const animation of mark.getAnimations()) {
+                animation.pause();
+                animation.currentTime = animation.effect.getTiming().duration * progress;
+              }
             }, progress);
             await page.locator('#instrument-sphere').screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-btc-' + label + '-390.png') });
           }
