@@ -42,7 +42,7 @@ const fresh = (time, now) => Number.isFinite(Date.parse(time)) && now - Date.par
 function main() {
   const { values } = parseArgs({ options: {
     inputs: { type: 'string' }, icons: { type: 'string' }, out: { type: 'string' },
-    at: { type: 'string' }, target: { type: 'string', default: '100' }, endpoints: { type: 'boolean' },
+    at: { type: 'string' }, target: { type: 'string', default: '100' }, audit: { type: 'boolean' }, endpoints: { type: 'boolean' },
   } });
   if (values.endpoints) {
     for (const [venue, [url]] of Object.entries(official)) console.log('official.' + venue + '.json', url);
@@ -125,12 +125,18 @@ function main() {
   }
 
   const candidates = new Map();
+  const missingCaps = new Set();
+  const symbolMismatches = new Set();
   for (const [market, { base, ids }] of byMarket) {
     if (ids.size !== 1 || idsByTicker.get(base).size !== 1) { skipped.idConflict++; continue; }
     const [id] = ids;
     if (establishedIds.has(base) || Object.hasOwn(registry, base) && !registry[base].evidence) continue;
     const data = caps.get(id);
-    if (!data || data.symbol.toUpperCase() !== base) { skipped.noCap++; continue; }
+    if (!data || data.symbol.toUpperCase() !== base) {
+      skipped.noCap++;
+      (data ? symbolMismatches : missingCaps).add(id);
+      continue;
+    }
     const candidate = candidates.get(id) ?? { id, base, data, markets: [] };
     candidate.markets.push(market);
     candidates.set(id, candidate);
@@ -139,11 +145,22 @@ function main() {
   const manualRegistry = Object.fromEntries(Object.entries(registry).filter(([, entry]) => !entry.evidence));
   for (const [base, entry] of Object.entries(manualRegistry)) establishedIds.set(base, entry.id);
   const reservedIds = new Set(establishedIds.values());
-  const chosen = [...candidates.values()].filter(candidate => !reservedIds.has(candidate.id)).sort((a, b) => b.data.market_cap - a.data.market_cap || a.id.localeCompare(b.id))
-    .slice(0, Math.max(0, target - establishedIds.size));
-  if (chosen.length + establishedIds.size < target) {
-    throw Error(JSON.stringify({ target, existing: establishedIds.size, candidates: candidates.size, skipped, inputPages }));
+  const eligible = [...candidates.values()].filter(candidate => !reservedIds.has(candidate.id))
+    .sort((a, b) => b.data.market_cap - a.data.market_cap || a.id.localeCompare(b.id));
+  const eligibleIds = new Set(eligible.map(candidate => candidate.id));
+  const retained = new Set(Object.values(registry).filter(entry => entry.evidence && eligibleIds.has(entry.id)).map(entry => entry.id));
+  const report = { target, existing: establishedIds.size, candidates: eligible.length, retained: retained.size,
+    maximum: establishedIds.size + eligible.length, inputPages, matchedSpotMarkets: byMarket.size,
+    missingCaps: [...missingCaps].sort(), symbolMismatches: [...symbolMismatches].sort(), skipped };
+  if (values.audit) {
+    console.log(JSON.stringify(report));
+    return;
   }
+  const available = target - establishedIds.size;
+  if (report.maximum < target || retained.size > available) throw Error(JSON.stringify(report));
+  const selected = new Set(eligible.filter(candidate => !retained.has(candidate.id))
+    .slice(0, available - retained.size).map(candidate => candidate.id));
+  const chosen = eligible.filter(candidate => retained.has(candidate.id) || selected.has(candidate.id));
 
   const pkg = readJson(path.join(icons, 'package.json'));
   if (pkg.name !== 'cryptocurrency-icons' || pkg.version !== '0.18.1' || pkg.license !== 'CC0-1.0') {
@@ -188,10 +205,9 @@ function main() {
   const write = (file, data) => writeFileSync(path.join(out, file), JSON.stringify(data, null, 2) + '\n');
   write('reviewed-spot-logo-assets.json', nextRegistry);
   write('market-cap-snapshot.json', nextSnapshot);
-  const report = { target, existing: establishedIds.size, candidates: candidates.size, accepted: chosen.length,
-    inputPages, matchedSpotMarkets: byMarket.size, skipped };
-  write('catalogue-report.json', report);
-  console.log(JSON.stringify(report));
+  write('catalogue-report.json', { ...report, accepted: chosen.length });
+  console.log(JSON.stringify({ target, maximum: report.maximum, accepted: chosen.length, retained: retained.size,
+    missingCapIds: missingCaps.size, symbolMismatchIds: symbolMismatches.size, skipped }));
 }
 
 try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }

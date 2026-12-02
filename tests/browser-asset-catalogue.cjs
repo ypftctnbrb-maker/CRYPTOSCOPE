@@ -242,6 +242,18 @@ async function main() {
         const logo = document.querySelector('#instrument-sphere-logo');
         return logo.dataset.asset === 'BEAM' && !logo.querySelector('img');
       });
+      await search.fill('NEO');
+      await page.locator('[data-market-key="neo"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.logo === 'neo' && logo.querySelector('img')?.naturalWidth > 0;
+      });
+      await search.fill('Optimism');
+      await page.locator('[data-market-key="optimism"]').click();
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.asset === 'OP' && !logo.querySelector('img');
+      });
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
       const themeRgb = new Set(), emblemGradients = new Set();

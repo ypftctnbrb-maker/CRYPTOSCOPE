@@ -131,7 +131,9 @@
     "id": "tether",
     "name": "Tether",
     "markets": [
+      "bybit:spot:USDTAED",
       "bybit:spot:USDTEUR",
+      "bybit:spot:USDTPLN",
       "bybit:spot:USDTUSD",
       "okx:spot:USDT-AED",
       "okx:spot:USDT-AUD",
@@ -143,8 +145,14 @@
     ],
     "logoSymbol": "USDT",
     "evidence": {
+      "bybit:spot:USDTAED": [
+        "bybit_spot.4.json"
+      ],
       "bybit:spot:USDTEUR": [
         "bybit_spot.1.json"
+      ],
+      "bybit:spot:USDTPLN": [
+        "bybit_spot.3.json"
       ],
       "bybit:spot:USDTUSD": [
         "bybit_spot.1.json"
@@ -176,12 +184,24 @@
     "id": "binancecoin",
     "name": "BNB",
     "markets": [
+      "bybit:spot:BNBUSDC",
       "bybit:spot:BNBUSDT",
+      "mexc:spot:BNBUSDT",
+      "okx:spot:BNB-USDC",
       "okx:spot:BNB-USDT"
     ],
     "evidence": {
+      "bybit:spot:BNBUSDC": [
+        "bybit_spot.4.json"
+      ],
       "bybit:spot:BNBUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:BNBUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:BNB-USDC": [
+        "okex.3.json"
       ],
       "okx:spot:BNB-USDT": [
         "okex.1.json"
@@ -193,9 +213,13 @@
     "name": "USDC",
     "markets": [
       "bybit:spot:USDCEUR",
+      "bybit:spot:USDCUSD1",
       "bybit:spot:USDCUSDT",
+      "mexc:spot:USDCUSDT",
       "okx:spot:USDC-BRL",
       "okx:spot:USDC-EUR",
+      "okx:spot:USDC-PLN",
+      "okx:spot:USDC-SGD",
       "okx:spot:USDC-TRY",
       "okx:spot:USDC-USDT"
     ],
@@ -203,14 +227,26 @@
       "bybit:spot:USDCEUR": [
         "bybit_spot.1.json"
       ],
+      "bybit:spot:USDCUSD1": [
+        "bybit_spot.3.json"
+      ],
       "bybit:spot:USDCUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:USDCUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:USDC-BRL": [
         "okex.1.json"
       ],
       "okx:spot:USDC-EUR": [
         "okex.1.json"
+      ],
+      "okx:spot:USDC-PLN": [
+        "okex.3.json"
+      ],
+      "okx:spot:USDC-SGD": [
+        "okex.3.json"
       ],
       "okx:spot:USDC-TRY": [
         "okex.2.json"
@@ -227,6 +263,7 @@
       "bitfinex:spot:HYPE:USD",
       "bitfinex:spot:HYPE:UST",
       "bybit:spot:HYPEUSDT",
+      "mexc:spot:HYPEUSDT",
       "okx:spot:HYPE-EUR",
       "okx:spot:HYPE-USDC",
       "okx:spot:HYPE-USDT"
@@ -240,6 +277,9 @@
       ],
       "bybit:spot:HYPEUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:HYPEUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:HYPE-EUR": [
         "okex.2.json"
@@ -274,7 +314,9 @@
     "markets": [
       "bitfinex:spot:LINK:USD",
       "bitfinex:spot:LINK:UST",
+      "bybit:spot:LINKUSDC",
       "bybit:spot:LINKUSDT",
+      "mexc:spot:LINKUSDT",
       "okx:spot:LINK-USDC",
       "okx:spot:LINK-USDT"
     ],
@@ -286,8 +328,14 @@
       "bitfinex:spot:LINK:UST": [
         "bitfinex.1.json"
       ],
+      "bybit:spot:LINKUSDC": [
+        "bybit_spot.4.json"
+      ],
       "bybit:spot:LINKUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:LINKUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:LINK-USDC": [
         "okex.1.json"
@@ -319,6 +367,7 @@
     "markets": [
       "bitfinex:spot:NEAR:USD",
       "bybit:spot:NEARUSDT",
+      "mexc:spot:NEARUSDT",
       "okx:spot:NEAR-EUR",
       "okx:spot:NEAR-USDC",
       "okx:spot:NEAR-USDT"
@@ -329,6 +378,9 @@
       ],
       "bybit:spot:NEARUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:NEARUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:NEAR-EUR": [
         "okex.2.json"
@@ -368,6 +420,9 @@
       "bitfinex:spot:UNIUSD",
       "bitfinex:spot:UNIUST",
       "bybit:spot:UNIUSDT",
+      "mexc:spot:UNIUSDT",
+      "okx:spot:UNI-EUR",
+      "okx:spot:UNI-USDC",
       "okx:spot:UNI-USDT"
     ],
     "logoSymbol": "UNI",
@@ -380,6 +435,15 @@
       ],
       "bybit:spot:UNIUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:UNIUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:UNI-EUR": [
+        "okex.3.json"
+      ],
+      "okx:spot:UNI-USDC": [
+        "okex.3.json"
       ],
       "okx:spot:UNI-USDT": [
         "okex.1.json"
@@ -394,6 +458,7 @@
       "bitfinex:spot:XAUT:USD",
       "bitfinex:spot:XAUT:UST",
       "bybit:spot:XAUTUSDT",
+      "okx:spot:XAUT-TRY",
       "okx:spot:XAUT-USDT"
     ],
     "evidence": {
@@ -409,6 +474,9 @@
       "bybit:spot:XAUTUSDT": [
         "bybit_spot.1.json"
       ],
+      "okx:spot:XAUT-TRY": [
+        "okex.3.json"
+      ],
       "okx:spot:XAUT-USDT": [
         "okex.1.json"
       ]
@@ -421,6 +489,7 @@
       "bybit:spot:GRAMEUR",
       "bybit:spot:GRAMUSDC",
       "bybit:spot:GRAMUSDT",
+      "mexc:spot:GRAMUSDT",
       "okx:spot:GRAM-USDT"
     ],
     "evidence": {
@@ -432,6 +501,9 @@
       ],
       "bybit:spot:GRAMUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:GRAMUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:GRAM-USDT": [
         "okex.1.json"
@@ -461,6 +533,8 @@
       "bitfinex:spot:SUIUST",
       "bybit:spot:SUIUSDC",
       "bybit:spot:SUIUSDT",
+      "mexc:spot:SUIUSDT",
+      "okx:spot:SUI-EUR",
       "okx:spot:SUI-USDC",
       "okx:spot:SUI-USDT"
     ],
@@ -473,6 +547,12 @@
       ],
       "bybit:spot:SUIUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:SUIUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:SUI-EUR": [
+        "okex.3.json"
       ],
       "okx:spot:SUI-USDC": [
         "okex.1.json",
@@ -488,11 +568,15 @@
     "name": "Global Dollar",
     "markets": [
       "okx:spot:USDG-BRL",
+      "okx:spot:USDG-SGD",
       "okx:spot:USDG-USDT"
     ],
     "evidence": {
       "okx:spot:USDG-BRL": [
         "okex.2.json"
+      ],
+      "okx:spot:USDG-SGD": [
+        "okex.3.json"
       ],
       "okx:spot:USDG-USDT": [
         "okex.1.json"
@@ -511,7 +595,32 @@
         "bybit_spot.1.json"
       ],
       "mexc:spot:USD1USDT": [
+        "mxc.1.json",
         "mxc.2.json"
+      ]
+    }
+  },
+  "BTW": {
+    "id": "bitway",
+    "name": "Bitway",
+    "markets": [
+      "mexc:spot:BTWUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:BTWUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "PYUSD": {
+    "id": "paypal-usd",
+    "name": "PayPal USD",
+    "markets": [
+      "okx:spot:PYUSD-USDT"
+    ],
+    "evidence": {
+      "okx:spot:PYUSD-USDT": [
+        "okex.3.json"
       ]
     }
   },
@@ -520,12 +629,16 @@
     "name": "Hedera",
     "markets": [
       "bybit:spot:HBARUSDT",
+      "mexc:spot:HBARUSDT",
       "okx:spot:HBAR-USDC",
       "okx:spot:HBAR-USDT"
     ],
     "evidence": {
       "bybit:spot:HBARUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:HBARUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:HBAR-USDC": [
         "okex.2.json"
@@ -539,10 +652,18 @@
     "id": "bittensor",
     "name": "Bittensor",
     "markets": [
+      "mexc:spot:TAOUSDT",
+      "okx:spot:TAO-EUR",
       "okx:spot:TAO-USDC",
       "okx:spot:TAO-USDT"
     ],
     "evidence": {
+      "mexc:spot:TAOUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:TAO-EUR": [
+        "okex.3.json"
+      ],
       "okx:spot:TAO-USDC": [
         "okex.2.json"
       ],
@@ -557,6 +678,7 @@
     "markets": [
       "bitfinex:spot:SHIB:USD",
       "bitfinex:spot:SHIB:UST",
+      "bybit:spot:SHIBEUR",
       "bybit:spot:SHIBUSDC",
       "bybit:spot:SHIBUSDT",
       "okx:spot:SHIB-USDT"
@@ -567,6 +689,9 @@
       ],
       "bitfinex:spot:SHIB:UST": [
         "bitfinex.1.json"
+      ],
+      "bybit:spot:SHIBEUR": [
+        "bybit_spot.4.json"
       ],
       "bybit:spot:SHIBUSDC": [
         "bybit_spot.1.json"
@@ -608,11 +733,27 @@
     "id": "okb",
     "name": "OKB",
     "markets": [
+      "okx:spot:OKB-USDC",
       "okx:spot:OKB-USDT"
     ],
     "evidence": {
+      "okx:spot:OKB-USDC": [
+        "okex.3.json"
+      ],
       "okx:spot:OKB-USDT": [
         "okex.1.json"
+      ]
+    }
+  },
+  "USDF": {
+    "id": "falcon-finance",
+    "name": "Falcon USD",
+    "markets": [
+      "mexc:spot:USDFUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:USDFUSDT": [
+        "mxc.1.json"
       ]
     }
   },
@@ -635,6 +776,7 @@
     "markets": [
       "bitfinex:spot:AAVE:USD",
       "bitfinex:spot:AAVE:UST",
+      "bybit:spot:AAVEUSDC",
       "bybit:spot:AAVEUSDT",
       "okx:spot:AAVE-USDC",
       "okx:spot:AAVE-USDT"
@@ -646,6 +788,9 @@
       ],
       "bitfinex:spot:AAVE:UST": [
         "bitfinex.1.json"
+      ],
+      "bybit:spot:AAVEUSDC": [
+        "bybit_spot.4.json"
       ],
       "bybit:spot:AAVEUSDT": [
         "bybit_spot.1.json"
@@ -665,6 +810,7 @@
       "bitfinex:spot:PEPE:USD",
       "bybit:spot:PEPEEUR",
       "bybit:spot:PEPEUSDT",
+      "mexc:spot:PEPEUSDT",
       "okx:spot:PEPE-USDC",
       "okx:spot:PEPE-USDT"
     ],
@@ -677,6 +823,9 @@
       ],
       "bybit:spot:PEPEUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:PEPEUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:PEPE-USDC": [
         "okex.1.json"
@@ -691,12 +840,20 @@
     "name": "Ethena",
     "markets": [
       "bybit:spot:ENAUSDT",
+      "mexc:spot:ENAUSDT",
+      "okx:spot:ENA-EUR",
       "okx:spot:ENA-USDC",
       "okx:spot:ENA-USDT"
     ],
     "evidence": {
       "bybit:spot:ENAUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:ENAUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:ENA-EUR": [
+        "okex.3.json"
       ],
       "okx:spot:ENA-USDC": [
         "okex.2.json"
@@ -710,17 +867,26 @@
     "id": "ondo-finance",
     "name": "Ondo",
     "markets": [
+      "bybit:spot:ONDOEUR",
       "bybit:spot:ONDOUSDC",
       "bybit:spot:ONDOUSDT",
+      "mexc:spot:ONDOUSDT",
       "okx:spot:ONDO-USDC",
       "okx:spot:ONDO-USDT"
     ],
     "evidence": {
+      "bybit:spot:ONDOEUR": [
+        "bybit_spot.4.json"
+      ],
       "bybit:spot:ONDOUSDC": [
-        "bybit_spot.2.json"
+        "bybit_spot.2.json",
+        "bybit_spot.3.json"
       ],
       "bybit:spot:ONDOUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:ONDOUSDT": [
+        "mxc.3.json"
       ],
       "okx:spot:ONDO-USDC": [
         "okex.2.json"
@@ -736,6 +902,8 @@
     "markets": [
       "bitfinex:spot:MNTUSD",
       "bitfinex:spot:MNTUST",
+      "bybit:spot:MNTBTC",
+      "bybit:spot:MNTUSD1",
       "bybit:spot:MNTUSDC",
       "bybit:spot:MNTUSDT"
     ],
@@ -746,6 +914,12 @@
       "bitfinex:spot:MNTUST": [
         "bitfinex.2.json"
       ],
+      "bybit:spot:MNTBTC": [
+        "bybit_spot.3.json"
+      ],
+      "bybit:spot:MNTUSD1": [
+        "bybit_spot.3.json"
+      ],
       "bybit:spot:MNTUSDC": [
         "bybit_spot.2.json"
       ],
@@ -754,16 +928,32 @@
       ]
     }
   },
+  "JST": {
+    "id": "just",
+    "name": "JUST",
+    "markets": [
+      "bybit:spot:JSTUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:JSTUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
   "ASTER": {
     "id": "aster-2",
     "name": "Aster",
     "markets": [
       "bybit:spot:ASTERUSDT",
+      "mexc:spot:ASTERUSDT",
       "okx:spot:ASTER-USDT"
     ],
     "evidence": {
       "bybit:spot:ASTERUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:ASTERUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:ASTER-USDT": [
         "okex.2.json"
@@ -806,9 +996,13 @@
     "id": "morpho",
     "name": "Morpho",
     "markets": [
+      "bybit:spot:MORPHOUSDT",
       "okx:spot:MORPHO-USDT"
     ],
     "evidence": {
+      "bybit:spot:MORPHOUSDT": [
+        "bybit_spot.3.json"
+      ],
       "okx:spot:MORPHO-USDT": [
         "okex.2.json"
       ]
@@ -819,12 +1013,16 @@
     "name": "Internet Computer",
     "markets": [
       "bybit:spot:ICPUSDT",
+      "okx:spot:ICP-USDC",
       "okx:spot:ICP-USDT"
     ],
     "logoSymbol": "ICP",
     "evidence": {
       "bybit:spot:ICPUSDT": [
         "bybit_spot.2.json"
+      ],
+      "okx:spot:ICP-USDC": [
+        "okex.3.json"
       ],
       "okx:spot:ICP-USDT": [
         "okex.1.json"
@@ -836,6 +1034,7 @@
     "name": "Pump.fun",
     "markets": [
       "bybit:spot:PUMPUSDT",
+      "mexc:spot:PUMPUSDT",
       "okx:spot:PUMP-EUR",
       "okx:spot:PUMP-USDC",
       "okx:spot:PUMP-USDT"
@@ -843,6 +1042,9 @@
     "evidence": {
       "bybit:spot:PUMPUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:PUMPUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:PUMP-EUR": [
         "okex.2.json"
@@ -861,6 +1063,7 @@
     "markets": [
       "bybit:spot:WLDUSDC",
       "bybit:spot:WLDUSDT",
+      "mexc:spot:WLDUSDT",
       "okx:spot:WLD-USDT"
     ],
     "evidence": {
@@ -869,6 +1072,9 @@
       ],
       "bybit:spot:WLDUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:WLDUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:WLD-USDT": [
         "okex.1.json"
@@ -928,11 +1134,15 @@
     "name": "Jupiter",
     "markets": [
       "bybit:spot:JUPUSDT",
+      "okx:spot:JUP-USDC",
       "okx:spot:JUP-USDT"
     ],
     "evidence": {
       "bybit:spot:JUPUSDT": [
         "bybit_spot.1.json"
+      ],
+      "okx:spot:JUP-USDC": [
+        "okex.3.json"
       ],
       "okx:spot:JUP-USDT": [
         "okex.1.json"
@@ -975,11 +1185,15 @@
     "id": "kaspa",
     "name": "Kaspa",
     "markets": [
-      "bybit:spot:KASUSDT"
+      "bybit:spot:KASUSDT",
+      "mexc:spot:KASUSDT"
     ],
     "evidence": {
       "bybit:spot:KASUSDT": [
         "bybit_spot.2.json"
+      ],
+      "mexc:spot:KASUSDT": [
+        "mxc.1.json"
       ]
     }
   },
@@ -988,12 +1202,20 @@
     "name": "Lighter",
     "markets": [
       "bybit:spot:LITUSDT",
+      "mexc:spot:LITUSDT",
+      "okx:spot:LIT-EUR",
       "okx:spot:LIT-USDC",
       "okx:spot:LIT-USDT"
     ],
     "evidence": {
       "bybit:spot:LITUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:LITUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:LIT-EUR": [
+        "okex.3.json"
       ],
       "okx:spot:LIT-USDC": [
         "okex.2.json"
@@ -1041,14 +1263,35 @@
     "name": "Injective",
     "markets": [
       "bybit:spot:INJUSDT",
+      "mexc:spot:INJUSDT",
+      "okx:spot:INJ-USDC",
       "okx:spot:INJ-USDT"
     ],
     "evidence": {
       "bybit:spot:INJUSDT": [
         "bybit_spot.1.json"
       ],
+      "mexc:spot:INJUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:INJ-USDC": [
+        "okex.3.json"
+      ],
       "okx:spot:INJ-USDT": [
         "okex.1.json"
+      ]
+    }
+  },
+  "NEXO": {
+    "id": "nexo",
+    "name": "NEXO",
+    "markets": [
+      "bybit:spot:NEXOUSDT"
+    ],
+    "logoSymbol": "NEXO",
+    "evidence": {
+      "bybit:spot:NEXOUSDT": [
+        "bybit_spot.3.json"
       ]
     }
   },
@@ -1056,9 +1299,17 @@
     "id": "pi-network",
     "name": "Pi Network",
     "markets": [
+      "mexc:spot:PIUSDT",
+      "okx:spot:PI-TRY",
       "okx:spot:PI-USDT"
     ],
     "evidence": {
+      "mexc:spot:PIUSDT": [
+        "mxc.3.json"
+      ],
+      "okx:spot:PI-TRY": [
+        "okex.3.json"
+      ],
       "okx:spot:PI-USDT": [
         "okex.1.json"
       ]
@@ -1101,16 +1352,36 @@
       ]
     }
   },
+  "CAKE": {
+    "id": "pancakeswap-token",
+    "name": "PancakeSwap",
+    "markets": [
+      "bybit:spot:CAKEUSDT",
+      "mexc:spot:CAKEUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:CAKEUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "mexc:spot:CAKEUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
   "ETHFI": {
     "id": "ether-fi",
     "name": "Ether.fi",
     "markets": [
       "bybit:spot:ETHFIUSDT",
+      "mexc:spot:ETHFIUSDT",
       "okx:spot:ETHFI-USDT"
     ],
     "evidence": {
       "bybit:spot:ETHFIUSDT": [
         "bybit_spot.2.json"
+      ],
+      "mexc:spot:ETHFIUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:ETHFI-USDT": [
         "okex.1.json"
@@ -1124,6 +1395,7 @@
       "bitfinex:spot:ZROUSD",
       "bybit:spot:ZROUSDC",
       "bybit:spot:ZROUSDT",
+      "mexc:spot:ZROUSDT",
       "okx:spot:ZRO-USDC",
       "okx:spot:ZRO-USDT"
     ],
@@ -1136,6 +1408,9 @@
       ],
       "bybit:spot:ZROUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:ZROUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:ZRO-USDC": [
         "okex.2.json"
@@ -1150,11 +1425,15 @@
     "name": "Filecoin",
     "markets": [
       "bybit:spot:FILUSDT",
+      "mexc:spot:FILUSDT",
       "okx:spot:FIL-USDT"
     ],
     "evidence": {
       "bybit:spot:FILUSDT": [
         "bybit_spot.2.json"
+      ],
+      "mexc:spot:FILUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:FIL-USDT": [
         "okex.1.json"
@@ -1173,7 +1452,8 @@
         "bybit_spot.2.json"
       ],
       "okx:spot:FLR-USDT": [
-        "okex.2.json"
+        "okex.2.json",
+        "okex.3.json"
       ]
     }
   },
@@ -1193,7 +1473,21 @@
         "bitfinex.1.json"
       ],
       "bybit:spot:STABLEUSDT": [
-        "bybit_spot.2.json"
+        "bybit_spot.2.json",
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "VET": {
+    "id": "vechain",
+    "name": "VeChain",
+    "markets": [
+      "bybit:spot:VETUSDT"
+    ],
+    "logoSymbol": "VET",
+    "evidence": {
+      "bybit:spot:VETUSDT": [
+        "bybit_spot.4.json"
       ]
     }
   },
@@ -1202,12 +1496,20 @@
     "name": "World Liberty Financial",
     "markets": [
       "bybit:spot:WLFIUSDT",
+      "mexc:spot:WLFIUSDT",
+      "okx:spot:WLFI-TRY",
       "okx:spot:WLFI-USDC",
       "okx:spot:WLFI-USDT"
     ],
     "evidence": {
       "bybit:spot:WLFIUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:WLFIUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:WLFI-TRY": [
+        "okex.3.json"
       ],
       "okx:spot:WLFI-USDC": [
         "okex.2.json"
@@ -1222,11 +1524,15 @@
     "name": "Pyth Network",
     "markets": [
       "bybit:spot:PYTHUSDT",
+      "mexc:spot:PYTHUSDT",
       "okx:spot:PYTH-USDT"
     ],
     "evidence": {
       "bybit:spot:PYTHUSDT": [
         "bybit_spot.2.json"
+      ],
+      "mexc:spot:PYTHUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:PYTH-USDT": [
         "okex.2.json"
@@ -1238,12 +1544,17 @@
     "name": "Raydium",
     "markets": [
       "mexc:spot:RAYUSDT",
+      "okx:spot:RAY-USDC",
       "okx:spot:RAY-USDT"
     ],
     "logoSymbol": "RAY",
     "evidence": {
       "mexc:spot:RAYUSDT": [
-        "mxc.2.json"
+        "mxc.2.json",
+        "mxc.3.json"
+      ],
+      "okx:spot:RAY-USDC": [
+        "okex.3.json"
       ],
       "okx:spot:RAY-USDT": [
         "okex.2.json"
@@ -1255,11 +1566,15 @@
     "name": "Celestia",
     "markets": [
       "bybit:spot:TIAUSDT",
+      "mexc:spot:TIAUSDT",
       "okx:spot:TIA-USDT"
     ],
     "evidence": {
       "bybit:spot:TIAUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:TIAUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:TIA-USDT": [
         "okex.2.json"
@@ -1278,16 +1593,37 @@
       ]
     }
   },
+  "BTT": {
+    "id": "bittorrent",
+    "name": "BitTorrent",
+    "markets": [
+      "bybit:spot:BTTUSDT"
+    ],
+    "logoSymbol": "BTT",
+    "evidence": {
+      "bybit:spot:BTTUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
   "FET": {
     "id": "fetch-ai",
     "name": "Artificial Superintelligence Alliance",
     "markets": [
       "bybit:spot:FETUSDT",
+      "mexc:spot:FETUSDT",
+      "okx:spot:FET-USDC",
       "okx:spot:FET-USDT"
     ],
     "evidence": {
       "bybit:spot:FETUSDT": [
         "bybit_spot.2.json"
+      ],
+      "mexc:spot:FETUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:FET-USDC": [
+        "okex.3.json"
       ],
       "okx:spot:FET-USDT": [
         "okex.1.json"
@@ -1299,11 +1635,15 @@
     "name": "Grass",
     "markets": [
       "bybit:spot:GRASSUSDT",
+      "okx:spot:GRASS-USDC",
       "okx:spot:GRASS-USDT"
     ],
     "evidence": {
       "bybit:spot:GRASSUSDT": [
         "bybit_spot.1.json"
+      ],
+      "okx:spot:GRASS-USDC": [
+        "okex.3.json"
       ],
       "okx:spot:GRASS-USDT": [
         "okex.2.json"
@@ -1331,11 +1671,15 @@
     "name": "Curve DAO",
     "markets": [
       "bybit:spot:CRVUSDT",
+      "mexc:spot:CRVUSDT",
       "okx:spot:CRV-USDT"
     ],
     "evidence": {
       "bybit:spot:CRVUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:CRVUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:CRV-USDT": [
         "okex.2.json"
@@ -1371,12 +1715,20 @@
     "name": "Official Trump",
     "markets": [
       "bybit:spot:TRUMPUSDT",
+      "mexc:spot:TRUMPUSDT",
+      "okx:spot:TRUMP-EUR",
       "okx:spot:TRUMP-USDC",
       "okx:spot:TRUMP-USDT"
     ],
     "evidence": {
       "bybit:spot:TRUMPUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:TRUMPUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:TRUMP-EUR": [
+        "okex.3.json"
       ],
       "okx:spot:TRUMP-USDC": [
         "okex.2.json"
@@ -1444,11 +1796,15 @@
     "name": "Monad",
     "markets": [
       "bybit:spot:MONUSDT",
+      "okx:spot:MON-USDC",
       "okx:spot:MON-USDT"
     ],
     "evidence": {
       "bybit:spot:MONUSDT": [
         "bybit_spot.1.json"
+      ],
+      "okx:spot:MON-USDC": [
+        "okex.3.json"
       ],
       "okx:spot:MON-USDT": [
         "okex.1.json"
@@ -1461,6 +1817,7 @@
     "markets": [
       "bitfinex:spot:XPLUST",
       "bybit:spot:XPLUSDT",
+      "mexc:spot:XPLUSDT",
       "okx:spot:XPL-USDT"
     ],
     "evidence": {
@@ -1469,6 +1826,9 @@
       ],
       "bybit:spot:XPLUSDT": [
         "bybit_spot.2.json"
+      ],
+      "mexc:spot:XPLUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:XPL-USDT": [
         "okex.1.json"
@@ -1500,6 +1860,7 @@
     "logoSymbol": "GNO",
     "evidence": {
       "mexc:spot:GNOUSDT": [
+        "mxc.1.json",
         "mxc.2.json"
       ]
     }
@@ -1510,6 +1871,7 @@
     "markets": [
       "bybit:spot:STRKUSDC",
       "bybit:spot:STRKUSDT",
+      "mexc:spot:STRKUSDT",
       "okx:spot:STRK-USDT"
     ],
     "evidence": {
@@ -1518,6 +1880,9 @@
       ],
       "bybit:spot:STRKUSDT": [
         "bybit_spot.1.json"
+      ],
+      "mexc:spot:STRKUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:STRK-USDT": [
         "okex.1.json"
@@ -1528,11 +1893,31 @@
     "id": "pendle",
     "name": "Pendle",
     "markets": [
+      "bybit:spot:PENDLEUSDT",
+      "mexc:spot:PENDLEUSDT",
       "okx:spot:PENDLE-USDT"
     ],
     "evidence": {
+      "bybit:spot:PENDLEUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "mexc:spot:PENDLEUSDT": [
+        "mxc.1.json"
+      ],
       "okx:spot:PENDLE-USDT": [
         "okex.2.json"
+      ]
+    }
+  },
+  "BP": {
+    "id": "backpack",
+    "name": "Backpack",
+    "markets": [
+      "mexc:spot:BPUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:BPUSDT": [
+        "mxc.3.json"
       ]
     }
   },
@@ -1545,7 +1930,8 @@
     ],
     "evidence": {
       "bybit:spot:LDOUSDT": [
-        "bybit_spot.2.json"
+        "bybit_spot.2.json",
+        "bybit_spot.3.json"
       ],
       "okx:spot:LDO-USDT": [
         "okex.2.json"
@@ -1569,11 +1955,15 @@
     "name": "Bonk",
     "markets": [
       "bybit:spot:BONKUSDT",
+      "mexc:spot:BONKUSDT",
       "okx:spot:BONK-USDT"
     ],
     "evidence": {
       "bybit:spot:BONKUSDT": [
         "bybit_spot.2.json"
+      ],
+      "mexc:spot:BONKUSDT": [
+        "mxc.1.json"
       ],
       "okx:spot:BONK-USDT": [
         "okex.1.json"
@@ -1584,11 +1974,15 @@
     "id": "thorchain",
     "name": "THORChain",
     "markets": [
-      "bybit:spot:RUNEUSDT"
+      "bybit:spot:RUNEUSDT",
+      "mexc:spot:RUNEUSDT"
     ],
     "evidence": {
       "bybit:spot:RUNEUSDT": [
         "bybit_spot.2.json"
+      ],
+      "mexc:spot:RUNEUSDT": [
+        "mxc.1.json"
       ]
     }
   },
@@ -1596,11 +1990,15 @@
     "id": "usa",
     "name": "USAT",
     "markets": [
-      "bitfinex:spot:USAT:UST"
+      "bitfinex:spot:USAT:UST",
+      "bybit:spot:USATUSDT"
     ],
     "evidence": {
       "bitfinex:spot:USAT:UST": [
         "bitfinex.2.json"
+      ],
+      "bybit:spot:USATUSDT": [
+        "bybit_spot.4.json"
       ]
     }
   },
@@ -1616,6 +2014,1938 @@
         "bybit_spot.1.json"
       ],
       "okx:spot:SENT-USDT": [
+        "okex.1.json"
+      ]
+    }
+  },
+  "COMP": {
+    "id": "compound-governance-token",
+    "name": "Compound",
+    "markets": [
+      "bybit:spot:COMPUSDT",
+      "okx:spot:COMP-USDT"
+    ],
+    "logoSymbol": "COMP",
+    "evidence": {
+      "bybit:spot:COMPUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:COMP-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "KAIA": {
+    "id": "kaia",
+    "name": "Kaia",
+    "markets": [
+      "bitfinex:spot:KAIA:USD",
+      "bitfinex:spot:KAIA:UST",
+      "okx:spot:KAIA-USDT"
+    ],
+    "evidence": {
+      "bitfinex:spot:KAIA:USD": [
+        "bitfinex.2.json"
+      ],
+      "bitfinex:spot:KAIA:UST": [
+        "bitfinex.2.json"
+      ],
+      "okx:spot:KAIA-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "GRT": {
+    "id": "the-graph",
+    "name": "The Graph",
+    "markets": [
+      "bybit:spot:GRTUSDT"
+    ],
+    "logoSymbol": "GRT",
+    "evidence": {
+      "bybit:spot:GRTUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "CFX": {
+    "id": "conflux-token",
+    "name": "Conflux",
+    "markets": [
+      "okx:spot:CFX-USDT"
+    ],
+    "evidence": {
+      "okx:spot:CFX-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "NFT": {
+    "id": "apenft",
+    "name": "AINFT",
+    "markets": [
+      "bybit:spot:NFTUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:NFTUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "OP": {
+    "id": "optimism",
+    "name": "Optimism",
+    "markets": [
+      "bybit:spot:OPUSDT",
+      "okx:spot:OP-USDC",
+      "okx:spot:OP-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:OPUSDT": [
+        "bybit_spot.1.json"
+      ],
+      "okx:spot:OP-USDC": [
+        "okex.3.json"
+      ],
+      "okx:spot:OP-USDT": [
+        "okex.1.json"
+      ]
+    }
+  },
+  "ZBCN": {
+    "id": "zebec-network",
+    "name": "Zebec Network",
+    "markets": [
+      "mexc:spot:ZBCNUSDT",
+      "okx:spot:ZBCN-USDT"
+    ],
+    "evidence": {
+      "mexc:spot:ZBCNUSDT": [
+        "mxc.2.json"
+      ],
+      "okx:spot:ZBCN-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "FLOKI": {
+    "id": "floki",
+    "name": "FLOKI",
+    "markets": [
+      "bybit:spot:FLOKIUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:FLOKIUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "JASMY": {
+    "id": "jasmycoin",
+    "name": "JasmyCoin",
+    "markets": [
+      "bybit:spot:JASMYUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:JASMYUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "AR": {
+    "id": "arweave",
+    "name": "Arweave",
+    "markets": [
+      "bybit:spot:ARUSDT",
+      "okx:spot:AR-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:ARUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:AR-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "IOTA": {
+    "id": "iota",
+    "name": "IOTA",
+    "markets": [
+      "okx:spot:IOTA-USDT"
+    ],
+    "evidence": {
+      "okx:spot:IOTA-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "CARDS": {
+    "id": "collector-crypt",
+    "name": "Collector Crypt",
+    "markets": [
+      "okx:spot:CARDS-USDT"
+    ],
+    "evidence": {
+      "okx:spot:CARDS-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "GOMINING": {
+    "id": "gmt-token",
+    "name": "GoMining Token",
+    "markets": [
+      "mexc:spot:GOMININGUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:GOMININGUSDT": [
+        "mxc.2.json",
+        "mxc.3.json"
+      ]
+    }
+  },
+  "ENS": {
+    "id": "ethereum-name-service",
+    "name": "Ethereum Name Service",
+    "markets": [
+      "bybit:spot:ENSUSDT",
+      "okx:spot:ENS-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:ENSUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:ENS-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "CAP": {
+    "id": "cap-4",
+    "name": "Cap",
+    "markets": [
+      "bybit:spot:CAPUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:CAPUSDT": [
+        "bybit_spot.1.json"
+      ]
+    }
+  },
+  "KMNO": {
+    "id": "kamino",
+    "name": "Kamino",
+    "markets": [
+      "bybit:spot:KMNOUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:KMNOUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "NVDAX": {
+    "id": "nvidia-xstock",
+    "name": "NVIDIA xStock",
+    "markets": [
+      "bybit:spot:NVDAXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:NVDAXUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "ZAMA": {
+    "id": "zama",
+    "name": "Zama",
+    "markets": [
+      "bybit:spot:ZAMAUSDT",
+      "okx:spot:ZAMA-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:ZAMAUSDT": [
+        "bybit_spot.2.json",
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:ZAMA-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "WIF": {
+    "id": "dogwifcoin",
+    "name": "dogwifhat",
+    "markets": [
+      "bybit:spot:WIFUSDT",
+      "mexc:spot:WIFUSDT",
+      "okx:spot:WIF-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:WIFUSDT": [
+        "bybit_spot.1.json"
+      ],
+      "mexc:spot:WIFUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:WIF-USDT": [
+        "okex.1.json"
+      ]
+    }
+  },
+  "THETA": {
+    "id": "theta-token",
+    "name": "Theta Network",
+    "markets": [
+      "bybit:spot:THETAUSDT"
+    ],
+    "logoSymbol": "THETA",
+    "evidence": {
+      "bybit:spot:THETAUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "JTO": {
+    "id": "jito-governance-token",
+    "name": "Jito",
+    "markets": [
+      "okx:spot:JTO-USDT"
+    ],
+    "evidence": {
+      "okx:spot:JTO-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "FLUID": {
+    "id": "instadapp",
+    "name": "Fluid",
+    "markets": [
+      "bybit:spot:FLUIDUSDT",
+      "okx:spot:FLUID-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:FLUIDUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:FLUID-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "MX": {
+    "id": "mx-token",
+    "name": "MX",
+    "markets": [
+      "bybit:spot:MXUSDT",
+      "mexc:spot:MXUSDC",
+      "mexc:spot:MXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:MXUSDT": [
+        "bybit_spot.4.json"
+      ],
+      "mexc:spot:MXUSDC": [
+        "mxc.3.json"
+      ],
+      "mexc:spot:MXUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "TWT": {
+    "id": "trust-wallet-token",
+    "name": "Trust Wallet",
+    "markets": [
+      "bybit:spot:TWTUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:TWTUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "S": {
+    "id": "sonic-3",
+    "name": "Sonic",
+    "markets": [
+      "bybit:spot:SUSDT",
+      "okx:spot:S-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:SUSDT": [
+        "bybit_spot.2.json",
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:S-USDT": [
+        "okex.2.json",
+        "okex.3.json"
+      ]
+    }
+  },
+  "EIGEN": {
+    "id": "eigenlayer",
+    "name": "EigenCloud (prev. EigenLayer)",
+    "markets": [
+      "bybit:spot:EIGENUSDT",
+      "okx:spot:EIGEN-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:EIGENUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:EIGEN-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "AXS": {
+    "id": "axie-infinity",
+    "name": "Axie Infinity",
+    "markets": [
+      "bybit:spot:AXSUSDT",
+      "okx:spot:AXS-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:AXSUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:AXS-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "MANA": {
+    "id": "decentraland",
+    "name": "Decentraland",
+    "markets": [
+      "bybit:spot:MANAUSDT",
+      "okx:spot:MANA-USDT"
+    ],
+    "logoSymbol": "MANA",
+    "evidence": {
+      "bybit:spot:MANAUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:MANA-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "BAT": {
+    "id": "basic-attention-token",
+    "name": "Basic Attention",
+    "markets": [
+      "bybit:spot:BATUSDT",
+      "okx:spot:BAT-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:BATUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:BAT-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "NEO": {
+    "id": "neo",
+    "name": "NEO",
+    "markets": [
+      "okx:spot:NEO-USDT"
+    ],
+    "logoSymbol": "NEO",
+    "evidence": {
+      "okx:spot:NEO-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "SOSO": {
+    "id": "sosovalue",
+    "name": "SoSoValue",
+    "markets": [
+      "bybit:spot:SOSOUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:SOSOUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "CVX": {
+    "id": "convex-finance",
+    "name": "Convex Finance",
+    "markets": [
+      "okx:spot:CVX-USDT"
+    ],
+    "evidence": {
+      "okx:spot:CVX-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "A": {
+    "id": "vaulta",
+    "name": "Vaulta",
+    "markets": [
+      "bybit:spot:AUSDT",
+      "okx:spot:A-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:AUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:A-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "BR": {
+    "id": "bedrock-token",
+    "name": "Bedrock",
+    "markets": [
+      "bybit:spot:BRUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:BRUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "MET": {
+    "id": "meteora",
+    "name": "Meteora",
+    "markets": [
+      "bybit:spot:METUSDT",
+      "okx:spot:MET-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:METUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:MET-USDT": [
+        "okex.1.json"
+      ]
+    }
+  },
+  "CRCLX": {
+    "id": "circle-xstock",
+    "name": "Circle xStock",
+    "markets": [
+      "bybit:spot:CRCLXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:CRCLXUSDT": [
+        "bybit_spot.1.json"
+      ]
+    }
+  },
+  "SAND": {
+    "id": "the-sandbox",
+    "name": "The Sandbox",
+    "markets": [
+      "bybit:spot:SANDUSDT",
+      "okx:spot:SAND-USDT"
+    ],
+    "logoSymbol": "SAND",
+    "evidence": {
+      "bybit:spot:SANDUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:SAND-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "CHZ": {
+    "id": "chiliz",
+    "name": "Chiliz",
+    "markets": [
+      "bybit:spot:CHZUSDT",
+      "okx:spot:CHZ-USDT"
+    ],
+    "logoSymbol": "CHZ",
+    "evidence": {
+      "bybit:spot:CHZUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:CHZ-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "AIOZ": {
+    "id": "aioz-network",
+    "name": "AIOZ Network",
+    "markets": [
+      "bybit:spot:AIOZUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:AIOZUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "EDGE": {
+    "id": "edgex",
+    "name": "edgeX",
+    "markets": [
+      "bybit:spot:EDGEUSDT",
+      "okx:spot:EDGE-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:EDGEUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:EDGE-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "GMX": {
+    "id": "gmx",
+    "name": "GMX",
+    "markets": [
+      "bybit:spot:GMXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:GMXUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "2Z": {
+    "id": "doublezero",
+    "name": "DoubleZero",
+    "markets": [
+      "bybit:spot:2ZUSDT",
+      "okx:spot:2Z-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:2ZUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:2Z-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "DBR": {
+    "id": "debridge",
+    "name": "deBridge",
+    "markets": [
+      "bybit:spot:DBRUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:DBRUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "PROS": {
+    "id": "pharos-network",
+    "name": "Pharos",
+    "markets": [
+      "okx:spot:PROS-USDT"
+    ],
+    "evidence": {
+      "okx:spot:PROS-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "IMX": {
+    "id": "immutable-x",
+    "name": "Immutable",
+    "markets": [
+      "bybit:spot:IMXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:IMXUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "ICNT": {
+    "id": "impossible-cloud-network-token",
+    "name": "Impossible Cloud Network Token",
+    "markets": [
+      "bybit:spot:ICNTUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:ICNTUSDT": [
+        "bybit_spot.1.json"
+      ]
+    }
+  },
+  "SPCXX": {
+    "id": "spacex-xstocks",
+    "name": "SpaceX xStock",
+    "markets": [
+      "bybit:spot:SPCXXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:SPCXXUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "1INCH": {
+    "id": "1inch",
+    "name": "1INCH",
+    "markets": [
+      "bybit:spot:1INCHUSDT",
+      "okx:spot:1INCH-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:1INCHUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:1INCH-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "PONS": {
+    "id": "pons",
+    "name": "Pons",
+    "markets": [
+      "bybit:spot:PONSUSDT",
+      "okx:spot:PONS-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:PONSUSDT": [
+        "bybit_spot.1.json"
+      ],
+      "okx:spot:PONS-USDT": [
+        "okex.1.json"
+      ]
+    }
+  },
+  "PLUME": {
+    "id": "plume",
+    "name": "Plume",
+    "markets": [
+      "bybit:spot:PLUMEUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:PLUMEUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "QTUM": {
+    "id": "qtum",
+    "name": "Qtum",
+    "markets": [
+      "bybit:spot:QTUMUSDT",
+      "okx:spot:QTUM-USDT"
+    ],
+    "logoSymbol": "QTUM",
+    "evidence": {
+      "bybit:spot:QTUMUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:QTUM-USDT": [
+        "okex.1.json"
+      ]
+    }
+  },
+  "ATH": {
+    "id": "aethir",
+    "name": "Aethir",
+    "markets": [
+      "bybit:spot:ATHUSDT",
+      "okx:spot:ATH-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:ATHUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:ATH-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "APE": {
+    "id": "apecoin",
+    "name": "ApeCoin",
+    "markets": [
+      "bybit:spot:APEUSDT",
+      "mexc:spot:APEUSDT",
+      "okx:spot:APE-USDT"
+    ],
+    "logoSymbol": "APE",
+    "evidence": {
+      "bybit:spot:APEUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "mexc:spot:APEUSDT": [
+        "mxc.3.json"
+      ],
+      "okx:spot:APE-USDT": [
+        "okex.2.json",
+        "okex.3.json"
+      ]
+    }
+  },
+  "EGLD": {
+    "id": "elrond-erd-2",
+    "name": "MultiversX",
+    "markets": [
+      "bybit:spot:EGLDUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:EGLDUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "ZEN": {
+    "id": "zencash",
+    "name": "Horizen",
+    "markets": [
+      "bybit:spot:ZENUSDT",
+      "okx:spot:ZEN-USDT"
+    ],
+    "logoSymbol": "ZEN",
+    "evidence": {
+      "bybit:spot:ZENUSDT": [
+        "bybit_spot.2.json",
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:ZEN-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "TSLAX": {
+    "id": "tesla-xstock",
+    "name": "Tesla xStock",
+    "markets": [
+      "bybit:spot:TSLAXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:TSLAXUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "GALA": {
+    "id": "gala",
+    "name": "GALA",
+    "markets": [
+      "bybit:spot:GALAUSDT",
+      "mexc:spot:GALAUSDT",
+      "okx:spot:GALA-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:GALAUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "mexc:spot:GALAUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:GALA-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "SKR": {
+    "id": "seeker",
+    "name": "Seeker",
+    "markets": [
+      "bybit:spot:SKRUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:SKRUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "GOOGLX": {
+    "id": "alphabet-xstock",
+    "name": "Alphabet xStock",
+    "markets": [
+      "bybit:spot:GOOGLXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:GOOGLXUSDT": [
+        "bybit_spot.2.json",
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "ZK": {
+    "id": "zksync",
+    "name": "ZKsync",
+    "markets": [
+      "bybit:spot:ZKUSDT",
+      "okx:spot:ZK-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:ZKUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:ZK-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "SAFE": {
+    "id": "safe",
+    "name": "Safe",
+    "markets": [
+      "bybit:spot:SAFEUSDT",
+      "okx:spot:SAFE-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:SAFEUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:SAFE-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "GAS": {
+    "id": "gas",
+    "name": "Gas",
+    "markets": [
+      "okx:spot:GAS-USDT"
+    ],
+    "evidence": {
+      "okx:spot:GAS-USDT": [
+        "okex.1.json"
+      ]
+    }
+  },
+  "0G": {
+    "id": "zero-gravity",
+    "name": "0G",
+    "markets": [
+      "bybit:spot:0GUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:0GUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "CRCLON": {
+    "id": "circle-internet-group-ondo-tokenized-stock",
+    "name": "Circle Internet Group (Ondo Tokenized Stock)",
+    "markets": [
+      "mexc:spot:CRCLONUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:CRCLONUSDT": [
+        "mxc.3.json"
+      ]
+    }
+  },
+  "W": {
+    "id": "wormhole",
+    "name": "Wormhole",
+    "markets": [
+      "mexc:spot:WUSDT",
+      "okx:spot:W-USDT"
+    ],
+    "evidence": {
+      "mexc:spot:WUSDT": [
+        "mxc.2.json"
+      ],
+      "okx:spot:W-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "PYBOBO": {
+    "id": "capybobo",
+    "name": "Capybobo",
+    "markets": [
+      "bybit:spot:PYBOBOUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:PYBOBOUSDT": [
+        "bybit_spot.1.json"
+      ]
+    }
+  },
+  "WAL": {
+    "id": "walrus-2",
+    "name": "Walrus",
+    "markets": [
+      "bybit:spot:WALUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:WALUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "ADI": {
+    "id": "adi-token",
+    "name": "ADI",
+    "markets": [
+      "mexc:spot:ADIUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:ADIUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "RED": {
+    "id": "redstone-oracles",
+    "name": "RedStone",
+    "markets": [
+      "bybit:spot:REDUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:REDUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "CHIP": {
+    "id": "chip-2",
+    "name": "USD.AI",
+    "markets": [
+      "bybit:spot:CHIPUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:CHIPUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "YFI": {
+    "id": "yearn-finance",
+    "name": "yearn.finance",
+    "markets": [
+      "bybit:spot:YFIUSDT",
+      "okx:spot:YFI-USDT"
+    ],
+    "logoSymbol": "YFI",
+    "evidence": {
+      "bybit:spot:YFIUSDT": [
+        "bybit_spot.4.json"
+      ],
+      "okx:spot:YFI-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "ORDI": {
+    "id": "ordinals",
+    "name": "ORDI",
+    "markets": [
+      "bybit:spot:ORDIUSDT",
+      "okx:spot:ORDI-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:ORDIUSDT": [
+        "bybit_spot.4.json"
+      ],
+      "okx:spot:ORDI-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "WEMIX": {
+    "id": "wemix-token",
+    "name": "WEMIX",
+    "markets": [
+      "bybit:spot:WEMIXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:WEMIXUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "MINA": {
+    "id": "mina-protocol",
+    "name": "Mina Protocol",
+    "markets": [
+      "bybit:spot:MINAUSDT",
+      "okx:spot:MINA-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:MINAUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:MINA-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "CASHCAT": {
+    "id": "cash-cat",
+    "name": "Cash Cat",
+    "markets": [
+      "mexc:spot:CASHCATUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:CASHCATUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "LPT": {
+    "id": "livepeer",
+    "name": "Livepeer",
+    "markets": [
+      "okx:spot:LPT-USDT"
+    ],
+    "evidence": {
+      "okx:spot:LPT-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "GPS": {
+    "id": "goplus-security",
+    "name": "GoPlus Security",
+    "markets": [
+      "bybit:spot:GPSUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:GPSUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "BAN": {
+    "id": "comedian",
+    "name": "Comedian",
+    "markets": [
+      "bybit:spot:BANUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:BANUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "ARKM": {
+    "id": "arkham",
+    "name": "Arkham",
+    "markets": [
+      "bybit:spot:ARKMUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:ARKMUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "FIGHT": {
+    "id": "fight-2",
+    "name": "FIGHT",
+    "markets": [
+      "bybit:spot:FIGHTUSDT",
+      "mexc:spot:FIGHTUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:FIGHTUSDT": [
+        "bybit_spot.1.json"
+      ],
+      "mexc:spot:FIGHTUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "SPYON": {
+    "id": "spdr-s-p-500-etf-ondo-tokenized-etf",
+    "name": "SPDR S&P 500 ETF (Ondo Tokenized ETF)",
+    "markets": [
+      "mexc:spot:SPYONUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:SPYONUSDT": [
+        "mxc.2.json"
+      ]
+    }
+  },
+  "ALLO": {
+    "id": "allora",
+    "name": "Allora",
+    "markets": [
+      "okx:spot:ALLO-USDT"
+    ],
+    "evidence": {
+      "okx:spot:ALLO-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "ZETA": {
+    "id": "zetachain",
+    "name": "ZetaChain",
+    "markets": [
+      "bybit:spot:ZETAUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:ZETAUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "ZANO": {
+    "id": "zano",
+    "name": "Zano",
+    "markets": [
+      "mexc:spot:ZANOUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:ZANOUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "FOLKS": {
+    "id": "folks",
+    "name": "FOLKS",
+    "markets": [
+      "mexc:spot:FOLKSUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:FOLKSUSDT": [
+        "mxc.2.json"
+      ]
+    }
+  },
+  "KSM": {
+    "id": "kusama",
+    "name": "Kusama",
+    "markets": [
+      "bybit:spot:KSMUSDT"
+    ],
+    "logoSymbol": "KSM",
+    "evidence": {
+      "bybit:spot:KSMUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "VELO": {
+    "id": "velo",
+    "name": "Velo",
+    "markets": [
+      "bybit:spot:VELOUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:VELOUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "BABY": {
+    "id": "babylon",
+    "name": "Babylon",
+    "markets": [
+      "okx:spot:BABY-USDT"
+    ],
+    "evidence": {
+      "okx:spot:BABY-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "VELVET": {
+    "id": "velvet",
+    "name": "Velvet",
+    "markets": [
+      "mexc:spot:VELVETUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:VELVETUSDT": [
+        "mxc.3.json"
+      ]
+    }
+  },
+  "SPK": {
+    "id": "spark-2",
+    "name": "Spark",
+    "markets": [
+      "okx:spot:SPK-USDT"
+    ],
+    "evidence": {
+      "okx:spot:SPK-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "STRCON": {
+    "id": "strategy-stretch-preferred-ondo-tokenized",
+    "name": "Strategy Stretch Preferred (Ondo Tokenized)",
+    "markets": [
+      "mexc:spot:STRCONUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:STRCONUSDT": [
+        "mxc.3.json"
+      ]
+    }
+  },
+  "QUBIC": {
+    "id": "qubic-network",
+    "name": "Qubic",
+    "markets": [
+      "mexc:spot:QUBICUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:QUBICUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "MEGA": {
+    "id": "megaeth",
+    "name": "MegaETH",
+    "markets": [
+      "bybit:spot:MEGAUSDT",
+      "okx:spot:MEGA-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:MEGAUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:MEGA-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "ARIA": {
+    "id": "aria-ai",
+    "name": "Aria.AI",
+    "markets": [
+      "mexc:spot:ARIAUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:ARIAUSDT": [
+        "mxc.1.json",
+        "mxc.2.json"
+      ]
+    }
+  },
+  "NXPC": {
+    "id": "nexpace",
+    "name": "Nexpace",
+    "markets": [
+      "bybit:spot:NXPCUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:NXPCUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "SUSHI": {
+    "id": "sushi",
+    "name": "Sushi",
+    "markets": [
+      "bybit:spot:SUSHIUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:SUSHIUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "HNT": {
+    "id": "helium",
+    "name": "Helium",
+    "markets": [
+      "bybit:spot:HNTUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:HNTUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "LINEA": {
+    "id": "linea",
+    "name": "Linea",
+    "markets": [
+      "bybit:spot:LINEAUSDT",
+      "okx:spot:LINEA-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:LINEAUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:LINEA-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "IO": {
+    "id": "io",
+    "name": "io.net",
+    "markets": [
+      "bybit:spot:IOUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:IOUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "QQQON": {
+    "id": "invesco-qqq-etf-ondo-tokenized-etf",
+    "name": "Invesco QQQ ETF (Ondo Tokenized ETF)",
+    "markets": [
+      "mexc:spot:QQQONUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:QQQONUSDT": [
+        "mxc.2.json"
+      ]
+    }
+  },
+  "AXL": {
+    "id": "axelar",
+    "name": "Axelar",
+    "markets": [
+      "bybit:spot:AXLUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:AXLUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "ZIG": {
+    "id": "zignaly",
+    "name": "ZIG Finance",
+    "markets": [
+      "bybit:spot:ZIGUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:ZIGUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "OPG": {
+    "id": "opengradient",
+    "name": "OpenGradient",
+    "markets": [
+      "bybit:spot:OPGUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:OPGUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "MERL": {
+    "id": "merlin-chain",
+    "name": "Merlin Chain",
+    "markets": [
+      "bybit:spot:MERLUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:MERLUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "MBG": {
+    "id": "mbg-by-multibank-group",
+    "name": "MBG By Multibank Group",
+    "markets": [
+      "mexc:spot:MBGUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:MBGUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "KAITO": {
+    "id": "kaito",
+    "name": "KAITO",
+    "markets": [
+      "mexc:spot:KAITOUSDT",
+      "okx:spot:KAITO-USDT"
+    ],
+    "evidence": {
+      "mexc:spot:KAITOUSDT": [
+        "mxc.1.json"
+      ],
+      "okx:spot:KAITO-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "ARX": {
+    "id": "arcium",
+    "name": "Arcium",
+    "markets": [
+      "bybit:spot:ARXUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:ARXUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "TRB": {
+    "id": "tellor",
+    "name": "Tellor Tributes",
+    "markets": [
+      "okx:spot:TRB-USDT"
+    ],
+    "evidence": {
+      "okx:spot:TRB-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "HOLO": {
+    "id": "holoworld",
+    "name": "Holoworld",
+    "markets": [
+      "bybit:spot:HOLOUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:HOLOUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "ROSE": {
+    "id": "oasis-network",
+    "name": "Oasis",
+    "markets": [
+      "bybit:spot:ROSEUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:ROSEUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "CELO": {
+    "id": "celo",
+    "name": "Celo",
+    "markets": [
+      "bybit:spot:CELOUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:CELOUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "CTC": {
+    "id": "creditcoin-2",
+    "name": "Creditcoin",
+    "markets": [
+      "bybit:spot:CTCUSDT",
+      "okx:spot:CTC-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:CTCUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:CTC-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "NVDAON": {
+    "id": "nvidia-ondo-tokenized-stock",
+    "name": "NVIDIA (Ondo Tokenized Stock)",
+    "markets": [
+      "mexc:spot:NVDAONUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:NVDAONUSDT": [
+        "mxc.1.json",
+        "mxc.2.json"
+      ]
+    }
+  },
+  "VEREM": {
+    "id": "verified-emeralds",
+    "name": "Verified Emeralds",
+    "markets": [
+      "mexc:spot:VEREMUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:VEREMUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "ALT": {
+    "id": "altlayer",
+    "name": "AltLayer",
+    "markets": [
+      "bybit:spot:ALTUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:ALTUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "BOME": {
+    "id": "book-of-meme",
+    "name": "BOOK OF MEME",
+    "markets": [
+      "bybit:spot:BOMEUSDT",
+      "okx:spot:BOME-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:BOMEUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:BOME-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "AZTEC": {
+    "id": "aztec",
+    "name": "Aztec",
+    "markets": [
+      "bybit:spot:AZTECUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:AZTECUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "KUB": {
+    "id": "bitkub-coin",
+    "name": "KUB Coin",
+    "markets": [
+      "bybit:spot:KUBUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:KUBUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "RE": {
+    "id": "re",
+    "name": "RE",
+    "markets": [
+      "okx:spot:RE-USDT"
+    ],
+    "evidence": {
+      "okx:spot:RE-USDT": [
+        "okex.1.json"
+      ]
+    }
+  },
+  "SSV": {
+    "id": "ssv-network",
+    "name": "SSV Network",
+    "markets": [
+      "bybit:spot:SSVUSDT",
+      "okx:spot:SSV-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:SSVUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:SSV-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "ELSA": {
+    "id": "elsa",
+    "name": "HeyElsa",
+    "markets": [
+      "bybit:spot:ELSAUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:ELSAUSDT": [
+        "bybit_spot.1.json"
+      ]
+    }
+  },
+  "TOSHI": {
+    "id": "toshi",
+    "name": "Toshi",
+    "markets": [
+      "bybit:spot:TOSHIUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:TOSHIUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "BRETT": {
+    "id": "based-brett",
+    "name": "Brett",
+    "markets": [
+      "bybit:spot:BRETTUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:BRETTUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "ANKR": {
+    "id": "ankr",
+    "name": "Ankr Network",
+    "markets": [
+      "bybit:spot:ANKRUSDT"
+    ],
+    "logoSymbol": "ANKR",
+    "evidence": {
+      "bybit:spot:ANKRUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "BERA": {
+    "id": "berachain-bera",
+    "name": "Berachain",
+    "markets": [
+      "bybit:spot:BERAUSDT",
+      "mexc:spot:BERAUSDT",
+      "okx:spot:BERA-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:BERAUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "mexc:spot:BERAUSDT": [
+        "mxc.1.json",
+        "mxc.2.json"
+      ],
+      "okx:spot:BERA-USDT": [
+        "okex.1.json"
+      ]
+    }
+  },
+  "ID": {
+    "id": "space-id",
+    "name": "SPACE ID",
+    "markets": [
+      "bybit:spot:IDUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:IDUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "COINDEPO": {
+    "id": "coindepo",
+    "name": "COINDEPO",
+    "markets": [
+      "mexc:spot:COINDEPOUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:COINDEPOUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "CSPR": {
+    "id": "casper-network",
+    "name": "Casper Network",
+    "markets": [
+      "bybit:spot:CSPRUSDT",
+      "okx:spot:CSPR-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:CSPRUSDT": [
+        "bybit_spot.2.json"
+      ],
+      "okx:spot:CSPR-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "RIVER": {
+    "id": "river",
+    "name": "River",
+    "markets": [
+      "mexc:spot:RIVERUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:RIVERUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "BARD": {
+    "id": "lombard-protocol",
+    "name": "Lombard",
+    "markets": [
+      "bybit:spot:BARDUSDT",
+      "okx:spot:BARD-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:BARDUSDT": [
+        "bybit_spot.3.json"
+      ],
+      "okx:spot:BARD-USDT": [
+        "okex.3.json"
+      ]
+    }
+  },
+  "DEEP": {
+    "id": "deep",
+    "name": "DeepBook",
+    "markets": [
+      "bybit:spot:DEEPUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:DEEPUSDT": [
+        "bybit_spot.2.json"
+      ]
+    }
+  },
+  "KII": {
+    "id": "kiichain",
+    "name": "KiiChain",
+    "markets": [
+      "bybit:spot:KIIUSDT",
+      "mexc:spot:KIIUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:KIIUSDT": [
+        "bybit_spot.2.json",
+        "bybit_spot.3.json"
+      ],
+      "mexc:spot:KIIUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "ALCH": {
+    "id": "alchemist-ai",
+    "name": "Alchemist AI",
+    "markets": [
+      "bybit:spot:ALCHUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:ALCHUSDT": [
+        "bybit_spot.3.json"
+      ]
+    }
+  },
+  "KAVA": {
+    "id": "kava",
+    "name": "Kava",
+    "markets": [
+      "bybit:spot:KAVAUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:KAVAUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "DEP": {
+    "id": "deapcoin",
+    "name": "DEAPCOIN",
+    "markets": [
+      "mexc:spot:DEPUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:DEPUSDT": [
+        "mxc.3.json"
+      ]
+    }
+  },
+  "MOODENG": {
+    "id": "moo-deng",
+    "name": "Moo Deng",
+    "markets": [
+      "okx:spot:MOODENG-USDT"
+    ],
+    "evidence": {
+      "okx:spot:MOODENG-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "VANA": {
+    "id": "vana",
+    "name": "Vana",
+    "markets": [
+      "bybit:spot:VANAUSDT",
+      "mexc:spot:VANAUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:VANAUSDT": [
+        "bybit_spot.1.json"
+      ],
+      "mexc:spot:VANAUSDT": [
+        "mxc.1.json"
+      ]
+    }
+  },
+  "IRYS": {
+    "id": "irys",
+    "name": "Irys",
+    "markets": [
+      "okx:spot:IRYS-USDT"
+    ],
+    "evidence": {
+      "okx:spot:IRYS-USDT": [
+        "okex.2.json"
+      ]
+    }
+  },
+  "BLESS": {
+    "id": "bless-2",
+    "name": "Bless",
+    "markets": [
+      "mexc:spot:BLESSUSDT"
+    ],
+    "evidence": {
+      "mexc:spot:BLESSUSDT": [
+        "mxc.2.json"
+      ]
+    }
+  },
+  "NOT": {
+    "id": "notcoin",
+    "name": "Notcoin",
+    "markets": [
+      "bybit:spot:NOTUSDT"
+    ],
+    "evidence": {
+      "bybit:spot:NOTUSDT": [
+        "bybit_spot.4.json"
+      ]
+    }
+  },
+  "PNUT": {
+    "id": "peanut-the-squirrel",
+    "name": "Peanut the Squirrel",
+    "markets": [
+      "bybit:spot:PNUTUSDT",
+      "okx:spot:PNUT-USDT"
+    ],
+    "evidence": {
+      "bybit:spot:PNUTUSDT": [
+        "bybit_spot.1.json"
+      ],
+      "okx:spot:PNUT-USDT": [
         "okex.1.json"
       ]
     }

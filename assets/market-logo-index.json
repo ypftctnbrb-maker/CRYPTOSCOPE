@@ -139,6 +139,13 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "nexo": {
+    "symbol": "NEXO",
+    "file": "nexo.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "blockstack": {
     "symbol": "STX",
     "file": "blockstack.svg",
@@ -146,9 +153,23 @@
     "license": "CC0-1.0",
     "version": "0.18.1"
   },
+  "vechain": {
+    "symbol": "VET",
+    "file": "vechain.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
   "raydium": {
     "symbol": "RAY",
     "file": "raydium.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "bittorrent": {
+    "symbol": "BTT",
+    "file": "bittorrent.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -163,6 +184,97 @@
   "gnosis": {
     "symbol": "GNO",
     "file": "gnosis.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "compound-governance-token": {
+    "symbol": "COMP",
+    "file": "compound-governance-token.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "the-graph": {
+    "symbol": "GRT",
+    "file": "the-graph.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "theta-token": {
+    "symbol": "THETA",
+    "file": "theta-token.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "decentraland": {
+    "symbol": "MANA",
+    "file": "decentraland.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "neo": {
+    "symbol": "NEO",
+    "file": "neo.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "the-sandbox": {
+    "symbol": "SAND",
+    "file": "the-sandbox.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "chiliz": {
+    "symbol": "CHZ",
+    "file": "chiliz.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "qtum": {
+    "symbol": "QTUM",
+    "file": "qtum.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "apecoin": {
+    "symbol": "APE",
+    "file": "apecoin.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "zencash": {
+    "symbol": "ZEN",
+    "file": "zencash.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "yearn-finance": {
+    "symbol": "YFI",
+    "file": "yearn-finance.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "kusama": {
+    "symbol": "KSM",
+    "file": "kusama.svg",
+    "source": "cryptocurrency-icons",
+    "license": "CC0-1.0",
+    "version": "0.18.1"
+  },
+  "ankr": {
+    "symbol": "ANKR",
+    "file": "ankr.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
