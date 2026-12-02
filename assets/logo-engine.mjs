@@ -4,7 +4,7 @@ const maxCached = 48;
 const logoUrl = file => new URL('./market-logos/' + file, import.meta.url).href;
 
 function loadLogo(entry) {
-  const url = logoUrl(entry.file);
+  const url = logoUrl(entry.emblem);
   if (cache.has(url)) return cache.get(url);
   const load = new Promise((resolve, reject) => {
     const image = new Image();
@@ -24,7 +24,6 @@ export function createLogoEngine(host, status, load = loadLogo) {
   return async (entry, ticker) => {
     const version = ++selection;
     host.replaceChildren();
-    host.style.removeProperty('--coin-emblem');
     host.dataset.asset = ticker ?? '';
     host.dataset.logo = '';
     host.removeAttribute('data-logo-state');
@@ -36,15 +35,18 @@ export function createLogoEngine(host, status, load = loadLogo) {
       host.textContent = ticker;
       status.textContent = 'Логотип недоступен · ' + ticker;
     };
-    if (!entry?.license || !/^[a-z0-9-]+\.svg$/.test(entry.file ?? '')) { unavailable(); return; }
+    if (!entry?.license || !/^[a-z0-9-]+-emblem\.svg$/.test(entry.emblem ?? '')) { unavailable(); return; }
     try {
       const loaded = await load(entry);
       if (selection !== version) return;
       const image = loaded.cloneNode();
       image.alt = '';
-      host.style.setProperty('--coin-emblem', 'url("' + logoUrl(entry.file) + '")');
+      const emblem = host.ownerDocument.createElement('span');
+      emblem.className = 'sphere-emblem';
+      emblem.style.setProperty('--coin-emblem', 'url("' + logoUrl(entry.emblem) + '")');
+      emblem.append(image);
       host.dataset.logo = entry.id;
-      host.append(image);
+      host.append(emblem);
     } catch {
       if (selection === version) unavailable();
     }

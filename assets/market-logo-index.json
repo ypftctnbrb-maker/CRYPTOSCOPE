@@ -2,6 +2,7 @@
   "dogecoin": {
     "symbol": "DOGE",
     "file": "dogecoin.svg",
+    "emblem": "dogecoin-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -9,6 +10,7 @@
   "litecoin": {
     "symbol": "LTC",
     "file": "litecoin.svg",
+    "emblem": "litecoin-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -16,6 +18,7 @@
   "bitcoin-cash": {
     "symbol": "BCH",
     "file": "bitcoin-cash.svg",
+    "emblem": "bitcoin-cash-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -23,6 +26,7 @@
   "ethereum-classic": {
     "symbol": "ETC",
     "file": "ethereum-classic.svg",
+    "emblem": "ethereum-classic-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -30,6 +34,7 @@
   "stellar": {
     "symbol": "XLM",
     "file": "stellar.svg",
+    "emblem": "stellar-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -37,6 +42,7 @@
   "monero": {
     "symbol": "XMR",
     "file": "monero.svg",
+    "emblem": "monero-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -44,6 +50,7 @@
   "dash": {
     "symbol": "DASH",
     "file": "dash.svg",
+    "emblem": "dash-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -51,6 +58,7 @@
   "zcash": {
     "symbol": "ZEC",
     "file": "zcash.svg",
+    "emblem": "zcash-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -58,6 +66,7 @@
   "tron": {
     "symbol": "TRX",
     "file": "tron.svg",
+    "emblem": "tron-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -65,6 +74,7 @@
   "cardano": {
     "symbol": "ADA",
     "file": "cardano.svg",
+    "emblem": "cardano-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -72,6 +82,7 @@
   "avalanche-2": {
     "symbol": "AVAX",
     "file": "avalanche-2.svg",
+    "emblem": "avalanche-2-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -79,6 +90,7 @@
   "polkadot": {
     "symbol": "DOT",
     "file": "polkadot.svg",
+    "emblem": "polkadot-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -86,6 +98,7 @@
   "tether": {
     "symbol": "USDT",
     "file": "tether.svg",
+    "emblem": "tether-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -93,6 +106,7 @@
   "chainlink": {
     "symbol": "LINK",
     "file": "chainlink.svg",
+    "emblem": "chainlink-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -100,6 +114,7 @@
   "uniswap": {
     "symbol": "UNI",
     "file": "uniswap.svg",
+    "emblem": "uniswap-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -107,6 +122,7 @@
   "quant-network": {
     "symbol": "QNT",
     "file": "quant-network.svg",
+    "emblem": "quant-network-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -114,6 +130,7 @@
   "pax-gold": {
     "symbol": "PAXG",
     "file": "pax-gold.svg",
+    "emblem": "pax-gold-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -121,6 +138,7 @@
   "aave": {
     "symbol": "AAVE",
     "file": "aave.svg",
+    "emblem": "aave-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -128,6 +146,7 @@
   "internet-computer": {
     "symbol": "ICP",
     "file": "internet-computer.svg",
+    "emblem": "internet-computer-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -135,6 +154,7 @@
   "algorand": {
     "symbol": "ALGO",
     "file": "algorand.svg",
+    "emblem": "algorand-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -142,6 +162,7 @@
   "nexo": {
     "symbol": "NEXO",
     "file": "nexo.svg",
+    "emblem": "nexo-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -149,6 +170,7 @@
   "blockstack": {
     "symbol": "STX",
     "file": "blockstack.svg",
+    "emblem": "blockstack-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -156,6 +178,7 @@
   "vechain": {
     "symbol": "VET",
     "file": "vechain.svg",
+    "emblem": "vechain-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -163,6 +186,7 @@
   "raydium": {
     "symbol": "RAY",
     "file": "raydium.svg",
+    "emblem": "raydium-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -170,6 +194,7 @@
   "bittorrent": {
     "symbol": "BTT",
     "file": "bittorrent.svg",
+    "emblem": "bittorrent-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -177,6 +202,7 @@
   "tezos": {
     "symbol": "XTZ",
     "file": "tezos.svg",
+    "emblem": "tezos-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -184,6 +210,7 @@
   "gnosis": {
     "symbol": "GNO",
     "file": "gnosis.svg",
+    "emblem": "gnosis-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -191,6 +218,7 @@
   "compound-governance-token": {
     "symbol": "COMP",
     "file": "compound-governance-token.svg",
+    "emblem": "compound-governance-token-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -198,6 +226,7 @@
   "the-graph": {
     "symbol": "GRT",
     "file": "the-graph.svg",
+    "emblem": "the-graph-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -205,6 +234,7 @@
   "theta-token": {
     "symbol": "THETA",
     "file": "theta-token.svg",
+    "emblem": "theta-token-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -212,6 +242,7 @@
   "decentraland": {
     "symbol": "MANA",
     "file": "decentraland.svg",
+    "emblem": "decentraland-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -219,6 +250,7 @@
   "neo": {
     "symbol": "NEO",
     "file": "neo.svg",
+    "emblem": "neo-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -226,6 +258,7 @@
   "the-sandbox": {
     "symbol": "SAND",
     "file": "the-sandbox.svg",
+    "emblem": "the-sandbox-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -233,6 +266,7 @@
   "chiliz": {
     "symbol": "CHZ",
     "file": "chiliz.svg",
+    "emblem": "chiliz-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -240,6 +274,7 @@
   "qtum": {
     "symbol": "QTUM",
     "file": "qtum.svg",
+    "emblem": "qtum-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -247,6 +282,7 @@
   "apecoin": {
     "symbol": "APE",
     "file": "apecoin.svg",
+    "emblem": "apecoin-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -254,6 +290,7 @@
   "zencash": {
     "symbol": "ZEN",
     "file": "zencash.svg",
+    "emblem": "zencash-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -261,6 +298,7 @@
   "yearn-finance": {
     "symbol": "YFI",
     "file": "yearn-finance.svg",
+    "emblem": "yearn-finance-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -268,6 +306,7 @@
   "kusama": {
     "symbol": "KSM",
     "file": "kusama.svg",
+    "emblem": "kusama-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -275,6 +314,7 @@
   "ankr": {
     "symbol": "ANKR",
     "file": "ankr.svg",
+    "emblem": "ankr-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -282,6 +322,7 @@
   "atom-cosmos": {
     "symbol": "ATOM",
     "file": "atom-cosmos.svg",
+    "emblem": "atom-cosmos-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -289,6 +330,7 @@
   "bitcoin": {
     "symbol": "BTC",
     "file": "bitcoin.svg",
+    "emblem": "bitcoin-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -296,6 +338,7 @@
   "dgb-digibyte": {
     "symbol": "DGB",
     "file": "dgb-digibyte.svg",
+    "emblem": "dgb-digibyte-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -303,6 +346,7 @@
   "ethereum": {
     "symbol": "ETH",
     "file": "ethereum.svg",
+    "emblem": "ethereum-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -310,6 +354,7 @@
   "solana": {
     "symbol": "SOL",
     "file": "solana.svg",
+    "emblem": "solana-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"
@@ -317,6 +362,7 @@
   "xrp-xrp": {
     "symbol": "XRP",
     "file": "xrp-xrp.svg",
+    "emblem": "xrp-xrp-emblem.svg",
     "source": "cryptocurrency-icons",
     "license": "CC0-1.0",
     "version": "0.18.1"

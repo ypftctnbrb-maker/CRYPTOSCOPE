@@ -240,6 +240,24 @@ async function main() {
       await page.locator('[data-market-key="BTC"]').click();
       const sphereLogo = page.locator('#instrument-sphere-logo');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'bitcoin');
+      const btcMark = sphereLogo.locator('.sphere-emblem');
+      await btcMark.waitFor();
+      assert.match(await btcMark.locator('img').getAttribute('src'), /bitcoin-emblem\.svg$/);
+      const motion = await btcMark.evaluate(mark => {
+        const [rise] = mark.getAnimations();
+        return {
+          name: getComputedStyle(mark).animationName,
+          start: rise?.effect.getKeyframes()[0].transform,
+          end: rise?.effect.getKeyframes().at(-1).transform,
+        };
+      });
+      assert.equal(motion.name, 'sphere-emblem-rise');
+      assert.match(motion.start, /translateY\(20%\) scale\(0\.46\)/);
+      assert.match(motion.end, /translateY\(0px\) scale\(1\)/);
+      if (process.env.EVIDENCE && [390, 1920].includes(width)) {
+        await btcMark.evaluate(mark => Promise.all(mark.getAnimations().map(animation => animation.finished)));
+        await page.locator('#instrument-sphere').screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-btc-' + width + '.png') });
+      }
       await page.locator('#instrument-favorite').click();
       await page.locator('#instrument-losers').click();
       await page.locator('[data-market-key="ETH"]').click();
@@ -284,20 +302,12 @@ async function main() {
         assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
         themeRgb.add(await sphereLogo.evaluate(logo => getComputedStyle(logo).getPropertyValue('--sphere-rgb')));
         assert.equal(await sphereLogo.locator('img').isVisible(), true);
-        const treatment = await sphereLogo.evaluate(logo => {
-          const plate = getComputedStyle(logo, '::before');
-          return { mask: plate.maskImage, gradient: plate.backgroundImage,
-            blend: getComputedStyle(logo.querySelector('img')).mixBlendMode };
+        const treatment = await sphereLogo.locator('.sphere-emblem').evaluate(mark => {
+          const texture = getComputedStyle(mark, '::after');
+          return { mask: texture.maskImage, gradient: texture.backgroundImage };
         });
-        assert.match(treatment.mask, /market-logos\/xrp-xrp\.svg/);
-        assert.equal(treatment.blend, 'luminosity');
-        const rim = await sphereLogo.evaluate(logo => {
-          const style = getComputedStyle(logo, '::after');
-          return { opacity: style.opacity, mask: style.maskImage, color: style.backgroundColor };
-        });
-        assert.equal(rim.opacity, '0.24');
-        assert.match(rim.mask, /radial-gradient/);
-        assert.match(rim.color, /^color\(srgb /);
+        assert.match(treatment.mask, /market-logos\/xrp-xrp-emblem\.svg/);
+        assert.match(treatment.gradient, /radial-gradient.*repeating-linear-gradient/);
         emblemGradients.add(treatment.gradient);
         if (process.env.EVIDENCE && [390, 1920].includes(width)) {
           await sphereLogo.screenshot({ path: path.join(process.env.EVIDENCE, 'sphere-xrp-' + theme + '-' + width + '.png') });
@@ -308,11 +318,15 @@ async function main() {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await search.fill('ATOM');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'atom-cosmos');
-      assert.equal(await sphereLogo.locator('img').evaluate(img => getComputedStyle(img).animationName), 'none');
+      assert.equal(await sphereLogo.locator('.sphere-emblem').evaluate(mark => getComputedStyle(mark).animationName), 'none');
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await search.fill('APT');
       assert.equal(await sphereLogo.innerText(), 'APT');
-      assert.equal(await sphereLogo.evaluate(logo => getComputedStyle(logo).borderRadius), '50%');
+      const fallback = await sphereLogo.evaluate(logo => {
+        const style = getComputedStyle(logo);
+        return [style.borderRadius, style.borderTopWidth, style.backgroundColor];
+      });
+      assert.deepEqual(fallback, ['0px', '0px', 'rgba(0, 0, 0, 0)']);
       assert.deepEqual(remoteImages, []);
       assert.deepEqual(errors, []);
       console.log(width, 'PASS: sphere logos in four catalogue tabs, three themes, reduced motion and local-only images');

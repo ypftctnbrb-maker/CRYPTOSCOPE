@@ -10,7 +10,7 @@ const vm = require('node:vm');
 const logoIndex = require('../assets/market-logo-index.json');
 const pages = ['index.html', 'about.html', 'methodology.html', 'disclaimer.html'];
 const expectedFiles = [...pages, 'where-to-trade.html', 'assets/app.js', 'assets/lightweight-charts-4.2.3.js', 'assets/lightweight-charts-LICENSE.txt', 'assets/styles.css', 'assets/information.css', 'assets/config.js', 'assets/referrals.js', 'assets/referrals.css', 'assets/referral-market.js', 'instruments.html', 'assets/venue-catalogue.json', 'assets/graphics-logo-index.json', 'assets/market-cap-snapshot.json', 'assets/logo-resolver.mjs', 'assets/logo-engine.mjs', 'assets/venue-catalogue.mjs', 'assets/bybit-market.mjs', 'assets/okx-market.mjs', 'assets/public-market.mjs', 'assets/hyperliquid-market.mjs', 'assets/bitfinex-market.mjs', 'assets/mexc-market.mjs', 'assets/mexc-protobuf.mjs', 'assets/market-sphere.mjs', 'assets/market-logo-index.json',
-  ...Object.keys(logoIndex).map(id => 'assets/market-logos/' + id + '.svg'), 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
+  ...Object.keys(logoIndex).flatMap(id => ['assets/market-logos/' + id + '.svg', 'assets/market-logos/' + id + '-emblem.svg']), 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
 const read = file => fs.readFileSync(file, 'utf8');
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? walk(path.join(dir, entry.name)).map(file => entry.name + '/' + file) : [entry.name]);
@@ -23,6 +23,13 @@ test('Pages artifact contains all information pages and only public allowlisted 
   for (const [id, entry] of Object.entries(logoIndex)) {
     assert.match(id, /^[a-z0-9][a-z0-9-]*$/);
     assert.equal(entry.file, id + '.svg');
+    assert.equal(entry.emblem, id + '-emblem.svg');
+    const svg = read('assets/market-logos/' + entry.file);
+    const emblem = read('assets/market-logos/' + entry.emblem);
+    const background = [...svg.matchAll(/<circle\b[^<>]*\/>/g)].map(match => match[0])
+      .filter(tag => ['cx="16"', 'cy="16"', 'r="16"'].every(attr => tag.includes(' ' + attr)));
+    assert.equal(background.length, 1, id + ' has one backing disc');
+    assert.equal(emblem, svg.replace(background[0], ''), id + ' retains the original mark');
     assert.equal(entry.source, 'cryptocurrency-icons');
     assert.equal(entry.license, 'CC0-1.0');
     assert.equal(entry.version, '0.18.1');

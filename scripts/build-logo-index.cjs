@@ -39,11 +39,24 @@ for (const [symbol, id] of Object.entries(ids)) {
         .some(([, href, url]) => !/^#[\w.-]+$/.test(href ?? url))) {
     throw Error('Unsafe SVG: ' + symbol);
   }
-  logos.push({ id, svg, entry: { symbol, file: id + '.svg', source: name, license, version } });
+  // The color artwork has one full-viewBox backing disc. Keep all other
+  // geometry, including the small circles that belong to a coin's mark.
+  let removed = 0;
+  const emblem = svg.replace(/<circle\b[^<>]*\/>/g, circle => {
+    if (!['cx', 'cy', 'r'].every(key => new RegExp('\\s' + key + '="16"').test(circle))) return circle;
+    removed++;
+    return '';
+  });
+  if (removed !== 1) throw Error('Expected one logo background disc: ' + symbol);
+  logos.push({ id, svg, emblem, entry: { symbol, file: id + '.svg', emblem: id + '-emblem.svg',
+    source: name, license, version } });
 }
 
 const destination = path.join(root, 'assets', 'market-logos');
 fs.mkdirSync(destination, { recursive: true });
-for (const { svg, entry } of logos) fs.writeFileSync(path.join(destination, entry.file), svg);
+for (const { svg, emblem, entry } of logos) {
+  fs.writeFileSync(path.join(destination, entry.file), svg);
+  fs.writeFileSync(path.join(destination, entry.emblem), emblem);
+}
 fs.writeFileSync(path.join(root, 'assets', 'market-logo-index.json'),
   JSON.stringify(Object.fromEntries(logos.map(({ id, entry }) => [id, entry])), null, 2) + '\n');
