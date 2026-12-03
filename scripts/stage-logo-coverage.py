@@ -16,6 +16,10 @@ LOGO_INDEX = ROOT / "assets/market-logo-index.json"
 LOGO_DIR = ROOT / "assets/market-logos"
 NOTICE_FILE = "LICENSE.web3icons"
 REGISTRY_NOTICES = {
+    "LICENSE.smol": ("SmolDapp/tokenAssets", "MIT", "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+        "0da1afdf49266cb2a27b6e0ca8f0167c59f44b60a830546fd7da6d40b6c44fff"),
+    "LICENSE.token-icons": ("incidunt/token-icons", "MIT", "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+        "fcbc59252ec73f93cb16242e7a10157747058b70d561a2cec650d8dc60778263"),
     "LICENSE.chain-registry": ("cosmos/chain-registry", "CC-BY-4.0",
         "fc2cd5189e48b6d7ae67a49fada38ed558931239",
         "f5b745ef98087f531e719ee8ca6a96809444573ecc7173c6fa68eaad39b3cc3f"),
@@ -363,12 +367,13 @@ def integrate(output, *, check_only=False):
     _, mapping, legacy = catalogue()
     index = dict(legacy)
     writes = {}
-    registry = output / "registry-pilot"
     rows = [(output, coin_id, row) for coin_id, row in manifest.items() if row["status"] == "staged"]
-    if registry.is_dir():
-        additions, notices = registry_logos(registry, manifest, mapping)
-        rows.extend((registry, coin_id, row) for coin_id, row in additions.items())
-        writes.update({LOGO_DIR / name: data for name, data in notices.items()})
+    for batch in ("registry-pilot", "sprint-pilot"):
+        registry = output / batch
+        if registry.is_dir():
+            additions, notices = registry_logos(registry, manifest, mapping)
+            rows.extend((registry, coin_id, row) for coin_id, row in additions.items())
+            writes.update({LOGO_DIR / name: data for name, data in notices.items()})
     for directory, coin_id, row in rows:
         symbol = row["identity"]["symbol"]
         if symbol != mapping[coin_id][0]:
@@ -376,10 +381,19 @@ def integrate(output, *, check_only=False):
         entry = {"symbol": symbol, "source": row["source"], "license": row["license"],
                  "version": row["revision"], "attribution": row["attribution"],
                  "notice": row.get("notice", NOTICE_FILE)}
-        if directory == registry:
+        if coin_id in index:
+            raise ValueError("duplicate catalogue logo: " + coin_id)
+        if directory != output:
             entry["licenseSource"] = row["licenseSource"]
-            entry["changes"] = ("Normalized SVG and removed the backdrop layer from the sphere emblem."
-                                if row["files"]["file"] != row["files"]["emblem"] else "Normalized SVG.")
+            edits = row.get("artworkEdits")
+            if edits and edits["monochromeUpstream"]:
+                entry["emblemSource"] = row["files"]["emblem"]["source"]
+                entry["changes"] = "Normalized SVG and used the upstream monochrome emblem."
+            elif row["files"]["file"] != row["files"]["emblem"]:
+                entry["changes"] = ("Normalized SVG and removed the backdrop layer from the sphere emblem."
+                                    if edits is None else "Normalized SVG and removed the backdrop from the sphere emblem.")
+            else:
+                entry["changes"] = "Normalized SVG."
         for kind, suffix in (("file", ".svg"), ("emblem", "-emblem.svg")):
             source = row["files"][kind]
             name = coin_id + suffix
