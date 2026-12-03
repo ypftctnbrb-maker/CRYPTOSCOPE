@@ -1,0 +1,254 @@
+{
+  "source": "https://github.com/cosmos/chain-registry",
+  "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+  "discoveryPackage": "@chain-registry/assets@1.70.240",
+  "remainingCatalogueAssets": 719,
+  "matchedStableIdAndTicker": 21,
+  "withUpstreamSvg": 16,
+  "records": {
+    "babylon": {
+      "id": "babylon",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "babylon/images/logo.svg",
+          "reason": "native-asset-evidence-incomplete"
+        }
+      ]
+    },
+    "band-protocol": {
+      "id": "band-protocol",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "bandchain/images/band.svg",
+          "reason": "native-asset-evidence-incomplete"
+        }
+      ]
+    },
+    "certik": {
+      "id": "certik",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "shentu/images/ctk.svg",
+          "reason": "invalid-viewbox"
+        }
+      ]
+    },
+    "chain-2": {
+      "id": "chain-2",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "_non-cosmos/ethereum/images/xcn.svg",
+          "reason": "official-file-unavailable"
+        }
+      ]
+    },
+    "dymension": {
+      "id": "dymension",
+      "status": "staged",
+      "attempts": [
+        {
+          "sourceFile": "dymension/images/dymension-logo.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "dymension",
+        "chain": "dymension",
+        "nativeDenom": "adym",
+        "symbol": "DYM",
+        "name": "Dymension"
+      },
+      "license": "CC-BY-4.0",
+      "attribution": "Cosmos Chain Registry contributors",
+      "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/dymension/images/dymension-logo.svg",
+      "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+      "file": "4b2c31c8a0f77909259d6bc0e1dbeb6353a058d83f214d8efa9721be295e5e11.svg",
+      "sha256": "4b2c31c8a0f77909259d6bc0e1dbeb6353a058d83f214d8efa9721be295e5e11",
+      "sourceSha256": "0fa47dcb1f47be3abe6318f27ccf6c56b28c79bef7bf66cee896fd1c347dbdce"
+    },
+    "fetch-ai": {
+      "id": "fetch-ai",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "fetchhub/images/fet.svg",
+          "reason": "native-asset-evidence-incomplete"
+        }
+      ]
+    },
+    "initia": {
+      "id": "initia",
+      "status": "staged",
+      "attempts": [
+        {
+          "sourceFile": "initia/images/INIT.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "initia",
+        "chain": "initia",
+        "nativeDenom": "uinit",
+        "symbol": "INIT",
+        "name": "Initia"
+      },
+      "license": "CC-BY-4.0",
+      "attribution": "Cosmos Chain Registry contributors",
+      "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/initia/images/INIT.svg",
+      "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+      "file": "94b438b659e03e5d4e9a289206f4dd9c8cbfa3ba4f37c9f4db1d307448d04495.svg",
+      "sha256": "94b438b659e03e5d4e9a289206f4dd9c8cbfa3ba4f37c9f4db1d307448d04495",
+      "sourceSha256": "866d0a64fb69a88622e36c94496dc630c440a209469e9e4db1dc0899a464de81"
+    },
+    "injective-protocol": {
+      "id": "injective-protocol",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "injective/images/inj.svg",
+          "reason": "invalid-viewbox"
+        }
+      ]
+    },
+    "kava": {
+      "id": "kava",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "kava/images/kava.svg",
+          "reason": "unsafe-xml"
+        }
+      ]
+    },
+    "nillion": {
+      "id": "nillion",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "nillion/images/nil.svg",
+          "reason": "invalid-viewbox"
+        }
+      ]
+    },
+    "nolus": {
+      "id": "nolus",
+      "status": "staged",
+      "attempts": [
+        {
+          "sourceFile": "nolus/images/nolus.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "nolus",
+        "chain": "nolus",
+        "nativeDenom": "unls",
+        "symbol": "NLS",
+        "name": "Nolus"
+      },
+      "license": "CC-BY-4.0",
+      "attribution": "Cosmos Chain Registry contributors",
+      "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/nolus/images/nolus.svg",
+      "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+      "file": "ff93d497f1a5355d3bb32f6da6934a642284a11f7f449b255a564d62791c0a76.svg",
+      "sha256": "ff93d497f1a5355d3bb32f6da6934a642284a11f7f449b255a564d62791c0a76",
+      "sourceSha256": "f7a081e4f056290f24654e8d8d4a93c81799986b832982e2878c66b2f69f1e0c"
+    },
+    "ondo-us-dollar-yield": {
+      "id": "ondo-us-dollar-yield",
+      "status": "staged",
+      "attempts": [
+        {
+          "sourceFile": "noble/images/usdy.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "ondo-us-dollar-yield",
+        "chain": "noble",
+        "nativeDenom": "ausdy",
+        "symbol": "USDY",
+        "name": "Ondo US Dollar Yield"
+      },
+      "license": "CC-BY-4.0",
+      "attribution": "Cosmos Chain Registry contributors",
+      "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/noble/images/usdy.svg",
+      "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+      "file": "1af5e184357f453b95fea30f9fc3048bbd42e4da802e49e6483516dc2f91c602.svg",
+      "sha256": "1af5e184357f453b95fea30f9fc3048bbd42e4da802e49e6483516dc2f91c602",
+      "sourceSha256": "a7e114b688c62af7c26e45a5452e7d836eca84f78e7797e9293de17f674c4096"
+    },
+    "realio-network": {
+      "id": "realio-network",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "realio/images/rio.svg",
+          "reason": "native-asset-evidence-incomplete"
+        }
+      ]
+    },
+    "saga-2": {
+      "id": "saga-2",
+      "status": "staged",
+      "attempts": [
+        {
+          "sourceFile": "saga/images/saga.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "saga-2",
+        "chain": "saga",
+        "nativeDenom": "usaga",
+        "symbol": "SAGA",
+        "name": "Saga"
+      },
+      "license": "CC-BY-4.0",
+      "attribution": "Cosmos Chain Registry contributors",
+      "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/saga/images/saga.svg",
+      "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+      "file": "32293de4128bbf93ac8c869e90319665beefecf795bb965dd82e0dcf94a8060c.svg",
+      "sha256": "32293de4128bbf93ac8c869e90319665beefecf795bb965dd82e0dcf94a8060c",
+      "sourceSha256": "4d1cb50314c1be49d0eb07a3b87aaf119b45a8145802057c044ccdfd875b4f62"
+    },
+    "seda-2": {
+      "id": "seda-2",
+      "status": "fallback",
+      "attempts": [
+        {
+          "sourceFile": "seda/images/seda.svg",
+          "reason": "official-file-unavailable"
+        }
+      ]
+    },
+    "sentinel": {
+      "id": "sentinel",
+      "status": "staged",
+      "attempts": [
+        {
+          "sourceFile": "sentinel/images/dvpn.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "sentinel",
+        "chain": "sentinel",
+        "nativeDenom": "udvpn",
+        "symbol": "P2P",
+        "name": "Sentinel"
+      },
+      "license": "CC-BY-4.0",
+      "attribution": "Cosmos Chain Registry contributors",
+      "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/sentinel/images/dvpn.svg",
+      "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+      "file": "ac06e5468caab10e08199d7698a1967da2f69efb057d59fbba7e47d0755c7e1c.svg",
+      "sha256": "ac06e5468caab10e08199d7698a1967da2f69efb057d59fbba7e47d0755c7e1c",
+      "sourceSha256": "bff38fe467dbec7a750d91e7209fcdb63f44ff0591fa522a967edf945a5d5cb3"
+    }
+  }
+}
