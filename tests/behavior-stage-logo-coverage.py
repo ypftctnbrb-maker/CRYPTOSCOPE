@@ -2,7 +2,9 @@
 """Check the staged icon boundary with synthetic inputs."""
 import importlib.util
 from pathlib import Path
+import struct
 import unittest
+import zlib
 
 SOURCE = Path(__file__).resolve().parents[1] / "scripts/stage-logo-coverage.py"
 spec = importlib.util.spec_from_file_location("logo_coverage", SOURCE)
@@ -38,6 +40,27 @@ class LogoSafety(unittest.TestCase):
             pipeline.checked_svg(b'<!DOCTYPE svg []>' + ROOT.encode())
         with self.assertRaises(ValueError):
             pipeline.checked_svg((ROOT + ' ' * 65536 + '</svg>').encode())
+
+    def test_catalogue_png_rejects_extra_chunks_and_oversized_pixel_streams(self):
+        signature = b"\x89PNG\r\n\x1a\n"
+
+        def chunk(tag, data):
+            return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+        header = chunk(b"IHDR", struct.pack(">IIBBBBB", 24, 24, 8, 6, 0, 0, 0))
+        pixels = b"\0" * (24 * (1 + 24 * 4))
+        image = chunk(b"IDAT", zlib.compress(pixels))
+        end = chunk(b"IEND", b"")
+        safe = signature + header + image + end
+        self.assertEqual(pipeline.checked_png(safe), safe)
+        for rejected in (
+            safe + b"trailing",
+            signature + header + chunk(b"tEXt", b"example") + image + end,
+            signature + header + chunk(b"IDAT", zlib.compress(pixels * 4)) + end,
+            safe[:-1],
+        ):
+            with self.subTest(size=len(rejected)), self.assertRaises(ValueError):
+                pipeline.checked_png(rejected)
 
     def test_canonical_identity_includes_contract_when_present(self):
         asset = ("TEST", "Test Asset")

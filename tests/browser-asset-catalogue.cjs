@@ -6,7 +6,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
-  '.svg': 'image/svg+xml', '.css': 'text/css', '.json': 'application/json' };
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.css': 'text/css', '.json': 'application/json' };
 
 async function main() {
   const root = path.resolve(process.env.PREVIEW_ROOT);
@@ -381,8 +381,9 @@ async function main() {
         const registry = {
           ...require('../docs/evidence/issue-109/registry-pilot/manifest.json'),
           ...require('../docs/evidence/issue-109/sprint-pilot/manifest.json'),
+          ...require('../docs/evidence/issue-109/raster-pilot/manifest.json'),
         };
-        const samples = width === 390 ? Object.keys(registry) : ['euro-coin', 'falcon-finance', 'saga-2', 'staked-ether', 'starknet'];
+        const samples = width === 390 ? Object.keys(registry) : ['euro-coin', 'falcon-finance', 'saga-2', 'staked-ether', 'starknet', 'usds', 'connect-token-wct'];
         for (const [ticker, id] of [['NEAR', 'near'], ['SHIB', 'shiba-inu'], ['SAFE', 'safe'],
           ...samples.map(id => [registry[id].identity.name, id])]) {
           await search.fill(ticker);
@@ -392,8 +393,9 @@ async function main() {
             const logo = document.querySelector('#instrument-sphere-logo');
             return logo.dataset.logo === expected && logo.querySelector('img')?.naturalWidth > 0;
           }, id);
+          const extension = registry[id]?.files.file.file.endsWith('.png') ? '.png' : '.svg';
           assert.equal(new URL(await button.locator('img').getAttribute('src'), origin).pathname,
-            '/assets/market-logos/' + id + '.svg');
+            '/assets/market-logos/' + id + extension);
           assert.equal(new URL(await sphereLogo.locator('img').getAttribute('src'), origin).pathname,
             '/assets/market-logos/' + id + '-emblem.svg');
         }

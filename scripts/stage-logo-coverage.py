@@ -7,15 +7,19 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 import time
 import xml.etree.ElementTree as ET
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 LOGO_INDEX = ROOT / "assets/market-logo-index.json"
 LOGO_DIR = ROOT / "assets/market-logos"
 NOTICE_FILE = "LICENSE.web3icons"
 REGISTRY_NOTICES = {
+    "LICENSE.balancer": ("balancer/tokenlists", "MIT", "bbe8e85bd1e5e552e8a013eade26cea5d362bd1d",
+        "b10dadcc193db1df8f8f4f133589facd7cb63410019d111a612626877757c50b"),
     "LICENSE.smol": ("SmolDapp/tokenAssets", "MIT", "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
         "0da1afdf49266cb2a27b6e0ca8f0167c59f44b60a830546fd7da6d40b6c44fff"),
     "LICENSE.token-icons": ("incidunt/token-icons", "MIT", "b8235a200865946372b2a85cd0a8e68d32c44c2a",
@@ -147,6 +151,42 @@ def checked_svg(data):
     if not any(element.tag in {NS + "path", NS + "circle", NS + "ellipse", NS + "rect", NS + "polygon"} for element in elements):
         raise ValueError("empty-artwork")
     return ET.tostring(tree, encoding="utf-8") + b"\n"
+
+
+def checked_png(data):
+    """Validate a bounded, nonanimated RGBA PNG with no ancillary chunks."""
+    signature = b"\x89PNG\r\n\x1a\n"
+    if len(data) > 65536 or not data.startswith(signature):
+        raise ValueError("invalid PNG file")
+    cursor = len(signature)
+    chunks = []
+    while cursor + 12 <= len(data):
+        size, tag = struct.unpack_from(">I4s", data, cursor)
+        end = cursor + 8 + size
+        if end + 4 > len(data) or tag not in (b"IHDR", b"IDAT", b"IEND"):
+            raise ValueError("unexpected PNG chunk")
+        payload = data[cursor + 8:end]
+        if zlib.crc32(tag + payload) != struct.unpack_from(">I", data, end)[0]:
+            raise ValueError("invalid PNG checksum")
+        chunks.append((tag, payload))
+        cursor = end + 4
+    if (cursor != len(data) or len(chunks) < 3 or chunks[0][0] != b"IHDR"
+            or len(chunks[0][1]) != 13 or chunks[-1] != (b"IEND", b"")
+            or any(tag != b"IDAT" for tag, _ in chunks[1:-1])):
+        raise ValueError("invalid PNG layout")
+    width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", chunks[0][1])
+    if not (12 <= width <= 128 and 12 <= height <= 128) or (depth, color, compression, filtering, interlace) != (8, 6, 0, 0, 0):
+        raise ValueError("unsupported PNG dimensions or mode")
+    scanline = 1 + 4 * width
+    expected = height * scanline
+    try:
+        decoder = zlib.decompressobj()
+        raw = decoder.decompress(b"".join(payload for _, payload in chunks[1:-1]), expected + 1)
+    except zlib.error as error:
+        raise ValueError("invalid PNG compression") from error
+    if len(raw) != expected or not decoder.eof or decoder.unused_data or any(value > 4 for value in raw[::scanline]):
+        raise ValueError("unexpected PNG pixel data")
+    return data
 
 
 def catalogue():
@@ -352,13 +392,15 @@ def registry_logos(directory, primary, mapping):
             notices[row["notice"]] = notice
         if set(row["files"]) != {"file", "emblem"}:
             raise ValueError("missing registry artwork: " + coin_id)
-        for file in row["files"].values():
+        for role, file in row["files"].items():
             sha = file["sha256"]
-            if not re.fullmatch(r"[a-f0-9]{64}", sha) or file["file"] != sha + ".svg":
+            is_png = role == "file" and file["file"].endswith(".png")
+            extension, validate = (".png", checked_png) if is_png else (".svg", checked_svg)
+            if not re.fullmatch(r"[a-f0-9]{64}", sha) or file["file"] != sha + extension:
                 raise ValueError("invalid registry file name: " + coin_id)
             data = (directory / "logos" / file["file"]).read_bytes()
-            if digest(data) != sha or checked_svg(data) != data:
-                raise ValueError("unsafe or changed registry SVG: " + coin_id)
+            if digest(data) != sha or validate(data) != data:
+                raise ValueError("unsafe or changed registry artwork: " + coin_id)
     return rows, notices
 
 
@@ -368,7 +410,7 @@ def integrate(output, *, check_only=False):
     index = dict(legacy)
     writes = {}
     rows = [(output, coin_id, row) for coin_id, row in manifest.items() if row["status"] == "staged"]
-    for batch in ("registry-pilot", "sprint-pilot"):
+    for batch in ("registry-pilot", "sprint-pilot", "raster-pilot"):
         registry = output / batch
         if registry.is_dir():
             additions, notices = registry_logos(registry, manifest, mapping)
@@ -386,7 +428,9 @@ def integrate(output, *, check_only=False):
         if directory != output:
             entry["licenseSource"] = row["licenseSource"]
             edits = row.get("artworkEdits")
-            if edits and edits["monochromeUpstream"]:
+            if edits and edits.get("rasterTrace"):
+                entry["changes"] = "Normalized PNG and traced the original mark for the sphere emblem."
+            elif edits and edits["monochromeUpstream"]:
                 entry["emblemSource"] = row["files"]["emblem"]["source"]
                 entry["changes"] = "Normalized SVG and used the upstream monochrome emblem."
             elif row["files"]["file"] != row["files"]["emblem"]:
@@ -394,8 +438,9 @@ def integrate(output, *, check_only=False):
                                     if edits is None else "Normalized SVG and removed the backdrop from the sphere emblem.")
             else:
                 entry["changes"] = "Normalized SVG."
-        for kind, suffix in (("file", ".svg"), ("emblem", "-emblem.svg")):
+        for kind in ("file", "emblem"):
             source = row["files"][kind]
+            suffix = Path(source["file"]).suffix if kind == "file" else "-emblem.svg"
             name = coin_id + suffix
             entry[kind] = name
             entry[kind + "Sha256"] = source["sha256"]

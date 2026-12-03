@@ -11,9 +11,9 @@ const { createHash } = require('node:crypto');
 const logoIndex = require('../assets/market-logo-index.json');
 const pages = ['index.html', 'about.html', 'methodology.html', 'disclaimer.html'];
 const expectedFiles = [...pages, 'where-to-trade.html', 'assets/app.js', 'assets/lightweight-charts-4.2.3.js', 'assets/lightweight-charts-LICENSE.txt', 'assets/styles.css', 'assets/information.css', 'assets/config.js', 'assets/referrals.js', 'assets/referrals.css', 'assets/referral-market.js', 'instruments.html', 'assets/venue-catalogue.json', 'assets/graphics-logo-index.json', 'assets/market-cap-snapshot.json', 'assets/logo-resolver.mjs', 'assets/logo-engine.mjs', 'assets/venue-catalogue.mjs', 'assets/bybit-market.mjs', 'assets/okx-market.mjs', 'assets/public-market.mjs', 'assets/hyperliquid-market.mjs', 'assets/bitfinex-market.mjs', 'assets/mexc-market.mjs', 'assets/mexc-protobuf.mjs', 'assets/market-sphere.mjs', 'assets/market-logo-index.json',
-  ...Object.keys(logoIndex).flatMap(id => ['assets/market-logos/' + id + '.svg', 'assets/market-logos/' + id + '-emblem.svg']),
+  ...Object.values(logoIndex).flatMap(({ file, emblem }) => [file, emblem].map(name => 'assets/market-logos/' + name)),
   'assets/market-logos/LICENSE.web3icons', 'assets/market-logos/LICENSE.chain-registry',
-  'assets/market-logos/LICENSE.metamask', 'assets/market-logos/LICENSE.smol', 'assets/market-logos/LICENSE.token-icons',
+  'assets/market-logos/LICENSE.metamask', 'assets/market-logos/LICENSE.smol', 'assets/market-logos/LICENSE.token-icons', 'assets/market-logos/LICENSE.balancer',
   'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
 const sourceNotices = {
   'LICENSE.web3icons': ['MIT', 'https://github.com/0xa3k5/web3icons', 'LICENCE'],
@@ -21,6 +21,7 @@ const sourceNotices = {
   'LICENSE.chain-registry': ['CC-BY-4.0', 'https://raw.githubusercontent.com/cosmos/chain-registry/', 'LICENSE'],
   'LICENSE.smol': ['MIT', 'https://raw.githubusercontent.com/SmolDapp/tokenAssets/', 'LICENSE'],
   'LICENSE.token-icons': ['MIT', 'https://raw.githubusercontent.com/incidunt/token-icons/', 'LICENCE'],
+  'LICENSE.balancer': ['MIT', 'https://raw.githubusercontent.com/balancer/tokenlists/', 'LICENSE.md'],
 };
 const read = file => fs.readFileSync(file, 'utf8');
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -33,9 +34,12 @@ test('Pages artifact contains all information pages and only public allowlisted 
   assert.equal(result.status, 0, result.stderr);
   for (const [id, entry] of Object.entries(logoIndex)) {
     assert.match(id, /^[a-z0-9][a-z0-9-]*$/);
-    assert.equal(entry.file, id + '.svg');
+    const extension = path.extname(entry.file);
+    assert.ok(['.svg', '.png'].includes(extension), id);
+    assert.equal(entry.file, id + extension);
     assert.equal(entry.emblem, id + '-emblem.svg');
-    const svg = read('assets/market-logos/' + entry.file);
+    const bytes = fs.readFileSync('assets/market-logos/' + entry.file);
+    if (extension === '.png') assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', id);
     const emblem = read('assets/market-logos/' + entry.emblem);
     if (Object.hasOwn(sourceNotices, entry.notice)) {
       const [license, source, filename] = sourceNotices[entry.notice];
@@ -47,10 +51,11 @@ test('Pages artifact contains all information pages and only public allowlisted 
         assert.ok(entry.licenseSource.endsWith('/' + entry.version + '/' + filename), id);
         assert.ok(entry.attribution && entry.changes, id);
       }
-      assert.equal(createHash('sha256').update(svg).digest('hex'), entry.fileSha256, id);
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.fileSha256, id);
       assert.equal(createHash('sha256').update(emblem).digest('hex'), entry.emblemSha256, id);
       continue;
     }
+    const svg = bytes.toString('utf8');
     const background = [...svg.matchAll(/<circle\b[^<>]*\/>/g)].map(match => match[0])
       .filter(tag => ['cx="16"', 'cy="16"', 'r="16"'].every(attr => tag.includes(' ' + attr)));
     assert.equal(background.length, 1, id + ' has one backing disc');
@@ -61,7 +66,7 @@ test('Pages artifact contains all information pages and only public allowlisted 
   }
   assert.deepEqual(walk(output).sort(), expectedFiles);
   for (const file of expectedFiles.filter(file => file !== '.nojekyll')) {
-    assert.equal(read(path.join(output, file)), read(file), file + ' must match source');
+    assert.deepEqual(fs.readFileSync(path.join(output, file)), fs.readFileSync(file), file + ' must match source');
   }
 });
 

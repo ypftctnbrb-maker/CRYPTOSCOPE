@@ -126,11 +126,15 @@ test('the published seed includes 1000 distinct confirmed assets in stable 50-ro
     (index === 0 || assets[index - 1].marketCap.usd >= asset.marketCap.usd) &&
     asset.markets.some(market => market.active)));
   const displayed = assets.filter(asset => asset.logo);
-  assert.equal(displayed.length, 376, 'confirmed unique catalogue logos');
+  assert.equal(displayed.length, 414, 'confirmed unique catalogue logos');
   assert.deepEqual(new Set(displayed.map(asset => asset.canonicalId)), new Set(Object.keys(logos)));
   assert.equal(assets.find(asset => asset.canonicalId === 'beam-2')?.logo, 'beam-2.svg',
     'the gaming token has its own mark');
   assert.equal(assets.find(asset => asset.canonicalId === 'aave')?.logo, 'aave.svg');
+  for (const id of ['connect-token-wct', 'usdtb', 'usds', 'sky']) {
+    assert.equal(assets.find(asset => asset.canonicalId === id)?.logo, id + '.png');
+    assert.equal(logos[id].emblem, id + '-emblem.svg');
+  }
   for (const [id, source] of [['euro-coin', 'MetaMask'], ['saga-2', 'Cosmos Chain Registry contributors'], ['staked-ether', 'Smol'], ['starknet', '0xa3k5 / Token Icons']]) {
     assert.equal(assets.find(asset => asset.canonicalId === id)?.logo, id + '.svg');
     assert.equal(logos[id].attribution, source);
@@ -143,7 +147,7 @@ test('the published seed includes 1000 distinct confirmed assets in stable 50-ro
     assert.equal(logos[id].identitySource, alias.identitySource, id);
     assert.equal(logos[id].packageSymbol, alias.packageSymbol, id);
   }
-  for (const id of ['canton-network', 'sky', 'story-2', 'nexst', 'pi-network', 'sui', 'cyberconnect', 'usd1-wlfi', 'bitget-token', 'nvidia-xstock', 'paypal-usd']) {
+  for (const id of ['canton-network', 'story-2', 'nexst', 'pi-network', 'sui', 'cyberconnect', 'usd1-wlfi', 'bitget-token', 'nvidia-xstock', 'paypal-usd']) {
     assert.equal(assets.find(asset => asset.canonicalId === id)?.logo, null, id);
   }
   const marketKeys = assets.flatMap(asset => asset.markets.map(market => [market.venue, market.type, market.id].join(':')));
