@@ -1,0 +1,182 @@
+{
+  "sourceCommit": "971849510d83ffd3b7321fa763b3c7341e60fb21",
+  "archive": "cryptoscope-v37-offline.tar.gz",
+  "bytes": 11469930,
+  "sha256": "94c0d648619e9d8ef72d9798ed2d9ae1aa325dea278b653ebd7aa409ec161faa",
+  "parts": [
+    {
+      "file": "parts/part-000.bin",
+      "bytes": 400000,
+      "sha256": "9c99b6f23637b57aba44143b6bf65f58cbd9db80e1df9ddece58e0a95cb4910a",
+      "gitBlob": "49993f0f815dec7eeda04fafabd083d04a360169"
+    },
+    {
+      "file": "parts/part-001.bin",
+      "bytes": 400000,
+      "sha256": "5671a706969cd53fbc7bf46b9c0c5b98034dc688ce113d70865d0cc500fa3aa6",
+      "gitBlob": "d646d5e51cda5864f3d4e5574d13786896ab47dc"
+    },
+    {
+      "file": "parts/part-002.bin",
+      "bytes": 400000,
+      "sha256": "25da1648e2031f7479a2763c11467a268557be8a4faa9ac3dfd74acdb163f3e5",
+      "gitBlob": "e4350be094aa75baa0ea476082435e2157fd8597"
+    },
+    {
+      "file": "parts/part-003.bin",
+      "bytes": 400000,
+      "sha256": "bf993651d39327995f02dea459f72f76d113d53a41364817a9f52bfced5d608d",
+      "gitBlob": "f0500490a2dfb13d6c55191b10ff40f1106a5831"
+    },
+    {
+      "file": "parts/part-004.bin",
+      "bytes": 400000,
+      "sha256": "c3f8c8201126411070499c89edcf3b24acd993dea9943eac7b3f4c331710f500",
+      "gitBlob": "54e23eed586b440b4c9d4f3cde2b4667fd4aaefd"
+    },
+    {
+      "file": "parts/part-005.bin",
+      "bytes": 400000,
+      "sha256": "a2c9443b8821649946d5907e26d609a9ba869e525b348e52b9cb539562663ed0",
+      "gitBlob": "7c8f11874b1dcc04ffc599692e795d4f7f635e83"
+    },
+    {
+      "file": "parts/part-006.bin",
+      "bytes": 400000,
+      "sha256": "77f30ed8a232653bdf0da3f2d3fbd39521f13a2d0db5f396fbb81caa46651bcb",
+      "gitBlob": "795d657658c2cbda8137a08b202842a23d550797"
+    },
+    {
+      "file": "parts/part-007.bin",
+      "bytes": 400000,
+      "sha256": "bd34f4aab8b3bd598fa4d0b43a20a40354ee8ce994d02efa45b9df6cbac956d7",
+      "gitBlob": "b6ffb3fbddff81bc6625c9d21ff8a239fc8ba414"
+    },
+    {
+      "file": "parts/part-008.bin",
+      "bytes": 400000,
+      "sha256": "28fbbac2045abce8942cedc936a5b1d3b6c24525b5f563b2e331907944d493c9",
+      "gitBlob": "0ad69e694677427f40aa97e53712c6fd5b6773be"
+    },
+    {
+      "file": "parts/part-009.bin",
+      "bytes": 400000,
+      "sha256": "730210461e03cf12729a6f6ba896eb670dd321f5e241887273553e3fa92477f6",
+      "gitBlob": "c4ee566de6e539ae608f2ef58f64bbd50b69b1fb"
+    },
+    {
+      "file": "parts/part-010.bin",
+      "bytes": 400000,
+      "sha256": "d72874a970ba754d75dac4847872d8d874a6b8d8d49e6e97dbb39fa8ac1eebaa",
+      "gitBlob": "7a32dd14f6c2a498001c9d6674f316fd0c515da7"
+    },
+    {
+      "file": "parts/part-011.bin",
+      "bytes": 400000,
+      "sha256": "a9828380d7fa083e7ee3ff8fc1b15139466e60911b003fa3f6b1073938d9688b",
+      "gitBlob": "f99ddb897228a700773e11afcc4b84db21a9dfb7"
+    },
+    {
+      "file": "parts/part-012.bin",
+      "bytes": 400000,
+      "sha256": "fb72703ceda4fd6702ae0580654f5fb0b32aeaea7aea25b78966970a5884bdf3",
+      "gitBlob": "a47d6c4c434d5789563623846205b3a3a961de64"
+    },
+    {
+      "file": "parts/part-013.bin",
+      "bytes": 400000,
+      "sha256": "4fa1a38ce35dd6d1a4d587e697c5f90d2cab5f1303d36113aa44092d24140461",
+      "gitBlob": "79ad0b12c6a3646cb45899de44b6ba48207654d4"
+    },
+    {
+      "file": "parts/part-014.bin",
+      "bytes": 400000,
+      "sha256": "9dd05445dd9f4b2fb8ced0be11d3e7e0daaf3376473bae890fb34fb1f49d1b98",
+      "gitBlob": "3f7801c4acc28c5a6c330cff2d4238d63a3dd809"
+    },
+    {
+      "file": "parts/part-015.bin",
+      "bytes": 400000,
+      "sha256": "0088f550bb7d651173a98d17cbdd15b2750478075d8e1296d916d5885175a127",
+      "gitBlob": "2fccaec65d41ee62162859c94d8373271d35b735"
+    },
+    {
+      "file": "parts/part-016.bin",
+      "bytes": 400000,
+      "sha256": "53988b05cff4e5e3f45e7dd215b79cde72f6aadd48ce5535cfc10c278c20ccc1",
+      "gitBlob": "b303a732b01d3a560413d273925f06ce35d2596c"
+    },
+    {
+      "file": "parts/part-017.bin",
+      "bytes": 400000,
+      "sha256": "7d173fc20f9b02ed8b73e821ab2134a47dd19858230b2b6f5f10eebc07b99b70",
+      "gitBlob": "c2cc76947615da4e0796a48c1a087c580a0853a5"
+    },
+    {
+      "file": "parts/part-018.bin",
+      "bytes": 400000,
+      "sha256": "2a0667118d5fdeb6345a45716035fb43c0ee37ff764488d2470f829e3388d326",
+      "gitBlob": "04a5075636ba7ff4236a57f2f8846c55353c3137"
+    },
+    {
+      "file": "parts/part-019.bin",
+      "bytes": 400000,
+      "sha256": "bbee55667cfc07e9fb6784211c5111886743d26f392eae3b7c238e9690f38a56",
+      "gitBlob": "bf58524c95cf8d265225cfa27c82af7befc2b190"
+    },
+    {
+      "file": "parts/part-020.bin",
+      "bytes": 400000,
+      "sha256": "4cd14dda3c483b1dc9007fce657cba4fecb8c8ff1e88d5136ed8b514e49b7ed3",
+      "gitBlob": "3bb1aabbb53914c6db16b8eaa45b944013f4a604"
+    },
+    {
+      "file": "parts/part-021.bin",
+      "bytes": 400000,
+      "sha256": "005e25c08bac45d80105fe510a4ad83d7b4e2fc9b8f085cab7250b0763c2a0a9",
+      "gitBlob": "f01bd33b370b7dbad9caba1c8ecbe0281df9fc7e"
+    },
+    {
+      "file": "parts/part-022.bin",
+      "bytes": 400000,
+      "sha256": "34949353d0820e168703692b59b27ee5799a38081f57b8908bc844da14541f41",
+      "gitBlob": "0b38b9b9986cfcf6a4a586bff07447356a337128"
+    },
+    {
+      "file": "parts/part-023.bin",
+      "bytes": 400000,
+      "sha256": "d19f750b6f2c18b6131041dd1e85bf011ec46441a07743445763d3fde57ffce7",
+      "gitBlob": "e167d644fe65ad661adfe55c1f0a5d5dad79e223"
+    },
+    {
+      "file": "parts/part-024.bin",
+      "bytes": 400000,
+      "sha256": "48a5339b5d7e4135ff048678b46a66da32d6062a994345269b682319ec0aa571",
+      "gitBlob": "943dfa39adb9795242272cc1223e0a2635203154"
+    },
+    {
+      "file": "parts/part-025.bin",
+      "bytes": 400000,
+      "sha256": "d42aeb624534ca6b37209dab687f07d64ef06e94ee4c752970cb46ce931b74d7",
+      "gitBlob": "f0510297d62408613f00991ace7e9c9567a77ff1"
+    },
+    {
+      "file": "parts/part-026.bin",
+      "bytes": 400000,
+      "sha256": "761eac55beae73d5334a096fcc0972f17839c2f2bd35d5091162731af9cd24f8",
+      "gitBlob": "4f1adeaafa1c18d67bb0df38ae2ec06d40823fda"
+    },
+    {
+      "file": "parts/part-027.bin",
+      "bytes": 400000,
+      "sha256": "4ba408bc3ee049c04c1a9502c27c74d18282909f6eb07afdf008d0966a88c4f9",
+      "gitBlob": "80da91888c769c8b4f489e548a28640794f8e157"
+    },
+    {
+      "file": "parts/part-028.bin",
+      "bytes": 269930,
+      "sha256": "a1961d296bf85dff0b393306ab8f11de4a5d4b3e421e79f05e192d029fb63ccc",
+      "gitBlob": "55eae248134a82b226d4f7f19f3cec8fa2022248"
+    }
+  ]
+}
