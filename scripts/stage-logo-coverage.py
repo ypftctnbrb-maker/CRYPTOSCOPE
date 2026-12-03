@@ -15,6 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 LOGO_INDEX = ROOT / "assets/market-logo-index.json"
 LOGO_DIR = ROOT / "assets/market-logos"
 NOTICE_FILE = "LICENSE.web3icons"
+REGISTRY_NOTICES = {
+    "LICENSE.chain-registry": ("cosmos/chain-registry", "CC-BY-4.0",
+        "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+        "f5b745ef98087f531e719ee8ca6a96809444573ecc7173c6fa68eaad39b3cc3f"),
+    "LICENSE.metamask": ("MetaMask/contract-metadata", "ISC",
+        "b60669adb212d701d502f2727491fde7826243d6",
+        "31ece466097a09d5226c3bbb06543d8f7b6881de291f5f0d4142daaadb30e324"),
+}
 UPSTREAM = "https://github.com/0xa3k5/web3icons"
 PIN = "fa69d7cacf4c819f988523b3190c255c422acbb5"
 LICENSE_SHA256 = "fcbc59252ec73f93cb16242e7a10157747058b70d561a2cec650d8dc60778263"
@@ -318,25 +326,66 @@ def verify(output):
     return manifest
 
 
+def registry_logos(directory, primary, mapping):
+    rows = read(directory / "manifest.json")
+    notices = {}
+    for coin_id, row in rows.items():
+        repository, license, revision, notice_digest = REGISTRY_NOTICES[row["notice"]]
+        identity = row["identity"]
+        if not CANONICAL_ID.fullmatch(coin_id) or primary.get(coin_id, {}).get("status") != "fallback":
+            raise ValueError("registry logo would replace an existing result: " + coin_id)
+        if (row["status"] != "staged" or identity["catalogueId"] != coin_id
+                or (identity["symbol"], normalized_name(identity["name"]))
+                != (mapping[coin_id][0], normalized_name(mapping[coin_id][1]))):
+            raise ValueError("registry identity mismatch: " + coin_id)
+        prefix = f"https://raw.githubusercontent.com/{repository}/{revision}/"
+        if row["license"] != license or row["revision"] != revision or not row["source"].startswith(prefix):
+            raise ValueError("unapproved registry source: " + coin_id)
+        if row["notice"] not in notices:
+            notice = (directory / row["notice"]).read_bytes()
+            if digest(notice) != notice_digest:
+                raise ValueError("unexpected registry license: " + row["notice"])
+            notices[row["notice"]] = notice
+        if set(row["files"]) != {"file", "emblem"}:
+            raise ValueError("missing registry artwork: " + coin_id)
+        for file in row["files"].values():
+            sha = file["sha256"]
+            if not re.fullmatch(r"[a-f0-9]{64}", sha) or file["file"] != sha + ".svg":
+                raise ValueError("invalid registry file name: " + coin_id)
+            data = (directory / "logos" / file["file"]).read_bytes()
+            if digest(data) != sha or checked_svg(data) != data:
+                raise ValueError("unsafe or changed registry SVG: " + coin_id)
+    return rows, notices
+
+
 def integrate(output, *, check_only=False):
     manifest = verify(output)
     _, mapping, legacy = catalogue()
     index = dict(legacy)
     writes = {}
-    for coin_id, row in manifest.items():
-        if row["status"] != "staged":
-            continue
+    registry = output / "registry-pilot"
+    rows = [(output, coin_id, row) for coin_id, row in manifest.items() if row["status"] == "staged"]
+    if registry.is_dir():
+        additions, notices = registry_logos(registry, manifest, mapping)
+        rows.extend((registry, coin_id, row) for coin_id, row in additions.items())
+        writes.update({LOGO_DIR / name: data for name, data in notices.items()})
+    for directory, coin_id, row in rows:
         symbol = row["identity"]["symbol"]
         if symbol != mapping[coin_id][0]:
             raise ValueError("staged symbol mismatch: " + coin_id)
         entry = {"symbol": symbol, "source": row["source"], "license": row["license"],
-                 "version": row["revision"], "attribution": row["attribution"], "notice": NOTICE_FILE}
+                 "version": row["revision"], "attribution": row["attribution"],
+                 "notice": row.get("notice", NOTICE_FILE)}
+        if directory == registry:
+            entry["licenseSource"] = row["licenseSource"]
+            entry["changes"] = ("Normalized SVG and removed the backdrop layer from the sphere emblem."
+                                if row["files"]["file"] != row["files"]["emblem"] else "Normalized SVG.")
         for kind, suffix in (("file", ".svg"), ("emblem", "-emblem.svg")):
             source = row["files"][kind]
             name = coin_id + suffix
             entry[kind] = name
             entry[kind + "Sha256"] = source["sha256"]
-            writes[LOGO_DIR / name] = (output / "logos" / source["file"]).read_bytes()
+            writes[LOGO_DIR / name] = (directory / "logos" / source["file"]).read_bytes()
         index[coin_id] = entry
     writes[LOGO_DIR / NOTICE_FILE] = (output / NOTICE_FILE).read_bytes()
     if check_only:

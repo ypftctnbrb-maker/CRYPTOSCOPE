@@ -358,7 +358,10 @@ async function main() {
       });
       await search.fill('EURC');
       await page.locator('[data-market-key="euro-coin"]').click();
-      assert.equal(await sphereLogo.innerText(), 'EURC');
+      await page.waitForFunction(() => {
+        const logo = document.querySelector('#instrument-sphere-logo');
+        return logo.dataset.logo === 'euro-coin' && logo.querySelector('img')?.naturalWidth > 0;
+      });
       await page.waitForFunction(() => document.querySelector('#instrument-cvd-status').textContent.includes('нет подходящих рынков'));
       assert.equal(await page.locator('#instrument-cvd-value').innerText(), '—');
       if (width === 390) {
@@ -375,7 +378,10 @@ async function main() {
         }
       }
       if (width === 390 || width === 1920) {
-        for (const [ticker, id] of [['NEAR', 'near'], ['SHIB', 'shiba-inu'], ['SAFE', 'safe']]) {
+        const registry = require('../docs/evidence/issue-109/registry-pilot/manifest.json');
+        const samples = width === 390 ? Object.keys(registry) : ['euro-coin', 'falcon-finance', 'saga-2'];
+        for (const [ticker, id] of [['NEAR', 'near'], ['SHIB', 'shiba-inu'], ['SAFE', 'safe'],
+          ...samples.map(id => [registry[id].identity.symbol, id])]) {
           await search.fill(ticker);
           const button = page.locator('[data-market-key="' + id + '"]');
           await button.click();

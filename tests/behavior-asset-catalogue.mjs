@@ -126,11 +126,15 @@ test('the published seed includes 1000 distinct confirmed assets in stable 50-ro
     (index === 0 || assets[index - 1].marketCap.usd >= asset.marketCap.usd) &&
     asset.markets.some(market => market.active)));
   const displayed = assets.filter(asset => asset.logo);
-  assert.equal(displayed.length, 281, 'confirmed unique catalogue logos');
+  assert.equal(displayed.length, 297, 'confirmed unique catalogue logos');
   assert.deepEqual(new Set(displayed.map(asset => asset.canonicalId)), new Set(Object.keys(logos)));
   assert.equal(assets.find(asset => asset.canonicalId === 'beam-2')?.logo, 'beam-2.svg',
     'the gaming token has its own mark');
   assert.equal(assets.find(asset => asset.canonicalId === 'aave')?.logo, 'aave.svg');
+  for (const [id, source] of [['euro-coin', 'MetaMask'], ['saga-2', 'Cosmos Chain Registry contributors']]) {
+    assert.equal(assets.find(asset => asset.canonicalId === id)?.logo, id + '.svg');
+    assert.equal(logos[id].attribution, source);
+  }
   const { default: aliases } = await import('../scripts/reviewed-package-logo-identities.json', { with: { type: 'json' } });
   for (const [id, alias] of Object.entries(aliases)) {
     const asset = assets.find(asset => asset.canonicalId === id);
@@ -139,7 +143,7 @@ test('the published seed includes 1000 distinct confirmed assets in stable 50-ro
     assert.equal(logos[id].identitySource, alias.identitySource, id);
     assert.equal(logos[id].packageSymbol, alias.packageSymbol, id);
   }
-  for (const id of ['canton-network', 'sky', 'story-2', 'nexst', 'pi-network', 'sui']) {
+  for (const id of ['canton-network', 'sky', 'story-2', 'nexst', 'pi-network', 'sui', 'cyberconnect', 'usd1-wlfi', 'bitget-token', 'nvidia-xstock', 'paypal-usd']) {
     assert.equal(assets.find(asset => asset.canonicalId === id)?.logo, null, id);
   }
   const marketKeys = assets.flatMap(asset => asset.markets.map(market => [market.venue, market.type, market.id].join(':')));
@@ -154,7 +158,7 @@ test('the published seed includes 1000 distinct confirmed assets in stable 50-ro
   assert.deepEqual(paged, assets.map(asset => asset.key));
   for (const asset of displayed) {
     assert.equal(logos[asset.canonicalId]?.file, asset.logo);
-    assert.ok(['CC0-1.0', 'MIT'].includes(logos[asset.canonicalId]?.license));
+    assert.ok(['CC0-1.0', 'MIT', 'ISC', 'CC-BY-4.0'].includes(logos[asset.canonicalId]?.license));
     assert.ok(existsSync(new URL('../assets/market-logos/' + asset.logo, import.meta.url)));
     const emblem = logos[asset.canonicalId]?.emblem;
     assert.equal(emblem, asset.canonicalId + '-emblem.svg');

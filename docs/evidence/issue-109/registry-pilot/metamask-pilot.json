@@ -1,0 +1,934 @@
+{
+  "source": "https://github.com/MetaMask/contract-metadata",
+  "revision": "b60669adb212d701d502f2727491fde7826243d6",
+  "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+  "networkMapping": "https://api.coingecko.com/api/v3/asset_platforms",
+  "records": {
+    "adex": {
+      "status": "fallback",
+      "id": "adex",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xade00c28244d5ce17d72e40330b1c318cd12b7c3",
+          "metadata": "metadata/eip155:1/erc20:0xADE00C28244d5CE17D72E40330B1c318cD12B7c3.json",
+          "sourceFile": "icons/eip155:1/erc20:0xADE00C28244d5CE17D72E40330B1c318cD12B7c3.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "aleph": {
+      "status": "fallback",
+      "id": "aleph",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x27702a26126e0b3702af63ee09ac4d1a084ef628",
+          "metadata": "metadata/eip155:1/erc20:0x27702a26126e0B3702af63Ee09aC4d1A084EF628.json",
+          "sourceFile": "icons/eip155:1/erc20:0x27702a26126e0B3702af63Ee09aC4d1A084EF628.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "anthropic-ondo-tokenized-stock": {
+      "status": "fallback",
+      "id": "anthropic-ondo-tokenized-stock",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x43a0943893474f246aa58e9921d975ad60adee59",
+          "metadata": "metadata/eip155:1/erc20:0x43a0943893474F246aA58e9921d975aD60Adee59.json",
+          "sourceFile": "icons/eip155:1/erc20:0x43a0943893474F246aA58e9921d975aD60Adee59.svg",
+          "reason": "identity-conflict"
+        },
+        {
+          "platform": "binance-smart-chain",
+          "caip2": "eip155:56",
+          "contract": "0x343ccbc9f8409f862008b7abebfff20ecf935c75",
+          "metadata": "metadata/eip155:56/erc20:0x343ccbc9f8409f862008b7abebFFf20ECf935C75.json",
+          "sourceFile": "icons/eip155:56/erc20:0x343ccbc9f8409f862008b7abebFFf20ECf935C75.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "bitget-token": {
+      "status": "staged",
+      "id": "bitget-token",
+      "attempts": [
+        {
+          "platform": "morph-l2",
+          "caip2": "eip155:2818",
+          "contract": "0x389c08bc23a7317000a1fd76c7c5b0cb0b4640b5",
+          "metadata": "metadata/eip155:2818/erc20:0x389C08Bc23A7317000a1FD76c7c5B0cb0b4640b5.json",
+          "sourceFile": "icons/eip155:2818/erc20:0x389C08Bc23A7317000a1FD76c7c5B0cb0b4640b5.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "bitget-token",
+        "symbol": "BGB",
+        "name": "Bitget Token",
+        "network": "eip155:2818",
+        "contract": "0x389c08bc23a7317000a1fd76c7c5b0cb0b4640b5"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A2818/erc20%3A0x389C08Bc23A7317000a1FD76c7c5B0cb0b4640b5.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A2818/erc20%3A0x389C08Bc23A7317000a1FD76c7c5B0cb0b4640b5.json",
+      "file": "b6fbd871c42afa4e4f4a8a3972e654ad9415f178c0d033595e58b3c8b76336d0.svg",
+      "sha256": "b6fbd871c42afa4e4f4a8a3972e654ad9415f178c0d033595e58b3c8b76336d0",
+      "sourceSha256": "cf67bd54bef1b8d99ce81658fac3e40d7f8d37602a636796f1b7d1c82548aa91"
+    },
+    "bloom-energy-ondo-tokenized": {
+      "status": "fallback",
+      "id": "bloom-energy-ondo-tokenized",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x92e04b1fcc2b16347820241d226853cf01c9ebab",
+          "metadata": "metadata/eip155:1/erc20:0x92e04b1fCC2b16347820241D226853Cf01C9eBAB.json",
+          "sourceFile": "icons/eip155:1/erc20:0x92e04b1fCC2b16347820241D226853Cf01C9eBAB.svg",
+          "reason": "nested-svg"
+        },
+        {
+          "platform": "binance-smart-chain",
+          "caip2": "eip155:56",
+          "contract": "0x17d03ae104a9d12e9e5794efb109b817dd7f3404",
+          "metadata": "metadata/eip155:56/erc20:0x17D03aE104a9D12E9E5794Efb109B817Dd7f3404.json",
+          "sourceFile": "icons/eip155:56/erc20:0x17D03aE104a9D12E9E5794Efb109B817Dd7f3404.svg",
+          "reason": "nested-svg"
+        }
+      ]
+    },
+    "connect-token-wct": {
+      "status": "fallback",
+      "id": "connect-token-wct",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xef4461891dfb3ac8572ccf7c794664a8dd927945",
+          "metadata": "metadata/eip155:1/erc20:0xeF4461891DfB3AC8572cCf7C794664A8DD927945.json",
+          "sourceFile": "icons/eip155:1/erc20:0xeF4461891DfB3AC8572cCf7C794664A8DD927945.svg",
+          "reason": "invalid-viewbox"
+        },
+        {
+          "platform": "base",
+          "caip2": "eip155:8453",
+          "contract": "0xef4461891dfb3ac8572ccf7c794664a8dd927945",
+          "metadata": "metadata/eip155:8453/erc20:0xeF4461891DfB3AC8572cCf7C794664A8DD927945.json",
+          "sourceFile": "icons/eip155:8453/erc20:0xeF4461891DfB3AC8572cCf7C794664A8DD927945.svg",
+          "reason": "invalid-viewbox"
+        },
+        {
+          "platform": "optimistic-ethereum",
+          "caip2": "eip155:10",
+          "contract": "0xef4461891dfb3ac8572ccf7c794664a8dd927945",
+          "metadata": "metadata/eip155:10/erc20:0xeF4461891DfB3AC8572cCf7C794664A8DD927945.json",
+          "sourceFile": "icons/eip155:10/erc20:0xeF4461891DfB3AC8572cCf7C794664A8DD927945.svg",
+          "reason": "invalid-viewbox"
+        }
+      ]
+    },
+    "corning-ondo-tokenized": {
+      "status": "fallback",
+      "id": "corning-ondo-tokenized",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xe45575b8895664dedf7beffee98b078f2cf1a192",
+          "metadata": "metadata/eip155:1/erc20:0xE45575b8895664DEdf7bEfFEe98b078F2Cf1A192.json",
+          "sourceFile": "icons/eip155:1/erc20:0xE45575b8895664DEdf7bEfFEe98b078F2Cf1A192.svg",
+          "reason": "nested-svg"
+        },
+        {
+          "platform": "binance-smart-chain",
+          "caip2": "eip155:56",
+          "contract": "0x25a4dbae9a0cd8c75656d6b50ffdf4900cc20d8f",
+          "metadata": "metadata/eip155:56/erc20:0x25a4DbAE9a0Cd8C75656D6b50FFDf4900CC20d8f.json",
+          "sourceFile": "icons/eip155:56/erc20:0x25a4DbAE9a0Cd8C75656D6b50FFDf4900CC20d8f.svg",
+          "reason": "nested-svg"
+        }
+      ]
+    },
+    "cyberconnect": {
+      "status": "staged",
+      "id": "cyberconnect",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x14778860e937f509e651192a90589de711fb88a9",
+          "metadata": "metadata/eip155:1/erc20:0x14778860E937f509e651192a90589dE711Fb88a9.json",
+          "sourceFile": "icons/eip155:1/erc20:0x14778860E937f509e651192a90589dE711Fb88a9.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "cyberconnect",
+        "symbol": "CYBER",
+        "name": "CYBER",
+        "network": "eip155:1",
+        "contract": "0x14778860e937f509e651192a90589de711fb88a9"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x14778860E937f509e651192a90589dE711Fb88a9.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0x14778860E937f509e651192a90589dE711Fb88a9.json",
+      "file": "3468e1d8fc661cd8098e25d1f883ca8216ab79ce1eceb0bde5e0b5cf3e78f178.svg",
+      "sha256": "3468e1d8fc661cd8098e25d1f883ca8216ab79ce1eceb0bde5e0b5cf3e78f178",
+      "sourceSha256": "85640d7bf673069e8bf53f3dcd0eceb3e3ce18a2c076f152edd9058f7823493a"
+    },
+    "energy-web-token": {
+      "status": "fallback",
+      "id": "energy-web-token",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x178c820f862b14f316509ec36b13123da19a6054",
+          "metadata": "metadata/eip155:1/erc20:0x178c820f862B14f316509ec36b13123DA19A6054.json",
+          "sourceFile": "icons/eip155:1/erc20:0x178c820f862B14f316509ec36b13123DA19A6054.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "epic-chain": {
+      "status": "staged",
+      "id": "epic-chain",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x94314a14df63779c99c0764a30e0cd22fa78fc0e",
+          "metadata": "metadata/eip155:1/erc20:0x94314a14Df63779c99C0764a30e0CD22fA78fC0E.json",
+          "sourceFile": "icons/eip155:1/erc20:0x94314a14Df63779c99C0764a30e0CD22fA78fC0E.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "epic-chain",
+        "symbol": "EPIC",
+        "name": "Epic Chain",
+        "network": "eip155:1",
+        "contract": "0x94314a14df63779c99c0764a30e0cd22fa78fc0e"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x94314a14Df63779c99C0764a30e0CD22fA78fC0E.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0x94314a14Df63779c99C0764a30e0CD22fA78fC0E.json",
+      "file": "f3f578cdd1b9eb1ff58c43069e80c3efcc2e09e7197f0b3686839970ba781879.svg",
+      "sha256": "f3f578cdd1b9eb1ff58c43069e80c3efcc2e09e7197f0b3686839970ba781879",
+      "sourceSha256": "3b7d77ae8e4ada3f36877dd8d553a5320594370fdf6c5d49539bdf1f4f4e2ce7"
+    },
+    "ethena": {
+      "status": "fallback",
+      "id": "ethena",
+      "attempts": [
+        {
+          "platform": "mantle",
+          "caip2": "eip155:5000",
+          "contract": "0x58538e6a46e07434d7e7375bc268d3cb839c0133",
+          "metadata": "metadata/eip155:5000/erc20:0x58538e6A46E07434d7E7375Bc268D3cb839C0133.json",
+          "sourceFile": "icons/eip155:5000/erc20:0x58538e6A46E07434d7E7375Bc268D3cb839C0133.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "ethena-usde": {
+      "status": "fallback",
+      "id": "ethena-usde",
+      "attempts": [
+        {
+          "platform": "mantle",
+          "caip2": "eip155:5000",
+          "contract": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+          "metadata": "metadata/eip155:5000/erc20:0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34.json",
+          "sourceFile": "icons/eip155:5000/erc20:0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34.svg",
+          "reason": "identity-conflict"
+        },
+        {
+          "platform": "megaeth",
+          "caip2": "eip155:4326",
+          "contract": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+          "metadata": "metadata/eip155:4326/erc20:0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34.json",
+          "sourceFile": "icons/eip155:4326/erc20:0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "euro-coin": {
+      "status": "staged",
+      "id": "euro-coin",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+          "metadata": "metadata/eip155:1/erc20:0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c.json",
+          "sourceFile": "icons/eip155:1/erc20:0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "euro-coin",
+        "symbol": "EURC",
+        "name": "EURC",
+        "network": "eip155:1",
+        "contract": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c.json",
+      "file": "f99f4f32fecb53480e6f7fbfaa3348efffc614a1f3ad150ade3f3f2df462dd58.svg",
+      "sha256": "f99f4f32fecb53480e6f7fbfaa3348efffc614a1f3ad150ade3f3f2df462dd58",
+      "sourceSha256": "009aac57cbdc1e3d90f6b386b3a5dec2945c4bc1559494f2c0e29fb6d0c613ff"
+    },
+    "falcon-finance": {
+      "status": "staged",
+      "id": "falcon-finance",
+      "attempts": [
+        {
+          "platform": "xdc-network",
+          "caip2": "eip155:50",
+          "contract": "0x8210c0634ab8f273806e4b7866e9db353773c44b",
+          "metadata": "metadata/eip155:50/erc20:0x8210c0634AB8f273806e4b7866E9Db353773c44B.json",
+          "sourceFile": "icons/eip155:50/erc20:0x8210c0634AB8f273806e4b7866E9Db353773c44B.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "falcon-finance",
+        "symbol": "USDF",
+        "name": "Falcon USD",
+        "network": "eip155:50",
+        "contract": "0x8210c0634ab8f273806e4b7866e9db353773c44b"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A50/erc20%3A0x8210c0634AB8f273806e4b7866E9Db353773c44B.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A50/erc20%3A0x8210c0634AB8f273806e4b7866E9Db353773c44B.json",
+      "file": "6fc1eaaa9d0c4b567c444dc326f1c51f2cfcdc2e8d7f298eb96a085557dcd647.svg",
+      "sha256": "6fc1eaaa9d0c4b567c444dc326f1c51f2cfcdc2e8d7f298eb96a085557dcd647",
+      "sourceSha256": "6d937d785b01355b137130155a5a0681b04b65032eedfe835509cfe2f042ff3b"
+    },
+    "fetch-ai": {
+      "status": "fallback",
+      "id": "fetch-ai",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xaea46a60368a7bd060eec7df8cba43b7ef41ad85",
+          "metadata": "metadata/eip155:1/erc20:0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85.json",
+          "sourceFile": "icons/eip155:1/erc20:0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "floki": {
+      "status": "fallback",
+      "id": "floki",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xcf0c122c6b73ff809c693db761e7baebe62b6a2e",
+          "metadata": "metadata/eip155:1/erc20:0xcf0C122c6b73ff809C693DB761e7BaeBe62b6a2E.json",
+          "sourceFile": "icons/eip155:1/erc20:0xcf0C122c6b73ff809C693DB761e7BaeBe62b6a2E.svg",
+          "reason": "invalid-viewbox"
+        }
+      ]
+    },
+    "folks": {
+      "status": "fallback",
+      "id": "folks",
+      "attempts": [
+        {
+          "platform": "monad",
+          "caip2": "eip155:143",
+          "contract": "0xff7f8f301f7a706e3cfd3d2275f5dc0b9ee8009b",
+          "metadata": "metadata/eip155:143/erc20:0xFF7F8F301F7A706E3CfD3D2275f5dc0b9EE8009B.json",
+          "sourceFile": "icons/eip155:143/erc20:0xFF7F8F301F7A706E3CfD3D2275f5dc0b9EE8009B.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "frax-share": {
+      "status": "fallback",
+      "id": "frax-share",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x3432b6a60d23ca0dfca7761b7ab56459d9c964d0",
+          "metadata": "metadata/eip155:1/erc20:0x3432B6A60D23Ca0dFCa7761B7ab56459D9C964D0.json",
+          "sourceFile": "icons/eip155:1/erc20:0x3432B6A60D23Ca0dFCa7761B7ab56459D9C964D0.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "global-dollar": {
+      "status": "staged",
+      "id": "global-dollar",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+          "metadata": "metadata/eip155:1/erc20:0xe343167631d89B6Ffc58B88d6b7fB0228795491D.json",
+          "sourceFile": "icons/eip155:1/erc20:0xe343167631d89B6Ffc58B88d6b7fB0228795491D.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "global-dollar",
+        "symbol": "USDG",
+        "name": "Global Dollar",
+        "network": "eip155:1",
+        "contract": "0xe343167631d89b6ffc58b88d6b7fb0228795491d"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0xe343167631d89B6Ffc58B88d6b7fB0228795491D.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0xe343167631d89B6Ffc58B88d6b7fB0228795491D.json",
+      "file": "7e64903947cf412e9a88f51cb7445b04ea57959936f08cf1067c8876e50a5615.svg",
+      "sha256": "7e64903947cf412e9a88f51cb7445b04ea57959936f08cf1067c8876e50a5615",
+      "sourceSha256": "7d21fc79b9792dbf39baa85467f98bdcc2acb24b1920e8ae2d45a0507163e763"
+    },
+    "hemi": {
+      "status": "staged",
+      "id": "hemi",
+      "attempts": [
+        {
+          "platform": "hemi",
+          "caip2": "eip155:43111",
+          "contract": "0x99e3de3817f6081b2568208337ef83295b7f591d",
+          "metadata": "metadata/eip155:43111/erc20:0x99e3dE3817F6081B2568208337ef83295b7f591D.json",
+          "sourceFile": "icons/eip155:43111/erc20:0x99e3dE3817F6081B2568208337ef83295b7f591D.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "hemi",
+        "symbol": "HEMI",
+        "name": "Hemi",
+        "network": "eip155:43111",
+        "contract": "0x99e3de3817f6081b2568208337ef83295b7f591d"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A43111/erc20%3A0x99e3dE3817F6081B2568208337ef83295b7f591D.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A43111/erc20%3A0x99e3dE3817F6081B2568208337ef83295b7f591D.json",
+      "file": "c566a21cc338c0bf66b8b392ac93e3c2e97299f02a09400cb112d4343df13c26.svg",
+      "sha256": "c566a21cc338c0bf66b8b392ac93e3c2e97299f02a09400cb112d4343df13c26",
+      "sourceSha256": "bedf991b80ba6538a975c23c13c389860aa61754e344c15c6fe11ab5a27b3c87"
+    },
+    "hyperlend": {
+      "status": "staged",
+      "id": "hyperlend",
+      "attempts": [
+        {
+          "platform": "hyperevm",
+          "caip2": "eip155:999",
+          "contract": "0xbd6dab50f03a305a80037294fa8d1a9dc0cac91b",
+          "metadata": "metadata/eip155:999/erc20:0xBD6Dab50F03A305a80037294fA8D1A9DC0CaC91B.json",
+          "sourceFile": "icons/eip155:999/erc20:0xBD6Dab50F03A305a80037294fA8D1A9DC0CaC91B.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "hyperlend",
+        "symbol": "HPL",
+        "name": "HyperLend",
+        "network": "eip155:999",
+        "contract": "0xbd6dab50f03a305a80037294fa8d1a9dc0cac91b"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A999/erc20%3A0xBD6Dab50F03A305a80037294fA8D1A9DC0CaC91B.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A999/erc20%3A0xBD6Dab50F03A305a80037294fA8D1A9DC0CaC91B.json",
+      "file": "f9869c5a7746408678a9b8f688390e222b3be733c7d8149181777c0e0d760862.svg",
+      "sha256": "f9869c5a7746408678a9b8f688390e222b3be733c7d8149181777c0e0d760862",
+      "sourceSha256": "6e6edff259ff1cbcc1e36ac60a76fd8845db8154f56fa6d08ef41c27925427ba"
+    },
+    "immutable-x": {
+      "status": "fallback",
+      "id": "immutable-x",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xf57e7e7c23978c3caec3c3548e3d615c346e79ff",
+          "metadata": "metadata/eip155:1/erc20:0xF57e7e7C23978C3cAEC3C3548E3D615c346e79fF.json",
+          "sourceFile": "icons/eip155:1/erc20:0xF57e7e7C23978C3cAEC3C3548E3D615c346e79fF.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "injective-protocol": {
+      "status": "fallback",
+      "id": "injective-protocol",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xe28b3b32b6c345a34ff64674606124dd5aceca30",
+          "metadata": "metadata/eip155:1/erc20:0xe28b3B32B6c345A34Ff64674606124Dd5Aceca30.json",
+          "sourceFile": "icons/eip155:1/erc20:0xe28b3B32B6c345A34Ff64674606124Dd5Aceca30.svg",
+          "reason": "invalid-viewbox"
+        }
+      ]
+    },
+    "katana-network-token": {
+      "status": "fallback",
+      "id": "katana-network-token",
+      "attempts": [
+        {
+          "platform": "katana",
+          "caip2": "eip155:747474",
+          "contract": "0x7f1f4b4b29f5058fa32cc7a97141b8d7e5abdc2d",
+          "metadata": "metadata/eip155:747474/erc20:0x7f1f4b4b29f5058fa32cc7a97141b8d7e5abdc2d.json",
+          "sourceFile": "icons/eip155:747474/erc20:0x7f1f4b4b29f5058fa32cc7a97141b8d7e5abdc2d.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "lukso-token-2": {
+      "status": "fallback",
+      "id": "lukso-token-2",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xc210b2cb65ed3484892167f5e05f7ab496ab0598",
+          "metadata": "metadata/eip155:1/erc20:0xC210B2cB65ed3484892167F5e05F7ab496Ab0598.json",
+          "sourceFile": "icons/eip155:1/erc20:0xC210B2cB65ed3484892167F5e05F7ab496Ab0598.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "magic": {
+      "status": "staged",
+      "id": "magic",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xb0c7a3ba49c7a6eaba6cd4a96c55a1391070ac9a",
+          "metadata": "metadata/eip155:1/erc20:0xB0c7a3Ba49C7a6EaBa6cD4a96C55a1391070Ac9A.json",
+          "sourceFile": "icons/eip155:1/erc20:0xB0c7a3Ba49C7a6EaBa6cD4a96C55a1391070Ac9A.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "magic",
+        "symbol": "MAGIC",
+        "name": "Treasure",
+        "network": "eip155:1",
+        "contract": "0xb0c7a3ba49c7a6eaba6cd4a96c55a1391070ac9a"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0xB0c7a3Ba49C7a6EaBa6cD4a96C55a1391070Ac9A.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0xB0c7a3Ba49C7a6EaBa6cD4a96C55a1391070Ac9A.json",
+      "file": "ba0b6f3171ba488d86e5aa6b3822cda2fc8076fc030c34c008357ddecc543c08.svg",
+      "sha256": "ba0b6f3171ba488d86e5aa6b3822cda2fc8076fc030c34c008357ddecc543c08",
+      "sourceSha256": "b56e8f6c1a5573aec22e6a599550fb4d6b8056b7a7e24b91136b6b8318b5562c"
+    },
+    "mantle-staked-ether": {
+      "status": "staged",
+      "id": "mantle-staked-ether",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xd5f7838f5c461feff7fe49ea5ebaf7728bb0adfa",
+          "metadata": "metadata/eip155:1/erc20:0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa.json",
+          "sourceFile": "icons/eip155:1/erc20:0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "mantle-staked-ether",
+        "symbol": "METH",
+        "name": "Mantle Staked Ether",
+        "network": "eip155:1",
+        "contract": "0xd5f7838f5c461feff7fe49ea5ebaf7728bb0adfa"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa.json",
+      "file": "3c7db6eb066943c58738122040dceee641ad4799421dca7c053c02978813f1ff.svg",
+      "sha256": "3c7db6eb066943c58738122040dceee641ad4799421dca7c053c02978813f1ff",
+      "sourceSha256": "81b0a9e5461bab681c708c4e9747a6749e65a4c0b85b5cdb4de3b58ead65355b"
+    },
+    "megaeth": {
+      "status": "fallback",
+      "id": "megaeth",
+      "attempts": [
+        {
+          "platform": "megaeth",
+          "caip2": "eip155:4326",
+          "contract": "0x28b7e77f82b25b95953825f1e3ea0e36c1c29861",
+          "metadata": "metadata/eip155:4326/erc20:0x28B7E77f82B25B95953825F1E3eA0E36c1c29861.json",
+          "sourceFile": "icons/eip155:4326/erc20:0x28B7E77f82B25B95953825F1E3eA0E36c1c29861.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "meth-protocol": {
+      "status": "fallback",
+      "id": "meth-protocol",
+      "attempts": [
+        {
+          "platform": "mantle",
+          "caip2": "eip155:5000",
+          "contract": "0x9f0c013016e8656bc256f948cd4b79ab25c7b94d",
+          "metadata": "metadata/eip155:5000/erc20:0x9F0C013016E8656bC256f948CD4B79ab25c7b94D.json",
+          "sourceFile": "icons/eip155:5000/erc20:0x9F0C013016E8656bC256f948CD4B79ab25c7b94D.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "nvidia-xstock": {
+      "status": "staged",
+      "id": "nvidia-xstock",
+      "attempts": [
+        {
+          "platform": "ink",
+          "caip2": "eip155:57073",
+          "contract": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+          "metadata": "metadata/eip155:57073/erc20:0xc845b2894dBddd03858fd2D643B4eF725fE0849d.json",
+          "sourceFile": "icons/eip155:57073/erc20:0xc845b2894dBddd03858fd2D643B4eF725fE0849d.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "nvidia-xstock",
+        "symbol": "NVDAX",
+        "name": "NVIDIA xStock",
+        "network": "eip155:57073",
+        "contract": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A57073/erc20%3A0xc845b2894dBddd03858fd2D643B4eF725fE0849d.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A57073/erc20%3A0xc845b2894dBddd03858fd2D643B4eF725fE0849d.json",
+      "file": "3baf39e3e1ea15517e7c6bfc784edc248c84177918411fc39b196aef0412a8f8.svg",
+      "sha256": "3baf39e3e1ea15517e7c6bfc784edc248c84177918411fc39b196aef0412a8f8",
+      "sourceSha256": "9a543e224f831c2901d088268b4648d80cadc4a244fad3c9abdd6d4d5ab08956"
+    },
+    "ondo-us-dollar-yield": {
+      "status": "fallback",
+      "id": "ondo-us-dollar-yield",
+      "attempts": [
+        {
+          "platform": "sei-v2",
+          "caip2": "eip155:1329",
+          "contract": "0x54cd901491aef397084453f4372b93c33260e2a6",
+          "metadata": "metadata/eip155:1329/erc20:0x54cd901491aef397084453f4372b93c33260e2a6.json",
+          "sourceFile": "icons/eip155:1329/erc20:0x54cd901491aef397084453f4372b93c33260e2a6.svg",
+          "reason": "invalid-viewbox"
+        }
+      ]
+    },
+    "origin-protocol": {
+      "status": "fallback",
+      "id": "origin-protocol",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x8207c1ffc5b6804f6024322ccf34f29c3541ae26",
+          "metadata": "metadata/eip155:1/erc20:0x8207c1FfC5B6804F6024322CcF34F29c3541Ae26.json",
+          "sourceFile": "icons/eip155:1/erc20:0x8207c1FfC5B6804F6024322CcF34F29c3541Ae26.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "paypal-usd": {
+      "status": "staged",
+      "id": "paypal-usd",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+          "metadata": "metadata/eip155:1/erc20:0x6c3ea9036406852006290770BEdFcAbA0e23A0e8.json",
+          "sourceFile": "icons/eip155:1/erc20:0x6c3ea9036406852006290770BEdFcAbA0e23A0e8.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "paypal-usd",
+        "symbol": "PYUSD",
+        "name": "PayPal USD",
+        "network": "eip155:1",
+        "contract": "0x6c3ea9036406852006290770bedfcaba0e23a0e8"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x6c3ea9036406852006290770BEdFcAbA0e23A0e8.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0x6c3ea9036406852006290770BEdFcAbA0e23A0e8.json",
+      "file": "5192f123919c930ee92df526920755866f915a6c728a3fab835c0e7f418fca44.svg",
+      "sha256": "5192f123919c930ee92df526920755866f915a6c728a3fab835c0e7f418fca44",
+      "sourceSha256": "1bcd49d5c0585fb43fa676504f3e74fe8f5081f844407639e4838244a46dedf3"
+    },
+    "pocket-network": {
+      "status": "fallback",
+      "id": "pocket-network",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+          "metadata": "metadata/eip155:1/erc20:0x764A726d9ceD0433A8D7643335919dEb03a9a935.json",
+          "sourceFile": "icons/eip155:1/erc20:0x764A726d9ceD0433A8D7643335919dEb03a9a935.svg",
+          "reason": "unsafe-xml"
+        }
+      ]
+    },
+    "polygon-ecosystem-token": {
+      "status": "fallback",
+      "id": "polygon-ecosystem-token",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x455e53cbb86018ac2b8092fdcd39d8444affc3f6",
+          "metadata": "metadata/eip155:1/erc20:0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6.json",
+          "sourceFile": "icons/eip155:1/erc20:0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "render-token": {
+      "status": "fallback",
+      "id": "render-token",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x6de037ef9ad2725eb40118bb1702ebb27e4aeb24",
+          "metadata": "metadata/eip155:1/erc20:0x6De037ef9aD2725EB40118Bb1702EBb27e4Aeb24.json",
+          "sourceFile": "icons/eip155:1/erc20:0x6De037ef9aD2725EB40118Bb1702EBb27e4Aeb24.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "roundhill-memory-etf-ondo-tokenized": {
+      "status": "fallback",
+      "id": "roundhill-memory-etf-ondo-tokenized",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xdb5a8f5b4c17f2ee2e7192a150687e48eb3c415d",
+          "metadata": "metadata/eip155:1/erc20:0xdB5a8f5B4C17f2Ee2e7192A150687E48eB3C415d.json",
+          "sourceFile": "icons/eip155:1/erc20:0xdB5a8f5B4C17f2Ee2e7192A150687E48eB3C415d.svg",
+          "reason": "nested-svg"
+        },
+        {
+          "platform": "binance-smart-chain",
+          "caip2": "eip155:56",
+          "contract": "0x087b5761b161429013d41ea54cd2fb6022a21564",
+          "metadata": "metadata/eip155:56/erc20:0x087b5761b161429013d41eA54cd2fb6022A21564.json",
+          "sourceFile": "icons/eip155:56/erc20:0x087b5761b161429013d41eA54cd2fb6022A21564.svg",
+          "reason": "nested-svg"
+        }
+      ]
+    },
+    "sk-hynix-ondo-tokenized": {
+      "status": "fallback",
+      "id": "sk-hynix-ondo-tokenized",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xc0fe36f4ffbdf1b38e192215073590a68f9a2af7",
+          "metadata": "metadata/eip155:1/erc20:0xc0fE36F4FFBDf1B38E192215073590a68f9A2Af7.json",
+          "sourceFile": "icons/eip155:1/erc20:0xc0fE36F4FFBDf1B38E192215073590a68f9A2Af7.svg",
+          "reason": "nested-svg"
+        },
+        {
+          "platform": "binance-smart-chain",
+          "caip2": "eip155:56",
+          "contract": "0x4268f2bfb23a7496504aa5ed1ee325248586299f",
+          "metadata": "metadata/eip155:56/erc20:0x4268F2Bfb23A7496504AA5eD1Ee325248586299F.json",
+          "sourceFile": "icons/eip155:56/erc20:0x4268F2Bfb23A7496504AA5eD1Ee325248586299F.svg",
+          "reason": "nested-svg"
+        }
+      ]
+    },
+    "sky": {
+      "status": "fallback",
+      "id": "sky",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x56072c95faa701256059aa122697b133aded9279",
+          "metadata": "metadata/eip155:1/erc20:0x56072C95FAA701256059aa122697B133aDEd9279.json",
+          "sourceFile": "icons/eip155:1/erc20:0x56072C95FAA701256059aa122697B133aDEd9279.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "spacex-ondo-tokenized-stock": {
+      "status": "fallback",
+      "id": "spacex-ondo-tokenized-stock",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xc9eef266834730340a55b6cc24621b31baf55581",
+          "metadata": "metadata/eip155:1/erc20:0xc9eef266834730340A55B6CC24621B31BAF55581.json",
+          "sourceFile": "icons/eip155:1/erc20:0xc9eef266834730340A55B6CC24621B31BAF55581.svg",
+          "reason": "identity-conflict"
+        },
+        {
+          "platform": "binance-smart-chain",
+          "caip2": "eip155:56",
+          "contract": "0xd0a58bc9d88d3ff48c0294cb7e45937d0e41a928",
+          "metadata": "metadata/eip155:56/erc20:0xd0a58BC9D88D3FF48C0294Cb7e45937d0E41A928.json",
+          "sourceFile": "icons/eip155:56/erc20:0xd0a58BC9D88D3FF48C0294Cb7e45937d0E41A928.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "staked-ether": {
+      "status": "fallback",
+      "id": "staked-ether",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+          "metadata": "metadata/eip155:1/erc20:0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84.json",
+          "sourceFile": "icons/eip155:1/erc20:0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "usd1-wlfi": {
+      "status": "staged",
+      "id": "usd1-wlfi",
+      "attempts": [
+        {
+          "platform": "monad",
+          "caip2": "eip155:143",
+          "contract": "0x111111d2bf19e43c34263401e0cad979ed1cdb61",
+          "metadata": "metadata/eip155:143/erc20:0x111111d2bf19e43C34263401e0CAd979eD1cdb61.json",
+          "sourceFile": "icons/eip155:143/erc20:0x111111d2bf19e43C34263401e0CAd979eD1cdb61.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "usd1-wlfi",
+        "symbol": "USD1",
+        "name": "USD1",
+        "network": "eip155:143",
+        "contract": "0x111111d2bf19e43c34263401e0cad979ed1cdb61"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A143/erc20%3A0x111111d2bf19e43C34263401e0CAd979eD1cdb61.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A143/erc20%3A0x111111d2bf19e43C34263401e0CAd979eD1cdb61.json",
+      "file": "fe751421d2cf73fe2e2acf3bcb3e9f47ec015d962cea334d67e6cf1d81ae33f8.svg",
+      "sha256": "fe751421d2cf73fe2e2acf3bcb3e9f47ec015d962cea334d67e6cf1d81ae33f8",
+      "sourceSha256": "5fe35dde9cecef3904c408094a788787fe563013b22cb087d69e1d4b88502f7e"
+    },
+    "usds": {
+      "status": "fallback",
+      "id": "usds",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+          "metadata": "metadata/eip155:1/erc20:0xdC035D45d973E3EC169d2276DDab16f1e407384F.json",
+          "sourceFile": "icons/eip155:1/erc20:0xdC035D45d973E3EC169d2276DDab16f1e407384F.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "woo-network": {
+      "status": "fallback",
+      "id": "woo-network",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x4691937a7508860f876c9c0a2a617e7d9e945d4b",
+          "metadata": "metadata/eip155:1/erc20:0x4691937a7508860F876c9c0a2a617E7d9E945D4B.json",
+          "sourceFile": "icons/eip155:1/erc20:0x4691937a7508860F876c9c0a2a617E7d9E945D4B.svg",
+          "reason": "identity-conflict"
+        }
+      ]
+    },
+    "world-mobile-token": {
+      "status": "staged",
+      "id": "world-mobile-token",
+      "attempts": [
+        {
+          "platform": "arbitrum-one",
+          "caip2": "eip155:42161",
+          "contract": "0xdbb5cf12408a3ac17d668037ce289f9ea75439d7",
+          "metadata": "metadata/eip155:42161/erc20:0xDBB5Cf12408a3Ac17d668037Ce289f9eA75439D7.json",
+          "sourceFile": "icons/eip155:42161/erc20:0xDBB5Cf12408a3Ac17d668037Ce289f9eA75439D7.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "world-mobile-token",
+        "symbol": "WMTX",
+        "name": "World Mobile Token",
+        "network": "eip155:42161",
+        "contract": "0xdbb5cf12408a3ac17d668037ce289f9ea75439d7"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A42161/erc20%3A0xDBB5Cf12408a3Ac17d668037Ce289f9eA75439D7.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A42161/erc20%3A0xDBB5Cf12408a3Ac17d668037Ce289f9eA75439D7.json",
+      "file": "3548ded3620c7d41a505b37c59203c5911c279c9bf351f896bdaad69288ee529.svg",
+      "sha256": "3548ded3620c7d41a505b37c59203c5911c279c9bf351f896bdaad69288ee529",
+      "sourceSha256": "74ea4f8db31e6c527b1c5636c7afb1c21aa823f5cbb9feec98be37995bc5a90e"
+    },
+    "yield-basis": {
+      "status": "staged",
+      "id": "yield-basis",
+      "attempts": [
+        {
+          "platform": "ethereum",
+          "caip2": "eip155:1",
+          "contract": "0x01791f726b4103694969820be083196cc7c045ff",
+          "metadata": "metadata/eip155:1/erc20:0x01791F726B4103694969820be083196cC7c045fF.json",
+          "sourceFile": "icons/eip155:1/erc20:0x01791F726B4103694969820be083196cC7c045fF.svg",
+          "reason": "safe"
+        }
+      ],
+      "identity": {
+        "catalogueId": "yield-basis",
+        "symbol": "YB",
+        "name": "Yield Basis",
+        "network": "eip155:1",
+        "contract": "0x01791f726b4103694969820be083196cc7c045ff"
+      },
+      "license": "ISC",
+      "attribution": "MetaMask",
+      "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x01791F726B4103694969820be083196cC7c045fF.svg",
+      "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0x01791F726B4103694969820be083196cC7c045fF.json",
+      "file": "86a0be45393ebe164dcb1ce4ac4ea940094c991b121562851a106b3755d2716f.svg",
+      "sha256": "86a0be45393ebe164dcb1ce4ac4ea940094c991b121562851a106b3755d2716f",
+      "sourceSha256": "bdd6f0a75631ceef215e55f2fb9c3f134fee1ce4d1d3b7ca7b156a186178f5c8"
+    }
+  }
+}

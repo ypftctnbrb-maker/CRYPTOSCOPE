@@ -12,7 +12,13 @@ const logoIndex = require('../assets/market-logo-index.json');
 const pages = ['index.html', 'about.html', 'methodology.html', 'disclaimer.html'];
 const expectedFiles = [...pages, 'where-to-trade.html', 'assets/app.js', 'assets/lightweight-charts-4.2.3.js', 'assets/lightweight-charts-LICENSE.txt', 'assets/styles.css', 'assets/information.css', 'assets/config.js', 'assets/referrals.js', 'assets/referrals.css', 'assets/referral-market.js', 'instruments.html', 'assets/venue-catalogue.json', 'assets/graphics-logo-index.json', 'assets/market-cap-snapshot.json', 'assets/logo-resolver.mjs', 'assets/logo-engine.mjs', 'assets/venue-catalogue.mjs', 'assets/bybit-market.mjs', 'assets/okx-market.mjs', 'assets/public-market.mjs', 'assets/hyperliquid-market.mjs', 'assets/bitfinex-market.mjs', 'assets/mexc-market.mjs', 'assets/mexc-protobuf.mjs', 'assets/market-sphere.mjs', 'assets/market-logo-index.json',
   ...Object.keys(logoIndex).flatMap(id => ['assets/market-logos/' + id + '.svg', 'assets/market-logos/' + id + '-emblem.svg']),
-  'assets/market-logos/LICENSE.web3icons', 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
+  'assets/market-logos/LICENSE.web3icons', 'assets/market-logos/LICENSE.chain-registry',
+  'assets/market-logos/LICENSE.metamask', 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
+const sourceNotices = {
+  MIT: ['https://github.com/0xa3k5/web3icons', 'LICENSE.web3icons'],
+  ISC: ['https://raw.githubusercontent.com/MetaMask/contract-metadata/', 'LICENSE.metamask'],
+  'CC-BY-4.0': ['https://raw.githubusercontent.com/cosmos/chain-registry/', 'LICENSE.chain-registry'],
+};
 const read = file => fs.readFileSync(file, 'utf8');
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? walk(path.join(dir, entry.name)).map(file => entry.name + '/' + file) : [entry.name]);
@@ -28,9 +34,16 @@ test('Pages artifact contains all information pages and only public allowlisted 
     assert.equal(entry.emblem, id + '-emblem.svg');
     const svg = read('assets/market-logos/' + entry.file);
     const emblem = read('assets/market-logos/' + entry.emblem);
-    if (entry.license === 'MIT') {
-      assert.equal(entry.source, 'https://github.com/0xa3k5/web3icons');
-      assert.equal(entry.notice, 'LICENSE.web3icons');
+    if (Object.hasOwn(sourceNotices, entry.license)) {
+      const [source, notice] = sourceNotices[entry.license];
+      assert.equal(entry.notice, notice);
+      if (entry.license === 'MIT') assert.equal(entry.source, source);
+      else {
+        assert.ok(entry.source.startsWith(source + entry.version + '/'), id);
+        assert.match(entry.version, /^[0-9a-f]{40}$/);
+        assert.ok(entry.licenseSource.endsWith('/' + entry.version + '/LICENSE'), id);
+        assert.ok(entry.attribution && entry.changes, id);
+      }
       assert.equal(createHash('sha256').update(svg).digest('hex'), entry.fileSha256, id);
       assert.equal(createHash('sha256').update(emblem).digest('hex'), entry.emblemSha256, id);
       continue;
