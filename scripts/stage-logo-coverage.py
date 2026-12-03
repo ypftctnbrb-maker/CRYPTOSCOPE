@@ -12,6 +12,9 @@ import time
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+LOGO_INDEX = ROOT / "assets/market-logo-index.json"
+LOGO_DIR = ROOT / "assets/market-logos"
+NOTICE_FILE = "LICENSE.web3icons"
 UPSTREAM = "https://github.com/0xa3k5/web3icons"
 PIN = "fa69d7cacf4c819f988523b3190c255c422acbb5"
 LICENSE_SHA256 = "fcbc59252ec73f93cb16242e7a10157747058b70d561a2cec650d8dc60778263"
@@ -139,7 +142,8 @@ def catalogue():
     rows = read(ROOT / "assets/reviewed-spot-logo-assets.json")
     metadata = {item["id"]: (ticker, item["name"]) for ticker, item in rows.items()}
     metadata.update({coin_id: (ticker, name) for coin_id, (_, ticker, name) in REVIEWED_ALIASES.items()})
-    existing = read(ROOT / "assets/market-logo-index.json")
+    existing = {coin_id: info for coin_id, info in read(LOGO_INDEX).items()
+                if info["source"] == "cryptocurrency-icons"}
     if len(caps) != 1000 or len(existing) != 95 or not set(existing).issubset(caps):
         raise ValueError("expected the fixed v37 catalogue and baseline icon index")
     return caps, metadata, existing
@@ -311,6 +315,43 @@ def verify(output):
         raise ValueError("unused or missing staged images")
     print(json.dumps({"catalogue": len(manifest), **count, "uniqueLocalFiles": len(contents),
                       "localSvgBytes": sum((output / "logos" / name).stat().st_size for name in contents)}))
+    return manifest
+
+
+def integrate(output, *, check_only=False):
+    manifest = verify(output)
+    _, mapping, legacy = catalogue()
+    index = dict(legacy)
+    writes = {}
+    for coin_id, row in manifest.items():
+        if row["status"] != "staged":
+            continue
+        symbol = row["identity"]["symbol"]
+        if symbol != mapping[coin_id][0]:
+            raise ValueError("staged symbol mismatch: " + coin_id)
+        entry = {"symbol": symbol, "source": row["source"], "license": row["license"],
+                 "version": row["revision"], "attribution": row["attribution"], "notice": NOTICE_FILE}
+        for kind, suffix in (("file", ".svg"), ("emblem", "-emblem.svg")):
+            source = row["files"][kind]
+            name = coin_id + suffix
+            entry[kind] = name
+            entry[kind + "Sha256"] = source["sha256"]
+            writes[LOGO_DIR / name] = (output / "logos" / source["file"]).read_bytes()
+        index[coin_id] = entry
+    writes[LOGO_DIR / NOTICE_FILE] = (output / NOTICE_FILE).read_bytes()
+    if check_only:
+        if read(LOGO_INDEX) != index or any(not file.is_file() or file.read_bytes() != data
+                                           for file, data in writes.items()):
+            raise ValueError("published logo assets differ from the reviewed manifest")
+    else:
+        active = read(LOGO_INDEX)
+        if any(index.get(coin_id) != entry for coin_id, entry in active.items()):
+            raise ValueError("integration would change an active logo")
+        for file, data in writes.items():
+            file.write_bytes(data)
+        dump(LOGO_INDEX, index)
+    print(json.dumps({"logos": len(index), "fallback": len(manifest) - len(index),
+                      "verifiedFiles": len(writes)}))
 
 
 def main():
@@ -319,17 +360,22 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--baseline", action="store_true")
     group.add_argument("--verify", action="store_true")
+    group.add_argument("--integrate", action="store_true")
+    group.add_argument("--verify-integrated", action="store_true")
     group.add_argument("--upstream", type=Path)
     parser.add_argument("--platforms", type=Path)
     parser.add_argument("--batch", type=int, default=150, choices=range(100, 201), metavar="100–200")
     parser.add_argument("--pilot", type=int, choices=range(30, 51), metavar="30–50")
     args = parser.parse_args()
     if args.baseline:
-        caps, _, existing = catalogue()
+        caps, _, _ = catalogue()
+        existing = read(LOGO_INDEX)
         print(json.dumps({"catalogue": len(caps), "existing": len(existing), "remaining": len(caps) - len(existing)}))
         return int(len(existing) < len(caps))
     if args.verify:
         verify(args.out)
+    elif args.integrate or args.verify_integrated:
+        integrate(args.out, check_only=args.verify_integrated)
     else:
         if args.platforms is None:
             parser.error("--upstream requires --platforms")

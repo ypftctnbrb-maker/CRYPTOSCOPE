@@ -4,6 +4,8 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 
 const localLogos = require('../assets/market-logo-index.json');
+const logoNotices = Object.values(localLogos).some(entry => entry.notice === 'LICENSE.web3icons')
+  ? ['assets/market-logos/LICENSE.web3icons'] : [];
 const publicFiles = ['index.html', 'about.html', 'methodology.html', 'disclaimer.html', 'where-to-trade.html',
   'assets/app.js', 'assets/lightweight-charts-4.2.3.js', 'assets/lightweight-charts-LICENSE.txt', 'assets/styles.css', 'assets/information.css',
   'assets/config.js', 'assets/referrals.js', 'assets/referrals.css', 'assets/referral-market.js',
@@ -13,7 +15,7 @@ function preparePublic(source, destination) {
   const reports = path.join(source, 'reports');
   const reportFiles = fs.existsSync(reports) ? fs.readdirSync(reports, { withFileTypes: true })
     .filter(entry => entry.isFile() && /^\d{4}-\d{2}-\d{2}\.html$/.test(entry.name)).map(entry => 'reports/' + entry.name) : [];
-  const files = [...publicFiles, ...reportFiles];
+  const files = [...publicFiles, ...logoNotices, ...reportFiles];
   // Validate everything first: a missing page must block publication.
   for (const file of files) {
     const absolute = path.join(source, file);

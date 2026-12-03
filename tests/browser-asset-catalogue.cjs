@@ -336,7 +336,7 @@ async function main() {
       await page.locator('[data-market-key="beam-2"]').click();
       await page.waitForFunction(() => {
         const logo = document.querySelector('#instrument-sphere-logo');
-        return logo.dataset.asset === 'BEAM' && !logo.querySelector('img');
+        return logo.dataset.logo === 'beam-2' && logo.querySelector('img')?.naturalWidth > 0;
       });
       await search.fill('NEO');
       await page.locator('[data-market-key="neo"]').click();
@@ -348,7 +348,7 @@ async function main() {
       await page.locator('[data-market-key="optimism"]').click();
       await page.waitForFunction(() => {
         const logo = document.querySelector('#instrument-sphere-logo');
-        return logo.dataset.asset === 'OP' && !logo.querySelector('img');
+        return logo.dataset.logo === 'optimism' && logo.querySelector('img')?.naturalWidth > 0;
       });
       await search.fill('Numeraire');
       await page.locator('[data-market-key="numeraire"]').click();
@@ -373,10 +373,21 @@ async function main() {
           assert.match(await button.locator('img').getAttribute('src'), new RegExp('/' + id + '\\.svg$'));
           assert.match(await sphereLogo.locator('img').getAttribute('src'), new RegExp('/' + id + '-emblem\\.svg$'));
         }
-        await search.fill('SAFE');
-        await page.locator('[data-market-key="safe"]').click();
-        assert.equal(await sphereLogo.innerText(), 'SAFE');
-        assert.equal(await sphereLogo.locator('img').count(), 0);
+      }
+      if (width === 390 || width === 1920) {
+        for (const [ticker, id] of [['NEAR', 'near'], ['SHIB', 'shiba-inu'], ['SAFE', 'safe']]) {
+          await search.fill(ticker);
+          const button = page.locator('[data-market-key="' + id + '"]');
+          await button.click();
+          await page.waitForFunction(expected => {
+            const logo = document.querySelector('#instrument-sphere-logo');
+            return logo.dataset.logo === expected && logo.querySelector('img')?.naturalWidth > 0;
+          }, id);
+          assert.equal(new URL(await button.locator('img').getAttribute('src'), origin).pathname,
+            '/assets/market-logos/' + id + '.svg');
+          assert.equal(new URL(await sphereLogo.locator('img').getAttribute('src'), origin).pathname,
+            '/assets/market-logos/' + id + '-emblem.svg');
+        }
       }
       await search.fill('XRP');
       await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'xrp-xrp');
@@ -405,7 +416,11 @@ async function main() {
       assert.equal(await sphereLogo.locator('.sphere-emblem').evaluate(mark => getComputedStyle(mark).animationName), 'none');
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await search.fill('APT');
-      assert.equal(await sphereLogo.innerText(), 'APT');
+      await page.waitForFunction(() => document.querySelector('#instrument-sphere-logo').dataset.logo === 'apt-aptos');
+      await search.fill('Canton');
+      await page.locator('[data-market-key="canton-network"]').click();
+      assert.equal(await sphereLogo.innerText(), 'CC');
+      assert.equal(await sphereLogo.locator('img').count(), 0);
       const fallback = await sphereLogo.evaluate(logo => {
         const style = getComputedStyle(logo);
         return [style.borderRadius, style.borderTopWidth, style.backgroundColor];
