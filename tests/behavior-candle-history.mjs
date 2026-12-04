@@ -106,3 +106,25 @@ test('calendar months use their real UTC boundaries for aggregation and paginati
   assert.deepEqual(priceHistory([row(february), row(march), row(march, 5), row(april)], native, now),
     [{ ...row(february), partial: false }, { ...row(march, 5), partial: true }]);
 });
+
+test('native and derived bars preserve explicit finalization and reject invalid revisions', () => {
+  const active = monday + 300;
+  const now = active + 5;
+  const snapshot = [
+    { ...row(active, 5), closed: false }, { ...row(monday, 3), closed: true },
+    { ...row(active, 6), closed: false }, { ...row(active), close: NaN },
+    { ...row(active + 300, 9), closed: false },
+  ];
+  const plan = { requested: 5, minutes: 5 };
+  assert.deepEqual(priceHistory(snapshot, plan, now), [
+    { ...row(monday, 3), closed: true, partial: false },
+    { ...row(active, 6), closed: false, partial: true },
+  ]);
+  assert.equal(priceHistory([row(monday), { ...row(active), closed: true }], plan, now).at(-1).partial, false);
+  const hours = Array.from({ length: 6 }, (_, i) => ({ ...row(monday + i * 3600), closed: i < 5 }));
+  const rollup = candlePlan('mexc', 'spot', 360);
+  const after = monday + 6 * 3600;
+  assert.deepEqual(priceHistory(hours, rollup, after), [{ ...row(monday, 60), partial: true }]);
+  hours[5].closed = true;
+  assert.deepEqual(priceHistory(hours, rollup, after), [{ ...row(monday, 60), partial: false }]);
+});

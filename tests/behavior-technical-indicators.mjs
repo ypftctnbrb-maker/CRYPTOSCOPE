@@ -57,3 +57,21 @@ test('SAR, MAVOL and KDJ restart at a gap without looking ahead', () => {
   assert.equal(validateIndicator('sar', [0.05, 0.02]), null);
   assert.equal(validateIndicator('mavol', [10, 5]), null);
 });
+
+test('MA and EMA request different depths, and a large expired volume leaves the small window intact', async () => {
+  const { indicatorHistory } = await import('../assets/technical-indicators.mjs');
+  assert.equal(indicatorHistory('sma', [[50, 100, 200]]), 200);
+  assert.equal(indicatorHistory('ema', [[50, 100, 200]]), 891);
+  assert.equal(indicatorHistory('adx', [14]), 216);
+  const rows = [1e16, 1, 1, 1].map((volume, index) => ({ ...atMonth(index), volume }));
+  assert.equal(points(rows, 'mavol', [2, 3]).at(-1).value, 1);
+  for (const [id, valid, invalid] of [
+    ['bollinger', [500, 10], [501, 10]], ['sar', [1, 1], [1, 0.01]],
+    ['mavol', [499, 500], [500, 499]], ['macd', [499, 500, 500], [500, 499, 500]],
+    ['kdj', [500, 500, 500], [500, 500, 1]], ['rsi', [500], [501]],
+    ['atr', [500], [Infinity]], ['adx', [500], [NaN]],
+  ]) {
+    assert.ok(validateIndicator(id, valid), id);
+    assert.equal(validateIndicator(id, invalid), null, id);
+  }
+});
