@@ -410,7 +410,7 @@ def integrate(output, *, check_only=False):
     index = dict(legacy)
     writes = {}
     rows = [(output, coin_id, row) for coin_id, row in manifest.items() if row["status"] == "staged"]
-    for batch in ("registry-pilot", "sprint-pilot", "raster-pilot"):
+    for batch in ("registry-pilot", "sprint-pilot", "raster-pilot", "cross-chain"):
         registry = output / batch
         if registry.is_dir():
             additions, notices = registry_logos(registry, manifest, mapping)

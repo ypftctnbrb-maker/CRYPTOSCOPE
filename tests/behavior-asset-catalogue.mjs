@@ -126,7 +126,7 @@ test('the published seed includes 1000 distinct confirmed assets in stable 50-ro
     (index === 0 || assets[index - 1].marketCap.usd >= asset.marketCap.usd) &&
     asset.markets.some(market => market.active)));
   const displayed = assets.filter(asset => asset.logo);
-  assert.equal(displayed.length, 414, 'confirmed unique catalogue logos');
+  assert.equal(displayed.length, 427, 'confirmed unique catalogue logos');
   assert.deepEqual(new Set(displayed.map(asset => asset.canonicalId)), new Set(Object.keys(logos)));
   assert.equal(assets.find(asset => asset.canonicalId === 'beam-2')?.logo, 'beam-2.svg',
     'the gaming token has its own mark');
