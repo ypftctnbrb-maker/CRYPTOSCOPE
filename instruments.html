@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.coingecko.com https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=a7fc6a5f718b">
-<script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
-<script type="module" src="./assets/instruments.mjs?v=88561ae3fb26"></script>
+<link rel="stylesheet" href="./assets/instruments.css?v=2d0ff2e83ec3">
+<script defer src="./assets/lightweight-charts-5.3.0.js?v=338a625ece52"></script>
+<script type="module" src="./assets/instruments.mjs?v=7405fe2e847c"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -80,6 +80,7 @@
         <p id="instrument-ohlc" class="ohlc" aria-label="Открытие, максимум, минимум, закрытие">O — · H — · L — · C —</p>
         <p id="instrument-chart-status" role="status">Выберите рынок из каталога</p>
         <div id="instrument-chart" class="instrument-chart" hidden aria-label="Свечной график цены и объём"></div>
+        <div id="instrument-indicator-toolbar" class="chart-indicator-toolbar" role="group" aria-label="Индикаторы графика"></div>
         <details id="instrument-chart-tools" class="chart-tools">
           <summary>Индикаторы и разметка</summary>
           <fieldset aria-label="Индикаторы" disabled></fieldset>
@@ -91,12 +92,12 @@
               <option value="fibonacci">Fibonacci retracement</option>
             </select></label>
             <label>Разметка <select data-drawing-list></select></label>
+            <button type="button" data-edit-drawing disabled>Изменить выбранную</button>
             <button type="button" data-remove-drawing disabled>Удалить выбранную</button>
             <button type="button" data-reset-drawings disabled>Сбросить разметку</button>
           </div>
           <p data-tool-status class="instrument-note" role="status"></p>
         </details>
-        <div id="instrument-indicator-panes"></div>
       </section>
       <section class="instrument-panel" aria-labelledby="instrument-cvd-heading">
         <h3 id="instrument-cvd-heading">CVD — накопленная дельта объёма</h3>
