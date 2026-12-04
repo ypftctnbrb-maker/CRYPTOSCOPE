@@ -1,0 +1,1 @@
+{"seed":1172026,"generated":180,"replayProperties":180,"fixtureCases":183,"oracle":"Python decimal, 60 digits","decimal":"10.6.0","fastCheck":"4.7.0","absoluteTolerance":1e-12,"exactZero":true,"cases":["CVD","duplicate","shuffled","gap","OI USD/BTC","funding sign","missing versus zero"],"apiCalls":0}
