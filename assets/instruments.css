@@ -192,7 +192,7 @@ body:has(.instrument-page) {
   position: relative;
   isolation: isolate;
   --price-chart-height: clamp(320px, 29vw, 480px);
-  height: calc(var(--price-chart-height) + var(--indicator-extra, 0px));
+  height: calc(var(--price-chart-height) + var(--indicator-extra, 108px));
 }
 :is([data-default-market], [data-market-selected]) #instrument-chart[hidden] {
   display: block;
