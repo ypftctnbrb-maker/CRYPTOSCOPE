@@ -383,6 +383,7 @@ async function main() {
           ...require('../docs/evidence/issue-109/sprint-pilot/manifest.json'),
           ...require('../docs/evidence/issue-109/raster-pilot/manifest.json'),
           ...require('../docs/evidence/issue-109/cross-chain/manifest.json'),
+          ...require('../docs/evidence/issue-109/issuer-batch/manifest.json'),
         };
         const samples = width === 390 ? Object.keys(registry) : ['euro-coin', 'falcon-finance', 'saga-2', 'staked-ether', 'starknet', 'usds', 'connect-token-wct'];
         for (const [ticker, id] of [['NEAR', 'near'], ['SHIB', 'shiba-inu'], ['SAFE', 'safe'],

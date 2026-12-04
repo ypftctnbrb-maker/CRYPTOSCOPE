@@ -14,8 +14,9 @@ const expectedFiles = [...pages, 'where-to-trade.html', 'assets/app.js', 'assets
   ...Object.values(logoIndex).flatMap(({ file, emblem }) => [file, emblem].map(name => 'assets/market-logos/' + name)),
   'assets/market-logos/LICENSE.web3icons', 'assets/market-logos/LICENSE.chain-registry',
   'assets/market-logos/LICENSE.metamask', 'assets/market-logos/LICENSE.smol', 'assets/market-logos/LICENSE.token-icons', 'assets/market-logos/LICENSE.balancer',
-  'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
+  'assets/market-logos/LICENSE.aleo', 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
 const sourceNotices = {
+  'LICENSE.aleo': ['CC0-1.0', 'https://raw.githubusercontent.com/AleoNet/open-source-assets/', 'LICENSE'],
   'LICENSE.web3icons': ['MIT', 'https://github.com/0xa3k5/web3icons', 'LICENCE'],
   'LICENSE.metamask': ['ISC', 'https://raw.githubusercontent.com/MetaMask/contract-metadata/', 'LICENSE'],
   'LICENSE.chain-registry': ['CC-BY-4.0', 'https://raw.githubusercontent.com/cosmos/chain-registry/', 'LICENSE'],
@@ -64,6 +65,7 @@ test('Pages artifact contains all information pages and only public allowlisted 
     assert.equal(entry.license, 'CC0-1.0');
     assert.equal(entry.version, '0.18.1');
   }
+  assert.equal(logoIndex.aleo.sourceMember, 'aleo-logos/SVG/secondary-icon-light.svg');
   assert.deepEqual(walk(output).sort(), expectedFiles);
   for (const file of expectedFiles.filter(file => file !== '.nojekyll')) {
     assert.deepEqual(fs.readFileSync(path.join(output, file)), fs.readFileSync(file), file + ' must match source');

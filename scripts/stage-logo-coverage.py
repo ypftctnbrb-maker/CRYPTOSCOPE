@@ -18,6 +18,9 @@ LOGO_INDEX = ROOT / "assets/market-logo-index.json"
 LOGO_DIR = ROOT / "assets/market-logos"
 NOTICE_FILE = "LICENSE.web3icons"
 REGISTRY_NOTICES = {
+    "LICENSE.aleo": ("AleoNet/open-source-assets", "CC0-1.0",
+        "7c4b8cd9e87e89b03c6a94e9f40b68df0b8ed43d",
+        "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"),
     "LICENSE.balancer": ("balancer/tokenlists", "MIT", "bbe8e85bd1e5e552e8a013eade26cea5d362bd1d",
         "b10dadcc193db1df8f8f4f133589facd7cb63410019d111a612626877757c50b"),
     "LICENSE.smol": ("SmolDapp/tokenAssets", "MIT", "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
@@ -410,7 +413,7 @@ def integrate(output, *, check_only=False):
     index = dict(legacy)
     writes = {}
     rows = [(output, coin_id, row) for coin_id, row in manifest.items() if row["status"] == "staged"]
-    for batch in ("registry-pilot", "sprint-pilot", "raster-pilot", "cross-chain"):
+    for batch in ("registry-pilot", "sprint-pilot", "raster-pilot", "cross-chain", "issuer-batch"):
         registry = output / batch
         if registry.is_dir():
             additions, notices = registry_logos(registry, manifest, mapping)
@@ -427,6 +430,8 @@ def integrate(output, *, check_only=False):
             raise ValueError("duplicate catalogue logo: " + coin_id)
         if directory != output:
             entry["licenseSource"] = row["licenseSource"]
+            if "sourceMember" in row:
+                entry["sourceMember"] = row["sourceMember"]
             edits = row.get("artworkEdits")
             if edits and edits.get("rasterTrace"):
                 entry["changes"] = "Normalized PNG and traced the original mark for the sphere emblem."

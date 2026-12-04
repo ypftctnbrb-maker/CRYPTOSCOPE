@@ -5,7 +5,7 @@ const { createHash } = require('node:crypto');
 
 const localLogos = require('../assets/market-logo-index.json');
 const allowedLogoNotices = new Set(['LICENSE.web3icons', 'LICENSE.chain-registry', 'LICENSE.metamask',
-  'LICENSE.smol', 'LICENSE.token-icons', 'LICENSE.balancer']);
+  'LICENSE.smol', 'LICENSE.token-icons', 'LICENSE.balancer', 'LICENSE.aleo']);
 const logoNotices = [...new Set(Object.values(localLogos).map(entry => entry.notice).filter(Boolean))].map(name => {
   if (!allowedLogoNotices.has(name)) throw Error('Unexpected catalogue logo notice: ' + name);
   return 'assets/market-logos/' + name;
