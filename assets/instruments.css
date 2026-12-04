@@ -451,3 +451,23 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 @media (max-width: 360px) {
   .timeframes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+.chart-tools { margin-top: .5rem; }
+.chart-tools summary { cursor: pointer; }
+.chart-tools fieldset { margin: .5rem 0; min-inline-size: 0; padding: 0; border: 0; }
+.chart-indicator-row, .chart-drawing-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem .6rem;
+  margin: .3rem 0;
+}
+.chart-indicator-row label, .chart-drawing-tools label { min-inline-size: 0; }
+.chart-indicator-row input[type="checkbox"] { margin-inline: 0 .3rem; }
+.chart-indicator-row input[type="number"] { inline-size: 5rem; max-inline-size: 100%; }
+.chart-indicator-row input[type="text"] { inline-size: 8rem; max-inline-size: 100%; }
+.chart-drawing-tools select { max-inline-size: 100%; }
+.chart-indicator-row small, .chart-indicator-pane p { color: var(--workspace-muted); margin: 0; overflow-wrap: anywhere; }
+.chart-indicator-pane { margin-top: .65rem; min-inline-size: 0; }
+.chart-indicator-pane h4 { margin: 0; }
+.chart-indicator-plot { min-inline-size: 0; height: 140px; }

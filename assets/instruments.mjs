@@ -8,8 +8,9 @@ import { hyperliquidAdapter } from './hyperliquid-market.mjs';
 import { bitfinexAdapter } from './bitfinex-market.mjs';
 import { mexcAdapter } from './mexc-market.mjs';
 import { candleStyle, themedChartStyle, movingAverage, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
-import { candleBucket, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, validCandle } from './candle-history.mjs';
+import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
+import { mountChartTools } from './chart-tools.mjs';
 import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
@@ -385,7 +386,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   }
   const plan = candlePlan(market.venue, market.type, timeframe);
   const { requested, minutes } = plan;
-  const intervalSeconds = minutes * 60;
+  const nextBar = time => shiftCandle(time, minutes);
+  const distance = (start, end) => candleDistance(start, end, requested);
   const adapter = adapters[market.venue](instrument);
   const buttonLabel = value => element('timeframes').querySelector('[data-minutes="' + value + '"]')?.textContent;
   const period = buttonLabel(requested) + (requested === minutes ? '' : ' · из свечей ' + buttonLabel(minutes));
@@ -394,7 +396,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   host.dataset.nativeInterval = minutes;
   host.dataset.coverage = 'loading';
   element('source').textContent = sourceLabel + (fallback ? ' · смена источника' : ' · источник выбран автоматически');
-  let chart, resize, closeSocket, timer, delay = 1000;
+  let chart, resize, chartTools, closeSocket, timer, delay = 1000;
   const status = message => { element('chart-status').textContent = sourceLabel + ' · ' + period + ' · ' + message; };
   let dayQuote;
   adapter.getQuote24?.(controller.signal).then(quote => {
@@ -408,6 +410,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     clearTimeout(timer);
     closeSocket?.();
     resize?.disconnect();
+    chartTools?.stop();
     chart?.remove();
   } };
 
@@ -476,12 +479,12 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     renderedRows = rows;
     prices.setData(rows);
     volumes.setData(rows.map(volumeBar));
-    average.setData(movingAverage(rows, 7, requested * 60));
+    average.setData(movingAverage(rows, 7, requested * 60, distance));
+    chartTools.setRows(rows);
     if (fit && rows.length) chart.timeScale().setVisibleLogicalRange(initialPriceRange(rows.length, host.clientWidth));
     const last = rows.at(-1);
-    const width = requested * 60;
     let gaps = 0;
-    for (let i = 1; i < rows.length; i++) gaps += (rows[i].time - rows[i - 1].time) / width - 1;
+    for (let i = 1; i < rows.length; i++) gaps += distance(rows[i - 1].time, rows[i].time) - 1;
     Object.assign(host.dataset, { count: rows.length, gaps, latest: last?.time ?? '',
       coverage: transport ?? 'unavailable' });
     const hasCurrent = last?.time === candleBucket(Math.floor(Date.now() / 1000), requested);
@@ -534,7 +537,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     if (previous == null || transport !== 'rest') return fresh;
     // Read only the missing span from this same market. Sparse or bounded
     // exchange history can still leave gaps, which remain explicit in the chart.
-    for (let batch = 0; batch < 4 && fresh[0].time > previous + intervalSeconds; batch++) {
+    for (let batch = 0; batch < 4 && fresh[0].time > nextBar(previous); batch++) {
       const before = fresh[0].time;
       const older = await adapter.getOlderCandles(before, controller.signal, minutes);
       if (!active()) return fresh;
@@ -565,6 +568,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
     resize = new ResizeObserver(() => chart.applyOptions({ width: host.clientWidth, height: host.clientHeight }));
     resize.observe(host);
+    chartTools = mountChartTools({ controls: element('chart-tools'), panes: element('indicator-panes'),
+      host, chart, prices, volumes, assetKey: selectedKey, source: adapter.source, timeframe: requested });
   }
   async function connect() {
     const connection = ++generation;
@@ -622,7 +627,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         if (!current() || !validCandle(row) || !Number.isFinite(eventTime) || eventTime <= 0 ||
             row.time < latest || row.time === latest && eventTime < lastEvent ||
             row.time !== candleBucket(row.time, minutes) || row.time > candleBucket(Date.now() / 1000, minutes)) return;
-        if (latest != null && row.time > latest + intervalSeconds && !reconnecting) return retry();
+        if (latest != null && row.time > nextBar(latest) && !reconnecting) return retry();
         if (!chart) mountChart();
         const firstLoad = !rawBars.length;
         if (firstLoad) {

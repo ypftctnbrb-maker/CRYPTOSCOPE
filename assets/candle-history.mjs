@@ -1,18 +1,22 @@
+// A sentinel for the calendar interval. Its length is determined in UTC.
+export const monthFrame = 43200;
+const daySeconds = 86400;
+
 // Exchange interval spellings shared by history, pagination and the current stream.
 // Three-day bars use UTC day candles to keep their anchor consistent.
 const intervals = {
-  bybit: { 5: '5', 15: '15', 30: '30', 60: '60', 120: '120', 240: '240', 360: '360', 720: '720', 1440: 'D', 10080: 'W' },
-  okx: { 5: '5m', 15: '15m', 30: '30m', 60: '1H', 120: '2H', 240: '4H', 360: '6Hutc', 720: '12Hutc', 1440: '1Dutc', 10080: '1Wutc' },
-  bitfinex: { 5: '5m', 15: '15m', 30: '30m', 60: '1h', 360: '6h', 720: '12h', 1440: '1D', 10080: '1W' },
+  bybit: { 5: '5', 15: '15', 30: '30', 60: '60', 120: '120', 240: '240', 360: '360', 720: '720', 1440: 'D', 10080: 'W', [monthFrame]: 'M' },
+  okx: { 5: '5m', 15: '15m', 30: '30m', 60: '1H', 120: '2H', 240: '4H', 360: '6Hutc', 720: '12Hutc', 1440: '1Dutc', 10080: '1Wutc', [monthFrame]: '1Mutc' },
+  bitfinex: { 5: '5m', 15: '15m', 30: '30m', 60: '1h', 360: '6h', 720: '12h', 1440: '1D', 10080: '1W', [monthFrame]: '1M' },
   hyperliquid: { 5: '5m', 15: '15m', 30: '30m', 60: '1h', 120: '2h', 240: '4h', 720: '12h', 1440: '1d' },
-  mexc: { 5: '5m', 15: '15m', 30: '30m', 60: '60m', 240: '4h', 1440: '1d', 10080: '1W' },
+  mexc: { 5: '5m', 15: '15m', 30: '30m', 60: '60m', 240: '4h', 1440: '1d', 10080: '1W', [monthFrame]: '1M' },
   mexcPerp: { 5: 'Min5', 15: 'Min15', 30: 'Min30', 60: 'Min60', 240: 'Hour4', 1440: 'Day1', 10080: 'Week1' },
 };
-const mexcSpotSocket = { 5: 'Min5', 15: 'Min15', 30: 'Min30', 60: 'Min60', 240: 'Hour4', 1440: 'Day1', 10080: 'Week1' };
+const mexcSpotSocket = { 5: 'Min5', 15: 'Min15', 30: 'Min30', 60: 'Min60', 240: 'Hour4', 1440: 'Day1', 10080: 'Week1', [monthFrame]: 'Month1' };
 
-// Hyperliquid weekly candles start on Thursday (Unix epoch). Use its daily
-// candles for Monday UTC weeks, matching other venues and the chart.
-export const chartTimeframes = [5, 15, 30, 60, 240, 360, 1440, 10080];
+// Hyperliquid weekly and monthly candles use fixed durations anchored at the
+// Unix epoch. Use its daily candles for aligned weeks and calendar months.
+export const chartTimeframes = [5, 15, 30, 60, 240, 360, 1440, 10080, monthFrame];
 
 export function candlePlan(venue, type, requested) {
   if (![...chartTimeframes, 120, 720, 4320].includes(requested)) return null;
@@ -25,9 +29,26 @@ export function candlePlan(venue, type, requested) {
 }
 
 export function candleBucket(time, minutes) {
+  if (minutes === monthFrame) {
+    const date = new Date(time * 1000);
+    return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1) / 1000;
+  }
   const width = minutes * 60;
-  const anchor = minutes === 10080 ? 4 * 86400 : 0;
+  const anchor = minutes === 10080 ? 4 * daySeconds : 0;
   return Math.floor((time - anchor) / width) * width + anchor;
+}
+
+export function shiftCandle(time, minutes, count = 1) {
+  if (minutes !== monthFrame) return time + count * minutes * 60;
+  const date = new Date(time * 1000);
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + count, 1) / 1000;
+}
+
+export function candleDistance(start, end, minutes) {
+  if (minutes !== monthFrame) return (end - start) / (minutes * 60);
+  const first = new Date(start * 1000);
+  const last = new Date(end * 1000);
+  return (last.getUTCFullYear() - first.getUTCFullYear()) * 12 + last.getUTCMonth() - first.getUTCMonth();
 }
 
 export function validCandle(row) {
@@ -46,15 +67,16 @@ export function normalizeHistory(rows, minutes, now = Math.floor(Date.now() / 10
 export function priceHistory(rows, plan, now = Math.floor(Date.now() / 1000)) {
   const { minutes, requested } = plan;
   const source = normalizeHistory(rows, minutes, now);
-  if (minutes === requested) return source;
-  const width = requested * 60;
-  const step = minutes * 60;
   const current = candleBucket(now, requested);
+  if (minutes === requested) {
+    return requested === monthFrame ? source.map(row => ({ ...row, partial: row.time === current })) : source;
+  }
+  const step = minutes * 60;
   const result = [];
   let bucket, last, contiguous;
   function append() {
     if (!bucket || !contiguous) return;
-    const closed = last + step === bucket.time + width && bucket.time < current;
+    const closed = last + step === shiftCandle(bucket.time, requested) && bucket.time < current;
     const live = bucket.time === current && last === candleBucket(now, minutes);
     if (closed || live) result.push({ ...bucket, partial: live });
   }

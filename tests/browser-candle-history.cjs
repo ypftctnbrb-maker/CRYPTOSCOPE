@@ -5,12 +5,18 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const origin = 'http://cryptoscope.test';
-const frames = { 5: '5', 15: '15', 30: '30', 60: '60', 240: '240', 360: '360', 1440: 'D', 10080: 'W' };
+const frames = { 5: '5', 15: '15', 30: '30', 60: '60', 240: '240', 360: '360', 1440: 'D', 10080: 'W', 43200: 'M' };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png' };
 const monday = Date.parse('2026-11-30T00:00:00Z');
 const now = Date.parse('2026-12-04T11:35:30Z');
-const bucket = minutes => monday + Math.floor((now - monday) / (minutes * 60000)) * minutes * 60000;
+const bucket = minutes => minutes === 43200 ? Date.UTC(2026, 11, 1)
+  : monday + Math.floor((now - monday) / (minutes * 60000)) * minutes * 60000;
+const shift = (time, minutes, count) => {
+  if (minutes !== 43200) return time + count * minutes * 60000;
+  const value = new Date(time);
+  return Date.UTC(value.getUTCFullYear(), value.getUTCMonth() + count, 1);
+};
 
 async function main() {
   const root = path.resolve(process.env.PREVIEW_ROOT);
@@ -78,14 +84,14 @@ async function main() {
           await suspended;
           if (!before) phase = 'backfill';
         }
-        let start = before ? before + 1 - period : bucket(minutes);
+        let start = before ? shift(before + 1, minutes, -1) : bucket(minutes);
         let length = before ? 10 : 90;
         if (phase === 'backfill') length = before ? 3 : 2;
         const close = symbol.startsWith('ETH') ? '210' : '110';
         const open = symbol.startsWith('ETH') ? '200' : '100';
         if (phase === 'normal' && width === 1920 && !before && minutes === 5 && symbol.startsWith('BTC')) start -= 4 * period;
         const rows = Array.from({ length }, (_, i) => [
-          String(start - i * period), open, '220', '80', close, '9',
+          String(shift(start, minutes, -i)), open, '220', '80', close, '9',
         ]);
         if (!before && length > 3) {
           rows.splice(5, 1);
@@ -157,6 +163,30 @@ async function main() {
         assert.ok(requests.some(request => request.interval === frames[minutes] && !request.before));
       }
 
+      await select(43200);
+      await hasHistory(43200, 89);
+      assert.match(await status.innerText(), /текущая свеча неполная/);
+      assert.equal(await chart.getAttribute('data-gaps'), '1');
+      assert.ok(requests.some(request => request.interval === 'M' && request.symbol === 'BTCUSDT'));
+      await waitFor(() => sockets.has('kline.M.BTCUSDT'));
+      sockets.get('kline.M.BTCUSDT').send(JSON.stringify({ topic: 'kline.M.BTCUSDT', data: [{
+        start: bucket(43200), timestamp: now + 183000, open: '100', high: '280', low: '90', close: '270', volume: '11',
+      }] }));
+      await status.getByText(/LIVE/).waitFor();
+      assert.match(await page.locator('#instrument-ohlc').innerText(), /C 270/);
+      if (process.env.EVIDENCE) {
+        await chart.screenshot({ path: path.join(process.env.EVIDENCE, 'monthly-' + width + '.png') });
+      }
+      if (width === 1920) {
+        await chart.scrollIntoViewIfNeeded();
+        const bounds = await chart.boundingBox();
+        await page.mouse.move(bounds.x + bounds.width * 0.4, bounds.y + 80);
+        await page.clock.fastForward(600);
+        await page.mouse.wheel(-4500, 0);
+        await hasHistory(43200, 99);
+        assert.ok(requests.some(request => request.interval === 'M' && request.before));
+      }
+
       // Change asset and timeframe while the old asset's request is in flight.
       let release;
       gates.set('30', new Promise(resolve => { release = resolve; }));
@@ -183,6 +213,19 @@ async function main() {
       assert.match(await page.locator('#instrument-ohlc').innerText(), /C 270/);
       assert.equal(await chart.getAttribute('data-latest'), String(bucket(10080) / 1000));
       assert.equal(await chart.getAttribute('data-count'), '89');
+      if (width === 1920) {
+        await select(43200);
+        await hasHistory(43200, 89);
+        await waitFor(() => sockets.has('kline.M.ETHUSDT'));
+        const january = Date.UTC(2027, 0, 1);
+        await page.clock.setSystemTime(january + 10000);
+        sockets.get('kline.M.ETHUSDT').send(JSON.stringify({ topic: 'kline.M.ETHUSDT', data: [{
+          start: january, timestamp: january + 5000, open: '200', high: '280', low: '190', close: '269', volume: '11',
+        }] }));
+        await hasHistory(43200, 90);
+        assert.equal(await chart.getAttribute('data-latest'), String(january / 1000));
+        assert.match(await page.locator('#instrument-ohlc').innerText(), /C 269/);
+      }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       assert.deepEqual(errors, []);
       assert.ok(errorsInConsole.every(error => /429|503|net::ERR_ABORTED/.test(error)), JSON.stringify(errorsInConsole));

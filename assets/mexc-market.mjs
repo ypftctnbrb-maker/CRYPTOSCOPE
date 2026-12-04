@@ -1,4 +1,4 @@
-import { candlePlan } from './candle-history.mjs';
+import { candleBucket, candlePlan, monthFrame, shiftCandle } from './candle-history.mjs';
 import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs';
 import { decodeMexc } from './mexc-protobuf.mjs';
 
@@ -44,8 +44,10 @@ export function mexcAdapter(instrument, getJson) {
     const { interval } = candlePlan('mexc', instrument.type, minutes);
     if (spot) {
       const end = before ?? Math.floor(Date.now() / 1000);
+      const start = minutes === monthFrame ? shiftCandle(candleBucket(end, minutes), minutes, -120)
+        : end - 120 * minutes * 60;
       const rows = await spotQuery('klines', signal, { interval, limit: '120',
-        ...(before && { startTime: String(Math.max(0, (end - 120 * minutes * 60) * 1000)), endTime: String(end * 1000 - 1) }) });
+        ...(before && { startTime: String(Math.max(0, start * 1000)), endTime: String(end * 1000 - 1) }) });
       return snapshot(source, unit, rows.map(row => candle(...row.slice(0, 6))), 'candles');
     }
     const end = before ?? Math.floor(Date.now() / 1000) + 1;

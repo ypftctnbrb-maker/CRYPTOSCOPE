@@ -75,11 +75,28 @@
           <button type="button" data-minutes="1440" aria-pressed="false">1д</button>
           <button type="button" data-minutes="4320" aria-pressed="false">3д</button>
           <button type="button" data-minutes="10080" aria-pressed="false">1н</button>
-          <button type="button" disabled title="Нет источника для календарных месячных свечей">1М</button>
+          <button type="button" data-minutes="43200" aria-pressed="false" title="Календарный месяц UTC">1М</button>
         </div></div>
         <p id="instrument-ohlc" class="ohlc" aria-label="Открытие, максимум, минимум, закрытие">O — · H — · L — · C —</p>
         <p id="instrument-chart-status" role="status">Выберите рынок из каталога</p>
         <div id="instrument-chart" class="instrument-chart" hidden aria-label="Свечной график цены и объём"></div>
+        <details id="instrument-chart-tools" class="chart-tools">
+          <summary>Индикаторы и разметка</summary>
+          <fieldset aria-label="Индикаторы" disabled></fieldset>
+          <div class="chart-drawing-tools">
+            <label>Добавить разметку <select data-draw-mode disabled>
+              <option value="">Выберите инструмент</option>
+              <option value="horizontal">Горизонтальная линия</option>
+              <option value="trend">Трендовая линия</option>
+              <option value="fibonacci">Fibonacci retracement</option>
+            </select></label>
+            <label>Разметка <select data-drawing-list></select></label>
+            <button type="button" data-remove-drawing disabled>Удалить выбранную</button>
+            <button type="button" data-reset-drawings disabled>Сбросить разметку</button>
+          </div>
+          <p data-tool-status class="instrument-note" role="status"></p>
+        </details>
+        <div id="instrument-indicator-panes"></div>
       </section>
       <section class="instrument-panel" aria-labelledby="instrument-cvd-heading">
         <h3 id="instrument-cvd-heading">CVD — накопленная дельта объёма</h3>

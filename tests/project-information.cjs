@@ -14,7 +14,7 @@ const expectedFiles = [...pages, 'where-to-trade.html', 'assets/app.js', 'assets
   ...Object.values(logoIndex).flatMap(({ file, emblem }) => [file, emblem].map(name => 'assets/market-logos/' + name)),
   'assets/market-logos/LICENSE.web3icons', 'assets/market-logos/LICENSE.chain-registry',
   'assets/market-logos/LICENSE.metamask', 'assets/market-logos/LICENSE.smol', 'assets/market-logos/LICENSE.token-icons', 'assets/market-logos/LICENSE.balancer',
-  'assets/market-logos/LICENSE.aleo', 'assets/market-logos/LICENSE.aleph-cloud', 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/candle-history.mjs', 'assets/asset-live-values.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
+  'assets/market-logos/LICENSE.aleo', 'assets/market-logos/LICENSE.aleph-cloud', 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/candle-history.mjs', 'assets/technical-indicators.mjs', 'assets/chart-tools.mjs', 'assets/asset-live-values.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
 const sourceNotices = {
   'LICENSE.aleph-cloud': ['MIT', 'https://raw.githubusercontent.com/aleph-im/aleph-cloud-docs/', 'LICENSE'],
   'LICENSE.aleo': ['CC0-1.0', 'https://raw.githubusercontent.com/AleoNet/open-source-assets/', 'LICENSE'],
