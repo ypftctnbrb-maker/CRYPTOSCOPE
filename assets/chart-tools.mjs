@@ -1,4 +1,4 @@
-import { indicatorDefinitions, indicatorInput, validateIndicator } from './technical-indicators.mjs?v=9b0cee4e6e6f';
+import { indicatorDefinitions, indicatorHistory, indicatorInput, validateIndicator } from './technical-indicators.mjs?v=ab854d8ed487';
 
 const colors = ['#c49bef', '#83a995', '#e3b97e', '#b7777b'];
 const averagePeriods = [7, 14, 28, 50, 100, 200];
@@ -87,7 +87,7 @@ export function prepareChartTools({ host, assetKey, timeframe }) {
   return { settings, settingKey };
 }
 
-export function mountChartTools({ controls, toolbar, host, chart, prices, assetKey, source, timeframe, preferences }) {
+export function mountChartTools({ controls, toolbar, host, chart, prices, assetKey, source, timeframe, preferences, onHistoryChange }) {
   const library = window.LightweightCharts;
   const form = controls.querySelector('fieldset');
   const mode = controls.querySelector('[data-draw-mode]');
@@ -118,6 +118,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
     dirty = true;
     fullHistory = true;
     requestPaint();
+    onHistoryChange();
   }
 
   function createField(label, type, value, attributes = {}) {
@@ -286,6 +287,9 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
         const value = point?.value;
         const text = track.label + ' ' + (Number.isFinite(value) ? format.format(value) : '—');
         if (track.readout.textContent !== text) track.readout.textContent = text;
+        if (Number.isFinite(value)) {
+          if (track.readout.title) track.readout.removeAttribute('title');
+        } else track.readout.title = 'Недостаточно непрерывной истории';
       }
       const legend = panes.get(paneKey(id))?.legend;
       if (legend) legend.dataset.time = crosshair ?? bars.at(-1)?.time ?? '';
@@ -308,15 +312,31 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
     layoutChanged = false;
   }
 
+  function parameters(id) {
+    const configuration = settings[id];
+    if (!configuration.enabled) return null;
+    if (!configuration.lines) return { params: validateIndicator(id, configuration.values) };
+    const lines = configuration.lines.filter(line => line.enabled);
+    return lines.length ? { lines, params: [lines.map(line => line.period)] } : null;
+  }
+
+  function historyDepth() {
+    let needed = 0;
+    for (const id of Object.keys(settings)) {
+      const active = parameters(id);
+      if (active) needed = Math.max(needed, indicatorHistory(id, active.params));
+    }
+    return needed;
+  }
+
   function paint() {
     frame = null;
     if (dirty) {
       const calculate = indicatorInput(bars, timeframe);
-      for (const [id, configuration] of Object.entries(settings)) {
-        const lines = configuration.lines?.filter(line => line.enabled);
-        if (configuration.enabled && (!lines || lines.length)) {
-          const params = lines ? [lines.map(line => line.period)] : validateIndicator(id, configuration.values);
-          paintIndicator(id, calculate(id, params), lines);
+      for (const id of Object.keys(settings)) {
+        const active = parameters(id);
+        if (active) {
+          paintIndicator(id, calculate(id, active.params), active.lines);
         } else if (groups.has(id)) {
           const group = groups.get(id);
           for (const key of group.keys()) removeTrack(group, key);
@@ -459,6 +479,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   chart.subscribeCrosshairMove(moveCrosshair);
 
   return {
+    historyDepth,
     setRows(rows, incremental) {
       const boundsChanged = rows[0]?.time !== bars[0]?.time || rows.at(-1)?.time !== bars.at(-1)?.time;
       bars = rows;

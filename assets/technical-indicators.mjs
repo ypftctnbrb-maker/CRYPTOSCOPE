@@ -53,12 +53,45 @@ function smooth(values, period, alpha, start = 0) {
 export function simpleAverage(values, period) {
   const out = Array(values.length).fill(null);
   let sum = 0;
+  let correction = 0;
+  // Compensate both addition and removal. A large outgoing volume must
+  // not erase small values still in the window.
+  function accumulate(value) {
+    const next = sum + value;
+    correction += Math.abs(sum) >= Math.abs(value) ? (sum - next) + value : (value - next) + sum;
+    sum = next;
+  }
   for (let i = 0; i < values.length; i++) {
-    sum += values[i];
-    if (i >= period) sum -= values[i - period];
-    if (i + 1 >= period) out[i] = sum / period;
+    if (i >= period) accumulate(-values[i - period]);
+    accumulate(values[i]);
+    if (i + 1 >= period) out[i] = (sum + correction) / period;
   }
   return out;
+}
+
+const decayBars = alpha => Math.ceil(Math.log(0.001) / Math.log1p(-alpha));
+
+// Number of consecutive bars ending at the first visible bar. Seeds follow
+// the formula; extra bars reduce the influence of an arbitrary history start.
+export function indicatorHistory(id, params) {
+  const [first, second, third] = params;
+  switch (id) {
+    case 'sma': return Math.max(...first);
+    case 'ema': {
+      const period = Math.max(...first);
+      return period + decayBars(2 / (period + 1));
+    }
+    case 'bollinger': return first;
+    case 'sar': return 2;
+    case 'volume': return 1;
+    case 'mavol': return second;
+    case 'macd': return second + third - 1 + decayBars(2 / (second + 1)) + decayBars(2 / (third + 1));
+    case 'kdj': return first + decayBars(1 / second) + decayBars(1 / third);
+    case 'rsi':
+    case 'atr': return first + 1 + decayBars(1 / first);
+    case 'adx': return 2 * first + 2 * decayBars(1 / first);
+    default: return 0;
+  }
 }
 
 const line = (key, label, values, histogram = false) => ({ key, label, values, histogram });
