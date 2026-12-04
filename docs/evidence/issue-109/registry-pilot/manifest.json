@@ -1,0 +1,816 @@
+{
+  "dymension": {
+    "id": "dymension",
+    "status": "staged",
+    "attempts": [
+      {
+        "sourceFile": "dymension/images/dymension-logo.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "dymension",
+      "chain": "dymension",
+      "nativeDenom": "adym",
+      "symbol": "DYM",
+      "name": "Dymension"
+    },
+    "license": "CC-BY-4.0",
+    "attribution": "Cosmos Chain Registry contributors",
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/dymension/images/dymension-logo.svg",
+    "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "file": "4b2c31c8a0f77909259d6bc0e1dbeb6353a058d83f214d8efa9721be295e5e11.svg",
+    "sha256": "4b2c31c8a0f77909259d6bc0e1dbeb6353a058d83f214d8efa9721be295e5e11",
+    "sourceSha256": "0fa47dcb1f47be3abe6318f27ccf6c56b28c79bef7bf66cee896fd1c347dbdce",
+    "files": {
+      "file": {
+        "file": "4b2c31c8a0f77909259d6bc0e1dbeb6353a058d83f214d8efa9721be295e5e11.svg",
+        "sha256": "4b2c31c8a0f77909259d6bc0e1dbeb6353a058d83f214d8efa9721be295e5e11"
+      },
+      "emblem": {
+        "file": "4b2c31c8a0f77909259d6bc0e1dbeb6353a058d83f214d8efa9721be295e5e11.svg",
+        "sha256": "4b2c31c8a0f77909259d6bc0e1dbeb6353a058d83f214d8efa9721be295e5e11"
+      }
+    },
+    "notice": "LICENSE.chain-registry",
+    "removedBacking": null,
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "alpha": {
+      "occupied": 0.4275173611111111,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "epic-chain": {
+    "status": "staged",
+    "id": "epic-chain",
+    "attempts": [
+      {
+        "platform": "ethereum",
+        "caip2": "eip155:1",
+        "contract": "0x94314a14df63779c99c0764a30e0cd22fa78fc0e",
+        "metadata": "metadata/eip155:1/erc20:0x94314a14Df63779c99C0764a30e0CD22fA78fC0E.json",
+        "sourceFile": "icons/eip155:1/erc20:0x94314a14Df63779c99C0764a30e0CD22fA78fC0E.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "epic-chain",
+      "symbol": "EPIC",
+      "name": "Epic Chain",
+      "network": "eip155:1",
+      "contract": "0x94314a14df63779c99c0764a30e0cd22fa78fc0e"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x94314a14Df63779c99C0764a30e0CD22fA78fC0E.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0x94314a14Df63779c99C0764a30e0CD22fA78fC0E.json",
+    "file": "f3f578cdd1b9eb1ff58c43069e80c3efcc2e09e7197f0b3686839970ba781879.svg",
+    "sha256": "f3f578cdd1b9eb1ff58c43069e80c3efcc2e09e7197f0b3686839970ba781879",
+    "sourceSha256": "3b7d77ae8e4ada3f36877dd8d553a5320594370fdf6c5d49539bdf1f4f4e2ce7",
+    "files": {
+      "file": {
+        "file": "f3f578cdd1b9eb1ff58c43069e80c3efcc2e09e7197f0b3686839970ba781879.svg",
+        "sha256": "f3f578cdd1b9eb1ff58c43069e80c3efcc2e09e7197f0b3686839970ba781879"
+      },
+      "emblem": {
+        "file": "0caebf0e9f8aa9b9eb8e00c363d2c924cf1220439152395147215b5d2061a993.svg",
+        "sha256": "0caebf0e9f8aa9b9eb8e00c363d2c924cf1220439152395147215b5d2061a993"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": "circle",
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.1831597222222222,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "euro-coin": {
+    "status": "staged",
+    "id": "euro-coin",
+    "attempts": [
+      {
+        "platform": "ethereum",
+        "caip2": "eip155:1",
+        "contract": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+        "metadata": "metadata/eip155:1/erc20:0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c.json",
+        "sourceFile": "icons/eip155:1/erc20:0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "euro-coin",
+      "symbol": "EURC",
+      "name": "EURC",
+      "network": "eip155:1",
+      "contract": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c.json",
+    "file": "f99f4f32fecb53480e6f7fbfaa3348efffc614a1f3ad150ade3f3f2df462dd58.svg",
+    "sha256": "f99f4f32fecb53480e6f7fbfaa3348efffc614a1f3ad150ade3f3f2df462dd58",
+    "sourceSha256": "009aac57cbdc1e3d90f6b386b3a5dec2945c4bc1559494f2c0e29fb6d0c613ff",
+    "files": {
+      "file": {
+        "file": "f99f4f32fecb53480e6f7fbfaa3348efffc614a1f3ad150ade3f3f2df462dd58.svg",
+        "sha256": "f99f4f32fecb53480e6f7fbfaa3348efffc614a1f3ad150ade3f3f2df462dd58"
+      },
+      "emblem": {
+        "file": "6b785b00b651330d371db016bce59ea59eb9e41de3bf050f77fb9d009d964645.svg",
+        "sha256": "6b785b00b651330d371db016bce59ea59eb9e41de3bf050f77fb9d009d964645"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": null,
+    "additionalBacking": {
+      "inputSha256": "f99f4f32fecb53480e6f7fbfaa3348efffc614a1f3ad150ade3f3f2df462dd58",
+      "element": "path",
+      "value": "#2775CA",
+      "parentIndices": [
+        0
+      ]
+    },
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.2400173611111111,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "falcon-finance": {
+    "status": "staged",
+    "id": "falcon-finance",
+    "attempts": [
+      {
+        "platform": "xdc-network",
+        "caip2": "eip155:50",
+        "contract": "0x8210c0634ab8f273806e4b7866e9db353773c44b",
+        "metadata": "metadata/eip155:50/erc20:0x8210c0634AB8f273806e4b7866E9Db353773c44B.json",
+        "sourceFile": "icons/eip155:50/erc20:0x8210c0634AB8f273806e4b7866E9Db353773c44B.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "falcon-finance",
+      "symbol": "USDF",
+      "name": "Falcon USD",
+      "network": "eip155:50",
+      "contract": "0x8210c0634ab8f273806e4b7866e9db353773c44b"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A50/erc20%3A0x8210c0634AB8f273806e4b7866E9Db353773c44B.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A50/erc20%3A0x8210c0634AB8f273806e4b7866E9Db353773c44B.json",
+    "file": "6fc1eaaa9d0c4b567c444dc326f1c51f2cfcdc2e8d7f298eb96a085557dcd647.svg",
+    "sha256": "6fc1eaaa9d0c4b567c444dc326f1c51f2cfcdc2e8d7f298eb96a085557dcd647",
+    "sourceSha256": "6d937d785b01355b137130155a5a0681b04b65032eedfe835509cfe2f042ff3b",
+    "files": {
+      "file": {
+        "file": "6fc1eaaa9d0c4b567c444dc326f1c51f2cfcdc2e8d7f298eb96a085557dcd647.svg",
+        "sha256": "6fc1eaaa9d0c4b567c444dc326f1c51f2cfcdc2e8d7f298eb96a085557dcd647"
+      },
+      "emblem": {
+        "file": "64859c9a36fb803ec39ab2f2ca2ce0be6b7a0bf8e013e62626b99a90c9e5917d.svg",
+        "sha256": "64859c9a36fb803ec39ab2f2ca2ce0be6b7a0bf8e013e62626b99a90c9e5917d"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": "rect",
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.1840277777777778,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "global-dollar": {
+    "status": "staged",
+    "id": "global-dollar",
+    "attempts": [
+      {
+        "platform": "ethereum",
+        "caip2": "eip155:1",
+        "contract": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+        "metadata": "metadata/eip155:1/erc20:0xe343167631d89B6Ffc58B88d6b7fB0228795491D.json",
+        "sourceFile": "icons/eip155:1/erc20:0xe343167631d89B6Ffc58B88d6b7fB0228795491D.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "global-dollar",
+      "symbol": "USDG",
+      "name": "Global Dollar",
+      "network": "eip155:1",
+      "contract": "0xe343167631d89b6ffc58b88d6b7fb0228795491d"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0xe343167631d89B6Ffc58B88d6b7fB0228795491D.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0xe343167631d89B6Ffc58B88d6b7fB0228795491D.json",
+    "file": "7e64903947cf412e9a88f51cb7445b04ea57959936f08cf1067c8876e50a5615.svg",
+    "sha256": "7e64903947cf412e9a88f51cb7445b04ea57959936f08cf1067c8876e50a5615",
+    "sourceSha256": "7d21fc79b9792dbf39baa85467f98bdcc2acb24b1920e8ae2d45a0507163e763",
+    "files": {
+      "file": {
+        "file": "7e64903947cf412e9a88f51cb7445b04ea57959936f08cf1067c8876e50a5615.svg",
+        "sha256": "7e64903947cf412e9a88f51cb7445b04ea57959936f08cf1067c8876e50a5615"
+      },
+      "emblem": {
+        "file": "b9b6fe2b01ba57ec0bc5b41fd56429840bdf8eb34101e966310dd586ba485dbb.svg",
+        "sha256": "b9b6fe2b01ba57ec0bc5b41fd56429840bdf8eb34101e966310dd586ba485dbb"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": "circle",
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.3263888888888889,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "hemi": {
+    "status": "staged",
+    "id": "hemi",
+    "attempts": [
+      {
+        "platform": "hemi",
+        "caip2": "eip155:43111",
+        "contract": "0x99e3de3817f6081b2568208337ef83295b7f591d",
+        "metadata": "metadata/eip155:43111/erc20:0x99e3dE3817F6081B2568208337ef83295b7f591D.json",
+        "sourceFile": "icons/eip155:43111/erc20:0x99e3dE3817F6081B2568208337ef83295b7f591D.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "hemi",
+      "symbol": "HEMI",
+      "name": "Hemi",
+      "network": "eip155:43111",
+      "contract": "0x99e3de3817f6081b2568208337ef83295b7f591d"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A43111/erc20%3A0x99e3dE3817F6081B2568208337ef83295b7f591D.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A43111/erc20%3A0x99e3dE3817F6081B2568208337ef83295b7f591D.json",
+    "file": "c566a21cc338c0bf66b8b392ac93e3c2e97299f02a09400cb112d4343df13c26.svg",
+    "sha256": "c566a21cc338c0bf66b8b392ac93e3c2e97299f02a09400cb112d4343df13c26",
+    "sourceSha256": "bedf991b80ba6538a975c23c13c389860aa61754e344c15c6fe11ab5a27b3c87",
+    "files": {
+      "file": {
+        "file": "c566a21cc338c0bf66b8b392ac93e3c2e97299f02a09400cb112d4343df13c26.svg",
+        "sha256": "c566a21cc338c0bf66b8b392ac93e3c2e97299f02a09400cb112d4343df13c26"
+      },
+      "emblem": {
+        "file": "c4ff91be5b28fad890ab005894d59893ed583f06a2ea6fd08e40417762e323f4.svg",
+        "sha256": "c4ff91be5b28fad890ab005894d59893ed583f06a2ea6fd08e40417762e323f4"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": "rect",
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.3072916666666667,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "hyperlend": {
+    "status": "staged",
+    "id": "hyperlend",
+    "attempts": [
+      {
+        "platform": "hyperevm",
+        "caip2": "eip155:999",
+        "contract": "0xbd6dab50f03a305a80037294fa8d1a9dc0cac91b",
+        "metadata": "metadata/eip155:999/erc20:0xBD6Dab50F03A305a80037294fA8D1A9DC0CaC91B.json",
+        "sourceFile": "icons/eip155:999/erc20:0xBD6Dab50F03A305a80037294fA8D1A9DC0CaC91B.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "hyperlend",
+      "symbol": "HPL",
+      "name": "HyperLend",
+      "network": "eip155:999",
+      "contract": "0xbd6dab50f03a305a80037294fa8d1a9dc0cac91b"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A999/erc20%3A0xBD6Dab50F03A305a80037294fA8D1A9DC0CaC91B.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A999/erc20%3A0xBD6Dab50F03A305a80037294fA8D1A9DC0CaC91B.json",
+    "file": "f9869c5a7746408678a9b8f688390e222b3be733c7d8149181777c0e0d760862.svg",
+    "sha256": "f9869c5a7746408678a9b8f688390e222b3be733c7d8149181777c0e0d760862",
+    "sourceSha256": "6e6edff259ff1cbcc1e36ac60a76fd8845db8154f56fa6d08ef41c27925427ba",
+    "files": {
+      "file": {
+        "file": "f9869c5a7746408678a9b8f688390e222b3be733c7d8149181777c0e0d760862.svg",
+        "sha256": "f9869c5a7746408678a9b8f688390e222b3be733c7d8149181777c0e0d760862"
+      },
+      "emblem": {
+        "file": "f9869c5a7746408678a9b8f688390e222b3be733c7d8149181777c0e0d760862.svg",
+        "sha256": "f9869c5a7746408678a9b8f688390e222b3be733c7d8149181777c0e0d760862"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": null,
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.6258680555555556,
+      "corners": [
+        0,
+        0,
+        255,
+        0
+      ]
+    }
+  },
+  "initia": {
+    "id": "initia",
+    "status": "staged",
+    "attempts": [
+      {
+        "sourceFile": "initia/images/INIT.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "initia",
+      "chain": "initia",
+      "nativeDenom": "uinit",
+      "symbol": "INIT",
+      "name": "Initia"
+    },
+    "license": "CC-BY-4.0",
+    "attribution": "Cosmos Chain Registry contributors",
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/initia/images/INIT.svg",
+    "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "file": "94b438b659e03e5d4e9a289206f4dd9c8cbfa3ba4f37c9f4db1d307448d04495.svg",
+    "sha256": "94b438b659e03e5d4e9a289206f4dd9c8cbfa3ba4f37c9f4db1d307448d04495",
+    "sourceSha256": "866d0a64fb69a88622e36c94496dc630c440a209469e9e4db1dc0899a464de81",
+    "files": {
+      "file": {
+        "file": "94b438b659e03e5d4e9a289206f4dd9c8cbfa3ba4f37c9f4db1d307448d04495.svg",
+        "sha256": "94b438b659e03e5d4e9a289206f4dd9c8cbfa3ba4f37c9f4db1d307448d04495"
+      },
+      "emblem": {
+        "file": "81d903eb0c0fe1b27eeef5c0025653179b2d22191fce4369f72f368263912521.svg",
+        "sha256": "81d903eb0c0fe1b27eeef5c0025653179b2d22191fce4369f72f368263912521"
+      }
+    },
+    "notice": "LICENSE.chain-registry",
+    "removedBacking": "circle",
+    "additionalBacking": {
+      "inputSha256": "9605ac7cb18c8d315a0b210f29f5e9d1051ebd16be01cad66454df7cec222388",
+      "element": "circle",
+      "value": "white",
+      "parentIndices": []
+    },
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "alpha": {
+      "occupied": 0.0842013888888889,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "magic": {
+    "status": "staged",
+    "id": "magic",
+    "attempts": [
+      {
+        "platform": "ethereum",
+        "caip2": "eip155:1",
+        "contract": "0xb0c7a3ba49c7a6eaba6cd4a96c55a1391070ac9a",
+        "metadata": "metadata/eip155:1/erc20:0xB0c7a3Ba49C7a6EaBa6cD4a96C55a1391070Ac9A.json",
+        "sourceFile": "icons/eip155:1/erc20:0xB0c7a3Ba49C7a6EaBa6cD4a96C55a1391070Ac9A.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "magic",
+      "symbol": "MAGIC",
+      "name": "Treasure",
+      "network": "eip155:1",
+      "contract": "0xb0c7a3ba49c7a6eaba6cd4a96c55a1391070ac9a"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0xB0c7a3Ba49C7a6EaBa6cD4a96C55a1391070Ac9A.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0xB0c7a3Ba49C7a6EaBa6cD4a96C55a1391070Ac9A.json",
+    "file": "ba0b6f3171ba488d86e5aa6b3822cda2fc8076fc030c34c008357ddecc543c08.svg",
+    "sha256": "ba0b6f3171ba488d86e5aa6b3822cda2fc8076fc030c34c008357ddecc543c08",
+    "sourceSha256": "b56e8f6c1a5573aec22e6a599550fb4d6b8056b7a7e24b91136b6b8318b5562c",
+    "files": {
+      "file": {
+        "file": "ba0b6f3171ba488d86e5aa6b3822cda2fc8076fc030c34c008357ddecc543c08.svg",
+        "sha256": "ba0b6f3171ba488d86e5aa6b3822cda2fc8076fc030c34c008357ddecc543c08"
+      },
+      "emblem": {
+        "file": "6f4fe94d230967e7d948d6605965cf23351669f4c823eda9db6879d776783787.svg",
+        "sha256": "6f4fe94d230967e7d948d6605965cf23351669f4c823eda9db6879d776783787"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": "rect",
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.16102430555555555,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "mantle-staked-ether": {
+    "status": "staged",
+    "id": "mantle-staked-ether",
+    "attempts": [
+      {
+        "platform": "ethereum",
+        "caip2": "eip155:1",
+        "contract": "0xd5f7838f5c461feff7fe49ea5ebaf7728bb0adfa",
+        "metadata": "metadata/eip155:1/erc20:0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa.json",
+        "sourceFile": "icons/eip155:1/erc20:0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "mantle-staked-ether",
+      "symbol": "METH",
+      "name": "Mantle Staked Ether",
+      "network": "eip155:1",
+      "contract": "0xd5f7838f5c461feff7fe49ea5ebaf7728bb0adfa"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa.json",
+    "file": "3c7db6eb066943c58738122040dceee641ad4799421dca7c053c02978813f1ff.svg",
+    "sha256": "3c7db6eb066943c58738122040dceee641ad4799421dca7c053c02978813f1ff",
+    "sourceSha256": "81b0a9e5461bab681c708c4e9747a6749e65a4c0b85b5cdb4de3b58ead65355b",
+    "files": {
+      "file": {
+        "file": "3c7db6eb066943c58738122040dceee641ad4799421dca7c053c02978813f1ff.svg",
+        "sha256": "3c7db6eb066943c58738122040dceee641ad4799421dca7c053c02978813f1ff"
+      },
+      "emblem": {
+        "file": "3c7db6eb066943c58738122040dceee641ad4799421dca7c053c02978813f1ff.svg",
+        "sha256": "3c7db6eb066943c58738122040dceee641ad4799421dca7c053c02978813f1ff"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": null,
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.5052083333333334,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "nolus": {
+    "id": "nolus",
+    "status": "staged",
+    "attempts": [
+      {
+        "sourceFile": "nolus/images/nolus.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "nolus",
+      "chain": "nolus",
+      "nativeDenom": "unls",
+      "symbol": "NLS",
+      "name": "Nolus"
+    },
+    "license": "CC-BY-4.0",
+    "attribution": "Cosmos Chain Registry contributors",
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/nolus/images/nolus.svg",
+    "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "file": "ff93d497f1a5355d3bb32f6da6934a642284a11f7f449b255a564d62791c0a76.svg",
+    "sha256": "ff93d497f1a5355d3bb32f6da6934a642284a11f7f449b255a564d62791c0a76",
+    "sourceSha256": "f7a081e4f056290f24654e8d8d4a93c81799986b832982e2878c66b2f69f1e0c",
+    "files": {
+      "file": {
+        "file": "ff93d497f1a5355d3bb32f6da6934a642284a11f7f449b255a564d62791c0a76.svg",
+        "sha256": "ff93d497f1a5355d3bb32f6da6934a642284a11f7f449b255a564d62791c0a76"
+      },
+      "emblem": {
+        "file": "ff93d497f1a5355d3bb32f6da6934a642284a11f7f449b255a564d62791c0a76.svg",
+        "sha256": "ff93d497f1a5355d3bb32f6da6934a642284a11f7f449b255a564d62791c0a76"
+      }
+    },
+    "notice": "LICENSE.chain-registry",
+    "removedBacking": null,
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "alpha": {
+      "occupied": 0.58203125,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "ondo-us-dollar-yield": {
+    "id": "ondo-us-dollar-yield",
+    "status": "staged",
+    "attempts": [
+      {
+        "sourceFile": "noble/images/usdy.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "ondo-us-dollar-yield",
+      "chain": "noble",
+      "nativeDenom": "ausdy",
+      "symbol": "USDY",
+      "name": "Ondo US Dollar Yield"
+    },
+    "license": "CC-BY-4.0",
+    "attribution": "Cosmos Chain Registry contributors",
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/noble/images/usdy.svg",
+    "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "file": "1af5e184357f453b95fea30f9fc3048bbd42e4da802e49e6483516dc2f91c602.svg",
+    "sha256": "1af5e184357f453b95fea30f9fc3048bbd42e4da802e49e6483516dc2f91c602",
+    "sourceSha256": "a7e114b688c62af7c26e45a5452e7d836eca84f78e7797e9293de17f674c4096",
+    "files": {
+      "file": {
+        "file": "1af5e184357f453b95fea30f9fc3048bbd42e4da802e49e6483516dc2f91c602.svg",
+        "sha256": "1af5e184357f453b95fea30f9fc3048bbd42e4da802e49e6483516dc2f91c602"
+      },
+      "emblem": {
+        "file": "2595dcc8a5ff70d34bda32cfefeb4818da69aef0e691354f4acfac9c6f0d2f9d.svg",
+        "sha256": "2595dcc8a5ff70d34bda32cfefeb4818da69aef0e691354f4acfac9c6f0d2f9d"
+      }
+    },
+    "notice": "LICENSE.chain-registry",
+    "removedBacking": "circle",
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "alpha": {
+      "occupied": 0.3233506944444444,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "saga-2": {
+    "id": "saga-2",
+    "status": "staged",
+    "attempts": [
+      {
+        "sourceFile": "saga/images/saga.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "saga-2",
+      "chain": "saga",
+      "nativeDenom": "usaga",
+      "symbol": "SAGA",
+      "name": "Saga"
+    },
+    "license": "CC-BY-4.0",
+    "attribution": "Cosmos Chain Registry contributors",
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/saga/images/saga.svg",
+    "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "file": "32293de4128bbf93ac8c869e90319665beefecf795bb965dd82e0dcf94a8060c.svg",
+    "sha256": "32293de4128bbf93ac8c869e90319665beefecf795bb965dd82e0dcf94a8060c",
+    "sourceSha256": "4d1cb50314c1be49d0eb07a3b87aaf119b45a8145802057c044ccdfd875b4f62",
+    "files": {
+      "file": {
+        "file": "32293de4128bbf93ac8c869e90319665beefecf795bb965dd82e0dcf94a8060c.svg",
+        "sha256": "32293de4128bbf93ac8c869e90319665beefecf795bb965dd82e0dcf94a8060c"
+      },
+      "emblem": {
+        "file": "32293de4128bbf93ac8c869e90319665beefecf795bb965dd82e0dcf94a8060c.svg",
+        "sha256": "32293de4128bbf93ac8c869e90319665beefecf795bb965dd82e0dcf94a8060c"
+      }
+    },
+    "notice": "LICENSE.chain-registry",
+    "removedBacking": null,
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "alpha": {
+      "occupied": 0.4861111111111111,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "sentinel": {
+    "id": "sentinel",
+    "status": "staged",
+    "attempts": [
+      {
+        "sourceFile": "sentinel/images/dvpn.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "sentinel",
+      "chain": "sentinel",
+      "nativeDenom": "udvpn",
+      "symbol": "P2P",
+      "name": "Sentinel"
+    },
+    "license": "CC-BY-4.0",
+    "attribution": "Cosmos Chain Registry contributors",
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/sentinel/images/dvpn.svg",
+    "licenseSource": "https://github.com/cosmos/chain-registry/blob/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "file": "ac06e5468caab10e08199d7698a1967da2f69efb057d59fbba7e47d0755c7e1c.svg",
+    "sha256": "ac06e5468caab10e08199d7698a1967da2f69efb057d59fbba7e47d0755c7e1c",
+    "sourceSha256": "bff38fe467dbec7a750d91e7209fcdb63f44ff0591fa522a967edf945a5d5cb3",
+    "files": {
+      "file": {
+        "file": "ac06e5468caab10e08199d7698a1967da2f69efb057d59fbba7e47d0755c7e1c.svg",
+        "sha256": "ac06e5468caab10e08199d7698a1967da2f69efb057d59fbba7e47d0755c7e1c"
+      },
+      "emblem": {
+        "file": "09cc211f633e41ba6b83adf413cc9b8a2570aeee0521b421fbdc760f774eee7e.svg",
+        "sha256": "09cc211f633e41ba6b83adf413cc9b8a2570aeee0521b421fbdc760f774eee7e"
+      }
+    },
+    "notice": "LICENSE.chain-registry",
+    "removedBacking": "rect",
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "alpha": {
+      "occupied": 0.2534722222222222,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "world-mobile-token": {
+    "status": "staged",
+    "id": "world-mobile-token",
+    "attempts": [
+      {
+        "platform": "arbitrum-one",
+        "caip2": "eip155:42161",
+        "contract": "0xdbb5cf12408a3ac17d668037ce289f9ea75439d7",
+        "metadata": "metadata/eip155:42161/erc20:0xDBB5Cf12408a3Ac17d668037Ce289f9eA75439D7.json",
+        "sourceFile": "icons/eip155:42161/erc20:0xDBB5Cf12408a3Ac17d668037Ce289f9eA75439D7.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "world-mobile-token",
+      "symbol": "WMTX",
+      "name": "World Mobile Token",
+      "network": "eip155:42161",
+      "contract": "0xdbb5cf12408a3ac17d668037ce289f9ea75439d7"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A42161/erc20%3A0xDBB5Cf12408a3Ac17d668037Ce289f9eA75439D7.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A42161/erc20%3A0xDBB5Cf12408a3Ac17d668037Ce289f9eA75439D7.json",
+    "file": "3548ded3620c7d41a505b37c59203c5911c279c9bf351f896bdaad69288ee529.svg",
+    "sha256": "3548ded3620c7d41a505b37c59203c5911c279c9bf351f896bdaad69288ee529",
+    "sourceSha256": "74ea4f8db31e6c527b1c5636c7afb1c21aa823f5cbb9feec98be37995bc5a90e",
+    "files": {
+      "file": {
+        "file": "3548ded3620c7d41a505b37c59203c5911c279c9bf351f896bdaad69288ee529.svg",
+        "sha256": "3548ded3620c7d41a505b37c59203c5911c279c9bf351f896bdaad69288ee529"
+      },
+      "emblem": {
+        "file": "6173865815a71d021b5ea60931dd2d8aec5050f671e6f83f25e13592256f2aea.svg",
+        "sha256": "6173865815a71d021b5ea60931dd2d8aec5050f671e6f83f25e13592256f2aea"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": "rect",
+    "additionalBacking": {
+      "inputSha256": "baa773be117e789c5c0e52f9ff33fccaa4ed8a7fd111f8a780a6fd62553769a8",
+      "element": "circle",
+      "value": "#FFF533",
+      "parentIndices": []
+    },
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.22005208333333334,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "yield-basis": {
+    "status": "staged",
+    "id": "yield-basis",
+    "attempts": [
+      {
+        "platform": "ethereum",
+        "caip2": "eip155:1",
+        "contract": "0x01791f726b4103694969820be083196cc7c045ff",
+        "metadata": "metadata/eip155:1/erc20:0x01791F726B4103694969820be083196cC7c045fF.json",
+        "sourceFile": "icons/eip155:1/erc20:0x01791F726B4103694969820be083196cC7c045fF.svg",
+        "reason": "safe"
+      }
+    ],
+    "identity": {
+      "catalogueId": "yield-basis",
+      "symbol": "YB",
+      "name": "Yield Basis",
+      "network": "eip155:1",
+      "contract": "0x01791f726b4103694969820be083196cc7c045ff"
+    },
+    "license": "ISC",
+    "attribution": "MetaMask",
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x01791F726B4103694969820be083196cC7c045fF.svg",
+    "metadata": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/metadata/eip155%3A1/erc20%3A0x01791F726B4103694969820be083196cC7c045fF.json",
+    "file": "86a0be45393ebe164dcb1ce4ac4ea940094c991b121562851a106b3755d2716f.svg",
+    "sha256": "86a0be45393ebe164dcb1ce4ac4ea940094c991b121562851a106b3755d2716f",
+    "sourceSha256": "bdd6f0a75631ceef215e55f2fb9c3f134fee1ce4d1d3b7ca7b156a186178f5c8",
+    "files": {
+      "file": {
+        "file": "86a0be45393ebe164dcb1ce4ac4ea940094c991b121562851a106b3755d2716f.svg",
+        "sha256": "86a0be45393ebe164dcb1ce4ac4ea940094c991b121562851a106b3755d2716f"
+      },
+      "emblem": {
+        "file": "7e1cc56f54787e390c285ad3ebc72b15f29ad1edae1f773052dd72a30205cb36.svg",
+        "sha256": "7e1cc56f54787e390c285ad3ebc72b15f29ad1edae1f773052dd72a30205cb36"
+      }
+    },
+    "notice": "LICENSE.metamask",
+    "removedBacking": null,
+    "additionalBacking": {
+      "inputSha256": "86a0be45393ebe164dcb1ce4ac4ea940094c991b121562851a106b3755d2716f",
+      "element": "path",
+      "value": "#49C4C9",
+      "parentIndices": [
+        0
+      ]
+    },
+    "revision": "b60669adb212d701d502f2727491fde7826243d6",
+    "licenseSource": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/LICENSE",
+    "alpha": {
+      "occupied": 0.24131944444444445,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

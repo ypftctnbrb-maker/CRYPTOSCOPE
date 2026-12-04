@@ -1,0 +1,38 @@
+✔ verified IDs are grouped and other equal tickers stay separate (18.584249ms)
+✔ CVD rollups preserve extrema and split same-bucket resets instead of joining them (0.348924ms)
+✔ search exposes spot-only, perpetual-only and mixed coverage without merging unverified tickers (2.322089ms)
+✔ discovery distinguishes dated and perpetual contracts at both providers (5.114878ms)
+✔ the base asset shares its local logo across verified BTC quote pairs (0.245869ms)
+✔ Dogecoin logo is assigned only to reviewed spot markets (0.627767ms)
+✔ public catalogue uses confirmed canonical identities with USD caps at or above $1m (1.169442ms)
+✔ a Hyperliquid spot market requires both reviewed native token IDs (51.920046ms)
+✔ price viewport limits visible candles to a readable width (0.854261ms)
+✔ backfill prepends only distinct strictly older candles (1.504068ms)
+✖ the published seed includes 1000 distinct confirmed assets in stable 50-row pages (71.350387ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 166.517731
+
+✖ failing tests:
+
+test at tests/behavior-asset-catalogue.mjs:116:1
+✖ the published seed includes 1000 distinct confirmed assets in stable 50-row pages (71.350387ms)
+  AssertionError [ERR_ASSERTION]: confirmed unique catalogue logos
+
+  376 !== 414
+
+      at TestContext.<anonymous> (file:///workspace/catalogue-rollout/logo-109.yWuQ82/repo/tests/behavior-asset-catalogue.mjs:129:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 376,
+    expected: 414,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

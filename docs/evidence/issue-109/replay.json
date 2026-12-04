@@ -1,0 +1,1 @@
+{"tested": 905, "stagedThisRun": 186, "results": {"fallback": 719, "staged": 186}, "fallbacks": {"source-id-unavailable": 659, "ticker-conflict": 10, "contract-unconfirmed-or-conflicting": 27, "branded-artwork-unavailable": 4, "name-conflict": 16, "ambiguous-source-file": 2, "invalid-element-count": 1}, "localProcessingSeconds": 0.2868743400031235}

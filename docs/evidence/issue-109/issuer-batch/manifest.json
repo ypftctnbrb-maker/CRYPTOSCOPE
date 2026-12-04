@@ -1,0 +1,283 @@
+{
+  "aleo": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "aleo",
+      "name": "ALEO",
+      "symbol": "ALEO",
+      "chain": "aleo",
+      "metadataPath": "README.md",
+      "identitySource": "https://docs.aleo.org/learn/core-concepts/credits-and-transfers/index.html",
+      "nativeProgram": "credits.aleo"
+    },
+    "source": "https://raw.githubusercontent.com/AleoNet/open-source-assets/7c4b8cd9e87e89b03c6a94e9f40b68df0b8ed43d/Aleo%20Mainnet%20Design%20Pack/aleo-logos.zip",
+    "metadata": "https://raw.githubusercontent.com/AleoNet/open-source-assets/7c4b8cd9e87e89b03c6a94e9f40b68df0b8ed43d/README.md",
+    "license": "CC0-1.0",
+    "licenseSource": "https://raw.githubusercontent.com/AleoNet/open-source-assets/7c4b8cd9e87e89b03c6a94e9f40b68df0b8ed43d/LICENSE",
+    "notice": "LICENSE.aleo",
+    "revision": "7c4b8cd9e87e89b03c6a94e9f40b68df0b8ed43d",
+    "attribution": "Aleo Network",
+    "originalSha256": "035a3ed75e83bf0c3aef353056a5134ee1ead4e14fab9722d9a1426f34305053",
+    "files": {
+      "file": {
+        "file": "6d82d5f8e5a18fa2cae077b0901c3ad5aa986328694979a578078d2997f3f96b.svg",
+        "sha256": "6d82d5f8e5a18fa2cae077b0901c3ad5aa986328694979a578078d2997f3f96b"
+      },
+      "emblem": {
+        "file": "6d82d5f8e5a18fa2cae077b0901c3ad5aa986328694979a578078d2997f3f96b.svg",
+        "sha256": "6d82d5f8e5a18fa2cae077b0901c3ad5aa986328694979a578078d2997f3f96b"
+      }
+    },
+    "sourceMember": "aleo-logos/SVG/secondary-icon-light.svg",
+    "sourceArchiveSha256": "adeb5f8411b43a047eb93d01f6bc18ed1699bfbfa06a405fff81d5e3c7d3642f"
+  },
+  "berachain-bera": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "berachain-bera",
+      "name": "Berachain",
+      "sourceName": "Berachain",
+      "symbol": "BERA",
+      "chain": "berachain",
+      "metadataPath": "berachain/assetlist.json",
+      "identitySource": "https://www.berachain.com/brand/",
+      "nativeDenom": "wei"
+    },
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/berachain/images/bera.png",
+    "metadata": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/berachain/assetlist.json",
+    "license": "CC-BY-4.0",
+    "licenseSource": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "notice": "LICENSE.chain-registry",
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "attribution": "Cosmos Chain Registry contributors",
+    "originalSha256": "4acb93f6e92015117dbcb76c00d15146b57f5f75be46301f41e755a9c78509bb",
+    "files": {
+      "file": {
+        "file": "529e18288c4a7fb2193316c5739f26f8f8c96435cd1587a000ba3f01a81d57e1.png",
+        "sha256": "529e18288c4a7fb2193316c5739f26f8f8c96435cd1587a000ba3f01a81d57e1"
+      },
+      "emblem": {
+        "file": "ab9136b14812155035fa45dd958729171fd1394b0d7935d99782fe2f8d3008a7.svg",
+        "sha256": "ab9136b14812155035fa45dd958729171fd1394b0d7935d99782fe2f8d3008a7"
+      }
+    },
+    "artworkEdits": {
+      "rasterTrace": "round-60",
+      "pixelCoverage": 0.1378173828125,
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  },
+  "bitway": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "bitway",
+      "name": "Bitway",
+      "sourceName": "Bitway native token",
+      "symbol": "BTW",
+      "chain": "bitway",
+      "metadataPath": "bitway/assetlist.json",
+      "identitySource": "https://docs.bitway.com/resources/btw-bitway-token",
+      "nativeDenom": "ubtw"
+    },
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/bitway/images/btw.svg",
+    "metadata": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/bitway/assetlist.json",
+    "license": "CC-BY-4.0",
+    "licenseSource": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "notice": "LICENSE.chain-registry",
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "attribution": "Cosmos Chain Registry contributors",
+    "originalSha256": "e54512071f1afc0146882105c277ccf84923b26406806b0ebda2ce766e22a6f3",
+    "files": {
+      "file": {
+        "file": "2c87d93e93f6bcfe27d6678f90af7410518cf43f56b43a80c73f30a94e73355f.svg",
+        "sha256": "2c87d93e93f6bcfe27d6678f90af7410518cf43f56b43a80c73f30a94e73355f"
+      },
+      "emblem": {
+        "file": "0a52428c041fdd1b1b6ce572f9e61e90f3a1adbabec9727dfb344b9d6ba508a1.svg",
+        "sha256": "0a52428c041fdd1b1b6ce572f9e61e90f3a1adbabec9727dfb344b9d6ba508a1"
+      }
+    }
+  },
+  "chain-2": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "chain-2",
+      "name": "Onyxcoin",
+      "sourceName": "Chain",
+      "symbol": "XCN",
+      "chain": "_non-cosmos/ethereum",
+      "metadataPath": "_non-cosmos/ethereum/assetlist.json",
+      "identitySource": "https://onyx.org/docs/tokenomics/xcn-token",
+      "contract": "0xa2cd3d43c775978a96bdbf12d733d5a1ed94fb18"
+    },
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/_non-cosmos/ethereum/images/xcn.png",
+    "metadata": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/_non-cosmos/ethereum/assetlist.json",
+    "license": "CC-BY-4.0",
+    "licenseSource": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "notice": "LICENSE.chain-registry",
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "attribution": "Cosmos Chain Registry contributors",
+    "originalSha256": "496a8e804a113a3f46d135a41dd13648a7e4f8b4d5ce6dd1982eeabbd993c414",
+    "files": {
+      "file": {
+        "file": "6a6606b368041a700db0d454d1cc3ebcc6fa93babddb510237178eef07fc7c1c.png",
+        "sha256": "6a6606b368041a700db0d454d1cc3ebcc6fa93babddb510237178eef07fc7c1c"
+      },
+      "emblem": {
+        "file": "6a09f769d34a5c9ff3047409dfdd7709562d69a0983ae895f3ed886b4b04958d.svg",
+        "sha256": "6a09f769d34a5c9ff3047409dfdd7709562d69a0983ae895f3ed886b4b04958d"
+      }
+    },
+    "artworkEdits": {
+      "rasterTrace": "round-60",
+      "pixelCoverage": 0.12347412109375,
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  },
+  "cysic": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "cysic",
+      "name": "Cysic",
+      "sourceName": "Cysic",
+      "symbol": "CYS",
+      "chain": "cysic",
+      "metadataPath": "cysic/assetlist.json",
+      "identitySource": "https://docs.cysicfoundation.org/tokenomics",
+      "nativeDenom": "CYS"
+    },
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/cysic/images/cysic.svg",
+    "metadata": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/cysic/assetlist.json",
+    "license": "CC-BY-4.0",
+    "licenseSource": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "notice": "LICENSE.chain-registry",
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "attribution": "Cosmos Chain Registry contributors",
+    "originalSha256": "a454f9a78d98ca1b94b8dfcc925033f9fefee606bf91e76c9bd6bb00321476a2",
+    "files": {
+      "file": {
+        "file": "e9593f4b39caa48bdb83d96f3c1b71f6165ea271f0235777ded0e01025c4567c.svg",
+        "sha256": "e9593f4b39caa48bdb83d96f3c1b71f6165ea271f0235777ded0e01025c4567c"
+      },
+      "emblem": {
+        "file": "e9593f4b39caa48bdb83d96f3c1b71f6165ea271f0235777ded0e01025c4567c.svg",
+        "sha256": "e9593f4b39caa48bdb83d96f3c1b71f6165ea271f0235777ded0e01025c4567c"
+      }
+    }
+  },
+  "qie": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "qie",
+      "name": "QIE Blockchain",
+      "sourceName": "QIE",
+      "symbol": "QIE",
+      "chain": "qie",
+      "metadataPath": "qie/assetlist.json",
+      "identitySource": "https://www.qie.digital/institutional",
+      "nativeDenom": "aqie"
+    },
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/qie/images/qie.png",
+    "metadata": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/qie/assetlist.json",
+    "license": "CC-BY-4.0",
+    "licenseSource": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "notice": "LICENSE.chain-registry",
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "attribution": "Cosmos Chain Registry contributors",
+    "originalSha256": "1fb72453f2d328a56a4c4176570a0f9ea7f10c91da6fd1eeff7be2e4868eef69",
+    "files": {
+      "file": {
+        "file": "c8e9b97f6e4baab9154fdc9391d0684114d4b0bec7a71d1b6b4192263aac88fd.png",
+        "sha256": "c8e9b97f6e4baab9154fdc9391d0684114d4b0bec7a71d1b6b4192263aac88fd"
+      },
+      "emblem": {
+        "file": "bd4ac5f5b5ee394736660e2b7d488d401433e943a9bb95c03639447446be24a2.svg",
+        "sha256": "bd4ac5f5b5ee394736660e2b7d488d401433e943a9bb95c03639447446be24a2"
+      }
+    },
+    "artworkEdits": {
+      "rasterTrace": "alpha",
+      "pixelCoverage": 0.21356201171875,
+      "dimensions": [
+        128,
+        128
+      ]
+    }
+  },
+  "tac": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "tac",
+      "name": "TAC",
+      "sourceName": "TAC Token",
+      "symbol": "TAC",
+      "chain": "tac",
+      "metadataPath": "tac/assetlist.json",
+      "identitySource": "https://pkg.go.dev/github.com/TacBuild/tacchain/app/upgrades/v1.6.3",
+      "nativeDenom": "utac"
+    },
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/tac/images/tac.svg",
+    "metadata": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/tac/assetlist.json",
+    "license": "CC-BY-4.0",
+    "licenseSource": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "notice": "LICENSE.chain-registry",
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "attribution": "Cosmos Chain Registry contributors",
+    "originalSha256": "fc67b5e226e05e4a42c4805e5466b75a0703db6e37bfa5ecc094397e66da3258",
+    "files": {
+      "file": {
+        "file": "9aa3089b5a00b3ada3a81d37a22dbd8743966e86244e67415bf53dd48a35ccea.svg",
+        "sha256": "9aa3089b5a00b3ada3a81d37a22dbd8743966e86244e67415bf53dd48a35ccea"
+      },
+      "emblem": {
+        "file": "62c77cdb18cd5f0a49dff2fdb39fbaf5fe4eb4b6afcd4dd4be8c624e0dcc1d30.svg",
+        "sha256": "62c77cdb18cd5f0a49dff2fdb39fbaf5fe4eb4b6afcd4dd4be8c624e0dcc1d30"
+      }
+    }
+  },
+  "zignaly": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "zignaly",
+      "name": "ZIG Finance",
+      "sourceName": "ZIG",
+      "symbol": "ZIG",
+      "chain": "zigchain",
+      "metadataPath": "zigchain/assetlist.json",
+      "identitySource": "https://docs.zigchain.com/about-zigchain/zig",
+      "nativeDenom": "azig",
+      "bridgeTrace": {
+        "type": "additional-mintage",
+        "counterparty": {
+          "chain_name": "ethereum",
+          "base_denom": "0xb2617246d0c6c0087f18703d576831899ca94f01"
+        },
+        "provider": "ZIGChain"
+      }
+    },
+    "source": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/zigchain/images/zigchain.svg",
+    "metadata": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/zigchain/assetlist.json",
+    "license": "CC-BY-4.0",
+    "licenseSource": "https://raw.githubusercontent.com/cosmos/chain-registry/fc2cd5189e48b6d7ae67a49fada38ed558931239/LICENSE",
+    "notice": "LICENSE.chain-registry",
+    "revision": "fc2cd5189e48b6d7ae67a49fada38ed558931239",
+    "attribution": "Cosmos Chain Registry contributors",
+    "originalSha256": "ed584f8ddf8f6f90a364168e56b3eadc3eecb009e6c732a498f873d9c6eef234",
+    "files": {
+      "file": {
+        "file": "8398ae6698ede680879a7c1ee2d97a6b49b52910377e03330e9610ea63a2e32a.svg",
+        "sha256": "8398ae6698ede680879a7c1ee2d97a6b49b52910377e03330e9610ea63a2e32a"
+      },
+      "emblem": {
+        "file": "924cdd0e0e488856d55d0d1cc9bef259281ea934f020c989a665db3b207704e6.svg",
+        "sha256": "924cdd0e0e488856d55d0d1cc9bef259281ea934f020c989a665db3b207704e6"
+      }
+    }
+  }
+}

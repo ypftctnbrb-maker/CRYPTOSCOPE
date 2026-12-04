@@ -1,0 +1,1 @@
+{"uniqueIds": 102, "newlyTested": 62, "newStaticSvg": 28, "staticSvgIds": 52, "processingSeconds": 7.27, "outcomes": {"static-svg": 81, "invalid-viewbox": 24, "unsafe-attribute": 14, "invalid-svg-dimensions": 5, "unsafe-element": 2, "unsafe-xml": 19, "invalid-element-count": 4, "nested-svg": 6}}

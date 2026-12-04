@@ -1,0 +1,22 @@
+{
+  "bitget-token": {
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A2818/erc20%3A0x389C08Bc23A7317000a1FD76c7c5B0cb0b4640b5.svg",
+    "reason": "Bitget artwork terms not independently confirmed"
+  },
+  "cyberconnect": {
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x14778860E937f509e651192a90589dE711Fb88a9.svg",
+    "reason": "branded mark collapses to a circular silhouette in the frozen sphere renderer"
+  },
+  "nvidia-xstock": {
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A57073/erc20%3A0xc845b2894dBddd03858fd2D643B4eF725fE0849d.svg",
+    "reason": "Underlying issuer artwork requires separate brand-rights evidence"
+  },
+  "paypal-usd": {
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A1/erc20%3A0x6c3ea9036406852006290770BEdFcAbA0e23A0e8.svg",
+    "reason": "PayPal logo treatment rights not independently confirmed"
+  },
+  "usd1-wlfi": {
+    "source": "https://raw.githubusercontent.com/MetaMask/contract-metadata/b60669adb212d701d502f2727491fde7826243d6/icons/eip155%3A143/erc20%3A0x111111d2bf19e43C34263401e0CAd979eD1cdb61.svg",
+    "reason": "branded mark collapses to a circular silhouette in the frozen sphere renderer"
+  }
+}
