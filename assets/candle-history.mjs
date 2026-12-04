@@ -69,7 +69,7 @@ export function priceHistory(rows, plan, now = Math.floor(Date.now() / 1000)) {
   const source = normalizeHistory(rows, minutes, now);
   const current = candleBucket(now, requested);
   if (minutes === requested) {
-    return requested === monthFrame ? source.map(row => ({ ...row, partial: row.time === current })) : source;
+    return source.map(row => ({ ...row, partial: row.closed !== true && (row.closed === false || row.time === current) }));
   }
   const step = minutes * 60;
   const result = [];
@@ -78,13 +78,14 @@ export function priceHistory(rows, plan, now = Math.floor(Date.now() / 1000)) {
     if (!bucket || !contiguous) return;
     const closed = last + step === shiftCandle(bucket.time, requested) && bucket.time < current;
     const live = bucket.time === current && last === candleBucket(now, minutes);
-    if (closed || live) result.push({ ...bucket, partial: live });
+    if (closed || live) result.push({ ...bucket, partial: live || bucket.partial });
   }
   for (const row of source) {
     const time = candleBucket(row.time, requested);
     if (bucket?.time !== time) {
       append();
-      bucket = { ...row, time };
+      const { closed, ...candle } = row;
+      bucket = { ...candle, time, partial: closed === false };
       contiguous = row.time === time;
     } else {
       contiguous &&= row.time === last + step;
@@ -92,6 +93,7 @@ export function priceHistory(rows, plan, now = Math.floor(Date.now() / 1000)) {
       bucket.low = Math.min(bucket.low, row.low);
       bucket.close = row.close;
       bucket.volume += row.volume;
+      bucket.partial ||= row.closed === false;
     }
     last = row.time;
   }

@@ -10,7 +10,7 @@ import { mexcAdapter } from './mexc-market.mjs';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
-import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=6ab4d653ef32';
+import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=075fb40f5768';
 import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
@@ -397,7 +397,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   host.dataset.nativeInterval = minutes;
   host.dataset.coverage = 'loading';
   element('source').textContent = sourceLabel + (fallback ? ' · смена источника' : ' · источник выбран автоматически');
-  let chart, chartTools, closeSocket, timer, delay = 1000;
+  let chart, chartTools, closeSocket, timer, olderTimer, delay = 1000;
   const status = message => { element('chart-status').textContent = sourceLabel + ' · ' + period + ' · ' + message; };
   let dayQuote;
   adapter.getQuote24?.(controller.signal).then(quote => {
@@ -409,6 +409,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     window.removeEventListener('cryptoscope-theme', recolorPrice);
     controller.abort();
     clearTimeout(timer);
+    clearTimeout(olderTimer);
     closeSocket?.();
     chartTools?.stop();
     chart?.remove();
@@ -435,6 +436,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   let prices, rawBars = [], priceSource, priceTime, priceState = 'история';
   let renderedRows = [], loadingOlder = false, exhausted = false, nextHistoryAt = 0;
   let transport, historyError, generation = 0, reconnecting = false;
+  const liveEvents = new Map();
   let hovered;
 
   const displayPrice = value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 9 });
@@ -443,32 +445,64 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       ? ['O', 'H', 'L', 'C'].map((label, i) => label + ' ' + displayPrice(row[['open', 'high', 'low', 'close'][i]])).join(' · ')
       : 'O — · H — · L — · C —';
   }
-  async function loadOlder(range) {
-    if (!range || range.from > 3 || !active() || reconnecting || loadingOlder || exhausted || !rawBars.length ||
-        transport !== 'rest' || rawBars.length >= 3000 || Date.now() < nextHistoryAt) return;
+  function continuousBars(end, needed) {
+    if (end < 0) return 0;
+    let index = end;
+    while (index > 0 && end - index + 1 < needed &&
+           distance(renderedRows[index - 1].time, renderedRows[index].time) === 1) index--;
+    return end - index + 1;
+  }
+
+  function wantsHistory(range) {
+    if (!range || !renderedRows.length) return false;
+    if (range.from <= 3) return true;
+    const firstVisible = Math.min(renderedRows.length - 1, Math.ceil(range.from));
+    const needed = chartTools.historyDepth();
+    // Prepending history can only extend the first contiguous segment.
+    return firstVisible + 1 < needed && continuousBars(firstVisible, needed) === firstVisible + 1;
+  }
+
+  function queueOlder() {
+    if (olderTimer != null || !active() || !chartTools || reconnecting || loadingOlder || exhausted ||
+        !rawBars.length || rawBars.length >= 3000 || transport !== 'rest' ||
+        !wantsHistory(chart.timeScale().getVisibleLogicalRange())) return;
+    olderTimer = setTimeout(() => {
+      olderTimer = null;
+      void loadOlder();
+    }, Math.max(0, nextHistoryAt - Date.now()));
+  }
+
+  async function loadOlder() {
+    if (!active() || reconnecting || loadingOlder || exhausted || !rawBars.length ||
+        transport !== 'rest' || rawBars.length >= 3000 || !wantsHistory(chart.timeScale().getVisibleLogicalRange())) return;
     loadingOlder = true;
     const start = rawBars[0].time;
+    const epoch = generation;
+    let advanced = false;
     try {
       const older = normalizeHistory(await adapter.getOlderCandles(start, controller.signal, minutes), minutes);
-      if (!active() || rawBars[0]?.time !== start) return;
+      if (!active() || epoch !== generation || rawBars[0]?.time !== start) return;
       const merged = prependPriceBars(rawBars, older);
-      exhausted = merged.length === rawBars.length;
+      advanced = merged.length > rawBars.length;
+      exhausted = !advanced;
       historyError = null;
       const viewport = chart.timeScale().getVisibleLogicalRange();
       const anchor = renderedRows[0]?.time;
       rawBars = merged;
+      nextHistoryAt = Date.now() + 500;
       paintPrice(false);
       const shift = renderedRows.findIndex(row => row.time === anchor);
       if (viewport && shift > 0) chart.timeScale().setVisibleLogicalRange({
         from: viewport.from + shift, to: viewport.to + shift,
       });
     } catch (error) {
-      if (!active()) return;
+      if (!active() || epoch !== generation) return;
       nextHistoryAt = Math.max(Date.now() + 5000, error.retryAt ?? 0);
       historyError = 'старые свечи временно недоступны';
       paintPrice(false);
     } finally {
       loadingOlder = false;
+      if (advanced || epoch !== generation) queueOlder();
     }
   }
   function paintPrice(fit, live = false) {
@@ -497,9 +531,12 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     const depth = historyError ?? (transport === 'ws' ? 'глубина ограничена · REST недоступен'
       : rawBars.length >= 3000 ? 'достигнут лимит загрузки' : exhausted ? 'источник не вернул более старые свечи'
         : rows.length + ' свечей · с ' + new Date(rows[0]?.time * 1000 || 0).toISOString().slice(0, 10) + ' UTC');
+    const required = chartTools.historyDepth();
+    const available = continuousBars(rows.length - 1, required);
     status(rows.length ? [priceState, hasCurrent && last.partial && 'текущая свеча неполная',
       !hasCurrent && 'текущая свеча недоступна', gaps > 0 && 'пропуски: ' + gaps,
-      depth, timestamp(priceTime), 'объём: ' + show(priceSource)].filter(Boolean).join(' · ')
+      depth, available < required && 'прогрев индикаторов ' + available + ' из ' + required,
+      timestamp(priceTime), 'объём: ' + show(priceSource)].filter(Boolean).join(' · ')
       : 'нет подтверждённой истории для этого интервала' + (historyError ? ' · ' + historyError : ''));
     renderOhlc(hovered?.time === last?.time ? last : hovered ?? last);
     const native = rawBars.at(-1);
@@ -526,6 +563,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     generation++;
     reconnecting = true;
     clearTimeout(timer);
+    clearTimeout(olderTimer);
+    olderTimer = null;
     closeSocket?.();
     closeSocket = null;
     priceState = 'переподключение';
@@ -573,9 +612,12 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       hovered = event.seriesData.get(prices);
       renderOhlc(hovered ?? renderedRows.at(-1));
     });
-    chart.timeScale().subscribeVisibleLogicalRangeChange(loadOlder);
+    chart.timeScale().subscribeVisibleLogicalRangeChange(queueOlder);
     chartTools = mountChartTools({ controls: element('chart-tools'), toolbar: element('indicator-toolbar'),
-      host, chart, prices, assetKey: selectedKey, source: adapter.source, timeframe: requested, preferences });
+      host, chart, prices, assetKey: selectedKey, source: adapter.source, timeframe: requested, preferences, onHistoryChange: () => {
+        paintPrice(false);
+        queueOlder();
+      } });
   }
   async function connect() {
     const connection = ++generation;
@@ -595,12 +637,24 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       }
       if (!current()) return;
       const firstLoad = !chart || !rawBars.length;
+      const previous = rawBars.at(-1);
+      const now = Date.now();
+      const currentBucket = candleBucket(now / 1000, minutes);
+      const preserveLive = previous?.time === currentBucket && liveEvents.has(previous.time);
+      // A REST row without a comparable revision cannot displace a live
+      // current bar or an explicit finalization. Closed REST rows can repair
+      // provisional history after the interval has ended.
+      fresh = fresh.filter(row => {
+        if (row.closed === true || !liveEvents.has(row.time)) return true;
+        const observed = row.time === previous?.time ? previous : rawBars.at(-2);
+        return observed?.closed !== true && !(preserveLive && row.time === currentBucket);
+      });
       rawBars = mergeCandleHistory(rawBars, fresh, minutes);
       if (!chart) mountChart();
       priceSource = snapshot.unit;
       const latest = rawBars.at(-1);
-      const now = Date.now();
-      priceTime = latest.time === candleBucket(now / 1000, minutes) ? now : latest.time * 1000;
+      priceTime = preserveLive && latest === previous ? liveEvents.get(previous.time)
+        : latest.time === currentBucket ? now : latest.time * 1000;
       priceState = 'история';
       if (firstLoad) {
         // The chart emits a range event before its initial range is fully set.
@@ -609,6 +663,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       }
       reconnecting = false;
       paintPrice(firstLoad);
+      queueOlder();
     } catch (error) {
       if (!current()) return;
       if (error.retryAt) return retry(error.retryAt);
@@ -622,7 +677,6 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       }
     }
 
-    let lastEvent = 0;
     const watch = () => {
       clearTimeout(timer);
       timer = setTimeout(() => { if (current()) retry(); }, 120000);
@@ -631,10 +685,16 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       closeSocket = adapter.streamCandles((row, eventTime) => {
         const latest = rawBars.at(-1)?.time;
         if (!current() || !validCandle(row) || !Number.isFinite(eventTime) || eventTime <= 0 ||
-            row.time < latest || row.time === latest && eventTime < lastEvent ||
             row.time !== candleBucket(row.time, minutes) || row.time > candleBucket(Date.now() / 1000, minutes)) return;
-        if (row.time === latest && eventTime === lastEvent &&
-            ['open', 'high', 'low', 'close', 'volume', 'partial'].every(field => row[field] === rawBars.at(-1)[field])) return;
+        const revision = liveEvents.get(row.time);
+        if (revision != null && eventTime < revision) return;
+        const previous = rawBars.at(-2);
+        const finalizing = row.time < latest && row.time === previous?.time && row.closed === true;
+        if (row.time < latest && !finalizing) return;
+        const existing = finalizing ? previous : row.time === latest ? rawBars.at(-1) : null;
+        if (existing?.closed === true && row.closed !== true) return;
+        const same = existing && ['open', 'high', 'low', 'close', 'volume', 'closed'].every(field => row[field] === existing[field]);
+        if (same && (eventTime === revision || finalizing)) return;
         if (latest != null && row.time > nextBar(latest) && !reconnecting) return retry();
         if (!chart) mountChart();
         const firstLoad = !rawBars.length;
@@ -642,16 +702,19 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
           transport = 'ws';
           priceSource = adapter.volumeUnit;
         }
-        if (row.time === latest) rawBars[rawBars.length - 1] = row;
+        if (existing) rawBars[rawBars.length - (finalizing ? 2 : 1)] = row;
         else {
           rawBars.push(row);
           if (rawBars.length > 3000) rawBars.shift();
         }
-        priceTime = eventTime;
-        priceState = 'LIVE';
+        liveEvents.set(row.time, eventTime);
+        for (const time of liveEvents.keys()) if (time < (rawBars.at(-2)?.time ?? row.time)) liveEvents.delete(time);
+        if (!finalizing) {
+          priceTime = eventTime;
+          priceState = 'LIVE';
+        }
         delay = 1000;
-        lastEvent = eventTime;
-        paintPrice(firstLoad, true);
+        paintPrice(firstLoad, !finalizing);
         // Try history again even when a WS-only source keeps emitting updates.
         if (!reconnecting) watch();
       }, () => { if (current()) retry(); }, minutes);

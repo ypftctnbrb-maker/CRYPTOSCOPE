@@ -110,7 +110,10 @@ export function bybitAdapter(instrument, getJson = publicJson) {
       return stream('kline.' + channelInterval + '.' + symbol, (rows, response) => {
         for (const row of rows) {
           const next = candle(row.start, row.open, row.high, row.low, row.close, row.volume);
-          if (next) onCandle(next, number(row.timestamp ?? response.ts));
+          if (next) {
+            if (typeof row.confirm === 'boolean') next.closed = row.confirm;
+            onCandle(next, number(row.timestamp ?? response.ts));
+          }
         }
       }, onDisconnect);
     },

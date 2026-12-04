@@ -58,7 +58,8 @@ export function okxAdapter(instrument, getJson = publicJson) {
     const volume = Number(rawVolume) * contractSize;
     if (!supportedUnit || !contractSize || !time || !open || !high || !low || !close ||
         rawVolume == null || rawVolume === '' || !Number.isFinite(volume) || volume < 0) return null;
-    return { time: time / 1000, open, high, low, close, volume };
+    return { time: time / 1000, open, high, low, close, volume,
+      ...(row[8] === '0' || row[8] === '1' ? { closed: row[8] === '1' } : {}) };
   }
 
   async function query(path, parameters, signal = new AbortController().signal) {
