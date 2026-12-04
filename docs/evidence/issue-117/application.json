@@ -1,0 +1,63 @@
+{
+  "nativeDiscovery": {
+    "status": "blocked-before-initialize",
+    "discoveredProjectSkills": [],
+    "cli": "0.172.0-alpha.2",
+    "evidence": "native-installed.json"
+  },
+  "manualApplication": [
+    {
+      "skills": ["cryptoscope-math", "financial-data-validation", "market-data-normalization", "market-microstructure", "market-replay-testing", "order-flow-analysis", "property-based-testing", "variant-analysis", "patching-bugs", "cryptoscope-debugging"],
+      "evidence": ["market-green.log", "market-red.log"],
+      "scope": "CVD and dedup, exact Decimal oracle, opposite-side negative control, equal timestamps and gaps, Bybit/OKX OI and funding missingness and units"
+    },
+    {
+      "skills": ["polars", "sympy", "point-in-time-research", "feature-engineering", "scientific-critical-thinking", "experimental-design"],
+      "evidence": ["polars.log", "timeseries-fixtures.py"],
+      "scope": "Five decision cutoffs, independent causal reference, exact rational unit conversion and synthetic late revision"
+    },
+    {
+      "skills": ["statsmodels", "statistical-analysis", "backtest-validation", "quant-research-validation"],
+      "evidence": ["statsmodels.log", "timeseries-fixtures.py"],
+      "scope": "Purged chronological training, NumPy least-squares oracle, untouched future outcomes and held-out fixture baseline"
+    },
+    {
+      "skills": ["cryptoscope-browser-checks", "ohlcv-processing"],
+      "evidence": ["browser-regression.log", "regression.log"],
+      "scope": "Local Chromium candle lifecycle and calendar rollups"
+    },
+    {
+      "skills": ["differential-review", "cryptoscope-handoff"],
+      "evidence": ["packaging.log", "HANDOFF.md"],
+      "scope": "Fixed base scope, byte-identical public artifacts and reproducible review handoff"
+    }
+  ],
+  "readOnly": ["cryptoscope-design"],
+  "excluded": [
+    {
+      "source": "quantskills/skill-quant-research",
+      "scope": "GPL-3.0-only original remains in a workspace review directory outside the project and its bundle",
+      "installedAlternative": "quant-research-validation"
+    },
+    {
+      "source": "trailofbits/skills",
+      "scope": "Upstream plugin registration, automated vulnerability proof paths and bundled scripts were excluded",
+      "installedAlternative": "Defensive project adaptations for property-based-testing, variant-analysis, differential-review and patching-bugs"
+    },
+    {
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "scope": "Optional external API keys, install commands and upstream Python helpers were excluded",
+      "installedAlternative": "Offline project adaptations with pinned research references"
+    },
+    {
+      "source": "artheras/skills",
+      "scope": "Upstream installers, runner, agent settings and Python helper execution were excluded",
+      "installedAlternative": "Point-in-time-research and backtest-validation documentation"
+    },
+    {
+      "source": "agiprolabs/claude-trading-skills",
+      "scope": "Execution, API-key tools, simulated gap generation, mixed venue merges and overlapping walk-forward integration were excluded",
+      "installedAlternative": "Offline market-microstructure, ohlcv-processing and feature-engineering"
+    }
+  ]
+}

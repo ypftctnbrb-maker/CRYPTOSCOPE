@@ -1,0 +1,911 @@
+{
+  "schemaVersion": 1,
+  "base": "a7e113c5355e9af6bc294ec83547d306a679d4c1",
+  "skills": [
+    {
+      "name": "backtest-validation",
+      "status": "reviewed-project-adaptation",
+      "version": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "license": "Apache-2.0",
+      "sources": [
+        {
+          "repository": "artheras/skills",
+          "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+          "path": "skills/backtest-validation/SKILL.md",
+          "sha256": "46b6ca4bbb330c92d12e951cf12cd3dc26d6941ca89803201a99d37cd25a55ef",
+          "url": "https://github.com/artheras/skills/blob/71208356d283c727693d20ce7b7340bb7e1d93df/skills/backtest-validation/SKILL.md",
+          "commitDate": "2026-12-04T03:41:43Z"
+        },
+        {
+          "repository": "artheras/skills",
+          "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+          "path": "skills/backtest-validation/references/methodology.md",
+          "sha256": "f1ef31162db01388923b80424840c4c1fded40231f07c99fe8b2b1843422b56c",
+          "url": "https://github.com/artheras/skills/blob/71208356d283c727693d20ce7b7340bb7e1d93df/skills/backtest-validation/references/methodology.md",
+          "commitDate": "2026-12-04T03:41:43Z"
+        },
+        {
+          "repository": "artheras/skills",
+          "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+          "path": "LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "url": "https://github.com/artheras/skills/blob/71208356d283c727693d20ce7b7340bb7e1d93df/LICENSE",
+          "commitDate": "2026-12-04T03:41:43Z"
+        }
+      ],
+      "files": {
+        "backtest-validation/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "backtest-validation/SKILL.md": "e76a16ab8a226c70a320960842f34c198b350dfa39f9a3804774aee9932eaf59",
+        "backtest-validation/references/project-use.md": "42139ccb0134897058faa26cdf2d0c93407fa4de1078487a0e60d7f8a32c9749"
+      }
+    },
+    {
+      "name": "cryptoscope-browser-checks",
+      "status": "restored-project-skill",
+      "version": "3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "repository": "ypftctnbrb-maker/CRYPTOSCOPE",
+          "url": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/blob/3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba/.agents/skills/cryptoscope-browser-checks/SKILL.md",
+          "path": ".agents/skills/cryptoscope-browser-checks/SKILL.md",
+          "commit": "3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba",
+          "sha256": "e631e40fce15cc994d72199c7a78da401b6689270380af2c32261a7a417373c6"
+        }
+      ],
+      "files": {
+        "cryptoscope-browser-checks/SKILL.md": "e631e40fce15cc994d72199c7a78da401b6689270380af2c32261a7a417373c6"
+      }
+    },
+    {
+      "name": "cryptoscope-debugging",
+      "status": "restored-project-skill",
+      "version": "3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "repository": "ypftctnbrb-maker/CRYPTOSCOPE",
+          "url": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/blob/3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba/.agents/skills/cryptoscope-debugging/SKILL.md",
+          "path": ".agents/skills/cryptoscope-debugging/SKILL.md",
+          "commit": "3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba",
+          "sha256": "0ef406a0ffcdc462dca05d306dc79dab2b61950963aa7f8591eadbfaac4df7fa"
+        }
+      ],
+      "files": {
+        "cryptoscope-debugging/SKILL.md": "0ef406a0ffcdc462dca05d306dc79dab2b61950963aa7f8591eadbfaac4df7fa"
+      }
+    },
+    {
+      "name": "cryptoscope-design",
+      "status": "restored-project-skill",
+      "version": "3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "repository": "ypftctnbrb-maker/CRYPTOSCOPE",
+          "url": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/blob/3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba/.agents/skills/cryptoscope-design/SKILL.md",
+          "path": ".agents/skills/cryptoscope-design/SKILL.md",
+          "commit": "3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba",
+          "sha256": "49114409e51136ddc2235a33e5a54a9d6da587caf3ff69f6e4fe5d1bbb9bfa86"
+        }
+      ],
+      "files": {
+        "cryptoscope-design/SKILL.md": "49114409e51136ddc2235a33e5a54a9d6da587caf3ff69f6e4fe5d1bbb9bfa86"
+      }
+    },
+    {
+      "name": "cryptoscope-handoff",
+      "status": "restored-project-skill",
+      "version": "3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "repository": "ypftctnbrb-maker/CRYPTOSCOPE",
+          "url": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/blob/3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba/.agents/skills/cryptoscope-handoff/SKILL.md",
+          "path": ".agents/skills/cryptoscope-handoff/SKILL.md",
+          "commit": "3f5c6a619e6a8300d9aa608ae5e73ff2c65f9bba",
+          "sha256": "aa9944a7101905d20473780f0a133a540004b79cee8e324a59232456a289de75"
+        }
+      ],
+      "files": {
+        "cryptoscope-handoff/SKILL.md": "aa9944a7101905d20473780f0a133a540004b79cee8e324a59232456a289de75"
+      }
+    },
+    {
+      "name": "cryptoscope-math",
+      "status": "restored-project-skill",
+      "version": "2026-12-02",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "url": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/104#issuecomment-7358462661",
+          "path": ".agents/skills/cryptoscope-math/SKILL.md",
+          "commit": null,
+          "sha256": "e6159537cd75dd33f277fc1f00074e15c6bef3587af42018e35a25d74ea9e09d",
+          "origin": "Locally installed project guidance from the 02 Dec audit"
+        }
+      ],
+      "files": {
+        "cryptoscope-math/SKILL.md": "e6159537cd75dd33f277fc1f00074e15c6bef3587af42018e35a25d74ea9e09d"
+      }
+    },
+    {
+      "name": "differential-review",
+      "status": "reviewed-project-adaptation",
+      "version": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/differential-review/skills/differential-review/SKILL.md",
+          "sha256": "f9af6a8193fc1a9f8ca3c54bb8d19095a5f20c9472ca6d014488bbde50b67da0",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/differential-review/skills/differential-review/SKILL.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/differential-review/skills/differential-review/methodology.md",
+          "sha256": "16b335d24cf2145e3dc4a37f50056550d29db2efa20e6df78fec95ec1e6fb0b4",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/differential-review/skills/differential-review/methodology.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/differential-review/skills/differential-review/reporting.md",
+          "sha256": "0016876dc6f158e926448bff1b6f634796757c7afe09dff177cfe30250724fc4",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/differential-review/skills/differential-review/reporting.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "LICENSE",
+          "sha256": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/LICENSE",
+          "commitDate": "2026-11-12T17:48:47Z"
+        }
+      ],
+      "files": {
+        "differential-review/LICENSE": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+        "differential-review/SKILL.md": "cedc7aee740ee1eeac45a505ab6eadd87cadc9bf06727225b182839efa5e2c6d",
+        "differential-review/references/project-use.md": "ec9ce836b34d8428a5ab03def980727b439cfad2f81da848979b0f5f498a59bf"
+      }
+    },
+    {
+      "name": "experimental-design",
+      "status": "reviewed-project-adaptation",
+      "version": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "license": "MIT",
+      "sources": [
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/experimental-design/SKILL.md",
+          "sha256": "db2de0f3d29b7729776a91e923c9c83801298f5ad8e88fe44570045fbefcc248",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/experimental-design/SKILL.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/experimental-design/references/design_types.md",
+          "sha256": "1f36f14160bc9895773a2922402869202866410c9130f2b32c5a54e5f5a6e71b",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/experimental-design/references/design_types.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/experimental-design/references/randomization_and_blocking.md",
+          "sha256": "fabcfae913397fb8c3018b959b67ddf8fe47322b40cbf4155d898fa11738e9ae",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/experimental-design/references/randomization_and_blocking.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "LICENSE.md",
+          "sha256": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/LICENSE.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        }
+      ],
+      "files": {
+        "experimental-design/LICENSE": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+        "experimental-design/SKILL.md": "cc6142103193497fa34ab3eb75cccfd7666f1dbf7d9df127d54fe61c8a96c505",
+        "experimental-design/references/project-use.md": "3d3ff297b10da9fb8f3f47b12f8c50b32424f3fcc13c1471c2ee88e4994e638c"
+      }
+    },
+    {
+      "name": "feature-engineering",
+      "status": "reviewed-project-adaptation",
+      "version": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "license": "MIT",
+      "sources": [
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/feature-engineering/SKILL.md",
+          "sha256": "09dcfb6896273e46f0b3de40e554449c017e900d9fa19d8bb845c8cee42012ec",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/feature-engineering/SKILL.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/feature-engineering/references/feature_catalog.md",
+          "sha256": "3fd8f254f8f0fd44f4dc4be61a1bff4074b82f4acdee968a99e2ed2985774678",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/feature-engineering/references/feature_catalog.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/feature-engineering/references/pitfalls.md",
+          "sha256": "37d2a9a50f08dd65579103a532534e2adfd738c7111e9314ce5c860d27b6bfc4",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/feature-engineering/references/pitfalls.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "LICENSE.md",
+          "sha256": "41c5c4c5e8df2b67fb1d3dc288fad6cb584fab7b50333546d29e8dc6ae941408",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/LICENSE.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        }
+      ],
+      "files": {
+        "feature-engineering/LICENSE": "41c5c4c5e8df2b67fb1d3dc288fad6cb584fab7b50333546d29e8dc6ae941408",
+        "feature-engineering/SKILL.md": "11c329adcbcb38a3e4657db4419d60498870b6f571dfd79872301719d9e9370c",
+        "feature-engineering/references/project-use.md": "961a4f3ebd87ce248d1ee9b3ce7640bf07c4302840a373172ceeb6dce296e395"
+      }
+    },
+    {
+      "name": "financial-data-validation",
+      "status": "restored-project-skill",
+      "version": "2026-12-02",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "url": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/104#issuecomment-7358462661",
+          "path": ".agents/skills/financial-data-validation/SKILL.md",
+          "commit": null,
+          "sha256": "2aad6c9aa6f0f7842aefadf367dfa9cd1d0440927d4131d046060a7b21801f93",
+          "origin": "Locally installed project guidance from the 02 Dec audit"
+        }
+      ],
+      "files": {
+        "financial-data-validation/SKILL.md": "2aad6c9aa6f0f7842aefadf367dfa9cd1d0440927d4131d046060a7b21801f93"
+      }
+    },
+    {
+      "name": "market-data-normalization",
+      "status": "restored-project-skill",
+      "version": "2026-12-02",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "url": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/104#issuecomment-7358462661",
+          "path": ".agents/skills/market-data-normalization/SKILL.md",
+          "commit": null,
+          "sha256": "156d47b86e77c48d0b48aca1500349849b2ab770fe4150735c6c29e31923286f",
+          "origin": "Locally installed project guidance from the 02 Dec audit"
+        }
+      ],
+      "files": {
+        "market-data-normalization/SKILL.md": "156d47b86e77c48d0b48aca1500349849b2ab770fe4150735c6c29e31923286f"
+      }
+    },
+    {
+      "name": "market-microstructure",
+      "status": "reviewed-project-adaptation",
+      "version": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "license": "MIT",
+      "sources": [
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/market-microstructure/SKILL.md",
+          "sha256": "65d5b86cdf96f67994f77316b7aac67f4b42d72e1907b47e1af181eb82d290e9",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/market-microstructure/SKILL.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/market-microstructure/references/flow_signals.md",
+          "sha256": "4511e8cbcbe30d30e28e9af3f663c223d9bddda352398ca23b3bc0c78b40c450",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/market-microstructure/references/flow_signals.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/market-microstructure/references/trade_classification.md",
+          "sha256": "e786b4f2a531051fb7c12a1cde023ab7c8cbfcd15d13fbce6706186b78233023",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/market-microstructure/references/trade_classification.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/market-microstructure/references/wash_trading.md",
+          "sha256": "ce248fc7513fcc7098ee6075de326ec0c92a258e13ff89af175707d2d8d7a65d",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/market-microstructure/references/wash_trading.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "LICENSE.md",
+          "sha256": "41c5c4c5e8df2b67fb1d3dc288fad6cb584fab7b50333546d29e8dc6ae941408",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/LICENSE.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        }
+      ],
+      "files": {
+        "market-microstructure/LICENSE": "41c5c4c5e8df2b67fb1d3dc288fad6cb584fab7b50333546d29e8dc6ae941408",
+        "market-microstructure/SKILL.md": "10f90507351f0cc31c3c0047482e3082eb23c3ea698e2045c13eb4e5811163be",
+        "market-microstructure/references/project-use.md": "1903b5e3bcb98e3298d83dd13cf1931f65d01c601ab108e0c6887385bed56d20"
+      }
+    },
+    {
+      "name": "market-replay-testing",
+      "status": "restored-project-skill",
+      "version": "2026-12-02",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "url": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/104#issuecomment-7358462661",
+          "path": ".agents/skills/market-replay-testing/SKILL.md",
+          "commit": null,
+          "sha256": "d8ecdf54faa6661a5ce97e1c0b78757346b41e7064d35f0c61b994c8bb5e71a2",
+          "origin": "Locally installed project guidance from the 02 Dec audit"
+        }
+      ],
+      "files": {
+        "market-replay-testing/SKILL.md": "d8ecdf54faa6661a5ce97e1c0b78757346b41e7064d35f0c61b994c8bb5e71a2"
+      }
+    },
+    {
+      "name": "ohlcv-processing",
+      "status": "reviewed-project-adaptation",
+      "version": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "license": "MIT",
+      "sources": [
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/ohlcv-processing/SKILL.md",
+          "sha256": "cca4aecdeb88b2326e99501afd537ab800bd468d431890b7b21f409761c58696",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/ohlcv-processing/SKILL.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/ohlcv-processing/references/data_quality.md",
+          "sha256": "1fc950da0741fc81b6bd2a3aac46428f4fb6731f9eb847d45a7f3c9a47093135",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/ohlcv-processing/references/data_quality.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "skills/ohlcv-processing/references/resampling_guide.md",
+          "sha256": "9a42446d586af285f5fd572f6de8dd35ed08111f3f9e58de44d29f2afa36d6c8",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/skills/ohlcv-processing/references/resampling_guide.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        },
+        {
+          "repository": "agiprolabs/claude-trading-skills",
+          "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+          "path": "LICENSE.md",
+          "sha256": "41c5c4c5e8df2b67fb1d3dc288fad6cb584fab7b50333546d29e8dc6ae941408",
+          "url": "https://github.com/agiprolabs/claude-trading-skills/blob/981e1d736cdc02bdc1c55c74ec9224e956414706/LICENSE.md",
+          "commitDate": "2026-09-03T02:19:34Z"
+        }
+      ],
+      "files": {
+        "ohlcv-processing/LICENSE": "41c5c4c5e8df2b67fb1d3dc288fad6cb584fab7b50333546d29e8dc6ae941408",
+        "ohlcv-processing/SKILL.md": "e4c4e15bb66afdb89731a5b7a1fc985b665c666e3c55cbb2eccfa7eac474f000",
+        "ohlcv-processing/references/project-use.md": "5efd4ad6bcd670da00cfbc446acd79f94c3942739eb53140f2705e797e2411f3"
+      }
+    },
+    {
+      "name": "order-flow-analysis",
+      "status": "restored-project-skill",
+      "version": "2026-12-02",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "url": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/104#issuecomment-7358462661",
+          "path": ".agents/skills/order-flow-analysis/SKILL.md",
+          "commit": null,
+          "sha256": "309357175124534c7a902f561a8d880b1f6ef7d01c158a25b0066f399188cdda",
+          "origin": "Locally installed project guidance from the 02 Dec audit"
+        }
+      ],
+      "files": {
+        "order-flow-analysis/SKILL.md": "309357175124534c7a902f561a8d880b1f6ef7d01c158a25b0066f399188cdda"
+      }
+    },
+    {
+      "name": "patching-bugs",
+      "status": "reviewed-project-adaptation",
+      "version": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/patching-bugs/skills/patching-bugs/SKILL.md",
+          "sha256": "27e5b699cfa003945c0135fe7e9d99560c0d6ac8b73a591f489400bc083f9d46",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/patching-bugs/skills/patching-bugs/SKILL.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "LICENSE",
+          "sha256": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/LICENSE",
+          "commitDate": "2026-11-12T17:48:47Z"
+        }
+      ],
+      "files": {
+        "patching-bugs/LICENSE": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+        "patching-bugs/SKILL.md": "5ab2f7df09a0db65da240bb1c84a5edad87b56b7ef324e6014a14cb619a35fd9",
+        "patching-bugs/references/project-use.md": "3ed851a25b0706ae0ec6993694b862bc255b7ee030eff7366e763b6b276b21ee"
+      }
+    },
+    {
+      "name": "point-in-time-research",
+      "status": "reviewed-project-adaptation",
+      "version": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "license": "Apache-2.0",
+      "sources": [
+        {
+          "repository": "artheras/skills",
+          "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+          "path": "skills/point-in-time-research/SKILL.md",
+          "sha256": "2fdc3ea8d97f1c9abc25f294eae31ae0a32585168ad256b58c9857633adbf7b6",
+          "url": "https://github.com/artheras/skills/blob/71208356d283c727693d20ce7b7340bb7e1d93df/skills/point-in-time-research/SKILL.md",
+          "commitDate": "2026-12-04T03:41:43Z"
+        },
+        {
+          "repository": "artheras/skills",
+          "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+          "path": "skills/point-in-time-research/references/audit_checklist.md",
+          "sha256": "e3f77164a6bd6779518f435c687c49339ee7bb4b6f28d1db0a3ab42ab86ba6e6",
+          "url": "https://github.com/artheras/skills/blob/71208356d283c727693d20ce7b7340bb7e1d93df/skills/point-in-time-research/references/audit_checklist.md",
+          "commitDate": "2026-12-04T03:41:43Z"
+        },
+        {
+          "repository": "artheras/skills",
+          "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+          "path": "skills/point-in-time-research/references/methodology.md",
+          "sha256": "1dfdbc7d22e7039bd0060078f725a15797c894f199695076f49528606ee431da",
+          "url": "https://github.com/artheras/skills/blob/71208356d283c727693d20ce7b7340bb7e1d93df/skills/point-in-time-research/references/methodology.md",
+          "commitDate": "2026-12-04T03:41:43Z"
+        },
+        {
+          "repository": "artheras/skills",
+          "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+          "path": "LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "url": "https://github.com/artheras/skills/blob/71208356d283c727693d20ce7b7340bb7e1d93df/LICENSE",
+          "commitDate": "2026-12-04T03:41:43Z"
+        }
+      ],
+      "files": {
+        "point-in-time-research/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "point-in-time-research/SKILL.md": "0b57e86099e32fae1114164298da103d3e90df3f08fdad2bed2c720551643a06",
+        "point-in-time-research/references/project-use.md": "98874a60d11deab2fa8614d651097fcd15ef7823aa0c8a3dcb15b5291d724d3b"
+      }
+    },
+    {
+      "name": "polars",
+      "status": "reviewed-project-adaptation",
+      "version": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "license": "MIT",
+      "sources": [
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/polars/SKILL.md",
+          "sha256": "05d64a001190b516bc922bac616483c3109a6d29c3e9950e3e2d6c31b9415e79",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/polars/SKILL.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/polars/references/core_concepts.md",
+          "sha256": "9447e5587c705a02325978cb8a3095e97c6299678648256056552c5597ecc4af",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/polars/references/core_concepts.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/polars/references/transformations.md",
+          "sha256": "dcbaadcece9335b120a0deaa6950abd1068c30d2d24960b3bf26ba424638f529",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/polars/references/transformations.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/polars/references/best_practices.md",
+          "sha256": "8f4a2f994c3d6cac42a7236d0b040d904b872221f781f856b4529fd9e0bb08a5",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/polars/references/best_practices.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "LICENSE.md",
+          "sha256": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/LICENSE.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        }
+      ],
+      "files": {
+        "polars/LICENSE": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+        "polars/SKILL.md": "5c1d370839b5a55031ac7b276fba5d173a7eb71edd762238a37881ee0e46b9a8",
+        "polars/references/project-use.md": "d993781cb46d2b68c0abc6d40b5d0f181fcd5ac15e612e7e33e6c36f896615f3"
+      }
+    },
+    {
+      "name": "property-based-testing",
+      "status": "reviewed-project-adaptation",
+      "version": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/property-based-testing/skills/property-based-testing/SKILL.md",
+          "sha256": "9448cacb65c6237a7c22dc59602667177ecae405524079ae9ff92240590b995a",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/property-based-testing/skills/property-based-testing/SKILL.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/property-based-testing/skills/property-based-testing/references/generating.md",
+          "sha256": "c0e72dfc89babe3c32de718b81b94044362c85e776d7475e950dfeaab78bb58e",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/property-based-testing/skills/property-based-testing/references/generating.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/property-based-testing/skills/property-based-testing/references/refactoring.md",
+          "sha256": "6eb5c206f575704791f089608bb06e41d6eed91b9d3c7fb27912f969aed07a18",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/property-based-testing/skills/property-based-testing/references/refactoring.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/property-based-testing/skills/property-based-testing/references/interpreting-failures.md",
+          "sha256": "dbae7db8773712ba03268a3d56ea5aa6720af0650a5189580bfd88aa2edc3f9a",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/property-based-testing/skills/property-based-testing/references/interpreting-failures.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/property-based-testing/skills/property-based-testing/references/libraries.md",
+          "sha256": "f7218acf8e668130ef3048983472579d04e12030c5401926f666363e5f69c686",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/property-based-testing/skills/property-based-testing/references/libraries.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/property-based-testing/skills/property-based-testing/references/reviewing.md",
+          "sha256": "110b08118a1e7b1a2566def6e9d2a0bf43fc2deefce857d2ce3b4382b07bc774",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/property-based-testing/skills/property-based-testing/references/reviewing.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "LICENSE",
+          "sha256": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/LICENSE",
+          "commitDate": "2026-11-12T17:48:47Z"
+        }
+      ],
+      "files": {
+        "property-based-testing/LICENSE": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+        "property-based-testing/SKILL.md": "6d271f0e276e833592dbfecca3dad7411ff928fb9dd73686d2d7d96334d3017c",
+        "property-based-testing/references/project-use.md": "4897dc6686852d072182568324199e77240e362e0925fb02cbf6edc8aecc04c5"
+      }
+    },
+    {
+      "name": "quant-research-validation",
+      "status": "independent-project-alternative",
+      "version": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+      "license": "Project-authored",
+      "sources": [
+        {
+          "repository": "quantskills/skill-quant-research",
+          "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+          "path": "SKILL.md",
+          "sha256": "331b7bb938aba038868d8a96178ea2631dd6dcc1da0003ed0e122bc47c9300dc",
+          "url": "https://github.com/quantskills/skill-quant-research/blob/457cc945d3f9ec587bae637c05e3b9c1e59b5428/SKILL.md",
+          "commitDate": "2026-08-06T06:23:17Z"
+        },
+        {
+          "repository": "quantskills/skill-quant-research",
+          "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+          "path": "references/data-contract.md",
+          "sha256": "235d8f0bdc09841cbbf3871a609bef07e482ea22cfa79f0921f341f5a282ec14",
+          "url": "https://github.com/quantskills/skill-quant-research/blob/457cc945d3f9ec587bae637c05e3b9c1e59b5428/references/data-contract.md",
+          "commitDate": "2026-08-06T06:23:17Z"
+        },
+        {
+          "repository": "quantskills/skill-quant-research",
+          "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+          "path": "references/statistical-validation.md",
+          "sha256": "3e315882b40a8204b885616e0d6046595a6c85c17e439dcc4b440469f4590a30",
+          "url": "https://github.com/quantskills/skill-quant-research/blob/457cc945d3f9ec587bae637c05e3b9c1e59b5428/references/statistical-validation.md",
+          "commitDate": "2026-08-06T06:23:17Z"
+        },
+        {
+          "repository": "quantskills/skill-quant-research",
+          "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+          "path": "references/risk-and-reporting.md",
+          "sha256": "9ff846a9273794cb486b13d16c7fece2bce5f2232969a066f3fa94f9254ac60f",
+          "url": "https://github.com/quantskills/skill-quant-research/blob/457cc945d3f9ec587bae637c05e3b9c1e59b5428/references/risk-and-reporting.md",
+          "commitDate": "2026-08-06T06:23:17Z"
+        }
+      ],
+      "files": {
+        "quant-research-validation/SKILL.md": "22063d4a9a67737dd68631b6260012e03c930234ff8abfbe4c68d49f2d8ae461",
+        "quant-research-validation/references/project-use.md": "c6e43a86f0d59be0a86917fd158ddac2eaaf059e48e7b68aa4d1d0d862e55030"
+      }
+    },
+    {
+      "name": "scientific-critical-thinking",
+      "status": "reviewed-project-adaptation",
+      "version": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "license": "MIT",
+      "sources": [
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/scientific-critical-thinking/SKILL.md",
+          "sha256": "563af70571b7dcd6a96bf2e303bedfdcba623b4e9f082d58f04aacbc961fdae4",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/scientific-critical-thinking/SKILL.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/scientific-critical-thinking/references/scientific_method.md",
+          "sha256": "5aa925b97c7a916f819dafc8b42a9c24e4bd3eb2836594e724f1e7f9ae75ea0f",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/scientific-critical-thinking/references/scientific_method.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/scientific-critical-thinking/references/statistical_pitfalls.md",
+          "sha256": "0c43204a0a81110cfeb7c982fa4caa89f274bdcebf096e09e5adfccf31241cb9",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/scientific-critical-thinking/references/statistical_pitfalls.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/scientific-critical-thinking/references/evidence_hierarchy.md",
+          "sha256": "534fbe991ecfb2d162f755004dc528118ce74a78862917c2911595a522d76e6c",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/scientific-critical-thinking/references/evidence_hierarchy.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "LICENSE.md",
+          "sha256": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/LICENSE.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        }
+      ],
+      "files": {
+        "scientific-critical-thinking/LICENSE": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+        "scientific-critical-thinking/SKILL.md": "51dbef42c8603157307a8c374b73b9bea19a2104d8095b4ed3a775bcfb77c52c",
+        "scientific-critical-thinking/references/project-use.md": "08a167a51277900cb107d03cdced3715ffbb5212ea6e067644716d67b5340ef5"
+      }
+    },
+    {
+      "name": "statistical-analysis",
+      "status": "reviewed-project-adaptation",
+      "version": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "license": "MIT",
+      "sources": [
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/statistical-analysis/SKILL.md",
+          "sha256": "e112848726b3713267cac65e4e2c15491a0a26ee1ed628db01195f7e43f97997",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/statistical-analysis/SKILL.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/statistical-analysis/references/assumptions_and_diagnostics.md",
+          "sha256": "6e1ebc110c092845b93e5c6d28f38c8a990780105ba1865f0bd47c007620b073",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/statistical-analysis/references/assumptions_and_diagnostics.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/statistical-analysis/references/effect_sizes_and_power.md",
+          "sha256": "5e1321c9058b2931a1bd2a753c7a8f4295f58274412d62e99a34eabd478e42b2",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/statistical-analysis/references/effect_sizes_and_power.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/statistical-analysis/references/reporting_standards.md",
+          "sha256": "0a30a1bec63231c94c9c285977acaa4218c50a34c8385857d18f62c61ac817b7",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/statistical-analysis/references/reporting_standards.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "LICENSE.md",
+          "sha256": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/LICENSE.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        }
+      ],
+      "files": {
+        "statistical-analysis/LICENSE": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+        "statistical-analysis/SKILL.md": "f05f02db3db52e5618e73b652a2b4ef60c34015c20010cee183045028d1d722e",
+        "statistical-analysis/references/project-use.md": "5d807d35c6bf3bef44a751bed23ab275db445812b7c348e1c7ba8b520c5bd515"
+      }
+    },
+    {
+      "name": "statsmodels",
+      "status": "reviewed-project-adaptation",
+      "version": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "license": "MIT",
+      "sources": [
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/statsmodels/SKILL.md",
+          "sha256": "9e6c034bb4acbf0972fda18892d2feea907885ac5ad7194d220182d8810295a3",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/statsmodels/SKILL.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/statsmodels/references/linear_models.md",
+          "sha256": "a14ce5ba795442bc8805f6d59e9a397efe9e6587b09b19dcaba40e88d3c4654c",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/statsmodels/references/linear_models.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/statsmodels/references/time_series.md",
+          "sha256": "29b97f1de7fedd5be582cd6e4168403978a5094f54211ccfc53b896f3bece04e",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/statsmodels/references/time_series.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/statsmodels/references/stats_diagnostics.md",
+          "sha256": "23fd23d9b415b9060151409220f03f203cc1775d517b51d978d5ffe8edad009e",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/statsmodels/references/stats_diagnostics.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "LICENSE.md",
+          "sha256": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/LICENSE.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        }
+      ],
+      "files": {
+        "statsmodels/LICENSE": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+        "statsmodels/SKILL.md": "cc8a6e2c656de85e89f984ac9f605cbe5daf5613ff8440e2670cf76330a72a86",
+        "statsmodels/references/project-use.md": "c27583e0b7c4704dd7fe8841d6280fb6621f316974e34821dfe282e0950dbe2a"
+      }
+    },
+    {
+      "name": "sympy",
+      "status": "reviewed-project-adaptation",
+      "version": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "license": "MIT",
+      "sources": [
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/sympy/SKILL.md",
+          "sha256": "bb97087bdddccc845401737ddc7f7a8da1c14ced5e8d40da01271c991ac46e23",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/sympy/SKILL.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/sympy/references/core_capabilities.md",
+          "sha256": "69fffa94caf62276112108bbeff5b7dd4281a5b40c07e44eea381f46f00a6011",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/sympy/references/core_capabilities.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "skills/sympy/references/matrices-linear-algebra.md",
+          "sha256": "fd64e48e917cf0a71bb0d744e8cfee345a98284256a84fb55793fe4d9783272d",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/skills/sympy/references/matrices-linear-algebra.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        },
+        {
+          "repository": "K-Dense-AI/scientific-agent-skills",
+          "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+          "path": "LICENSE.md",
+          "sha256": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+          "url": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/4c84072e38c381581b8217a314211d24cc20a4d3/LICENSE.md",
+          "commitDate": "2026-11-30T09:18:38Z"
+        }
+      ],
+      "files": {
+        "sympy/LICENSE": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+        "sympy/SKILL.md": "f547a7a1ecb373bbff017a8bb0b645c12d93888600d07f36636c5ed90e94cdcd",
+        "sympy/references/project-use.md": "f6a1aede092fec5974100e72e137b3d3b5b5f249de492fb5f9498cde379649a5"
+      }
+    },
+    {
+      "name": "variant-analysis",
+      "status": "reviewed-project-adaptation",
+      "version": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "plugins/variant-analysis/skills/variant-analysis/SKILL.md",
+          "sha256": "7b6b78e499bcb88d05c68254ffc91ebc28edabf4e9808adcc40e2628ebb9407e",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/variant-analysis/skills/variant-analysis/SKILL.md",
+          "commitDate": "2026-11-12T17:48:47Z"
+        },
+        {
+          "repository": "trailofbits/skills",
+          "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+          "path": "LICENSE",
+          "sha256": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+          "url": "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/LICENSE",
+          "commitDate": "2026-11-12T17:48:47Z"
+        }
+      ],
+      "files": {
+        "variant-analysis/LICENSE": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+        "variant-analysis/SKILL.md": "b746b868f2ccf8a830855010867d170fa7f43a56972223a96483432b2ecfde0c",
+        "variant-analysis/references/project-use.md": "1839fd0ff534fa876246e581d3c5f1c6b539b0279fa492988e4aa9ec11b82abf"
+      }
+    }
+  ]
+}

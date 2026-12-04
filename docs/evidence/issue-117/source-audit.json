@@ -1,0 +1,1006 @@
+{
+  "verifiedPinnedFiles": 112,
+  "auditedPythonSources": 18,
+  "files": [
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "LICENSE",
+      "sha256": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/differential-review/skills/differential-review/SKILL.md",
+      "sha256": "f9af6a8193fc1a9f8ca3c54bb8d19095a5f20c9472ca6d014488bbde50b67da0",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/differential-review/skills/differential-review/methodology.md",
+      "sha256": "16b335d24cf2145e3dc4a37f50056550d29db2efa20e6df78fec95ec1e6fb0b4",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/differential-review/skills/differential-review/reporting.md",
+      "sha256": "0016876dc6f158e926448bff1b6f634796757c7afe09dff177cfe30250724fc4",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/patching-bugs/pyproject.toml",
+      "sha256": "df800ceae5d95c6dd0f439d0a6ff93f6813bcc32cd66ed8e7901c453d135d9c0",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/patching-bugs/skills/patching-bugs/SKILL.md",
+      "sha256": "27e5b699cfa003945c0135fe7e9d99560c0d6ac8b73a591f489400bc083f9d46",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/property-based-testing/skills/property-based-testing/README.md",
+      "sha256": "ffbe30eec09cc64fb1eae836b07ca1d82939bda3f1e6f0dceadcdd78793a3112",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/property-based-testing/skills/property-based-testing/SKILL.md",
+      "sha256": "9448cacb65c6237a7c22dc59602667177ecae405524079ae9ff92240590b995a",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/property-based-testing/skills/property-based-testing/references/generating.md",
+      "sha256": "c0e72dfc89babe3c32de718b81b94044362c85e776d7475e950dfeaab78bb58e",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/property-based-testing/skills/property-based-testing/references/interpreting-failures.md",
+      "sha256": "dbae7db8773712ba03268a3d56ea5aa6720af0650a5189580bfd88aa2edc3f9a",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/property-based-testing/skills/property-based-testing/references/libraries.md",
+      "sha256": "f7218acf8e668130ef3048983472579d04e12030c5401926f666363e5f69c686",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/property-based-testing/skills/property-based-testing/references/refactoring.md",
+      "sha256": "6eb5c206f575704791f089608bb06e41d6eed91b9d3c7fb27912f969aed07a18",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/property-based-testing/skills/property-based-testing/references/reviewing.md",
+      "sha256": "110b08118a1e7b1a2566def6e9d2a0bf43fc2deefce857d2ce3b4382b07bc774",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "path": "plugins/variant-analysis/skills/variant-analysis/SKILL.md",
+      "sha256": "7b6b78e499bcb88d05c68254ffc91ebc28edabf4e9808adcc40e2628ebb9407e",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "LICENSE.md",
+      "sha256": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/experimental-design/SKILL.md",
+      "sha256": "db2de0f3d29b7729776a91e923c9c83801298f5ad8e88fe44570045fbefcc248",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/experimental-design/references/design_types.md",
+      "sha256": "1f36f14160bc9895773a2922402869202866410c9130f2b32c5a54e5f5a6e71b",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/experimental-design/references/factorial_and_doe.md",
+      "sha256": "a59fa2279c439c096a66955b4923ad68c00d6046570665e6f6d36e807fa1de63",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/experimental-design/references/randomization_and_blocking.md",
+      "sha256": "fabcfae913397fb8c3018b959b67ddf8fe47322b40cbf4155d898fa11738e9ae",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/experimental-design/references/sequential_and_adaptive.md",
+      "sha256": "83085e2cde0942de23670d3aabb30768fb576a6aa99c2e4ac6f7790b00977051",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/experimental-design/scripts/doe_designs.py",
+      "sha256": "916996b5e6a5dbb9a408aa1e755a95800af70231e46d12c8c5efddb9e3e30683",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "__future__",
+        "numpy",
+        "operator",
+        "pandas",
+        "pydoe"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/experimental-design/scripts/randomization.py",
+      "sha256": "c7c2eab469618a4b27548058b924ec3f4aafaf635d3797af920b9058e700bce4",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "__future__",
+        "numpy",
+        "operator",
+        "pandas"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/polars/SKILL.md",
+      "sha256": "05d64a001190b516bc922bac616483c3109a6d29c3e9950e3e2d6c31b9415e79",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/polars/references/best_practices.md",
+      "sha256": "8f4a2f994c3d6cac42a7236d0b040d904b872221f781f856b4529fd9e0bb08a5",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/polars/references/core_concepts.md",
+      "sha256": "9447e5587c705a02325978cb8a3095e97c6299678648256056552c5597ecc4af",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/polars/references/io_guide.md",
+      "sha256": "a22663ec99e190f2e571ab085afd01fa2332ff41c0d90a6e5c77835be953bbce",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/polars/references/operations.md",
+      "sha256": "782ed44ed4a2a3091aa6635fec4ec7c94288ecc1844d31afc9e46e43ccb5f5d9",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/polars/references/pandas_migration.md",
+      "sha256": "8decb1e39305c134a58f1d2db2162cb45a1d9f13f76d633e446c1879730bd3fb",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/polars/references/review.md",
+      "sha256": "3a54bb353f4af078ca4d7ba3ae5ad3845d1dc0699b89a3fc443dfb3617627df9",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/polars/references/transformations.md",
+      "sha256": "dcbaadcece9335b120a0deaa6950abd1068c30d2d24960b3bf26ba424638f529",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/scientific-critical-thinking/SKILL.md",
+      "sha256": "563af70571b7dcd6a96bf2e303bedfdcba623b4e9f082d58f04aacbc961fdae4",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/scientific-critical-thinking/references/common_biases.md",
+      "sha256": "641e8e8e6dfadac1643ea8691b7d3e4e58cf013f134cd42c71301878096a5a39",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/scientific-critical-thinking/references/core_capabilities.md",
+      "sha256": "0f337b96aa2d7453433a17824368fbd0638b9469d4f90a5fd23f4167c9dee180",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/scientific-critical-thinking/references/evidence_hierarchy.md",
+      "sha256": "534fbe991ecfb2d162f755004dc528118ce74a78862917c2911595a522d76e6c",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/scientific-critical-thinking/references/experimental_design.md",
+      "sha256": "eca7e42025393984c07676f3d4bc354d217e5604dc2209c76215d31953a7c74c",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/scientific-critical-thinking/references/logical_fallacies.md",
+      "sha256": "becfc5bfac7b831dca67cc442cd0fcb42d8eea527a6fc2921c1b704e592ff593",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/scientific-critical-thinking/references/review_sources.md",
+      "sha256": "71e75106f36f3e69b28959ad1fec503ccdb21b7f5361ab230173e4812accbf62",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/scientific-critical-thinking/references/scientific_method.md",
+      "sha256": "5aa925b97c7a916f819dafc8b42a9c24e4bd3eb2836594e724f1e7f9ae75ea0f",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/scientific-critical-thinking/references/statistical_pitfalls.md",
+      "sha256": "0c43204a0a81110cfeb7c982fa4caa89f274bdcebf096e09e5adfccf31241cb9",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statistical-analysis/SKILL.md",
+      "sha256": "e112848726b3713267cac65e4e2c15491a0a26ee1ed628db01195f7e43f97997",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statistical-analysis/references/assumptions_and_diagnostics.md",
+      "sha256": "6e1ebc110c092845b93e5c6d28f38c8a990780105ba1865f0bd47c007620b073",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statistical-analysis/references/bayesian_statistics.md",
+      "sha256": "34d62e1b20dd82a11497be40e07c93e4fdb555d56e4944e200f881c1b7629cbf",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statistical-analysis/references/effect_sizes_and_power.md",
+      "sha256": "5e1321c9058b2931a1bd2a753c7a8f4295f58274412d62e99a34eabd478e42b2",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statistical-analysis/references/reporting_standards.md",
+      "sha256": "0a30a1bec63231c94c9c285977acaa4218c50a34c8385857d18f62c61ac817b7",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statistical-analysis/references/test_selection_guide.md",
+      "sha256": "e72e00b6ebe9450e5e84849503db223c4908a8d9a68c3b87cf0ab8ec3254fe83",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statistical-analysis/scripts/assumption_checks.py",
+      "sha256": "3e37a4e04407b5f040f103962ed0e73935d114d3892ee45b5a06a1da42c10341",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "scipy",
+        "statsmodels",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/SKILL.md",
+      "sha256": "9e6c034bb4acbf0972fda18892d2feea907885ac5ad7194d220182d8810295a3",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/references/discrete_choice.md",
+      "sha256": "30422e14c2e05bfc4a3da924086c8f067b6e4eb9c1c828ec7f25ab79ed16d54e",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/references/glm.md",
+      "sha256": "dca241c58df3b08c05aa4f0a96e4efd8ebb24ce37c57dd23402c236f86db57e4",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/references/linear_models.md",
+      "sha256": "a14ce5ba795442bc8805f6d59e9a397efe9e6587b09b19dcaba40e88d3c4654c",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/references/model_selection.md",
+      "sha256": "5666665df87dccdb82ddae0d2ffcf13c7e681fee6b410ea279a8edf4688ad75a",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/references/modeling_capabilities.md",
+      "sha256": "7794c4a3d7c82e647f4705caa47614796f34cc07db9d11bc057dec2310e9787c",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/references/quick_start_guide.md",
+      "sha256": "202c61810e3bb59a72f1736c6624899c8ad0c2eabffbf11eff98a987f13eaa2d",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/references/review.md",
+      "sha256": "38d49c7d705d250376c013be489bc5dad2b94b9373e1c7aaa0afe51980af29da",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/references/stats_diagnostics.md",
+      "sha256": "23fd23d9b415b9060151409220f03f203cc1775d517b51d978d5ffe8edad009e",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/statsmodels/references/time_series.md",
+      "sha256": "29b97f1de7fedd5be582cd6e4168403978a5094f54211ccfc53b896f3bece04e",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/sympy/SKILL.md",
+      "sha256": "bb97087bdddccc845401737ddc7f7a8da1c14ced5e8d40da01271c991ac46e23",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/sympy/references/advanced-topics.md",
+      "sha256": "cff0c044c5d7c7f65235f35a7c0fe19e41a42c27393c9aa7f38a31f00ed28e81",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/sympy/references/code-generation-printing.md",
+      "sha256": "6a547f4dfd6975762d61d7effd47c9613e16d345e2e1dab89549bfc465f7e404",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/sympy/references/core-capabilities.md",
+      "sha256": "2c7d55c127ccd5d4d0792892025979c421573f2662c5cededb6cbcf80ee61888",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/sympy/references/core_capabilities.md",
+      "sha256": "69fffa94caf62276112108bbeff5b7dd4281a5b40c07e44eea381f46f00a6011",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/sympy/references/matrices-linear-algebra.md",
+      "sha256": "fd64e48e917cf0a71bb0d744e8cfee345a98284256a84fb55793fe4d9783272d",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/sympy/references/physics-mechanics.md",
+      "sha256": "0d015cf60861aa5fe1598a76e08d612a758f0c0895bbd1ce1dcbfbc9d4bfaf8c",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "path": "skills/sympy/references/review.md",
+      "sha256": "03d4db2d0432cf7ec3a21b2746da7b96809aa7613d17c101d16460f5ec732ab1",
+      "license": "MIT"
+    },
+    {
+      "repo": "quantskills/skill-quant-research",
+      "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+      "path": "LICENSE",
+      "sha256": "09e4f6843f0ffbed43140a81d0f99f1c30473402ba93cae92bd27c9884ca267a",
+      "license": "GPL-3.0"
+    },
+    {
+      "repo": "quantskills/skill-quant-research",
+      "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+      "path": "SKILL.md",
+      "sha256": "331b7bb938aba038868d8a96178ea2631dd6dcc1da0003ed0e122bc47c9300dc",
+      "license": "GPL-3.0"
+    },
+    {
+      "repo": "quantskills/skill-quant-research",
+      "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+      "path": "references/data-contract.md",
+      "sha256": "235d8f0bdc09841cbbf3871a609bef07e482ea22cfa79f0921f341f5a282ec14",
+      "license": "GPL-3.0"
+    },
+    {
+      "repo": "quantskills/skill-quant-research",
+      "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+      "path": "references/risk-and-reporting.md",
+      "sha256": "9ff846a9273794cb486b13d16c7fece2bce5f2232969a066f3fa94f9254ac60f",
+      "license": "GPL-3.0"
+    },
+    {
+      "repo": "quantskills/skill-quant-research",
+      "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+      "path": "references/statistical-validation.md",
+      "sha256": "3e315882b40a8204b885616e0d6046595a6c85c17e439dcc4b440469f4590a30",
+      "license": "GPL-3.0"
+    },
+    {
+      "repo": "quantskills/skill-quant-research",
+      "commit": "457cc945d3f9ec587bae637c05e3b9c1e59b5428",
+      "path": "scripts/validate_quant_data.py",
+      "sha256": "88af19b404860f27fcf0d1e4c30aa14a0d0595078fdbdd3dab4244a52e214dc5",
+      "license": "GPL-3.0",
+      "syntaxChecked": true,
+      "imports": [
+        "__future__",
+        "argparse",
+        "csv",
+        "datetime",
+        "math",
+        "pathlib",
+        "sys"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "pyproject.toml",
+      "sha256": "763cd3516088cef07f31bfe0f4ef18f079f0b4c0f8259b55d13ac120cd6afa3c",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/backtest-validation/SKILL.md",
+      "sha256": "46b6ca4bbb330c92d12e951cf12cd3dc26d6941ca89803201a99d37cd25a55ef",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/backtest-validation/references/methodology.md",
+      "sha256": "f1ef31162db01388923b80424840c4c1fded40231f07c99fe8b2b1843422b56c",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/backtest-validation/scripts/test_validation_gauntlet.py",
+      "sha256": "4c8f8131aeaeda69e562411da492b21c748192107980e6d6b54c07dcc5d49595",
+      "license": "Apache-2.0",
+      "syntaxChecked": true,
+      "imports": [
+        "math",
+        "numpy",
+        "pandas",
+        "pytest",
+        "validation_gauntlet"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/backtest-validation/scripts/validation_gauntlet.py",
+      "sha256": "42e6b885c7a86ef4b00cc81679832ccb9572dcfd139e9f5cd84aa8d6f97c453c",
+      "license": "Apache-2.0",
+      "syntaxChecked": true,
+      "imports": [
+        "__future__",
+        "argparse",
+        "json",
+        "math",
+        "numpy",
+        "pandas",
+        "sys"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/backtest-validation/skill-policy.json",
+      "sha256": "727b631920ef3b3e0d1947c796526227734f29f5e6de8310fa085854483655e6",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/point-in-time-research/SKILL.md",
+      "sha256": "2fdc3ea8d97f1c9abc25f294eae31ae0a32585168ad256b58c9857633adbf7b6",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/point-in-time-research/references/audit_checklist.md",
+      "sha256": "e3f77164a6bd6779518f435c687c49339ee7bb4b6f28d1db0a3ab42ab86ba6e6",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/point-in-time-research/references/methodology.md",
+      "sha256": "1dfdbc7d22e7039bd0060078f725a15797c894f199695076f49528606ee431da",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/point-in-time-research/scripts/information_set_compare.py",
+      "sha256": "8a15c2fe1fc7bf951ecd330914989f927a15cc4cc4265cfaa672cca5cb51e419",
+      "license": "Apache-2.0",
+      "syntaxChecked": true,
+      "imports": [
+        "__future__",
+        "argparse",
+        "collections",
+        "math",
+        "numpy",
+        "pandas",
+        "sys"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/point-in-time-research/scripts/test_information_set_compare.py",
+      "sha256": "c3f858763248536f835b5c55e1d9c40acebf9f4ca971b024287d868102806e6d",
+      "license": "Apache-2.0",
+      "syntaxChecked": true,
+      "imports": [
+        "contextlib",
+        "information_set_compare",
+        "io",
+        "pathlib",
+        "pytest",
+        "subprocess",
+        "sys",
+        "warnings"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "artheras/skills",
+      "commit": "71208356d283c727693d20ce7b7340bb7e1d93df",
+      "path": "skills/point-in-time-research/skill-policy.json",
+      "sha256": "229a4b30dd2eeae149a34a3b06fe1d71003f3c3577058279cd387e279a1f3104",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "LICENSE.md",
+      "sha256": "41c5c4c5e8df2b67fb1d3dc288fad6cb584fab7b50333546d29e8dc6ae941408",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/feature-engineering/SKILL.md",
+      "sha256": "09dcfb6896273e46f0b3de40e554449c017e900d9fa19d8bb845c8cee42012ec",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/feature-engineering/references/feature_catalog.md",
+      "sha256": "3fd8f254f8f0fd44f4dc4be61a1bff4074b82f4acdee968a99e2ed2985774678",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/feature-engineering/references/pitfalls.md",
+      "sha256": "37d2a9a50f08dd65579103a532534e2adfd738c7111e9314ce5c860d27b6bfc4",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/feature-engineering/scripts/build_features.py",
+      "sha256": "cf7e3e25d7094cbc1666e529e8f000a301a3baa5425532bc493c3355cc4570a7",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "argparse",
+        "httpx",
+        "numpy",
+        "os",
+        "pandas",
+        "statsmodels",
+        "sys",
+        "time",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/feature-engineering/scripts/feature_importance.py",
+      "sha256": "63fafcbef62ee110ce9ea24a97905975cad02001309b5cf9ce01f86d6bb93bad",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "argparse",
+        "numpy",
+        "pandas",
+        "scipy",
+        "sklearn",
+        "sys",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure-traditional/SKILL.md",
+      "sha256": "0164b87caa8b2f8ce1554d7ba47e68d7d8ac417f43238cc3eced106707e74a1e",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure-traditional/references/cex_vs_dex.md",
+      "sha256": "e912db718d38c86eaeb4390859bbad52a156666b8844b52596fa75e580a3e420",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure-traditional/references/execution_quality.md",
+      "sha256": "ac8d2750669920c538f058c680227309d24f0ec3062d7cabfa9d31a7d4dee36f",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure-traditional/references/price_formation.md",
+      "sha256": "71b429b5f357b3993d6c62872fefdd82b8d539590f1c16b47c4f40dc05a894bf",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure-traditional/scripts/market_maker_sim.py",
+      "sha256": "a5a2bf46796a278487bdd7b3178b60816765ed3d6543c676f25d35c9f7e9a516",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "argparse",
+        "dataclasses",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "sys",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure-traditional/scripts/spread_analysis.py",
+      "sha256": "76904f78d6185637264753cb749448cccf4195a03caa9bcf14cf2f56a0923753",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "argparse",
+        "dataclasses",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "sys",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure/SKILL.md",
+      "sha256": "65d5b86cdf96f67994f77316b7aac67f4b42d72e1907b47e1af181eb82d290e9",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure/references/flow_signals.md",
+      "sha256": "4511e8cbcbe30d30e28e9af3f663c223d9bddda352398ca23b3bc0c78b40c450",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure/references/trade_classification.md",
+      "sha256": "e786b4f2a531051fb7c12a1cde023ab7c8cbfcd15d13fbce6706186b78233023",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure/references/wash_trading.md",
+      "sha256": "ce248fc7513fcc7098ee6075de326ec0c92a258e13ff89af175707d2d8d7a65d",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure/scripts/trade_flow_analysis.py",
+      "sha256": "943b08cbb524cc5742bef0463fc860935f8bd45c6cb54f185d3d241917222c56",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "collections",
+        "httpx",
+        "json",
+        "math",
+        "os",
+        "random",
+        "statistics",
+        "sys",
+        "time",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/market-microstructure/scripts/volume_profile.py",
+      "sha256": "d1a918e4853bd6858898ceac2d1b2f06e0c0248b9b8d4325a36971e67427abe5",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "datetime",
+        "httpx",
+        "math",
+        "os",
+        "random",
+        "statistics",
+        "sys",
+        "time",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/ohlcv-processing/SKILL.md",
+      "sha256": "cca4aecdeb88b2326e99501afd537ab800bd468d431890b7b21f409761c58696",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/ohlcv-processing/references/data_quality.md",
+      "sha256": "1fc950da0741fc81b6bd2a3aac46428f4fb6731f9eb847d45a7f3c9a47093135",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/ohlcv-processing/references/resampling_guide.md",
+      "sha256": "9a42446d586af285f5fd572f6de8dd35ed08111f3f9e58de44d29f2afa36d6c8",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/ohlcv-processing/scripts/merge_sources.py",
+      "sha256": "c684555bf1e68116005f84a3422d485470b96cc65745b56c1a292dc8b88cd11d",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "argparse",
+        "numpy",
+        "pandas",
+        "sys",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/ohlcv-processing/scripts/process_ohlcv.py",
+      "sha256": "974c7044d366d278ffe4e8d46704ddbd5d5d06879fe09595fac6897a629e3fbb",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "argparse",
+        "httpx",
+        "numpy",
+        "os",
+        "pandas",
+        "sys",
+        "time",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/walk-forward-validation/SKILL.md",
+      "sha256": "4b291994d2e4d68a5821122c4fcc2cf8ea9996f87b11a44eef8461a8a890b32f",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/walk-forward-validation/references/methodology.md",
+      "sha256": "eceead096ecd64e4fa29ca18b3b4de97b238ad04a579af5a5f15b02caa749871",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/walk-forward-validation/references/overfit_detection.md",
+      "sha256": "cc42d448ad65e5b91885ded25a68c8e80f33b44735973d4b28be2f9e7254879d",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/walk-forward-validation/references/practical_guide.md",
+      "sha256": "beec1cdee92bb4f837d6cd8703c16c34f8a72b4799e636ff7e1e9a606a985357",
+      "license": "MIT"
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/walk-forward-validation/scripts/overfit_detector.py",
+      "sha256": "76852f49a3930a02b8eafc59d4c4e4f92f688c729491ddd2d2d9bb5d36d948ae",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "__future__",
+        "argparse",
+        "dataclasses",
+        "itertools",
+        "numpy",
+        "scipy",
+        "sys",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    },
+    {
+      "repo": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "path": "skills/walk-forward-validation/scripts/walk_forward.py",
+      "sha256": "a51637f7a7e000fee3f83018ffe08569c4480e029847c2511b9c720ed039773d",
+      "license": "MIT",
+      "syntaxChecked": true,
+      "imports": [
+        "__future__",
+        "argparse",
+        "dataclasses",
+        "numpy",
+        "pandas",
+        "sys",
+        "typing"
+      ],
+      "executed": false,
+      "installed": false
+    }
+  ]
+}
