@@ -4,6 +4,9 @@ export const indicatorDefinitions = {
   sma: { label: 'SMA', parameters: [{ label: 'Периоды', initial: '20,50,200', kind: 'periods' }] },
   ema: { label: 'EMA', parameters: [{ label: 'Периоды', initial: '20,50,200', kind: 'periods' }] },
   bollinger: { label: 'Bollinger Bands', parameters: [{ label: 'Период', initial: 20 }, { label: 'Отклонения', initial: 2, kind: 'deviation' }] },
+  sar: { label: 'SAR', parameters: [{ label: 'Ускорение', initial: 0.02, kind: 'factor' }, { label: 'Максимум', initial: 0.2, kind: 'factor' }] },
+  mavol: { label: 'MAVOL', parameters: [{ label: 'Быстрый', initial: 5 }, { label: 'Медленный', initial: 10 }] },
+  kdj: { label: 'KDJ', parameters: [{ label: 'Диапазон', initial: 9 }, { label: 'Сглаживание K', initial: 3 }, { label: 'Сглаживание D', initial: 3 }] },
   volume: { label: 'Объём', parameters: [] },
   rsi: { label: 'RSI', parameters: [{ label: 'Период', initial: 14 }] },
   macd: { label: 'MACD', parameters: [{ label: 'Быстрый', initial: 12 }, { label: 'Медленный', initial: 26 }, { label: 'Сигнал', initial: 9 }] },
@@ -24,10 +27,11 @@ export function validateIndicator(id, values) {
         ? numbers : null;
     }
     const number = Number(value);
+    if (kind === 'factor') return number >= 0.001 && number <= 1 ? number : null;
     return kind === 'deviation' ? number >= 0.1 && number <= 10 ? number : null
       : Number.isInteger(number) && number >= 2 && number <= 500 ? number : null;
   });
-  if (parsed.includes(null) || id === 'macd' && parsed[0] >= parsed[1]) return null;
+  if (parsed.includes(null) || (id === 'macd' || id === 'mavol') && parsed[0] >= parsed[1] || id === 'sar' && parsed[0] > parsed[1]) return null;
   return parsed;
 }
 
@@ -106,6 +110,64 @@ function adx(rows, period) {
     line('plus', '+DI', positive), line('minus', '−DI', negative)];
 }
 
+function parabolicSar(rows, acceleration, maximum) {
+  const values = Array(rows.length).fill(null);
+  if (rows.length < 2) return values;
+  const rise = rows[1].high - rows[0].high;
+  const fall = rows[0].low - rows[1].low;
+  let rising = !(fall > 0 && fall > rise);
+  let factor = acceleration;
+  let extreme = rising ? rows[1].high : rows[1].low;
+  let sar = rising ? rows[0].low : rows[0].high;
+  // The first directional movement initializes the trend. TA-Lib starts
+  // constraining the projection against two bars after the first output.
+  for (let i = 1; i < rows.length; i++) {
+    const current = rows[i];
+    const previous = i === 1 ? current : rows[i - 1];
+    if (rising && current.low <= sar || !rising && current.high >= sar) {
+      rising = !rising;
+      sar = rising ? Math.min(extreme, previous.low, current.low)
+        : Math.max(extreme, previous.high, current.high);
+      extreme = rising ? current.high : current.low;
+      factor = acceleration;
+    } else {
+      const next = rising ? current.high : current.low;
+      if (rising ? next > extreme : next < extreme) {
+        extreme = next;
+        factor = Math.min(maximum, factor + acceleration);
+      }
+    }
+    values[i] = sar;
+    const projected = sar + factor * (extreme - sar);
+    sar = rising ? Math.min(projected, previous.low, current.low)
+      : Math.max(projected, previous.high, current.high);
+  }
+  return values;
+}
+
+function stochasticKdj(rows, period, kPeriod, dPeriod) {
+  const kValues = Array(rows.length).fill(null);
+  const dValues = Array(rows.length).fill(null);
+  const jValues = Array(rows.length).fill(null);
+  let k = 50;
+  let d = 50;
+  for (let i = period - 1; i < rows.length; i++) {
+    let high = -Infinity;
+    let low = Infinity;
+    for (let j = i - period + 1; j <= i; j++) {
+      high = Math.max(high, rows[j].high);
+      low = Math.min(low, rows[j].low);
+    }
+    const rsv = high === low ? 50 : 100 * (rows[i].close - low) / (high - low);
+    k += (rsv - k) / kPeriod;
+    d += (k - d) / dPeriod;
+    kValues[i] = k;
+    dValues[i] = d;
+    jValues[i] = 3 * k - 2 * d;
+  }
+  return [line('k', 'K', kValues), line('d', 'D', dValues), line('j', 'J', jValues)];
+}
+
 function run(rows, id, params) {
   const close = rows.map(row => row.close);
   const [period, second, third] = params;
@@ -125,6 +187,12 @@ function run(rows, id, params) {
       line('middle', 'BB', middle),
       line('lower', 'BB ↓', middle.map((mean, i) => mean === null ? null : mean - widths[i]))];
   }
+  if (id === 'sar') return [line('sar', 'SAR', parabolicSar(rows, period, second))];
+  if (id === 'kdj') return stochasticKdj(rows, period, second, third);
+  if (id === 'mavol') {
+    const volume = rows.map(row => row.volume);
+    return params.map(n => line('mavol' + n, 'MAVOL ' + n, simpleAverage(volume, n)));
+  }
   if (id === 'rsi') return [line('rsi', 'RSI ' + period, rsi(close, period))];
   if (id === 'atr') return [line('atr', 'ATR ' + period, smooth(directions(rows).range, period, 1 / period, 1))];
   if (id === 'adx') return adx(rows, period);
@@ -141,7 +209,7 @@ function run(rows, id, params) {
   return [];
 }
 
-export function indicatorSeries(rows, frame, id, params) {
+export function indicatorInput(rows, frame) {
   const segments = [];
   let last = null;
   for (const row of rows) {
@@ -150,6 +218,10 @@ export function indicatorSeries(rows, frame, id, params) {
     segments.at(-1).push(row);
     last = row.time;
   }
+  return (id, params) => calculateSeries(segments, id, params);
+}
+
+function calculateSeries(segments, id, params) {
   const series = new Map();
   for (const segment of segments) {
     for (const { key, label, values, histogram } of run(segment, id, params)) {
@@ -161,4 +233,8 @@ export function indicatorSeries(rows, frame, id, params) {
     }
   }
   return [...series.values()];
+}
+
+export function indicatorSeries(rows, frame, id, params) {
+  return indicatorInput(rows, frame)(id, params);
 }

@@ -36,3 +36,24 @@ test('flat RSI and ATR warm-up and mutable last candle without look-ahead', () =
   assert.deepEqual(points([...subset, atMonth(29, 18)], 'ema', [[3]]).slice(0, -1), before);
   assert.equal(points([...subset, atMonth(29, 18)], 'ema', [[3]]).at(-1).value, 14);
 });
+
+test('SAR, MAVOL and KDJ restart at a gap without looking ahead', () => {
+  const rows = Array.from({ length: 16 }, (_, i) => ({
+    ...atMonth(i, 20 + i), high: 23 + i, low: 17 + i, volume: 10 + i,
+  }));
+  const args = { sar: [0.02, 0.2], mavol: [5, 10], kdj: [9, 3, 3] };
+  for (const [id, params] of Object.entries(args)) {
+    const one = indicatorSeries(rows.slice(0, 12), monthFrame, id, params);
+    const two = indicatorSeries(rows, monthFrame, id, params);
+    assert.deepEqual(two.map(line => line.points.slice(0, 12)), one.map(line => line.points));
+    const split = indicatorSeries(rows.filter((_, index) => index !== 7), monthFrame, id, params);
+    const restart = indicatorSeries(rows.slice(8), monthFrame, id, params);
+    assert.deepEqual(split.map(line => line.points.slice(7)), restart.map(line => line.points));
+    assert.ok(restart.every(line => !Object.hasOwn(line.points[0], 'value')));
+  }
+  assert.equal(points(rows, 'mavol', [5, 10])[4].value, 12);
+  const flat = Array.from({ length: 10 }, (_, i) => atMonth(i));
+  assert.deepEqual(indicatorSeries(flat, monthFrame, 'kdj', [9, 3, 3]).map(line => line.points[8].value), [50, 50, 50]);
+  assert.equal(validateIndicator('sar', [0.05, 0.02]), null);
+  assert.equal(validateIndicator('mavol', [10, 5]), null);
+});
