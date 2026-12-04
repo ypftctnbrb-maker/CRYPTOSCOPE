@@ -112,7 +112,7 @@ export function okxAdapter(instrument, getJson = publicJson) {
       const rows = await query('market/ticker', {}, signal);
       const row = rows.find(item => item.instId === instId);
       const open = positive(row?.open24h), last = positive(row?.last);
-      return { timestamp: positive(row?.ts), change: open && last ? (last / open - 1) * 100 : null };
+      return { source, timestamp: positive(row?.ts), price: last, change: open && last ? (last / open - 1) * 100 : null };
     },
     async getTrades(signal) {
       const rows = await query('market/history-trades', { limit: '100' }, signal);

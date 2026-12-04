@@ -83,7 +83,7 @@ export function bybitAdapter(instrument, getJson = publicJson) {
       const { rows, timestamp } = await query('tickers', {}, signal);
       const row = rows.find(item => item.symbol === symbol);
       const change = number(row?.price24hPcnt);
-      return { timestamp, change: change === null ? null : change * 100 };
+      return { source, timestamp, price: number(row?.lastPrice), change: change === null ? null : change * 100 };
     },
     async getTrades(signal) {
       const { rows, timestamp } = await query('recent-trade', { limit: '60' }, signal);

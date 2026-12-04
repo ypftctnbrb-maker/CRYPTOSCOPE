@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.coingecko.com https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
 <link rel="stylesheet" href="./assets/instruments.css?v=a7fc6a5f718b">
 <script defer src="./assets/lightweight-charts-4.2.3.js?v=c7dda807d662"></script>
@@ -53,6 +53,10 @@
     <button id="instrument-favorite" type="button" aria-pressed="false" aria-label="Добавить в избранное" disabled>☆</button>
   </div>
   <p id="instrument-source" role="status">Источник выбирается автоматически</p>
+  <dl class="asset-live-values" aria-label="Текущая оценка выбранной монеты">
+    <div><dt>Цена</dt><dd><span id="instrument-live-price">—</span><small id="instrument-live-price-status">Нет данных</small></dd></div>
+    <div><dt>Капитализация</dt><dd><span id="instrument-live-cap">—</span><small id="instrument-live-cap-status">Нет данных</small></dd></div>
+  </dl>
   <div class="instrument-market">
     <div class="instrument-charts">
       <section class="instrument-panel" aria-labelledby="instrument-price-heading">

@@ -64,6 +64,12 @@ export function mexcAdapter(instrument, getJson) {
     async getOlderCandles(before, signal, minutes = 5) {
       return (await history(signal, minutes, before)).candles;
     },
+    async getSpotQuote(signal) {
+      if (!spot) return null;
+      const row = await spotQuery('ticker/24hr', signal);
+      if (row.symbol !== symbol) return null;
+      return { source, price: finite(row.lastPrice), timestamp: finite(row.closeTime) };
+    },
     async getTrades(signal) {
       if (spot) {
         const rows = await spotQuery('trades', signal, { limit: '100' });

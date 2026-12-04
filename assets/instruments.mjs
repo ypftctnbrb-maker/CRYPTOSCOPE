@@ -9,6 +9,7 @@ import { bitfinexAdapter } from './bitfinex-market.mjs';
 import { mexcAdapter } from './mexc-market.mjs';
 import { candleStyle, themedChartStyle, movingAverage, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, validCandle } from './candle-history.mjs';
+import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
 import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
@@ -247,7 +248,59 @@ function startCvd(asset, type) {
 }
 cvdPeriod.addEventListener('change', renderCvd);
 
+const liveNumber = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 7 });
+const liveCompact = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumSignificantDigits: 5 });
+const liveSmall = new Intl.NumberFormat('ru-RU', { notation: 'scientific', maximumSignificantDigits: 5 });
+const liveFields = Object.fromEntries(['price', 'cap'].map(name => {
+  const value = element('live-' + name);
+  const status = element('live-' + name + '-status');
+  return [name, { value, status, text: value.firstChild, statusText: status.firstChild }];
+}));
+
+function writeLiveField(name, sample, checking, assetKey) {
+  const { value, status, text, statusText } = liveFields[name];
+  const number = sample?.value;
+  const formatter = number < 0.0001 ? liveSmall : name === 'cap' || number >= 1e7 ? liveCompact : liveNumber;
+  const next = sample ? (sample.approximate ? '≈ ' : '') + formatter.format(number) + ' ' + (sample.unit ?? 'USD') : '—';
+  const iso = sample ? new Date(sample.at).toISOString() : '';
+  const label = sample?.stale ? 'Устарело' : sample ? iso.slice(11, 19) + ' UTC' : checking ? 'Загрузка' : 'Нет данных';
+  if (text.nodeValue !== next) text.nodeValue = next;
+  if (statusText.nodeValue !== label) statusText.nodeValue = label;
+  const metadata = { asset: assetKey, source: sample?.source ?? '', pair: sample?.pair ?? '',
+    at: iso, fxAt: sample?.fxAt ? new Date(sample.fxAt).toISOString() : '', state: sample?.stale ? 'stale' : sample ? 'fresh' : 'missing' };
+  for (const [field, data] of Object.entries(metadata)) {
+    if (value.dataset[field] !== data) value.dataset[field] = data;
+  }
+  if (status.title !== iso) status.title = iso;
+  if (value.title !== next) value.title = next;
+}
+
+const liveValues = createAssetValues({
+  async loadQuote(market, signal) {
+    const adapter = adapters[market.venue](market);
+    if (adapter.getQuote24) return adapter.getQuote24(signal);
+    if (adapter.getSpotQuote) {
+      try {
+        return await adapter.getSpotQuote(signal);
+      } catch (error) {
+        if (!(error instanceof TypeError) || signal.aborted) throw error;
+        return takeLiveQuote((receive, disconnect) => adapter.streamCandles((candle, timestamp) => {
+          receive({ price: candle.close, timestamp, source: adapter.source + ' · WS' });
+        }, disconnect), signal);
+      }
+    }
+    const history = await adapter.getTrades(signal);
+    const last = history.trades.reduce((latest, trade) => !latest || trade.time > latest.time ? trade : latest, null);
+    return last && { price: last.price, timestamp: last.time, source: adapter.source };
+  },
+  render({ key, quote, cap, checkingQuote, checkingCap }) {
+    writeLiveField('price', quote, checkingQuote, key);
+    writeLiveField('cap', cap, checkingCap, key);
+  },
+});
+
 function choose(asset, refreshTrades = true) {
+  liveValues.select(asset);
   if (selectedAsset?.key !== asset.key) {
     void showLogo(resolveLogo({ canonicalId: asset.canonicalId }), asset.markets[0].base);
   }
@@ -653,13 +706,14 @@ document.addEventListener('visibilitychange', () => {
     const { market } = selection;
     stopSelection();
     stopCvd();
+    liveValues.stop();
     cvdValue.textContent = '—';
     cvdStatus.textContent = 'Обновление приостановлено';
     selection = { market, stop() {} };
     element('chart-status').textContent = 'Обновление приостановлено';
   } else if (selectedAsset) choose(selectedAsset);
 });
-window.addEventListener('pagehide', () => { stopSelection(); stopCvd(); });
+window.addEventListener('pagehide', () => { stopSelection(); stopCvd(); liveValues.stop(); });
 
 try {
   const seed = await fetch('./assets/venue-catalogue.json', { cache: 'no-cache' });
