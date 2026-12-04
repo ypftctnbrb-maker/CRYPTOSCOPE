@@ -122,7 +122,7 @@ async function main() {
         };
         return route.fulfill({ json: { code: '0', data: rows[url.pathname.split('/').at(-1)] } });
       });
-      await page.routeWebSocket('wss://ws.okx.com:8443/**', socket => {
+      await page.routeWebSocket('wss://ws.okx.com/**', socket => {
         socket.onClose(() => { okxClosed++; });
         socket.onMessage(message => {
           if (message === 'ping') return;

@@ -1,3 +1,4 @@
+import { candlePlan } from './candle-history.mjs';
 const host = 'https://api.bybit.com/v5/market/';
 let retryAt = 0;
 
@@ -26,7 +27,7 @@ async function publicJson(url, signal) {
     const after = response.headers.get('Retry-After');
     const now = Date.now();
     const deadline = after && /^\d+$/.test(after) ? now + Number(after) * 1000 : Date.parse(after);
-    retryAt = Math.max(retryAt, now + 30000, Number.isFinite(deadline) ? Math.min(deadline, now + 120000) : 0);
+    retryAt = Math.max(retryAt, now + 30000, Number.isFinite(deadline) ? deadline : 0);
     throw rateLimit();
   }
   if (!response.ok) throw Error('HTTP ' + response.status);
@@ -68,12 +69,14 @@ export function bybitAdapter(instrument, getJson = publicJson) {
   }
   return {
     source, category, volumeUnit, priceStep: number(instrument.precision?.price),
-    async getCandles(signal) {
-      const { rows, timestamp } = await query('kline', { interval: '5', limit: '120' }, signal);
+    async getCandles(signal, minutes = 5) {
+      const { interval } = candlePlan('bybit', instrument.type, minutes);
+      const { rows, timestamp } = await query('kline', { interval, limit: '120' }, signal);
       return { source, timestamp, unit: volumeUnit, candles: rows.map(row => candle(...row)).filter(Boolean).reverse() };
     },
-    async getOlderCandles(before, signal) {
-      const { rows } = await query('kline', { interval: '5', limit: '120', end: String(before * 1000 - 1) }, signal);
+    async getOlderCandles(before, signal, minutes = 5) {
+      const { interval } = candlePlan('bybit', instrument.type, minutes);
+      const { rows } = await query('kline', { interval, limit: '120', end: String(before * 1000 - 1) }, signal);
       return rows.map(row => candle(...row)).filter(Boolean);
     },
     async getQuote24(signal) {
@@ -102,8 +105,9 @@ export function bybitAdapter(instrument, getJson = publicJson) {
       const { rows } = await query('funding/history', { limit: '1' }, signal);
       return { source, value: number(rows[0]?.fundingRate), timestamp: number(rows[0]?.fundingRateTimestamp), unit: 'ratio' };
     },
-    streamCandles(onCandle, onDisconnect) {
-      return stream('kline.5.' + symbol, (rows, response) => {
+    streamCandles(onCandle, onDisconnect, minutes = 5) {
+      const { channelInterval } = candlePlan('bybit', instrument.type, minutes);
+      return stream('kline.' + channelInterval + '.' + symbol, (rows, response) => {
         for (const row of rows) {
           const next = candle(row.start, row.open, row.high, row.low, row.close, row.volume);
           if (next) onCandle(next, number(row.timestamp ?? response.ts));

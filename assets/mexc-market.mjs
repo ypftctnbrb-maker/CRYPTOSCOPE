@@ -1,3 +1,4 @@
+import { candlePlan } from './candle-history.mjs';
 import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs';
 import { decodeMexc } from './mexc-protobuf.mjs';
 
@@ -39,17 +40,29 @@ export function mexcAdapter(instrument, getJson) {
     }, disconnect, { method: 'ping' });
   }
 
+  async function history(signal, minutes, before) {
+    const { interval } = candlePlan('mexc', instrument.type, minutes);
+    if (spot) {
+      const end = before ?? Math.floor(Date.now() / 1000);
+      const rows = await spotQuery('klines', signal, { interval, limit: '120',
+        ...(before && { startTime: String(Math.max(0, (end - 120 * minutes * 60) * 1000)), endTime: String(end * 1000 - 1) }) });
+      return snapshot(source, unit, rows.map(row => candle(...row.slice(0, 6))), 'candles');
+    }
+    const end = before ?? Math.floor(Date.now() / 1000) + 1;
+    const parameters = new URLSearchParams({ interval, start: String(Math.max(0, end - 120 * minutes * 60)), end: String(end - 1) });
+    const data = await perpQuery('kline/' + symbol + '?' + parameters, signal);
+    return snapshot(source, unit, data.time.map((time, index) =>
+      candle(time * 1000, data.open[index], data.high[index], data.low[index], data.close[index], data.vol[index])
+    ).slice(-120), 'candles');
+  }
+
   return {
     source, volumeUnit: unit, priceStep,
-    async getCandles(signal) {
-      if (spot) {
-        const rows = await spotQuery('klines', signal, { interval: '5m', limit: '120' });
-        return snapshot(source, unit, rows.map(row => candle(...row.slice(0, 6))), 'candles');
-      }
-      const data = await perpQuery('kline/' + symbol + '?interval=Min5', signal);
-      return snapshot(source, unit, data.time.map((time, index) =>
-        candle(time * 1000, data.open[index], data.high[index], data.low[index], data.close[index], data.vol[index])
-      ).slice(-120), 'candles');
+    getCandles(signal, minutes = 5) {
+      return history(signal, minutes);
+    },
+    async getOlderCandles(before, signal, minutes = 5) {
+      return (await history(signal, minutes, before)).candles;
     },
     async getTrades(signal) {
       if (spot) {
@@ -72,16 +85,17 @@ export function mexcAdapter(instrument, getJson) {
       const row = await perpQuery('funding_rate/' + symbol, signal);
       return { source, value: row.symbol === symbol ? finite(row.fundingRate) : null, unit: 'ratio', timestamp: finite(row.timestamp) };
     },
-    streamCandles(onCandle, disconnect) {
-      if (spot) return streamSpot('spot@public.kline.v3.api.pb@' + symbol + '@Min5', row => {
+    streamCandles(onCandle, disconnect, minutes = 5) {
+      const { channelInterval } = candlePlan('mexc', instrument.type, minutes);
+      if (spot) return streamSpot('spot@public.kline.v3.api.pb@' + symbol + '@' + channelInterval, row => {
         const value = row.candle && candle(...row.candle);
         if (value && row.timestamp > 0) onCandle(value, row.timestamp);
       }, disconnect);
       return streamPerp('kline', (row, timestamp) => {
-        if (row?.symbol !== symbol || row.interval !== 'Min5') return;
+        if (row?.symbol !== symbol || row.interval !== channelInterval) return;
         const value = candle(row.t * 1000, row.o, row.h, row.l, row.c, row.q);
         if (value && timestamp > 0) onCandle(value, timestamp);
-      }, disconnect, { interval: 'Min5' });
+      }, disconnect, { interval: channelInterval });
     },
     streamTrades(onTrades, disconnect) {
       const receive = rows => {

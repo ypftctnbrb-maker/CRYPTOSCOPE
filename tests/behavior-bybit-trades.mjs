@@ -87,11 +87,11 @@ try {
   let requests = 0;
   globalThis.fetch = async () => {
     requests++;
-    return new Response(null, { status: 429, headers: { 'Retry-After': '900000' } });
+    return new Response(null, { status: 429, headers: { 'Retry-After': '180' } });
   };
   const started = Date.now();
   await assert.rejects(adapter.getCandles(), error =>
-    error.retryAt >= started + 30000 && error.retryAt <= Date.now() + 120000);
+    error.retryAt >= started + 180000 && error.retryAt <= Date.now() + 180000);
   await assert.rejects(adapter.getTrades(), error => error.retryAt > Date.now());
   assert.equal(requests, 1);
   assert.equal((await adapter.getOI()).value, null);

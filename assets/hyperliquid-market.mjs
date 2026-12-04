@@ -1,3 +1,4 @@
+import { candlePlan } from './candle-history.mjs';
 import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs';
 
 const host = 'https://api.hyperliquid.xyz/info';
@@ -13,17 +14,24 @@ export function hyperliquidAdapter(instrument, getJson = publicJson) {
   const sizeDecimals = finite(instrument.precision?.amount);
   const priceStep = Number.isInteger(sizeDecimals) && sizeDecimals >= 0
     ? 10 ** -Math.max(0, (spot ? 8 : 6) - sizeDecimals) : null;
-  const marketCandle = row => row?.s === coin && row.i === '5m' ? candle(row.t, row.o, row.h, row.l, row.c, row.v) : null;
+  const marketCandle = (row, interval) => row?.s === coin && row.i === interval ? candle(row.t, row.o, row.h, row.l, row.c, row.v) : null;
   const marketTrade = row => row?.coin === coin
     ? trade(row.tid, row.time, row.px, row.sz, { B: 'Buy', A: 'Sell' }[row.side]) : null;
   const query = (body, signal) => getJson(host, signal, body);
 
-  function stream(type, receive, disconnect) {
-    return subscribe(ws, { method: 'subscribe', subscription: { type, coin, ...(type === 'candle' && { interval: '5m' }) } },
+  function stream(type, receive, disconnect, interval) {
+    return subscribe(ws, { method: 'subscribe', subscription: { type, coin, ...(type === 'candle' && { interval }) } },
       frame => {
         if (frame?.channel === 'error') return disconnect();
         if (frame?.channel === type) receive(frame.data);
       }, disconnect, { method: 'ping' });
+  }
+
+  async function history(endTime, signal, minutes) {
+    const { interval } = candlePlan('hyperliquid', instrument.type, minutes);
+    const rows = await query({ type: 'candleSnapshot',
+      req: { coin, interval, startTime: Math.max(0, endTime - 120 * minutes * 60000), endTime } }, signal);
+    return snapshot(source, unit, rows.map(row => marketCandle(row, interval)), 'candles');
   }
 
   let contextRequest;
@@ -37,10 +45,11 @@ export function hyperliquidAdapter(instrument, getJson = publicJson) {
 
   return {
     source, volumeUnit: unit, priceStep,
-    async getCandles(signal) {
-      const endTime = Date.now();
-      const rows = await query({ type: 'candleSnapshot', req: { coin, interval: '5m', startTime: endTime - 120 * 300000, endTime } }, signal);
-      return snapshot(source, unit, rows.map(marketCandle), 'candles');
+    getCandles(signal, minutes = 5) {
+      return history(Date.now(), signal, minutes);
+    },
+    async getOlderCandles(before, signal, minutes = 5) {
+      return (await history(before * 1000 - 1, signal, minutes)).candles;
     },
     async getTrades(signal) {
       const rows = await query({ type: 'recentTrades', coin }, signal);
@@ -56,11 +65,12 @@ export function hyperliquidAdapter(instrument, getJson = publicJson) {
       const { row, timestamp } = await context(signal);
       return { source, value: finite(row?.funding), timestamp, unit: 'ratio' };
     },
-    streamCandles(onCandle, disconnect) {
+    streamCandles(onCandle, disconnect, minutes = 5) {
+      const { channelInterval } = candlePlan('hyperliquid', instrument.type, minutes);
       return stream('candle', row => {
-        const value = marketCandle(row);
-        if (value && value.time * 1000 >= Date.now() - 600000) onCandle(value, Date.now());
-      }, disconnect);
+        const value = marketCandle(row, channelInterval);
+        if (value && value.time * 1000 >= Date.now() - 2 * minutes * 60000) onCandle(value, Date.now());
+      }, disconnect, channelInterval);
     },
     streamTrades(onTrades, disconnect) {
       return stream('trades', rows => {

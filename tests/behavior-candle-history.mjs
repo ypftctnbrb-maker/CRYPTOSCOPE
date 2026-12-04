@@ -1,0 +1,81 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { candleBucket, candlePlan, chartTimeframes, mergeCandleHistory, normalizeHistory, priceHistory } from '../assets/candle-history.mjs';
+import { bybitAdapter } from '../assets/bybit-market.mjs';
+import { okxAdapter } from '../assets/okx-market.mjs';
+import { bitfinexAdapter } from '../assets/bitfinex-market.mjs';
+import { hyperliquidAdapter } from '../assets/hyperliquid-market.mjs';
+import { mexcAdapter } from '../assets/mexc-market.mjs';
+
+const monday = Date.parse('2026-11-30T00:00:00Z') / 1000;
+const row = (time, volume = 10) => ({ time, open: 10, high: 13, low: 9, close: 12, volume });
+
+test('validation, timestamp deduplication, coverage gaps, and sorting', () => {
+  const gap = monday + 600;
+  const now = gap + 10;
+  assert.deepEqual(normalizeHistory([
+    row(gap), row(monday), row(monday, 20), row(monday + 1), row(gap + 300),
+    { ...row(monday + 300), high: 11 }, { ...row(gap), volume: null }, { ...row(gap), low: 20 },
+  ], 5, now), [row(monday, 20), row(gap)]);
+  assert.deepEqual(mergeCandleHistory([row(monday), row(gap)], [row(gap, 9)], 5, now),
+    [row(monday), row(gap, 9)]);
+  assert.deepEqual(mergeCandleHistory([row(monday)], [row(gap)], 5, now, 1), [row(gap)]);
+});
+
+test('derived history accepts complete candles and labels current partial candles', () => {
+  const plan = candlePlan('mexc', 'spot', 360);
+  const first = Array.from({ length: 6 }, (_, i) => ({ ...row(monday + i * 3600, i), close: i + 10, high: i + 10 }));
+  const incomplete = [6, 7, 9, 10, 11].map(i => row(monday + i * 3600));
+  const current = [12, 13].map(i => row(monday + i * 3600));
+  const now = monday + 13 * 3600 + 60;
+  assert.deepEqual(priceHistory([...first, ...incomplete, ...current], plan, now), [
+    { ...row(monday, 15), high: 15, close: 15, partial: false },
+    { ...row(monday + 12 * 3600, 20), partial: true },
+  ]);
+  assert.equal(priceHistory(current.slice(1), plan, now).length, 0);
+});
+
+test('weekly UTC anchor and the Hyperliquid daily route', () => {
+  const start = monday - 7 * 86400;
+  assert.equal(candleBucket(monday - 1, 10080), start);
+  assert.equal(candleBucket(monday, 10080), monday);
+  const plan = candlePlan('hyperliquid', 'spot', 10080);
+  assert.equal(plan.minutes, 1440);
+  const samples = Array.from({ length: 7 }, (_, i) => row(start + i * 86400));
+  assert.deepEqual(priceHistory(samples, plan, monday), [{ ...row(start, 70), partial: false }]);
+  assert.deepEqual(priceHistory(samples.slice(1), plan, monday), []);
+});
+
+test('initial and paginated history pass the selected interval and ordered cursor to each adapter', async () => {
+  const examples = [
+    ['bybit', 'BTCUSDT', bybitAdapter, ['5', '15', '30', '60', '240', '360', 'D', 'W'], { retCode: 0, result: { list: [] } }],
+    ['okx', 'BTC-USDT', okxAdapter, ['5m', '15m', '30m', '1H', '4H', '6Hutc', '1Dutc', '1Wutc'], { code: '0', data: [] }],
+    ['bitfinex', 'BTCUSD', bitfinexAdapter, ['5m', '15m', '30m', '1h', '1h', '6h', '1D', '1W'], []],
+    ['hyperliquid', 'PURR/USDC', hyperliquidAdapter, ['5m', '15m', '30m', '1h', '4h', '1h', '1d', '1d'], []],
+    ['mexc', 'BTCUSDT', mexcAdapter, ['5m', '15m', '30m', '60m', '4h', '60m', '1d', '1W'], []],
+  ];
+  for (const [venue, id, adapter, intervals, response] of examples) {
+    const calls = [];
+    const signal = new AbortController().signal;
+    const market = adapter({ venue, type: 'spot', id, base: 'BTC', quote: 'USD' }, async (url, passed, body) => {
+      assert.equal(passed, signal);
+      calls.push({ url: new URL(url), body });
+      return response;
+    });
+    for (const [i, minutes] of chartTimeframes.entries()) {
+      await market.getCandles(signal, minutes);
+      await market.getOlderCandles(monday, signal, minutes);
+      for (const { url, body } of calls) {
+        const actual = url.searchParams.get('bar') ?? url.searchParams.get('interval') ??
+          body?.req.interval ?? url.pathname.split(':')[1];
+        assert.equal(actual, intervals[i], venue + ' / ' + minutes);
+      }
+      const { url, body } = calls[1];
+      const end = url.searchParams.get('after') ?? url.searchParams.get('end') ??
+        url.searchParams.get('endTime') ?? body?.req.endTime;
+      assert.equal(Number(end), monday * 1000 - (venue === 'okx' ? 0 : 1));
+      assert.equal(market.source.includes(id), true);
+      calls.length = 0;
+    }
+  }
+});

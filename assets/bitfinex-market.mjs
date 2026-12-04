@@ -1,3 +1,4 @@
+import { candlePlan } from './candle-history.mjs';
 import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs';
 
 const host = 'https://api-pub.bitfinex.com/v2/';
@@ -10,7 +11,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
   const source = 'Bitfinex ' + instrument.type + ' · ' + symbol;
   // Trading quantities on the derivative feed are kept in native contract units.
   const unit = perp ? 'контрактов' : instrument.base ?? instrument.id.split(':')[0];
-  const candleKey = 'trade:5m:' + symbol;
+  const candleKey = minutes => 'trade:' + candlePlan('bitfinex', instrument.type, minutes).interval + ':' + symbol;
   const marketCandle = ([time, open, close, high, low, volume]) => candle(time, open, high, low, close, volume);
   const marketTrade = ([id, time, amount, price]) => trade(id, time, price, Math.abs(amount), amount > 0 ? 'Buy' : 'Sell');
 
@@ -19,12 +20,12 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
     return subscribe(ws, { event: 'subscribe', ...subscription }, frame => {
       if (frame?.event === 'error' || frame?.event === 'info' && [20051, 20060].includes(frame.code)) return disconnect();
       if (frame?.event === 'subscribed' && frame.channel === subscription.channel &&
-          (subscription.symbol ? frame.symbol === symbol : frame.key === candleKey)) channel = frame.chanId;
+          (subscription.symbol ? frame.symbol === symbol : frame.key === subscription.key)) channel = frame.chanId;
       if (Array.isArray(frame) && channel != null && frame[0] === channel) receive(frame);
     }, disconnect);
   }
 
-  function tradeSnapshot(signal) {
+  function socketSnapshot(subscription, parse, kind, signal) {
     const timeout = AbortSignal.timeout(5000);
     const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
     deadline.throwIfAborted();
@@ -35,11 +36,11 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
         settle(value);
       };
       const cancel = () => finish(reject, deadline.reason);
-      const close = stream({ channel: 'trades', symbol }, ([, rows]) => {
+      const close = stream(subscription, ([, rows]) => {
         if (Array.isArray(rows) && (!rows.length || Array.isArray(rows[0]))) {
-          finish(resolve, snapshot(source, unit, rows.map(marketTrade), 'trades'));
+          finish(resolve, { ...snapshot(source, unit, rows.map(parse), kind), transport: 'ws' });
         }
-      }, () => finish(reject, Error('Bitfinex trade snapshot disconnected')));
+      }, () => finish(reject, Error('Bitfinex snapshot disconnected')));
       deadline.addEventListener('abort', cancel);
     });
   }
@@ -52,9 +53,20 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
   }
   return {
     source, volumeUnit: unit, priceStep: null,
-    async getCandles(signal) {
-      const rows = await getJson(host + 'candles/' + candleKey + '/hist?limit=120', signal);
-      return snapshot(source, unit, rows.filter(Array.isArray).map(marketCandle), 'candles');
+    async getCandles(signal, minutes = 5) {
+      const key = candleKey(minutes);
+      try {
+        const rows = await getJson(host + 'candles/' + key + '/hist?limit=120', signal);
+        return snapshot(source, unit, rows.filter(Array.isArray).map(marketCandle), 'candles');
+      } catch (error) {
+        if (!(error instanceof TypeError) || signal?.aborted) throw error;
+        return socketSnapshot({ channel: 'candles', key }, marketCandle, 'candles', signal);
+      }
+    },
+    async getOlderCandles(before, signal, minutes = 5) {
+      const rows = await getJson(host + 'candles/' + candleKey(minutes) +
+        '/hist?limit=120&end=' + (before * 1000 - 1), signal);
+      return rows.filter(Array.isArray).map(marketCandle).filter(Boolean);
     },
     async getTrades(signal) {
       let rows;
@@ -63,7 +75,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
       } catch (error) {
         // A browser can reject public REST at the network layer without a CORS header.
         if (!(error instanceof TypeError) || signal?.aborted) throw error;
-        return tradeSnapshot(signal);
+        return socketSnapshot({ channel: 'trades', symbol }, marketTrade, 'trades', signal);
       }
       return snapshot(source, unit, rows.filter(Array.isArray).map(marketTrade), 'trades');
     },
@@ -79,11 +91,11 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
       return { source, value: [23, 24].includes(row?.length) ? finite(row[row.length === 23 ? 11 : 12]) : null,
         timestamp: finite(row?.[1]), unit: 'ratio' };
     },
-    streamCandles(onCandle, disconnect) {
-      return stream({ channel: 'candles', key: candleKey }, ([, row]) => {
+    streamCandles(onCandle, disconnect, minutes = 5) {
+      return stream({ channel: 'candles', key: candleKey(minutes) }, ([, row]) => {
         if (!Array.isArray(row) || Array.isArray(row[0])) return;
         const value = marketCandle(row);
-        if (value && value.time * 1000 >= Date.now() - 600000) onCandle(value, Date.now());
+        if (value && value.time * 1000 >= Date.now() - 2 * minutes * 60000) onCandle(value, Date.now());
       }, disconnect);
     },
     streamTrades(onTrades, disconnect) {

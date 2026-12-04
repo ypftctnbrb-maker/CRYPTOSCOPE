@@ -59,15 +59,16 @@ async function main() {
       await page.route('https://www.okx.com/**', async route => {
         const url = new URL(route.request().url());
         const id = url.searchParams.get('instId');
+        const widthMs = (url.searchParams.get('bar') === '15m' ? 15 : 5) * 60000;
         if (url.pathname.endsWith('/history-candles')) {
           olderCandles++;
           const before = Number(url.searchParams.get('after'));
           return route.fulfill({ json: { code: '0', data: Array.from({ length: 20 }, (_, i) =>
-            [String(before - (i + 1) * 300000), '60500', '61200', '60400', '61000', '7']) } });
+            [String(before - (i + 1) * widthMs), '60500', '61200', '60400', '61000', '7']) } });
         }
         const rows = {
           candles: Array.from({ length: 30 }, (_, i) =>
-            [String(minute - i * 300000), '61000', '61200', '60900', '61010', '5']),
+            [String(Math.floor(now / widthMs) * widthMs - i * widthMs), '61000', '61200', '60900', '61010', '5']),
           ticker: [{ instId: id, open24h: id?.startsWith('ETH') ? '62000' : '60000', last: '61010', ts: String(now) }],
           'history-trades': [
             { instId: id, tradeId: 'history-buy', ts: String(minute - 2000), px: '61000', sz: '2', side: 'buy' },
@@ -80,7 +81,7 @@ async function main() {
         }
         return route.fulfill({ json: { code: '0', data: rows[url.pathname.split('/').at(-1)] ?? [] } });
       });
-      await page.routeWebSocket('wss://ws.okx.com:8443/**', () => {});
+      await page.routeWebSocket('wss://ws.okx.com/**', () => {});
       const bitfinexTrades = [[1, now - 1000, 2, 10], [2, now - 600000, -1, 30]];
       await page.route('https://api-pub.bitfinex.com/v2/trades/**', route => width === 390
         ? route.abort('failed') : route.fulfill({ json: bitfinexTrades }));
@@ -209,13 +210,15 @@ async function main() {
         await chart.scrollIntoViewIfNeeded();
         const bounds = await chart.boundingBox();
         await page.mouse.move(bounds.x + bounds.width * .35, bounds.y + 80);
+        await page.waitForTimeout(600);
         await page.mouse.wheel(-3500, 0);
         await page.waitForFunction(() => document.querySelector('#instrument-chart canvas') !== null);
         for (let i = 0; !olderCandles && i < 15; i++) await new Promise(resolve => setTimeout(resolve, 100));
         assert.ok(olderCandles > 0, 'scrolling left requests older candles');
       }
       await page.getByRole('button', { name: '15м', exact: true }).click();
-      assert.match(await page.locator('#instrument-chart-status').innerText(), /15m/);
+      await page.waitForFunction(() => document.querySelector('#instrument-chart').dataset.interval === '15' &&
+        Number(document.querySelector('#instrument-chart').dataset.count) === 30);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       const layout = await page.evaluate(() => {
         const nav = document.querySelector('.workspace-links');
