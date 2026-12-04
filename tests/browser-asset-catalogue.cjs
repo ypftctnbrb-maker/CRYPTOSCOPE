@@ -81,7 +81,7 @@ async function main() {
         }
         return route.fulfill({ json: { code: '0', data: rows[url.pathname.split('/').at(-1)] ?? [] } });
       });
-      await page.routeWebSocket('wss://ws.okx.com:8443/**', () => {});
+      await page.routeWebSocket('wss://ws.okx.com/**', () => {});
       const bitfinexTrades = [[1, now - 1000, 2, 10], [2, now - 600000, -1, 30]];
       await page.route('https://api-pub.bitfinex.com/v2/trades/**', route => width === 390
         ? route.abort('failed') : route.fulfill({ json: bitfinexTrades }));

@@ -538,7 +538,6 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       const now = Date.now();
       priceTime = latest.time === candleBucket(now / 1000, minutes) ? now : latest.time * 1000;
       priceState = 'история';
-      delay = 1000;
       if (firstLoad) {
         // The chart emits a range event before its initial range is fully set.
         // Permit pagination on the next interaction.
@@ -584,6 +583,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         }
         priceTime = eventTime;
         priceState = 'LIVE';
+        delay = 1000;
         lastEvent = eventTime;
         paintPrice(firstLoad);
         // Try history again even when a WS-only source keeps emitting updates.

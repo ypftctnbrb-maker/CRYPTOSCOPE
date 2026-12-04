@@ -1,6 +1,6 @@
 import { candlePlan } from './candle-history.mjs';
 const host = 'https://www.okx.com/api/v5/';
-const socketHost = 'wss://ws.okx.com:8443/ws/v5/business';
+const socketHost = 'wss://ws.okx.com/ws/v5/business';
 let retryAt = 0;
 
 function positive(value) {

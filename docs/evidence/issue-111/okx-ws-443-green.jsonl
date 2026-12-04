@@ -1,0 +1,2 @@
+{"event":"subscribe","arg":{"channel":"candle1Wutc","instId":"BTC-USDT"}}
+{"arg":{"channel":"candle1Wutc","instId":"BTC-USDT"},"data":[["1795996800000","60009","61500","50100.0","51154.5","85633.45105457","4699416241.837804529","4699416241.837804529","0"]]}
