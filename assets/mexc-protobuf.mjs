@@ -60,7 +60,7 @@ export function decodeMexc(frame, channel, symbol) {
     const kline = first(wrapper, 308);
     if (kline instanceof Uint8Array && channel.startsWith('spot@public.kline.')) {
       const row = fields(kline);
-      if (string(row, 1) !== 'Min5') return null;
+      if (string(row, 1) !== channel.split('@').at(-1)) return null;
       return { candle: [integer(row, 2) * 1000, string(row, 3), string(row, 5), string(row, 6),
         string(row, 4), string(row, 7)], timestamp: integer(wrapper, 6) ?? integer(wrapper, 5) };
     }

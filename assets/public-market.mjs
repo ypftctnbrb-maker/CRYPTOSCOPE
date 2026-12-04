@@ -36,7 +36,7 @@ export function rest() {
       const now = Date.now();
       const after = response.headers.get('Retry-After');
       const deadline = /^\d+$/.test(after ?? '') ? now + Number(after) * 1000 : Date.parse(after);
-      retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? Math.min(deadline, now + 120000) : 0);
+      retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? deadline : 0);
       throw rateLimited();
     }
     if (!response.ok) throw Error('HTTP ' + response.status);

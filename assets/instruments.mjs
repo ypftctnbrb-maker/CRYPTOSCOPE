@@ -7,7 +7,8 @@ import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs';
 import { bitfinexAdapter } from './bitfinex-market.mjs';
 import { mexcAdapter } from './mexc-market.mjs';
-import { candleStyle, themedChartStyle, groupPriceBars, movingAverage, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
+import { candleStyle, themedChartStyle, movingAverage, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
+import { candleBucket, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, validCandle } from './candle-history.mjs';
 import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
@@ -98,7 +99,7 @@ const storageKey = 'cryptoscope-venue-catalogue-v1';
 const pageSize = 50;
 const adapters = { bybit: bybitAdapter, okx: okxAdapter, hyperliquid: hyperliquidAdapter,
   bitfinex: bitfinexAdapter, mexc: mexcAdapter };
-let catalogue = {}, offset = 0, selection, selectedKey, selectedAsset, timeframe = 5, redrawPrice;
+let catalogue = {}, offset = 0, selection, selectedKey, selectedAsset, timeframe = 5;
 let category = 'all';
 const favoritesKey = 'cryptoscope-instrument-favorites-v1';
 let favorites = new Set();
@@ -246,7 +247,7 @@ function startCvd(asset, type) {
 }
 cvdPeriod.addEventListener('change', renderCvd);
 
-function choose(asset) {
+function choose(asset, refreshTrades = true) {
   if (selectedAsset?.key !== asset.key) {
     void showLogo(resolveLogo({ canonicalId: asset.canonicalId }), asset.markets[0].base);
   }
@@ -254,7 +255,7 @@ function choose(asset) {
   selectedKey = asset.key;
   const ranked = rankAssetSources(asset, element('type').value);
   const [market, ...alternatives] = ranked;
-  startCvd(asset, market?.type ?? element('type').value);
+  if (refreshTrades) startCvd(asset, market?.type ?? element('type').value);
   open(market ?? asset.markets[0], alternatives, false, !market);
 }
 
@@ -277,7 +278,6 @@ async function refresh() {
 function stopSelection() {
   selection?.stop();
   selection = null;
-  redrawPrice = undefined;
 }
 
 async function open(market, alternatives = [], fallback = false, unavailable = false) {
@@ -301,7 +301,11 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     value.textContent = ' · —';
     time.textContent = '';
   }
-  element('chart').hidden = true;
+  const host = element('chart');
+  host.hidden = true;
+  for (const name of ['source', 'interval', 'nativeInterval', 'count', 'gaps', 'latest', 'coverage']) {
+    delete host.dataset[name];
+  }
   const sourceLabel = marketLabel(market.type);
   if (unavailable || market.type === 'futures' || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
     element('chart-status').textContent = sourceLabel + ' · метрики выбранного типа рынка недоступны · каталог от ' + timestamp(market.observedAt);
@@ -326,10 +330,19 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     }
     if (!active()) return;
   }
+  const plan = candlePlan(market.venue, market.type, timeframe);
+  const { requested, minutes } = plan;
+  const intervalSeconds = minutes * 60;
   const adapter = adapters[market.venue](instrument);
+  const buttonLabel = value => element('timeframes').querySelector('[data-minutes="' + value + '"]')?.textContent;
+  const period = buttonLabel(requested) + (requested === minutes ? '' : ' · из свечей ' + buttonLabel(minutes));
+  host.dataset.source = adapter.source;
+  host.dataset.interval = requested;
+  host.dataset.nativeInterval = minutes;
+  host.dataset.coverage = 'loading';
   element('source').textContent = sourceLabel + (fallback ? ' · смена источника' : ' · источник выбран автоматически');
   let chart, resize, closeSocket, timer, delay = 1000;
-  const status = message => { element('chart-status').textContent = sourceLabel + ' · ' + (timeframe === 5 ? '5m' : timeframe + 'm из 5m · текущий интервал неполный') + ' · ' + message; };
+  const status = message => { element('chart-status').textContent = sourceLabel + ' · ' + period + ' · ' + message; };
   let dayQuote;
   adapter.getQuote24?.(controller.signal).then(quote => {
     if (active()) { dayQuote = quote; paintPrice(false); }
@@ -363,13 +376,12 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   }
 
   const step = adapter.priceStep;
-  const host = element('chart');
   const volumeBar = row => ({ time: row.time, value: row.volume,
     color: row.close >= row.open ? 'rgba(131,169,149,.35)' : 'rgba(183,119,123,.35)' });
   let prices, volumes, average, rawBars = [], priceSource, priceTime, priceState = 'история';
   let renderedRows = [], loadingOlder = false, exhausted = false, nextHistoryAt = 0;
+  let transport, historyError, generation = 0, reconnecting = false;
   let hovered;
-  const periodLabel = () => element('timeframes').querySelector('[aria-pressed="true"]')?.textContent ?? '5м';
 
   const displayPrice = value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 9 });
   function renderOhlc(row) {
@@ -378,16 +390,16 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       : 'O — · H — · L — · C —';
   }
   async function loadOlder(range) {
-    if (!range || range.from > 3 || !active() || loadingOlder || exhausted || !rawBars.length ||
-        !adapter.getOlderCandles || rawBars.length >= 3000 || Date.now() < nextHistoryAt) return;
+    if (!range || range.from > 3 || !active() || reconnecting || loadingOlder || exhausted || !rawBars.length ||
+        transport !== 'rest' || rawBars.length >= 3000 || Date.now() < nextHistoryAt) return;
     loadingOlder = true;
     const start = rawBars[0].time;
     try {
-      const older = await adapter.getOlderCandles(start, controller.signal);
+      const older = normalizeHistory(await adapter.getOlderCandles(start, controller.signal, minutes), minutes);
       if (!active() || rawBars[0]?.time !== start) return;
       const merged = prependPriceBars(rawBars, older);
       exhausted = merged.length === rawBars.length;
-      if (exhausted) return;
+      historyError = null;
       const viewport = chart.timeScale().getVisibleLogicalRange();
       const anchor = renderedRows[0]?.time;
       rawBars = merged;
@@ -397,29 +409,43 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         from: viewport.from + shift, to: viewport.to + shift,
       });
     } catch (error) {
+      if (!active()) return;
       nextHistoryAt = Math.max(Date.now() + 5000, error.retryAt ?? 0);
+      historyError = 'старые свечи временно недоступны';
+      paintPrice(false);
     } finally {
       loadingOlder = false;
     }
   }
   function paintPrice(fit) {
     if (!chart) return;
-    const rows = groupPriceBars(rawBars, timeframe);
+    const rows = priceHistory(rawBars, plan);
     renderedRows = rows;
     prices.setData(rows);
-    volumes.setData(rows.filter(row => row.volume != null).map(volumeBar));
-    average.setData(movingAverage(rows, 7, timeframe * 60));
+    volumes.setData(rows.map(volumeBar));
+    average.setData(movingAverage(rows, 7, requested * 60));
     if (fit && rows.length) chart.timeScale().setVisibleLogicalRange(initialPriceRange(rows.length, host.clientWidth));
-    status(rows.length ? priceState + ' · ' + timestamp(priceTime) + ' · объём: ' + show(priceSource)
-      : periodLabel() + ' · недостаточно истории для свечи этого интервала');
     const last = rows.at(-1);
+    const width = requested * 60;
+    let gaps = 0;
+    for (let i = 1; i < rows.length; i++) gaps += (rows[i].time - rows[i - 1].time) / width - 1;
+    Object.assign(host.dataset, { count: rows.length, gaps, latest: last?.time ?? '',
+      coverage: transport ?? 'unavailable' });
+    const hasCurrent = last?.time === candleBucket(Math.floor(Date.now() / 1000), requested);
+    const depth = historyError ?? (transport === 'ws' ? 'глубина ограничена · REST недоступен'
+      : rawBars.length >= 3000 ? 'достигнут лимит загрузки' : exhausted ? 'источник не вернул более старые свечи'
+        : rows.length + ' свечей · с ' + new Date(rows[0]?.time * 1000 || 0).toISOString().slice(0, 10) + ' UTC');
+    status(rows.length ? [priceState, hasCurrent && last.partial && 'текущая свеча неполная',
+      !hasCurrent && 'текущая свеча недоступна', gaps > 0 && 'пропуски: ' + gaps,
+      depth, timestamp(priceTime), 'объём: ' + show(priceSource)].filter(Boolean).join(' · ')
+      : 'нет подтверждённой истории для этого интервала' + (historyError ? ' · ' + historyError : ''));
     renderOhlc(hovered ?? last);
     const native = rawBars.at(-1);
     if (native) {
-      const old = rawBars.find(bar => bar.time === native.time - 86400);
+      const old = hasCurrent && rawBars.find(bar => bar.time === native.time - 86400);
       const recentQuote = dayQuote && Math.abs(priceTime - dayQuote.timestamp) <= 900000 ? dayQuote : null;
       const day = recentQuote?.change ?? (old?.close > 0 ? (native.close / old.close - 1) * 100 : null);
-      quotes.set(selectedKey, { price: displayPrice(native.close) + ' ' + (market.quote ?? ''),
+      if (hasCurrent && priceState !== 'переподключение') quotes.set(selectedKey, { price: displayPrice(native.close) + ' ' + (market.quote ?? ''),
         percent: day, change: day === null ? '—' : displayPrice(day) + '%' + (recentQuote ? '' : ' ≈'),
         source: adapter.source, type: market.type, time: priceTime });
       renderQuotes();
@@ -433,86 +459,139 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       element('btc-source').textContent = sourceLabel + ' · ' + priceState + ' · ' + timestamp(priceTime);
     }
   }
-  redrawPrice = () => { hovered = null; paintPrice(true); };
   function retry(retryAt = 0) {
     if (!active()) return;
+    generation++;
+    reconnecting = true;
     clearTimeout(timer);
     closeSocket?.();
     closeSocket = null;
-    if (tryFallback()) return;
-    priceState = 'данные устарели · переподключение';
+    priceState = 'переподключение';
     quotes.delete(selectedKey);
     renderQuotes();
-    status(priceState);
-    element('summary').textContent = 'Последняя свеча устарела. Переподключение · ' + sourceLabel + '.';
-    if (market.base === 'BTC') element('btc-source').textContent = sourceLabel + ' · данные устарели · ' + timestamp(priceTime);
-    timer = setTimeout(connect, Math.max(delay, retryAt - Date.now()));
+    if (chart) paintPrice(false);
+    else status('история недоступна · переподключение');
+    const wait = Math.min(2147483647, Math.max(delay, retryAt - Date.now()));
+    timer = setTimeout(connect, wait);
     delay = Math.min(delay * 2, 30000);
   }
+
+  async function backfill(fresh) {
+    const previous = rawBars.at(-1)?.time;
+    if (previous == null || transport !== 'rest') return fresh;
+    // Read only the missing span from this same market. Sparse or bounded
+    // exchange history can still leave gaps, which remain explicit in the chart.
+    for (let batch = 0; batch < 4 && fresh[0].time > previous + intervalSeconds; batch++) {
+      const before = fresh[0].time;
+      const older = await adapter.getOlderCandles(before, controller.signal, minutes);
+      if (!active()) return fresh;
+      fresh = mergeCandleHistory(older.filter(row => row.time < before), fresh, minutes);
+      if (fresh[0].time === before) break;
+    }
+    return fresh;
+  }
+
+  function mountChart() {
+    host.hidden = false;
+    chart = window.LightweightCharts.createChart(host, { ...themedChartStyle(), width: host.clientWidth, height: host.clientHeight,
+      timeScale: { barSpacing: 11, minBarSpacing: 3, rightOffset: 2 },
+      handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true },
+      handleScroll: { horzTouchDrag: true, vertTouchDrag: false, mouseWheel: true, pressedMouseMove: true },
+    });
+    const priceFormat = step > 0 ? { type: 'price', minMove: step } : {
+      type: 'custom', formatter: value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 10 }),
+    };
+    prices = chart.addCandlestickSeries({ ...candleStyle, priceFormat, lastValueVisible: true });
+    chart.subscribeCrosshairMove(event => {
+      hovered = event.seriesData.get(prices);
+      renderOhlc(hovered ?? renderedRows.at(-1));
+    });
+    chart.timeScale().subscribeVisibleLogicalRangeChange(loadOlder);
+    average = chart.addLineSeries({ color: '#c49bef', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, title: 'MA 7' });
+    volumes = chart.addHistogramSeries({ priceScaleId: 'volume', priceFormat: { type: 'volume' } });
+    chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+    resize = new ResizeObserver(() => chart.applyOptions({ width: host.clientWidth, height: host.clientHeight }));
+    resize.observe(host);
+  }
   async function connect() {
+    const connection = ++generation;
+    const current = () => active() && generation === connection;
     try {
-      const snapshot = await adapter.getCandles(controller.signal);
-      if (!active()) return;
-      const latest = snapshot.candles.at(-1);
-      if (!latest || Date.now() - latest.time * 1000 > 900000) throw Error('Missing or stale candles');
-      if (!chart) {
-        host.hidden = false;
-        chart = window.LightweightCharts.createChart(host, { ...themedChartStyle(), width: host.clientWidth, height: host.clientHeight,
-          timeScale: { barSpacing: 11, minBarSpacing: 3, rightOffset: 2 },
-          handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true },
-          handleScroll: { horzTouchDrag: true, vertTouchDrag: false, mouseWheel: true, pressedMouseMove: true },
-        });
-        const priceFormat = step > 0 ? { type: 'price', minMove: step } : {
-          type: 'custom', formatter: value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 10 }),
-        };
-        prices = chart.addCandlestickSeries({ ...candleStyle, priceFormat, lastValueVisible: true });
-        chart.subscribeCrosshairMove(event => {
-          hovered = event.seriesData.get(prices);
-          renderOhlc(hovered ?? renderedRows.at(-1));
-        });
-        chart.timeScale().subscribeVisibleLogicalRangeChange(loadOlder);
-        average = chart.addLineSeries({ color: '#c49bef', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, title: 'MA 7' });
-        volumes = chart.addHistogramSeries({ priceScaleId: 'volume', priceFormat: { type: 'volume' } });
-        chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
-        resize = new ResizeObserver(() => chart.applyOptions({ width: host.clientWidth, height: host.clientHeight }));
-        resize.observe(host);
+      const snapshot = await adapter.getCandles(controller.signal, minutes);
+      if (!current()) return;
+      let fresh = normalizeHistory(snapshot.candles, minutes);
+      if (!fresh.length) throw Error('No valid candles');
+      transport = snapshot.transport ?? 'rest';
+      historyError = null;
+      try {
+        fresh = await backfill(fresh);
+      } catch (error) {
+        if (error.retryAt) nextHistoryAt = error.retryAt;
+        historyError = 'часть истории при переподключении недоступна';
       }
-      const fresh = snapshot.candles.slice();
-      if (rawBars.length && fresh[0].time <= rawBars.at(-1).time + 300) {
-        rawBars = prependPriceBars(fresh, rawBars);
-      } else {
-        rawBars = fresh;
-        exhausted = false;
-      }
+      if (!current()) return;
+      const firstLoad = !chart || !rawBars.length;
+      rawBars = mergeCandleHistory(rawBars, fresh, minutes);
+      if (!chart) mountChart();
       priceSource = snapshot.unit;
-      priceTime = snapshot.timestamp;
+      const latest = rawBars.at(-1);
+      const now = Date.now();
+      priceTime = latest.time === candleBucket(now / 1000, minutes) ? now : latest.time * 1000;
       priceState = 'история';
-      paintPrice(true);
-      let lastTime = snapshot.candles.at(-1).time;
-      let lastEvent = 0;
-      const watch = () => {
-        clearTimeout(timer);
-        timer = setTimeout(retry, 30000);
-      };
-      closeSocket = adapter.streamCandles((candle, eventTime) => {
-        if (!active() || candle.time < lastTime || !eventTime || eventTime <= lastEvent) return;
-        if (candle.time > lastTime + 300) return retry();
-        if (candle.time === lastTime) rawBars[rawBars.length - 1] = candle;
+      delay = 1000;
+      if (firstLoad) {
+        // The chart emits a range event before its initial range is fully set.
+        // Permit pagination on the next interaction.
+        nextHistoryAt = Date.now() + 500;
+      }
+      reconnecting = false;
+      paintPrice(firstLoad);
+    } catch (error) {
+      if (!current()) return;
+      if (error.retryAt) return retry(error.retryAt);
+      if (!rawBars.length && tryFallback()) return;
+      reconnecting = true;
+      historyError = 'REST-история недоступна';
+      if (chart) paintPrice(false);
+      else {
+        host.dataset.coverage = 'unavailable';
+        status(historyError + ' · ожидание потока свечей');
+      }
+    }
+
+    let lastEvent = 0;
+    const watch = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (current()) retry(); }, 120000);
+    };
+    try {
+      closeSocket = adapter.streamCandles((row, eventTime) => {
+        const latest = rawBars.at(-1)?.time;
+        if (!current() || !validCandle(row) || !Number.isFinite(eventTime) || eventTime <= 0 ||
+            row.time < latest || row.time === latest && eventTime < lastEvent ||
+            row.time !== candleBucket(row.time, minutes) || row.time > candleBucket(Date.now() / 1000, minutes)) return;
+        if (latest != null && row.time > latest + intervalSeconds && !reconnecting) return retry();
+        if (!chart) mountChart();
+        const firstLoad = !rawBars.length;
+        if (firstLoad) {
+          transport = 'ws';
+          priceSource = adapter.volumeUnit;
+        }
+        if (row.time === latest) rawBars[rawBars.length - 1] = row;
         else {
-          rawBars.push(candle);
+          rawBars.push(row);
           if (rawBars.length > 3000) rawBars.shift();
         }
         priceTime = eventTime;
         priceState = 'LIVE';
-        paintPrice(false);
-        lastTime = candle.time;
         lastEvent = eventTime;
-        delay = 1000;
-        watch();
-      }, () => retry());
+        paintPrice(firstLoad);
+        // Try history again even when a WS-only source keeps emitting updates.
+        if (!reconnecting) watch();
+      }, () => { if (current()) retry(); }, minutes);
       watch();
-    } catch (error) {
-      if (active()) retry(error.retryAt);
+    } catch {
+      if (current()) retry();
     }
   }
   status('загрузка');
@@ -544,12 +623,12 @@ for (const name of categories) element(name).addEventListener('click', () => {
 });
 element('timeframes').addEventListener('click', event => {
   const target = event.target.closest('button[data-minutes]');
-  if (!target) return;
+  if (!target || target.getAttribute('aria-pressed') === 'true') return;
   timeframe = Number(target.dataset.minutes);
   for (const button of element('timeframes').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button === target));
   }
-  redrawPrice?.();
+  if (selectedAsset) choose(selectedAsset, false);
 });
 
 element('search').addEventListener('input', () => {

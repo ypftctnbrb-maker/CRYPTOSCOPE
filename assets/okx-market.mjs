@@ -1,3 +1,4 @@
+import { candlePlan } from './candle-history.mjs';
 const host = 'https://www.okx.com/api/v5/';
 const socketHost = 'wss://ws.okx.com:8443/ws/v5/business';
 let retryAt = 0;
@@ -14,7 +15,7 @@ async function publicJson(url, signal) {
     const after = response.headers.get('Retry-After');
     const now = Date.now();
     const deadline = /^\d+$/.test(after ?? '') ? now + Number(after) * 1000 : Date.parse(after);
-    retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? Math.min(deadline, now + 120000) : 0);
+    retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? deadline : 0);
     throw Object.assign(Error('OKX REST rate limited'), { retryAt });
   }
   if (!response.ok) throw Error('OKX HTTP ' + response.status);
@@ -96,13 +97,15 @@ export function okxAdapter(instrument, getJson = publicJson) {
 
   return {
     source, volumeUnit: supportedUnit ? volumeUnit : null, priceStep: positive(instrument.precision?.price),
-    async getCandles(signal) {
-      const rows = await query('market/candles', { bar: '5m', limit: '120' }, signal);
+    async getCandles(signal, minutes = 5) {
+      const { interval: bar } = candlePlan('okx', instrument.type, minutes);
+      const rows = await query('market/candles', { bar, limit: '120' }, signal);
       const candles = rows.map(candle).filter(Boolean).reverse();
       return { source, timestamp: candles.at(-1)?.time * 1000 || null, unit: volumeUnit, candles };
     },
-    async getOlderCandles(before, signal) {
-      const rows = await query('market/history-candles', { bar: '5m', limit: '100', after: String(before * 1000) }, signal);
+    async getOlderCandles(before, signal, minutes = 5) {
+      const { interval: bar } = candlePlan('okx', instrument.type, minutes);
+      const rows = await query('market/history-candles', { bar, limit: '100', after: String(before * 1000) }, signal);
       return rows.map(candle).filter(Boolean);
     },
     async getQuote24(signal) {
@@ -133,8 +136,9 @@ export function okxAdapter(instrument, getJson = publicJson) {
       return { source, value: rate && Number.isFinite(Number(rate)) ? Number(rate) : null,
         timestamp: positive(row?.fundingTime), unit: 'ratio' };
     },
-    streamCandles(onCandle, onDisconnect) {
-      return stream('candle5m', rows => {
+    streamCandles(onCandle, onDisconnect, minutes = 5) {
+      const { channelInterval } = candlePlan('okx', instrument.type, minutes);
+      return stream('candle' + channelInterval, rows => {
         for (const row of rows) {
           const result = candle(row);
           if (result) onCandle(result, Date.now());

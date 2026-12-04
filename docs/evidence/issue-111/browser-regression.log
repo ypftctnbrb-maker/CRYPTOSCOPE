@@ -1,0 +1,17 @@
+LAB 320 {"lcp":676,"cls":0,"fps":60.00654317922888}
+320 PASS: assets, Bybit → OKX fallback, 24h, numeric CVD and price 15m, ETH selection
+320 PASS: sphere logos in four catalogue tabs, three themes, reduced motion and local-only images
+LAB 375 {"lcp":416,"cls":0,"fps":60}
+375 PASS: assets, Bybit → OKX fallback, 24h, numeric CVD and price 15m, ETH selection
+375 PASS: sphere logos in four catalogue tabs, three themes, reduced motion and local-only images
+LAB 390 {"lcp":300,"cls":0,"fps":60}
+390 PASS: assets, Bybit → OKX fallback, 24h, numeric CVD and price 15m, ETH selection
+390 PASS: 20 pages, 1000 unique assets, both directions and search reset
+390 PASS: sphere logos in four catalogue tabs, three themes, reduced motion and local-only images
+LAB 430 {"lcp":300,"cls":0.0024267760956435992,"fps":60.003287851389096}
+430 PASS: assets, Bybit → OKX fallback, 24h, numeric CVD and price 15m, ETH selection
+430 PASS: sphere logos in four catalogue tabs, three themes, reduced motion and local-only images
+LAB 1920 {"lcp":500,"cls":0.003119526035010569,"fps":60}
+1920 PASS: assets, Bybit → OKX fallback, 24h, numeric CVD and price 15m, ETH selection
+1920 PASS: 20 pages, 1000 unique assets, both directions and search reset
+1920 PASS: sphere logos in four catalogue tabs, three themes, reduced motion and local-only images
