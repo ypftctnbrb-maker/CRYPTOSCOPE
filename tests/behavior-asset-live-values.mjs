@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { liveSpotMarkets, presentedQuote, readAssetValuations } from '../assets/asset-live-values.mjs';
+import { searchAssets } from '../assets/venue-catalogue.mjs';
+
+const now = 1796400000000;
+const geckoRow = (usd, cap, milliseconds) => ({ usd, usd_market_cap: cap, last_updated_at: milliseconds / 1000 });
+
+test('use a matching stable ID and source timestamp, leaving invalid cap absent', () => {
+  const data = { pepe: geckoRow(0.000003, 1.2e9, now), bitcoin: geckoRow(51000, 1e12, now),
+    tether: geckoRow(0.98, 1e11, now - 1000), 'usd-coin': geckoRow(1, 1e11, now + 31000),
+    'zero-cap': geckoRow(0.123, 0, now), 'no-date': { usd_market_cap: 5000 } };
+  const { cap, rates } = readAssetValuations(data, 'pepe', now);
+  assert.deepEqual(cap, { value: 1.2e9, at: now });
+  assert.equal(rates.USDT.value, 0.98);
+  assert.equal(rates.USDC, undefined);
+  for (const id of ['PEPE', 'zero-cap', 'no-date', '__proto__']) {
+    assert.equal(readAssetValuations(data, id, now).cap, null);
+  }
+});
+
+test('convert with a fresh USD rate, preserve the native unit when absent or stale', () => {
+  const raw = { unit: 'USDT', value: 25, at: now, source: 'spot', pair: 'TOKENUSDT' };
+  const rate = { at: now - 1000, value: 0.98 };
+  const converted = presentedQuote(raw, { USDT: rate }, now);
+  assert.equal(converted.approximate, true);
+  assert.equal(converted.value, 24.5);
+  assert.equal(converted.unit, 'USD');
+  assert.equal(converted.fxAt, rate.at);
+  assert.equal(converted.source, raw.source);
+  assert.equal(presentedQuote(raw, {}, now).unit, 'USDT');
+  assert.equal(presentedQuote(raw, { USDT: rate }, now + 300000).unit, 'USDT');
+  assert.equal(presentedQuote(raw, {}, now + 61000).stale, true);
+  assert.equal(presentedQuote({ ...raw, unit: 'USD' }, {}, now).approximate, false);
+  assert.equal(presentedQuote({ ...raw, unit: 'EUR' }, {}, now).unit, 'EUR');
+});
+
+test('catalogue preserves 1000 verified IDs and native active spot bindings', () => {
+  const read = name => JSON.parse(readFileSync(new URL('../assets/' + name + '.json', import.meta.url)));
+  const { catalogue } = read('venue-catalogue');
+  const { assets: caps } = read('market-cap-snapshot');
+  const output = searchAssets(catalogue, '', { caps, minCapUsd: 1e6, limit: Infinity });
+  assert.equal(output.total, 1000);
+  assert.equal(new Set(output.assets.map(asset => asset.canonicalId)).size, 1000);
+  for (const asset of output.assets) {
+    assert.ok(asset.verified && Object.hasOwn(caps, asset.canonicalId), asset.key);
+    const markets = liveSpotMarkets(asset);
+    assert.ok(markets.length > 0 && markets.length <= 5, asset.key);
+    for (const market of markets) {
+      assert.equal(market.type, 'spot');
+      assert.equal(market.active, true);
+      assert.ok(catalogue[market.venue].some(scope => scope.markets.some(row =>
+        row.id === market.id && row.base === market.base && row.quote === market.quote && row.active === true)), asset.key);
+    }
+  }
+});
