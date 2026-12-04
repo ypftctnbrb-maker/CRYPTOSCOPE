@@ -18,6 +18,9 @@ LOGO_INDEX = ROOT / "assets/market-logo-index.json"
 LOGO_DIR = ROOT / "assets/market-logos"
 NOTICE_FILE = "LICENSE.web3icons"
 REGISTRY_NOTICES = {
+    "LICENSE.aleph-cloud": ("aleph-im/aleph-cloud-docs", "MIT",
+        "69351f38d5bc1e9c2ef2622f63657e2b6c9f50e5",
+        "e5d94dd691ee01e3ef7f96a7cb521160f69adb29f31025291ab6c20d9e1d6f0f"),
     "LICENSE.aleo": ("AleoNet/open-source-assets", "CC0-1.0",
         "7c4b8cd9e87e89b03c6a94e9f40b68df0b8ed43d",
         "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"),
@@ -413,7 +416,7 @@ def integrate(output, *, check_only=False):
     index = dict(legacy)
     writes = {}
     rows = [(output, coin_id, row) for coin_id, row in manifest.items() if row["status"] == "staged"]
-    for batch in ("registry-pilot", "sprint-pilot", "raster-pilot", "cross-chain", "issuer-batch"):
+    for batch in ("registry-pilot", "sprint-pilot", "raster-pilot", "cross-chain", "issuer-batch", "format-followup"):
         registry = output / batch
         if registry.is_dir():
             additions, notices = registry_logos(registry, manifest, mapping)
