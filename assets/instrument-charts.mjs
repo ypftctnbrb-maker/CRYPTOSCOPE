@@ -1,3 +1,5 @@
+import { simpleAverage } from './technical-indicators.mjs';
+
 const layout = { background: { color: '#191620' }, textColor: '#cbc3d4' };
 const grid = { vertLines: { color: '#2b2534' }, horzLines: { color: '#2b2534' } };
 export const chartStyle = { layout, grid, rightPriceScale: { borderColor: '#3b3148' },
@@ -129,11 +131,10 @@ export function groupPriceBars(rows, minutes) {
     .map(({ complete, last, ...row }) => row);
 }
 
-export function movingAverage(rows, periods = 7, seconds = 300) {
-  return rows.flatMap((row, index) => {
-    if (index < periods - 1 || row.time - rows[index - periods + 1].time !== (periods - 1) * seconds) return [];
-    const sample = rows.slice(index - periods + 1, index + 1);
-    return [{ time: row.time, value: sample.reduce((sum, bar) => sum + bar.close, 0) / periods }];
+export function movingAverage(rows, periods = 7, seconds = 300, distance = (a, b) => (b - a) / seconds) {
+  return simpleAverage(rows.map(row => row.close), periods).flatMap((value, index) => {
+    if (value === null || distance(rows[index - periods + 1].time, rows[index].time) !== periods - 1) return [];
+    return [{ time: rows[index].time, value }];
   });
 }
 

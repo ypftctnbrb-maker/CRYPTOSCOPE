@@ -48,11 +48,11 @@ test('weekly UTC anchor and the Hyperliquid daily route', () => {
 
 test('initial and paginated history pass the selected interval and ordered cursor to each adapter', async () => {
   const examples = [
-    ['bybit', 'BTCUSDT', bybitAdapter, ['5', '15', '30', '60', '240', '360', 'D', 'W'], { retCode: 0, result: { list: [] } }],
-    ['okx', 'BTC-USDT', okxAdapter, ['5m', '15m', '30m', '1H', '4H', '6Hutc', '1Dutc', '1Wutc'], { code: '0', data: [] }],
-    ['bitfinex', 'BTCUSD', bitfinexAdapter, ['5m', '15m', '30m', '1h', '1h', '6h', '1D', '1W'], []],
-    ['hyperliquid', 'PURR/USDC', hyperliquidAdapter, ['5m', '15m', '30m', '1h', '4h', '1h', '1d', '1d'], []],
-    ['mexc', 'BTCUSDT', mexcAdapter, ['5m', '15m', '30m', '60m', '4h', '60m', '1d', '1W'], []],
+    ['bybit', 'BTCUSDT', bybitAdapter, ['5', '15', '30', '60', '240', '360', 'D', 'W', 'M'], { retCode: 0, result: { list: [] } }],
+    ['okx', 'BTC-USDT', okxAdapter, ['5m', '15m', '30m', '1H', '4H', '6Hutc', '1Dutc', '1Wutc', '1Mutc'], { code: '0', data: [] }],
+    ['bitfinex', 'BTCUSD', bitfinexAdapter, ['5m', '15m', '30m', '1h', '1h', '6h', '1D', '1W', '1M'], []],
+    ['hyperliquid', 'PURR/USDC', hyperliquidAdapter, ['5m', '15m', '30m', '1h', '4h', '1h', '1d', '1d', '1d'], []],
+    ['mexc', 'BTCUSDT', mexcAdapter, ['5m', '15m', '30m', '60m', '4h', '60m', '1d', '1W', '1M'], []],
   ];
   for (const [venue, id, adapter, intervals, response] of examples) {
     const calls = [];
@@ -78,4 +78,31 @@ test('initial and paginated history pass the selected interval and ordered curso
       calls.length = 0;
     }
   }
+});
+
+test('calendar months use their real UTC boundaries for aggregation and pagination', async () => {
+  const { monthFrame, shiftCandle, candleDistance } = await import('../assets/candle-history.mjs');
+  const utc = value => Date.parse(value) / 1000;
+  const february = utc('2024-02-01T00:00:00Z');
+  const march = utc('2024-03-01T00:00:00Z');
+  const april = utc('2024-04-01T00:00:00Z');
+  assert.equal(shiftCandle(february, monthFrame), march);
+  assert.equal(shiftCandle(utc('2023-02-01T00:00:00Z'), monthFrame), utc('2023-03-01T00:00:00Z'));
+  assert.equal(shiftCandle(utc('2024-12-01T00:00:00Z'), monthFrame), utc('2025-01-01T00:00:00Z'));
+  assert.equal(candleBucket(march - 1, monthFrame), february);
+  assert.equal(candleDistance(february, april, monthFrame), 2);
+  const days = Array.from({ length: 31 }, (_, i) => row(february + i * 86400, i));
+  const now = march + 86400;
+  const plan = candlePlan('hyperliquid', 'spot', monthFrame);
+  assert.equal(plan.minutes, 1440);
+  const monthly = priceHistory([...days, { ...days[1], volume: 10 }], plan, now);
+  assert.deepEqual(monthly, [
+    { ...row(february, 415), partial: false },
+    { ...row(march, 59), partial: true },
+  ]);
+  assert.deepEqual(priceHistory(days.filter((_, i) => i !== 4), plan, now),
+    [{ ...row(march, 59), partial: true }]);
+  const native = candlePlan('bybit', 'spot', monthFrame);
+  assert.deepEqual(priceHistory([row(february), row(march), row(march, 5), row(april)], native, now),
+    [{ ...row(february), partial: false }, { ...row(march, 5), partial: true }]);
 });
