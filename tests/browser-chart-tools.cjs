@@ -142,7 +142,7 @@ async function main() {
         const { indicatorSeries, indicatorDefinitions, validateIndicator } = await import('/assets/technical-indicators.mjs');
         const bars = Array.from({ length: 3000 }, (_, i) => {
           const price = 1000 + i / 10 + Math.sin(i / 10) * 15;
-          return { time: Date.UTC(1750, i, 1) / 1000, open: price, high: price + 1, low: price - 1, close: price, volume: 100 };
+          return { time: Date.UTC(1970, i + 1, 1) / 1000, open: price, high: price + 1, low: price - 1, close: price, volume: 100 };
         });
         const actual = globalThis.performance;
         const timings = [];
@@ -150,7 +150,10 @@ async function main() {
           const start = actual.now();
           for (const [id, definition] of Object.entries(indicatorDefinitions)) {
             const params = validateIndicator(id, definition.parameters.map(parameter => parameter.initial));
-            indicatorSeries(bars, 43200, id, params);
+            const series = indicatorSeries(bars, 43200, id, params);
+            if (!series.length || series.some(line => line.points.length !== bars.length)) {
+              throw Error('Benchmark did not calculate every input candle');
+            }
           }
           timings.push(actual.now() - start);
         }
