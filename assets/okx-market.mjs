@@ -8,7 +8,7 @@ function positive(value) {
   return Number.isFinite(result) && result > 0 ? result : null;
 }
 
-const publicJson = rest();
+const publicJson = rest({ rateLimited: response => response?.code === '50011' });
 const spotQuotes = sharedSnapshot(async signal => {
   const result = await publicJson(host + 'market/tickers?instType=SPOT', signal);
   if (result.code !== '0' || !Array.isArray(result.data)) throw Error('OKX spot tickers unavailable');

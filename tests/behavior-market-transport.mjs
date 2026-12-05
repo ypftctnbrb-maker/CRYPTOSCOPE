@@ -152,3 +152,19 @@ test('fresh relay capitalization replaces stale direct data using provider times
   assert.deepEqual(paints.at(-1).cap, { value: 5000, at: observedAt, transport: 'relay', source: 'CoinGecko', stale: false });
   values.stop();
 });
+
+test('native Bybit and OKX limit envelopes pace requests even when HTTP succeeds', async t => {
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async address => {
+    calls++;
+    return Response.json(address.includes('bybit') ? { retCode: 10006 } : { code: '50011' });
+  });
+  const adapters = [bybitAdapter({ venue: 'bybit', type: 'spot', id: 'DRIFTUSDT', base: 'DRIFT' }),
+    okxAdapter({ venue: 'okx', type: 'spot', id: 'BTC-USDT', base: 'BTC' })];
+  for (const adapter of adapters) {
+    for (let i = 0; i < 2; i++) {
+      await assert.rejects(adapter.getCandles(), error => error.status === 429 && error.retryAt > Date.now() + 29000);
+    }
+  }
+  assert.equal(calls, 2);
+});

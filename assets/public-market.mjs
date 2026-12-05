@@ -28,7 +28,7 @@ export function transportUnavailable(error) {
     error?.status >= 500 || error?.transportUnavailable === true;
 }
 
-export function rest() {
+export function rest({ rateLimited } = {}) {
   const circuits = new Map();
   return async (url, signal, body) => {
     const key = new URL(url, 'https://preview.invalid').origin;
@@ -37,21 +37,24 @@ export function rest() {
     const deferred = () => Object.assign(Error('REST temporarily deferred'), {
       retryAt: circuit.retryAt, status: circuit.status, transportUnavailable: circuit.transportUnavailable,
     });
+    function limit(response) {
+      const now = Date.now();
+      const after = response.headers.get('Retry-After');
+      const deadline = /^\d+$/.test(after ?? '') ? now + Number(after) * 1000 : Date.parse(after);
+      const reset = Number(response.headers.get('X-Bapi-Limit-Reset-Timestamp'));
+      circuit.retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? deadline : 0,
+        Number.isFinite(reset) ? reset : 0);
+      circuit.status = 429;
+      circuit.transportUnavailable = false;
+      return deferred();
+    }
     if (Date.now() < circuit.retryAt) throw deferred();
     try {
       const response = await fetch(url, {
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
         ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
       });
-      if (response.status === 429) {
-        const now = Date.now();
-        const after = response.headers.get('Retry-After');
-        const deadline = /^\d+$/.test(after ?? '') ? now + Number(after) * 1000 : Date.parse(after);
-        circuit.retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? deadline : 0);
-        circuit.status = 429;
-        circuit.transportUnavailable = false;
-        throw deferred();
-      }
+      if (response.status === 429) throw limit(response);
       if (response.status === 403 || response.status === 451) {
         circuit.retryAt = Date.now() + 60000;
         circuit.status = response.status;
@@ -60,6 +63,7 @@ export function rest() {
       }
       if (!response.ok) throw Object.assign(Error('HTTP ' + response.status), { status: response.status });
       const result = await response.json();
+      if (rateLimited?.(result)) throw limit(response);
       circuit.failures = 0;
       circuit.status = undefined;
       circuit.transportUnavailable = false;

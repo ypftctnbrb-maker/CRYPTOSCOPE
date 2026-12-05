@@ -16,7 +16,7 @@ function normalizeTrade(id, size, timestamp, rate, side) {
     quantity > 0 && time > 0 && price > 0 ? { id, quantity, time, price, side } : null;
 }
 
-const publicJson = rest();
+const publicJson = rest({ rateLimited: response => response?.retCode === 10006 });
 const spotQuotes = sharedSnapshot(async signal => {
   const result = await publicJson(host + 'tickers?category=spot', signal);
   if (result.retCode !== 0 || !Array.isArray(result.result?.list)) throw Error('Bybit spot tickers unavailable');
