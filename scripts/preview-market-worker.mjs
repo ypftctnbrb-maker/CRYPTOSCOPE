@@ -103,11 +103,16 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false }
     const key = plan.upstream.href;
     const cacheUrl = new URL(url);
     cacheUrl.searchParams.sort();
-    const saved = responses.get(key);
-    if (saved?.expires > Date.now()) {
-      // Worker streams belong to the invocation that created them.
-      return marketResponse(saved.body, venue, Math.max(0, Math.floor((saved.expires - Date.now()) / 1000)));
+    function cachedBytes() {
+      const saved = responses.get(key);
+      if (saved?.expires > Date.now()) {
+        // Worker streams belong to the invocation that created them.
+        return marketResponse(saved.body, venue, Math.max(0, Math.floor((saved.expires - Date.now()) / 1000)));
+      }
+      return null;
     }
+    const local = cachedBytes();
+    if (local) return local;
     const cached = await globalThis.caches?.default?.match(cacheUrl.href).catch(() => null);
     if (cached) return cached;
     const limit = limits[venue];
@@ -124,7 +129,11 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false }
     const controller = new AbortController();
     let timer;
     try {
-      if (readyAt > now) await new Promise(resolve => setTimeout(resolve, readyAt - now));
+      if (readyAt > now) {
+        await new Promise(resolve => setTimeout(resolve, readyAt - now));
+        const filled = cachedBytes();
+        if (filled) return filled;
+      }
       if (limit.retry > Date.now()) return errorResponse(429, 'Market source rate limit', {
         'retry-after': String(Math.ceil((limit.retry - Date.now()) / 1000)),
       });

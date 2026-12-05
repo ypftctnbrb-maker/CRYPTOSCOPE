@@ -33,7 +33,7 @@ async function measure(clients, scenario) {
   if (scenario === 'restricted') assert.equal(statuses[404], clients);
   if (scenario === 'warm') assert.equal(statuses[200], clients);
   if (scenario === 'cold') {
-    assert.equal(upstreamCalls, statuses[200]);
+    assert.equal(upstreamCalls, 1);
     assert.ok(statuses[200] > 0);
     if (clients >= 10) assert.ok(statuses[429] > 0);
   } else assert.equal(upstreamCalls, 0);

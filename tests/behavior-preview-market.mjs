@@ -37,6 +37,21 @@ test('only reviewed public spot candle requests reach the fixed venue hosts', as
   assert.equal(loads.length, 2);
 });
 
+test('queued requests reuse the cached candle bytes before calling upstream', async () => {
+  let loads = 0;
+  const worker = createPreviewWorker({}, { mexc: ['BTWUSDT'] }, async () => {
+    loads++;
+    return Response.json(histories.mexc);
+  });
+  const requests = Array.from({ length: 3 }, () =>
+    worker.fetch(route('mexc', 'symbol=BTWUSDT&interval=5m&limit=120')));
+  for (const response of await Promise.all(requests)) {
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), histories.mexc);
+  }
+  assert.equal(loads, 1);
+});
+
 test('market limits are visible and subsequent clients respect Retry-After', async () => {
   let requests = 0;
   const worker = createPreviewWorker({}, { mexc: ['BTWUSDT'] }, async () => {
