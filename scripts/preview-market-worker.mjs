@@ -36,7 +36,7 @@ const errorResponse = (status, error, extra = {}) => Response.json({ error }, {
   status, headers: { 'cache-control': 'no-store', ...extra },
 });
 
-export function createPreviewWorker(files, pairs, load = fetch) {
+export function createPreviewWorker(files, pairs, load) {
   const markets = Object.fromEntries(Object.entries(pairs).map(([venue, ids]) => [venue, new Set(ids)]));
   const limits = { mexc: { gap: 180, next: 0, retry: 0 }, bitfinex: { gap: 2200, next: 0, retry: 0 } };
   const pending = new Map();
@@ -62,14 +62,16 @@ export function createPreviewWorker(files, pairs, load = fetch) {
     const readyAt = Math.max(now, limit.next);
     limit.next = readyAt + limit.gap;
     const response = (async () => {
+      const controller = new AbortController();
+      let timer;
       try {
         if (readyAt > now) await new Promise(resolve => setTimeout(resolve, readyAt - now));
         if (limit.retry > Date.now()) return errorResponse(429, 'Market source rate limit', {
           'retry-after': String(Math.ceil((limit.retry - Date.now()) / 1000)),
         });
-        const upstream = await load(plan.upstream, {
-          headers: { accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(8000),
-        });
+        timer = setTimeout(() => controller.abort(), 8000);
+        const options = { headers: { accept: 'application/json' }, redirect: 'manual', signal: controller.signal };
+        const upstream = await (load ? load(plan.upstream, options) : globalThis.fetch(plan.upstream.href, options));
         if (upstream.status === 429) {
           const after = upstream.headers.get('retry-after');
           const delay = /^\d+$/.test(after ?? '') ? Number(after) * 1000 : Date.parse(after) - Date.now();
@@ -93,8 +95,11 @@ export function createPreviewWorker(files, pairs, load = fetch) {
           context.waitUntil(globalThis.caches.default.put(cacheUrl.href, fresh.clone()).catch(() => {}));
         }
         return fresh;
-      } catch {
+      } catch (error) {
+        console.error('Preview candle upstream', venue, error?.name, String(error?.message ?? '').slice(0, 200));
         return errorResponse(502, 'Market history unavailable');
+      } finally {
+        clearTimeout(timer);
       }
     })();
     pending.set(key, response);
