@@ -24,7 +24,19 @@ python3 docs/evidence/issue-128/project-public-coverage.py
 python3 docs/evidence/issue-128/project-public-coverage.py --allow bybit bitfinex hyperliquid mexc
 ```
 
-Проверка будущего профиля должна фильтровать источники до выбора основных и резервных маршрутов, на входе Worker и при чтении старого локального или разделяемого кэша. Ключи кэша должны содержать версию профиля. Строка из старого профиля проверяется заново по источнику и правам при чтении. Выпускной тест должен проверить HTML/JS worker-пакет, storage и старый кэш с заранее посеянной запрещённой записью. Локальный скрипт проверяет оценку покрытия, изоляция публичной сборки требует отдельной проверки.
+## Локальная сборка с пустым списком источников
+
+Флаг `--no-market-data` работает с отдельной dashboard-сборкой. Компилятор исключает упакованные каталоги и капитализацию, очищает список привязок символов и сериализует пустой список рынков. Worker возвращает 404 на рыночных маршрутах до обращения к кэшу. Панель пропускает чтение прежнего каталога из localStorage и отключает обновление и запрос индекса. Политика браузера допускает соединения с origin сборки, включая импорт её JSON-модулей. Маршруты этого origin и внешние вызовы проверены отдельно. Ограниченный профиль предназначен для оценки варианта с пустым списком. Для будущего непустого профиля нужны подтверждённые права, привязка каждого разрешения к маршруту и статусу кэша и собственная проверка сборки.
+
+```bash
+bash scripts/prepare-preview.sh "$bundle" "$sha" --dashboard
+node scripts/prepare-preview-worker.mjs "$bundle" "$bundle/server/index.mjs" --no-market-data
+node docs/evidence/issue-128/verify-worker.mjs "$bundle/server/index.mjs" "$sha"
+node docs/evidence/issue-128/browser-restricted-profile.cjs "$bundle/server/index.mjs" assets/venue-catalogue.json chromium
+node docs/evidence/issue-128/browser-restricted-profile.cjs "$bundle/server/index.mjs" assets/venue-catalogue.json webkit
+```
+
+На базе `0058c37e221538fb62c6e8522f8de4ee56d518fb` тот же Worker-тест завершился с кодом 1. Запрос допустимой пары MEXC получил из подставного старого кэша HTTP 200. На SHA кода `8482ac375990a11b16d7cd9adf7ec816a5937f01` Worker-тест во всех четырёх проходах дал пять HTTP 404 и ноль чтений кэша. Chromium 156 и WebKit 26.5 на 390 и 1920 px завершили тест с кодом 0. Действующий каталог был заранее сохранён в localStorage, интерфейс показал 0 активов и отключил обновление. Исходящих рыночных запросов и WebSocket не наблюдалось. Сверка пакета дала 934 совпавших объекта. Браузерные запросы обслуживал локальный Worker через фикстуру Playwright. [Журнал](restricted-profile.jsonl)
 
 ## Разбор пропусков live
 
