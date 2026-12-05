@@ -18,8 +18,10 @@ test('only reviewed public spot candle requests reach the fixed venue hosts', as
     return Response.json(histories[url.hostname === 'api.mexc.com' ? 'mexc' : 'bitfinex']);
   });
   const latest = route('mexc', 'symbol=BTWUSDT&interval=5m&limit=120');
-  const replies = await Promise.all([worker.fetch(latest), worker.fetch(latest), worker.fetch(latest)]);
-  for (const result of replies) assert.deepEqual(await result.json(), histories.mexc);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const result = await worker.fetch(latest);
+    assert.deepEqual(await result.json(), histories.mexc);
+  }
   assert.deepEqual(loads, ['https://api.mexc.com/api/v3/klines?symbol=BTWUSDT&interval=5m&limit=120']);
   assert.deepEqual(await (await worker.fetch(latest)).json(), histories.mexc);
   assert.equal(loads.length, 1);

@@ -35,11 +35,13 @@ function candleRequest(url, venue, pairs, now) {
 const errorResponse = (status, error, extra = {}) => Response.json({ error }, {
   status, headers: { 'cache-control': 'no-store', ...extra },
 });
+const candleResponse = (body, venue, ttl) => new Response(body, {
+  headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + ttl, 'x-market-source': venue },
+});
 
 export function createPreviewWorker(files, pairs, load) {
   const markets = Object.fromEntries(Object.entries(pairs).map(([venue, ids]) => [venue, new Set(ids)]));
   const limits = { mexc: { gap: 180, next: 0, retry: 0 }, bitfinex: { gap: 2200, next: 0, retry: 0 } };
-  const pending = new Map();
   const responses = new Map();
 
   async function candles(request, url, venue, context) {
@@ -50,10 +52,12 @@ export function createPreviewWorker(files, pairs, load) {
     const cacheUrl = new URL(url);
     cacheUrl.searchParams.sort();
     const saved = responses.get(key);
-    if (saved?.expires > Date.now()) return saved.response.clone();
+    if (saved?.expires > Date.now()) {
+      // Worker streams belong to the invocation that created them.
+      return candleResponse(saved.body, venue, Math.max(0, Math.floor((saved.expires - Date.now()) / 1000)));
+    }
     const cached = await globalThis.caches?.default?.match(cacheUrl.href).catch(() => null);
     if (cached) return cached;
-    if (pending.has(key)) return (await pending.get(key)).clone();
     const limit = limits[venue];
     const now = Date.now();
     if (limit.retry > now || limit.next > now + 2 * limit.gap) {
@@ -61,52 +65,43 @@ export function createPreviewWorker(files, pairs, load) {
     }
     const readyAt = Math.max(now, limit.next);
     limit.next = readyAt + limit.gap;
-    const response = (async () => {
-      const controller = new AbortController();
-      let timer;
-      try {
-        if (readyAt > now) await new Promise(resolve => setTimeout(resolve, readyAt - now));
-        if (limit.retry > Date.now()) return errorResponse(429, 'Market source rate limit', {
-          'retry-after': String(Math.ceil((limit.retry - Date.now()) / 1000)),
-        });
-        timer = setTimeout(() => controller.abort(), 8000);
-        const options = { headers: { accept: 'application/json' }, redirect: 'manual', signal: controller.signal };
-        const upstream = await (load ? load(plan.upstream, options) : globalThis.fetch(plan.upstream.href, options));
-        if (upstream.status === 429) {
-          const after = upstream.headers.get('retry-after');
-          const delay = /^\d+$/.test(after ?? '') ? Number(after) * 1000 : Date.parse(after) - Date.now();
-          limit.retry = Date.now() + Math.max(30000, Number.isFinite(delay) ? delay : 0);
-          await upstream.body?.cancel();
-          return errorResponse(429, 'Market source rate limit', { 'retry-after': String(Math.ceil((limit.retry - Date.now()) / 1000)) });
-        }
-        if (!upstream.ok) {
-          await upstream.body?.cancel();
-          return errorResponse(502, 'Market source HTTP ' + upstream.status);
-        }
-        const body = await upstream.text();
-        const data = body.length < 256000 ? JSON.parse(body) : null;
-        if (!Array.isArray(data)) return errorResponse(502, 'Unrecognized market response');
-        const fresh = new Response(body, { headers: { 'content-type': 'application/json',
-          'cache-control': 'public, max-age=' + plan.expiresIn, 'x-market-source': venue } });
-        responses.delete(key);
-        responses.set(key, { expires: Date.now() + plan.expiresIn * 1000, response: fresh.clone() });
-        if (responses.size > 96) responses.delete(responses.keys().next().value);
-        if (globalThis.caches?.default && context?.waitUntil) {
-          context.waitUntil(globalThis.caches.default.put(cacheUrl.href, fresh.clone()).catch(() => {}));
-        }
-        return fresh;
-      } catch (error) {
-        console.error('Preview candle upstream', venue, error?.name, String(error?.message ?? '').slice(0, 200));
-        return errorResponse(502, 'Market history unavailable');
-      } finally {
-        clearTimeout(timer);
-      }
-    })();
-    pending.set(key, response);
+    const controller = new AbortController();
+    let timer;
     try {
-      return (await response).clone();
+      if (readyAt > now) await new Promise(resolve => setTimeout(resolve, readyAt - now));
+      if (limit.retry > Date.now()) return errorResponse(429, 'Market source rate limit', {
+        'retry-after': String(Math.ceil((limit.retry - Date.now()) / 1000)),
+      });
+      timer = setTimeout(() => controller.abort(), 8000);
+      const options = { headers: { accept: 'application/json' }, redirect: 'manual', signal: controller.signal };
+      const upstream = await (load ? load(plan.upstream, options) : globalThis.fetch(plan.upstream.href, options));
+      if (upstream.status === 429) {
+        const after = upstream.headers.get('retry-after');
+        const delay = /^\d+$/.test(after ?? '') ? Number(after) * 1000 : Date.parse(after) - Date.now();
+        limit.retry = Date.now() + Math.max(30000, Number.isFinite(delay) ? delay : 0);
+        await upstream.body?.cancel();
+        return errorResponse(429, 'Market source rate limit', { 'retry-after': String(Math.ceil((limit.retry - Date.now()) / 1000)) });
+      }
+      if (!upstream.ok) {
+        await upstream.body?.cancel();
+        return errorResponse(502, 'Market source HTTP ' + upstream.status);
+      }
+      const body = await upstream.text();
+      const data = body.length < 256000 ? JSON.parse(body) : null;
+      if (!Array.isArray(data)) return errorResponse(502, 'Unrecognized market response');
+      const fresh = candleResponse(body, venue, plan.expiresIn);
+      responses.delete(key);
+      responses.set(key, { expires: Date.now() + plan.expiresIn * 1000, body });
+      if (responses.size > 96) responses.delete(responses.keys().next().value);
+      if (globalThis.caches?.default && context?.waitUntil) {
+        context.waitUntil(globalThis.caches.default.put(cacheUrl.href, fresh.clone()).catch(() => {}));
+      }
+      return fresh;
+    } catch (error) {
+      console.error('Preview candle upstream', venue, error?.name, String(error?.message ?? '').slice(0, 200));
+      return errorResponse(502, 'Market history unavailable');
     } finally {
-      pending.delete(key);
+      clearTimeout(timer);
     }
   }
 

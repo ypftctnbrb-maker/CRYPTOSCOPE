@@ -8,6 +8,7 @@ const expected = process.env.EXPECTED_SHA;
 const frames = (process.env.FRAMES || '5,15,30,60,240,360,1440,10080,43200').split(',').map(Number);
 const assetNames = (process.env.ASSETS || 'BTW,BTC').split(',');
 const widths = (process.env.WIDTHS || '390,1920').split(',').map(Number);
+const nativeSymbol = { HFUN: '@1' };
 
 async function main() {
   const browser = await (engine === 'webkit' ? webkit.launch() :
@@ -38,11 +39,11 @@ async function main() {
           await hit(page.locator('[data-minutes="' + frame + '"]'));
           let issue = null;
           try {
-            await page.waitForFunction(({ frame, ticker }) => {
+            await page.waitForFunction(({ frame, symbol }) => {
               const chart = document.getElementById('instrument-chart');
-              return chart.dataset.interval === String(frame) && chart.dataset.source?.includes(ticker) &&
+              return chart.dataset.interval === String(frame) && chart.dataset.source?.includes(symbol) &&
                 Number(chart.dataset.count) >= (frame >= 43200 ? 1 : 2) && chart.dataset.coverage === 'rest';
-            }, { frame, ticker }, { timeout: 14000 });
+            }, { frame, symbol: nativeSymbol[ticker] ?? ticker }, { timeout: 14000 });
           } catch (error) { issue = error.message; failed = true; }
           const chart = await page.locator('#instrument-chart').evaluate(e => ({ ...e.dataset }));
           const status = await page.locator('#instrument-chart-status').innerText();
