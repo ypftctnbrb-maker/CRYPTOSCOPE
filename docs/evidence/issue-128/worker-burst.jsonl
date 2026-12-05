@@ -1,0 +1,12 @@
+{"scenario":"restricted","clients":1,"workerInvocations":1,"upstreamCalls":0,"statuses":{"200":0,"404":1,"429":0},"localBatchP95Ms":54.81}
+{"scenario":"warm","clients":1,"workerInvocations":1,"upstreamCalls":0,"statuses":{"200":1,"404":0,"429":0},"localBatchP95Ms":0.79}
+{"scenario":"cold","clients":1,"workerInvocations":1,"upstreamCalls":1,"statuses":{"200":1,"404":0,"429":0},"localBatchP95Ms":1.3}
+{"scenario":"restricted","clients":10,"workerInvocations":10,"upstreamCalls":0,"statuses":{"200":0,"404":10,"429":0},"localBatchP95Ms":3.1}
+{"scenario":"warm","clients":10,"workerInvocations":10,"upstreamCalls":0,"statuses":{"200":10,"404":0,"429":0},"localBatchP95Ms":2.47}
+{"scenario":"cold","clients":10,"workerInvocations":10,"upstreamCalls":3,"statuses":{"200":3,"404":0,"429":7},"localBatchP95Ms":362.45}
+{"scenario":"restricted","clients":100,"workerInvocations":100,"upstreamCalls":0,"statuses":{"200":0,"404":100,"429":0},"localBatchP95Ms":11.64}
+{"scenario":"warm","clients":100,"workerInvocations":100,"upstreamCalls":0,"statuses":{"200":100,"404":0,"429":0},"localBatchP95Ms":8.99}
+{"scenario":"cold","clients":100,"workerInvocations":100,"upstreamCalls":3,"statuses":{"200":3,"404":0,"429":97},"localBatchP95Ms":11.11}
+{"scenario":"restricted","clients":1000,"workerInvocations":1000,"upstreamCalls":0,"statuses":{"200":0,"404":1000,"429":0},"localBatchP95Ms":71.88}
+{"scenario":"warm","clients":1000,"workerInvocations":1000,"upstreamCalls":0,"statuses":{"200":1000,"404":0,"429":0},"localBatchP95Ms":60.8}
+{"scenario":"cold","clients":1000,"workerInvocations":1000,"upstreamCalls":3,"statuses":{"200":3,"404":0,"429":997},"localBatchP95Ms":62.25}
