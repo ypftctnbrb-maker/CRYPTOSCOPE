@@ -140,6 +140,9 @@ export function createPreviewWorker(files, pairs, load) {
       if (!upstream.ok) {
         await upstream.body?.cancel();
         if (upstream.status === 403 || upstream.status === 451 || upstream.status >= 500) failure(upstream.status);
+        if (upstream.status === 403 || upstream.status === 451) {
+          return errorResponse(upstream.status, 'Market source access restricted', { 'retry-after': '60' });
+        }
         return errorResponse(502, 'Market source HTTP ' + upstream.status);
       }
       const original = await readLimited(upstream);

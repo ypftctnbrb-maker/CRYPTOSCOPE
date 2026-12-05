@@ -5,12 +5,12 @@ import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCat
 import { bybitAdapter } from './bybit-market.mjs';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs';
-import { bitfinexAdapter } from './bitfinex-market.mjs?v=2d38f06d1295';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=61cc4225eff6';
 import { mexcAdapter } from './mexc-market.mjs?v=536507362ee2';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=bf2cbf6db231';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
-import { rest } from './public-market.mjs';
+import { rest, transportUnavailable } from './public-market.mjs';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d466549505da';
 import { aggregateCvd } from './numeric-cvd.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
@@ -313,7 +313,7 @@ const liveValues = createAssetValues({
       try {
         return await adapter.getSpotQuote(signal);
       } catch (error) {
-        if (!(error instanceof TypeError) || signal.aborted) throw error;
+        if (!transportUnavailable(error) || signal.aborted) throw error;
         return takeLiveQuote((receive, disconnect) => adapter.streamCandles((candle, timestamp) => {
           receive({ price: candle.close, timestamp, source: adapter.source + ' · WS' });
         }, disconnect), signal);

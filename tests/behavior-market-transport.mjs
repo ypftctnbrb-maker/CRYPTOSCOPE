@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { rest, sharedSnapshot, subscribe } from '../assets/public-market.mjs';
-import { createAssetValues } from '../assets/asset-live-values.mjs';
+import { rest, sharedSnapshot, subscribe, transportUnavailable } from '../assets/public-market.mjs';
+import { createAssetValues, takeLiveQuote } from '../assets/asset-live-values.mjs';
 import { bybitAdapter } from '../assets/bybit-market.mjs';
 import { okxAdapter } from '../assets/okx-market.mjs';
 
@@ -87,6 +87,28 @@ test('a rate-limited upstream stays deferred while a same-origin route works', a
   }
   assert.deepEqual(await load('./market-data/valuation?asset=bitcoin'), { ok: true });
   assert.deepEqual(calls, ['https://provider.test/price', './market-data/valuation?asset=bitcoin']);
+});
+
+test('a closed REST circuit retains a network fallback without treating a restriction as an outage', async t => {
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++;
+    throw new TypeError('network failure');
+  });
+  const load = rest();
+  for (let i = 0; i < 4; i++) await assert.rejects(load('https://provider.test/price'), transportUnavailable);
+  assert.equal(calls, 3);
+  assert.equal(transportUnavailable(Object.assign(new Error('Forbidden'), { status: 403 })), false);
+});
+
+test('closing a quote after a synchronous first observation releases the subscription once', async () => {
+  let closed = 0;
+  const value = await takeLiveQuote(receive => {
+    receive({ price: 1 });
+    return () => { closed++; };
+  }, new AbortController().signal);
+  assert.equal(value.price, 1);
+  assert.equal(closed, 1);
 });
 
 test('spot batch quote reads share one HTTP request per venue with per-symbol values', async t => {

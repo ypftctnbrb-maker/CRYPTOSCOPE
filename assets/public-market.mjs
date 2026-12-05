@@ -23,6 +23,11 @@ export function snapshot(source, unit, rows, kind) {
     [kind]: normalized };
 }
 
+export function transportUnavailable(error) {
+  return error instanceof TypeError || error?.name === 'TimeoutError' ||
+    error?.status >= 500 || error?.transportUnavailable === true;
+}
+
 export function rest() {
   const circuits = new Map();
   return async (url, signal, body) => {
@@ -30,7 +35,7 @@ export function rest() {
     const circuit = circuits.get(key) ?? { failures: 0, retryAt: 0 };
     circuits.set(key, circuit);
     const deferred = () => Object.assign(Error('REST temporarily deferred'), {
-      retryAt: circuit.retryAt, status: circuit.status,
+      retryAt: circuit.retryAt, status: circuit.status, transportUnavailable: circuit.transportUnavailable,
     });
     if (Date.now() < circuit.retryAt) throw deferred();
     try {
@@ -44,24 +49,28 @@ export function rest() {
         const deadline = /^\d+$/.test(after ?? '') ? now + Number(after) * 1000 : Date.parse(after);
         circuit.retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? deadline : 0);
         circuit.status = 429;
+        circuit.transportUnavailable = false;
         throw deferred();
       }
       if (response.status === 403 || response.status === 451) {
         circuit.retryAt = Date.now() + 60000;
         circuit.status = response.status;
+        circuit.transportUnavailable = false;
         throw deferred();
       }
       if (!response.ok) throw Object.assign(Error('HTTP ' + response.status), { status: response.status });
       const result = await response.json();
       circuit.failures = 0;
       circuit.status = undefined;
+      circuit.transportUnavailable = false;
       return result;
     } catch (error) {
-      if (!signal?.aborted && (error instanceof TypeError || error.name === 'TimeoutError' || error.status >= 500)) {
+      if (!signal?.aborted && transportUnavailable(error)) {
         circuit.failures++;
         if (circuit.failures >= 3) {
           circuit.retryAt = Date.now() + 15000;
           circuit.status = undefined;
+          circuit.transportUnavailable = true;
         }
       }
       throw error;

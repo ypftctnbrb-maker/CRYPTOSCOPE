@@ -73,14 +73,20 @@ export function takeLiveQuote(subscribe, signal) {
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
   deadline.throwIfAborted();
   return new Promise((resolve, reject) => {
+    let close, finished = false;
     const finish = (settle, value) => {
+      if (finished) return;
+      finished = true;
       deadline.removeEventListener('abort', aborted);
-      close();
+      close?.();
       settle(value);
     };
     const aborted = () => finish(reject, deadline.reason);
-    const close = subscribe(quote => finish(resolve, quote), () => finish(reject, Error('Spot stream unavailable')));
     deadline.addEventListener('abort', aborted, { once: true });
+    try {
+      close = subscribe(quote => finish(resolve, quote), () => finish(reject, Error('Spot stream unavailable')));
+    } catch (error) { finish(reject, error); }
+    if (finished) close?.();
   });
 }
 
