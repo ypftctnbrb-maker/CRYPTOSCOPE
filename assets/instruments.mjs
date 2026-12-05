@@ -10,7 +10,7 @@ import { mexcAdapter } from './mexc-market.mjs';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
-import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=075fb40f5768';
+import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d466549505da';
 import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
