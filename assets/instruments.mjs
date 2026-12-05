@@ -148,7 +148,7 @@ const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' +
 
 const minCapUsd = 1_000_000;
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
-const qualifiedNote = element('category-note').textContent;
+const qualifiedNote = Array.from(element('category-note').childNodes);
 const metricRows = Array.from(element('metrics').children, row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
 }));
@@ -162,10 +162,10 @@ function render() {
   const only = category === 'favorites' ? favorites : category === 'promising' ? new Set()
     : ranking ? new Set([...quotes].filter(([, quote]) => category === 'gainers' ? quote.percent > 0 : quote.percent < 0).map(([key]) => key))
       : undefined;
-  element('category-note').textContent = category === 'promising' ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
-    : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.'
-      : category === 'all' ? qualifiedNote
-        : '';
+  if (category === 'all') element('category-note').replaceChildren(...qualifiedNote);
+  else element('category-note').textContent = category === 'promising'
+    ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
+    : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.' : '';
   const { total, assets, hiddenUnverified } = searchAssets(catalogue, element('search').value, {
     offset, limit: pageSize, only, excluded: excludedAssets, caps: marketCaps, minCapUsd,
   });
@@ -387,6 +387,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     time.textContent = '';
   }
   const host = element('chart');
+  const statusLabel = element('chart-status');
+  statusLabel.removeAttribute('title');
   host.hidden = true;
   for (const name of ['source', 'interval', 'nativeInterval', 'count', 'gaps', 'latest', 'coverage']) {
     delete host.dataset[name];
@@ -430,7 +432,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   host.dataset.coverage = 'loading';
   element('source').textContent = sourceLabel + (fallback ? ' · смена источника' : ' · источник выбран автоматически');
   let chart, chartTools, closeSocket, timer, olderTimer, delay = 1000;
-  const status = message => { element('chart-status').textContent = sourceLabel + ' · ' + period + ' · ' + message; };
+  const status = message => { statusLabel.textContent = sourceLabel + ' · ' + period + ' · ' + message; };
   let dayQuote;
   adapter.getQuote24?.(controller.signal).then(quote => {
     if (active()) { dayQuote = quote; paintPrice(false); }
@@ -565,8 +567,10 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     Object.assign(host.dataset, { count: rows.length, gaps, latest: last?.time ?? '',
       coverage: transport ?? 'unavailable' });
     const hasCurrent = last?.time === candleBucket(Math.floor(Date.now() / 1000), requested);
+    if (exhausted) statusLabel.title = 'Источник не вернул более старые свечи';
+    else statusLabel.removeAttribute('title');
     const depth = historyError ?? (transport === 'ws' ? 'глубина ограничена · REST недоступен'
-      : rawBars.length >= 3000 ? 'достигнут лимит загрузки' : exhausted ? 'источник не вернул более старые свечи'
+      : rawBars.length >= 3000 ? 'достигнут лимит загрузки'
         : rows.length + ' свечей · с ' + new Date(rows[0]?.time * 1000 || 0).toISOString().slice(0, 10) + ' UTC');
     const required = chartTools.historyDepth();
     const available = continuousBars(rows.length - 1, required);

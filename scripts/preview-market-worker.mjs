@@ -36,8 +36,8 @@ function candleRequest(url, venue, pairs, now) {
 }
 
 function valuationRequest(url, assets) {
-  const asset = url.searchParams.get('asset');
-  if (url.searchParams.size !== 1 || !assets?.has(asset)) return null;
+  const asset = assets?.get(url.searchParams.get('asset'));
+  if (url.searchParams.size !== 1 || !asset) return null;
   const ids = [...new Set([asset, ...valuationFx])].sort();
   const upstream = new URL('https://api.coingecko.com/api/v3/simple/price');
   upstream.search = new URLSearchParams({ ids: ids.join(','), vs_currencies: 'usd',
@@ -89,14 +89,15 @@ const marketResponse = (body, venue, ttl) => new Response(body, {
 });
 
 export function createPreviewWorker(files, pairs, load) {
-  const markets = Object.fromEntries(Object.entries(pairs).map(([venue, ids]) => [venue, new Set(ids)]));
+  const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue, new Set(pairs[venue])]));
+  const valuations = new Map(pairs.coingecko);
   const limits = Object.fromEntries(Object.entries({ mexc: 180, bitfinex: 2200, coingecko: 4000 })
     .map(([venue, gap]) => [venue, { gap, next: 0, retry: 0, failures: 0 }]));
   const responses = new Map();
 
   async function market(request, url, venue, context) {
     if (request.method !== 'GET') return errorResponse(405, 'GET required', { allow: 'GET' });
-    const plan = venue === 'coingecko' ? valuationRequest(url, markets[venue])
+    const plan = venue === 'coingecko' ? valuationRequest(url, valuations)
       : candleRequest(url, venue, markets[venue], Date.now());
     if (!plan) return errorResponse(400, 'Unsupported market request');
     const key = plan.upstream.href;

@@ -1,5 +1,6 @@
 import { finite, rest } from './public-market.mjs';
 import { rankAssetSources } from './venue-catalogue.mjs';
+import { valuationId } from './asset-valuation-ids.mjs';
 
 const geckoHost = 'https://api.coingecko.com/api/v3/simple/price';
 const fxIds = { USDT: 'tether', USDC: 'usd-coin', BTC: 'bitcoin', ETH: 'ethereum' };
@@ -106,7 +107,8 @@ export function createAssetValues({ loadQuote, render, loadCap = rest(), loadCap
     stop();
     const controller = new AbortController();
     const { signal } = controller;
-    const id = asset.verified && geckoId.test(asset.canonicalId ?? '') ? asset.canonicalId : null;
+    const canonicalId = asset.verified && geckoId.test(asset.canonicalId ?? '') ? asset.canonicalId : null;
+    const id = valuationId(canonicalId);
     const markets = liveSpotMarkets(asset);
     const state = cache.get(asset.key) ?? {};
     cache.delete(asset.key);
@@ -177,7 +179,7 @@ export function createAssetValues({ loadQuote, render, loadCap = rest(), loadCap
       const query = new URLSearchParams({ ids: ids.join(','), vs_currencies: 'usd',
         include_market_cap: 'true', include_last_updated_at: 'true' });
       const direct = () => loadCap(geckoHost + '?' + query, signal);
-      const relay = () => loadCapFallback(id, signal);
+      const relay = () => loadCapFallback(canonicalId, signal);
       const sources = [['direct', direct]];
       if (id && loadCapFallback) sources.push(['relay', relay]);
       if (state.capTransport === 'relay') sources.reverse();

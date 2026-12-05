@@ -57,6 +57,7 @@ body:has(.instrument-page) {
 .instrument-chart { width: 100%; height: clamp(230px, 34vw, 430px); }
 #instrument-cvd-chart { height: clamp(200px, 29vw, 360px); }
 .instrument-note { color: #c2b7cc; font-size: .875rem; }
+.instrument-note a { color: inherit; }
 .instrument-metrics ul { padding-inline-start: 1.2rem; }
 .instrument-metrics li { min-block-size: 2lh; }
 .instrument-metrics li + li { margin-top: .5rem; }

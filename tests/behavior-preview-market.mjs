@@ -65,13 +65,13 @@ test('worker serves the original static bytes and marks exact content versions',
 test('valuation relay uses an allowlisted ID, fixed fields and a fixed HTTPS source', async () => {
   const calls = [];
   const row = { usd: 42000, last_updated_at: 1796478000, usd_market_cap: 840000000000 };
-  const worker = createPreviewWorker({}, { coingecko: ['bitcoin'] }, async (url, options) => {
+  const worker = createPreviewWorker({}, { coingecko: [['bitcoin', 'bitcoin'], ['xrp-xrp', 'ripple']] }, async (url, options) => {
     calls.push(url);
     assert.equal(options.redirect, 'manual');
-    return Response.json({ bitcoin: row });
+    return Response.json(url.searchParams.get('ids').includes('ripple') ? { ripple: row } : { bitcoin: row });
   });
   const valuation = query => new Request(origin + '/market-data/valuation?' + query);
-  for (const query of ['asset=unknown', 'asset=bitcoin&asset=ethereum', 'asset=bitcoin&vs_currencies=eur']) {
+  for (const query of ['asset=unknown', 'asset=ripple', 'asset=bitcoin&asset=ethereum', 'asset=bitcoin&vs_currencies=eur']) {
     assert.equal((await worker.fetch(valuation(query))).status, 400);
   }
   for (let i = 0; i < 3; i++) {
@@ -83,6 +83,10 @@ test('valuation relay uses an allowlisted ID, fixed fields and a fixed HTTPS sou
   assert.equal(calls[0].origin + calls[0].pathname, 'https://api.coingecko.com/api/v3/simple/price');
   assert.equal(calls[0].searchParams.get('ids'), 'bitcoin,ethereum,tether,usd-coin');
   assert.equal(calls[0].searchParams.get('vs_currencies'), 'usd');
+  assert.deepEqual(await (await worker.fetch(valuation('asset=xrp-xrp'))).json(), { ripple: {
+    usd_market_cap: row.usd_market_cap, last_updated_at: row.last_updated_at,
+  } });
+  assert.equal(calls[1].searchParams.get('ids'), 'bitcoin,ethereum,ripple,tether,usd-coin');
 });
 
 test('worker bounds upstream streaming bytes and counts three upstream failures', async t => {

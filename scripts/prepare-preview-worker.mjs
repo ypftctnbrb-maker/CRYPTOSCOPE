@@ -4,6 +4,7 @@ import { extname, join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { rankAssetSources, searchAssets } from '../assets/venue-catalogue.mjs';
 import { spotChartExclusions } from '../assets/spot-chart-exclusions.mjs';
+import { valuationId } from '../assets/asset-valuation-ids.mjs';
 
 const [directory, output] = process.argv.slice(2);
 if (!directory || !output) throw new Error('Usage: prepare-preview-worker.mjs <static files directory> <worker output file>');
@@ -41,7 +42,7 @@ const { assets } = searchAssets(catalogue, '', {
 const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue,
   [...new Set(assets.flatMap(asset => rankAssetSources(asset, 'spot')
     .filter(market => market.venue === venue).map(market => market.id)))].sort()]));
-markets.coingecko = assets.map(asset => asset.canonicalId).sort();
+markets.coingecko = assets.map(({ canonicalId }) => [canonicalId, valuationId(canonicalId)]).sort();
 const runtime = readFileSync(new URL('./preview-market-worker.mjs', import.meta.url), 'utf8');
 mkdirSync(resolve(output, '..'), { recursive: true });
 writeFileSync(output, runtime + '\nexport default createPreviewWorker(' + JSON.stringify(payload) + ', ' +
