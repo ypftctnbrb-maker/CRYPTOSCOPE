@@ -88,7 +88,7 @@ const marketResponse = (body, venue, ttl) => new Response(body, {
   headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + ttl, 'x-market-source': venue },
 });
 
-export function createPreviewWorker(files, pairs, load) {
+export function createPreviewWorker(files, pairs, load, { noMarketData = false } = {}) {
   const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue, new Set(pairs[venue])]));
   const valuations = new Map(pairs.coingecko);
   const limits = Object.fromEntries(Object.entries({ mexc: 180, bitfinex: 2200, coingecko: 4000 })
@@ -171,6 +171,9 @@ export function createPreviewWorker(files, pairs, load) {
   return {
     async fetch(request, env, context) {
       const url = new URL(request.url);
+      if (noMarketData && url.pathname.startsWith('/market-data/')) {
+        return errorResponse(404, 'Market data unavailable in this build');
+      }
       const match = url.pathname.match(relayPath);
       if (match) return market(request, url, match[1], context);
       if (url.pathname === valuationPath) return market(request, url, 'coingecko', context);
@@ -178,11 +181,15 @@ export function createPreviewWorker(files, pairs, load) {
       const name = url.pathname.replace(/^\//, '');
       const item = files[name] ?? files[name.replace(/\/?$/, '/') + 'index.html'] ??
         files[(name ? name.replace(/\/$/, '') : 'index') + '.html'];
-      if (!Array.isArray(item)) return new Response('Not found', { status: 404 });
+      if (!Array.isArray(item)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
       const [mime, zipped, encoded, etag] = item;
       const headers = { 'content-type': mime, 'cache-control': 'public, max-age=0, must-revalidate', etag,
         'x-content-type-options': 'nosniff' };
-      if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
+      if (noMarketData) {
+        headers['cache-control'] = 'no-store';
+        if (mime.startsWith('text/html')) headers['content-security-policy'] = "connect-src 'none'";
+      }
+      if (!noMarketData && request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
       if (request.method === 'HEAD') return new Response(null, { headers });
       const bytes = Uint8Array.from(atob(encoded), value => value.charCodeAt(0));
       const body = zipped ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')) : bytes;

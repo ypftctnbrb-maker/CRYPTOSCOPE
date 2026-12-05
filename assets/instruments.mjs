@@ -15,6 +15,7 @@ import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d4665495
 import { aggregateCvd } from './numeric-cvd.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
+const noMarketData = document.body.hasAttribute('data-no-market-data');
 const element = id => document.getElementById('instrument-' + id);
 const sentimentLabels = {
   'Extreme Fear': ['extreme-fear', 'Крайний страх', 'M9 16q3-4 6 0', 25.5],
@@ -99,7 +100,8 @@ async function loadFearGreed() {
   }
 }
 
-void loadFearGreed();
+if (noMarketData) element('fear-greed-status').textContent = 'Индекс недоступен';
+else void loadFearGreed();
 mountThemeButton(element('theme'));
 
 const stage = element('sphere');
@@ -345,6 +347,7 @@ function choose(asset, refreshTrades = true) {
 }
 
 async function refresh() {
+  if (noMarketData) return;
   element('refresh').disabled = true;
   element('status').textContent = 'Обновление официальных REST-каталогов';
   try {
@@ -842,26 +845,31 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { stopSelection(); stopCvd(); liveValues.stop(); });
 
-try {
-  const seed = await fetch('./assets/venue-catalogue.json', { cache: 'no-cache' });
-  if (seed.ok) catalogue = (await seed.json()).catalogue;
-} catch { /* Refresh remains available. */ }
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  for (const [venue, scopes] of Object.entries(saved ?? {})) {
-    if (!Object.hasOwn(venueNames, venue) || !Array.isArray(scopes)) continue;
-    const seedTime = catalogue[venue]?.[0]?.retrievedAt ?? '';
-    if (scopes.some(scope => (scope.attemptedAt ?? scope.retrievedAt) >= seedTime)) catalogue[venue] = scopes;
-  }
-} catch { /* Fall back to the packaged REST snapshot. */ }
-await fetch('./assets/market-cap-snapshot.json').then(response => response.ok ? response.json() : null).then(snapshot => {
-  if (snapshot?.source === 'CoinGecko' && snapshot.currency === 'USD') {
-    marketCaps = snapshot.assets ?? {};
-    offset = 0;
-    render();
-  }
-}).catch(() => { /* Catalogue remains usable without a cap snapshot. */ });
-element('status').textContent = 'Сохранённые каталоги · проверьте время источника';
+if (noMarketData) {
+  element('refresh').disabled = true;
+  element('status').textContent = 'Рыночные данные недоступны в этой сборке';
+} else {
+  try {
+    const seed = await fetch('./assets/venue-catalogue.json', { cache: 'no-cache' });
+    if (seed.ok) catalogue = (await seed.json()).catalogue;
+  } catch { /* Refresh remains available. */ }
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    for (const [venue, scopes] of Object.entries(saved ?? {})) {
+      if (!Object.hasOwn(venueNames, venue) || !Array.isArray(scopes)) continue;
+      const seedTime = catalogue[venue]?.[0]?.retrievedAt ?? '';
+      if (scopes.some(scope => (scope.attemptedAt ?? scope.retrievedAt) >= seedTime)) catalogue[venue] = scopes;
+    }
+  } catch { /* Fall back to the packaged REST snapshot. */ }
+  await fetch('./assets/market-cap-snapshot.json').then(response => response.ok ? response.json() : null).then(snapshot => {
+    if (snapshot?.source === 'CoinGecko' && snapshot.currency === 'USD') {
+      marketCaps = snapshot.assets ?? {};
+      offset = 0;
+      render();
+    }
+  }).catch(() => { /* Catalogue remains usable without a cap snapshot. */ });
+  element('status').textContent = 'Сохранённые каталоги · проверьте время источника';
+}
 render();
 if (document.body.hasAttribute('data-default-market')) {
   const initial = searchAssets(catalogue, 'bitcoin', { excluded: excludedAssets, caps: marketCaps, minCapUsd }).assets.find(asset => asset.key === 'BTC');
