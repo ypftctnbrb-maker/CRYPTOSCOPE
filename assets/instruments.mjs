@@ -8,7 +8,7 @@ import { hyperliquidAdapter } from './hyperliquid-market.mjs';
 import { bitfinexAdapter } from './bitfinex-market.mjs?v=2d38f06d1295';
 import { mexcAdapter } from './mexc-market.mjs?v=536507362ee2';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
-import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs';
+import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=bf2cbf6db231';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d466549505da';
 import { aggregateCvd } from './numeric-cvd.mjs';

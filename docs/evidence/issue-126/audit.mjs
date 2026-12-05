@@ -24,7 +24,9 @@ const caps = source('market-cap-snapshot.json').assets;
 const assets = searchAssets(seed, '', { caps, minCapUsd: 1_000_000, limit: Infinity }).assets;
 const destination = resolve(process.argv[2] ?? '');
 const scope = process.argv[3] ?? 'preferred';
-if (!process.argv[2] || !['preferred', 'each-venue'].includes(scope)) throw new Error('Usage: audit.mjs <directory> [preferred|each-venue]');
+if (!process.argv[2] || !['preferred', 'each-venue', 'bitfinex-4h'].includes(scope)) {
+  throw new Error('Usage: audit.mjs <directory> [preferred|each-venue|bitfinex-4h]');
+}
 if (assets.length !== 1000) throw new Error('Expected the initial 1000-asset seed');
 mkdirSync(destination, { recursive: true });
 const output = createWriteStream(resolve(destination, scope + '.jsonl'), { flags: 'wx' });
@@ -102,10 +104,12 @@ for (const asset of assets) {
   selected.set(asset.canonicalId, preferred?.venue);
   for (const [venue, markets] of byVenue) {
     if (scope === 'preferred' && venue !== preferred?.venue) continue;
+    if (scope === 'bitfinex-4h' && (venue !== 'bitfinex' || venue !== preferred?.venue)) continue;
     const market = markets[0];
     // Derived intervals that use the same native request share that response.
     const groups = new Map();
     for (const frame of chartTimeframes) {
+      if (scope === 'bitfinex-4h' && frame !== 240) continue;
       const plan = candlePlan(venue, 'spot', frame);
       if (!groups.has(plan.minutes)) groups.set(plan.minutes, []);
       groups.get(plan.minutes).push(plan);

@@ -2,7 +2,7 @@
 const dayMs = 86400000;
 const mexcIntervals = new Map([['5m', 300000], ['15m', 900000], ['30m', 1800000],
   ['60m', 3600000], ['4h', 14400000], ['1d', dayMs], ['1W', 7 * dayMs], ['1M', 31 * dayMs]]);
-const bitfinexIntervals = new Set(['5m', '15m', '30m', '1h', '6h', '1D', '1W', '1M']);
+const bitfinexIntervals = new Set(['5m', '15m', '30m', '1h', '4h', '6h', '1D', '1W', '1M']);
 const relayPath = /^\/market-data\/(mexc|bitfinex)\/klines$/;
 
 function candleRequest(url, venue, pairs, now) {
