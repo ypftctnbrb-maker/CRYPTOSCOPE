@@ -41,6 +41,7 @@ const { assets } = searchAssets(catalogue, '', {
 const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue,
   [...new Set(assets.flatMap(asset => rankAssetSources(asset, 'spot')
     .filter(market => market.venue === venue).map(market => market.id)))].sort()]));
+markets.coingecko = assets.map(asset => asset.canonicalId).sort();
 const runtime = readFileSync(new URL('./preview-market-worker.mjs', import.meta.url), 'utf8');
 mkdirSync(resolve(output, '..'), { recursive: true });
 writeFileSync(output, runtime + '\nexport default createPreviewWorker(' + JSON.stringify(payload) + ', ' +

@@ -10,6 +10,7 @@ import { mexcAdapter } from './mexc-market.mjs?v=536507362ee2';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=bf2cbf6db231';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
+import { rest } from './public-market.mjs';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d466549505da';
 import { aggregateCvd } from './numeric-cvd.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
@@ -121,6 +122,8 @@ const pageSize = 50;
 const adapters = { bybit: bybitAdapter, okx: okxAdapter, hyperliquid: hyperliquidAdapter,
   bitfinex: bitfinexAdapter, mexc: mexcAdapter };
 const historyRelay = document.body.hasAttribute('data-candle-history-relay');
+const marketAdapter = market => adapters[market.venue](market, undefined, { candleRelay: historyRelay, batchQuotes: historyRelay });
+const valuationRelay = rest();
 const initialCandleCache = new Map();
 const initialCandleTtl = 20000;
 let catalogue = {}, offset = 0, selection, selectedKey, selectedAsset, timeframe = 5;
@@ -291,6 +294,7 @@ function writeLiveField(name, sample, checking, assetKey) {
   if (text.nodeValue !== next) text.nodeValue = next;
   if (statusText.nodeValue !== label) statusText.nodeValue = label;
   const metadata = { asset: assetKey, source: sample?.source ?? '', pair: sample?.pair ?? '',
+    transport: sample?.transport ?? '',
     at: iso, fxAt: sample?.fxAt ? new Date(sample.fxAt).toISOString() : '', state: sample?.stale ? 'stale' : sample ? 'fresh' : 'missing' };
   for (const [field, data] of Object.entries(metadata)) {
     if (value.dataset[field] !== data) value.dataset[field] = data;
@@ -300,8 +304,10 @@ function writeLiveField(name, sample, checking, assetKey) {
 }
 
 const liveValues = createAssetValues({
+  loadCapFallback: historyRelay ? (id, signal) =>
+    valuationRelay('./market-data/valuation?' + new URLSearchParams({ asset: id }), signal) : undefined,
   async loadQuote(market, signal) {
-    const adapter = adapters[market.venue](market);
+    const adapter = marketAdapter(market);
     if (adapter.getQuote24) return adapter.getQuote24(signal);
     if (adapter.getSpotQuote) {
       try {
@@ -413,7 +419,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const { requested, minutes } = plan;
   const nextBar = time => shiftCandle(time, minutes);
   const distance = (start, end) => candleDistance(start, end, requested);
-  const adapter = adapters[market.venue](instrument, undefined, { candleRelay: historyRelay });
+  const adapter = marketAdapter(instrument);
   const historyKey = JSON.stringify([selectedKey, market.venue, market.type, market.id, minutes]);
   const preferences = prepareChartTools({ host, assetKey: selectedKey, timeframe: requested });
   const buttonLabel = value => element('timeframes').querySelector('[data-minutes="' + value + '"]')?.textContent;
@@ -449,6 +455,10 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const requests = new Map();
   for (const [index, [load, format]] of metrics.entries()) {
     const { value, time } = metricRows[index];
+    if (market.type === 'spot' && index > 0) {
+      value.textContent = ' · — · неприменимо к споту';
+      continue;
+    }
     value.textContent = ' · — · ' + sourceLabel;
     if (!requests.has(load)) requests.set(load, load(controller.signal));
     requests.get(load).then(snapshot => {
@@ -462,6 +472,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   let prices, rawBars = [], priceSource, priceTime, priceState = 'история';
   let renderedRows = [], loadingOlder = false, exhausted = false, nextHistoryAt = 0;
   let transport, historyError, generation = 0, reconnecting = false;
+  let missedLive = 0;
   const liveEvents = new Map();
   let hovered;
 
@@ -586,6 +597,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   }
   function retry(retryAt = 0) {
     if (!active()) return;
+    if (++missedLive >= 3 && tryFallback()) return;
     generation++;
     reconnecting = true;
     clearTimeout(timer);
@@ -746,6 +758,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         if (!finalizing) {
           priceTime = eventTime;
           priceState = 'LIVE';
+          missedLive = 0;
         }
         delay = 1000;
         paintPrice(firstLoad, !finalizing);

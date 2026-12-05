@@ -24,43 +24,134 @@ export function snapshot(source, unit, rows, kind) {
 }
 
 export function rest() {
-  let retryAt = 0;
+  const circuits = new Map();
   return async (url, signal, body) => {
-    const rateLimited = () => Object.assign(Error('REST rate limited'), { retryAt });
-    if (Date.now() < retryAt) throw rateLimited();
-    const response = await fetch(url, {
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
-      ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    const key = new URL(url, 'https://preview.invalid').origin;
+    const circuit = circuits.get(key) ?? { failures: 0, retryAt: 0 };
+    circuits.set(key, circuit);
+    const deferred = () => Object.assign(Error('REST temporarily deferred'), {
+      retryAt: circuit.retryAt, status: circuit.status,
     });
-    if (response.status === 429) {
-      const now = Date.now();
-      const after = response.headers.get('Retry-After');
-      const deadline = /^\d+$/.test(after ?? '') ? now + Number(after) * 1000 : Date.parse(after);
-      retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? deadline : 0);
-      throw rateLimited();
+    if (Date.now() < circuit.retryAt) throw deferred();
+    try {
+      const response = await fetch(url, {
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
+        ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+      });
+      if (response.status === 429) {
+        const now = Date.now();
+        const after = response.headers.get('Retry-After');
+        const deadline = /^\d+$/.test(after ?? '') ? now + Number(after) * 1000 : Date.parse(after);
+        circuit.retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? deadline : 0);
+        circuit.status = 429;
+        throw deferred();
+      }
+      if (response.status === 403 || response.status === 451) {
+        circuit.retryAt = Date.now() + 60000;
+        circuit.status = response.status;
+        throw deferred();
+      }
+      if (!response.ok) throw Object.assign(Error('HTTP ' + response.status), { status: response.status });
+      const result = await response.json();
+      circuit.failures = 0;
+      circuit.status = undefined;
+      return result;
+    } catch (error) {
+      if (!signal?.aborted && (error instanceof TypeError || error.name === 'TimeoutError' || error.status >= 500)) {
+        circuit.failures++;
+        if (circuit.failures >= 3) {
+          circuit.retryAt = Date.now() + 15000;
+          circuit.status = undefined;
+        }
+      }
+      throw error;
     }
-    if (!response.ok) throw Error('HTTP ' + response.status);
-    return response.json();
   };
 }
 
-export function subscribe(url, message, receive, onDisconnect, ping) {
+export function sharedSnapshot(load, ttl) {
+  let saved, active;
+  return signal => {
+    signal?.throwIfAborted();
+    if (saved?.expires > Date.now()) return Promise.resolve(saved.value);
+    if (!active || active.controller.signal.aborted) {
+      const current = { controller: new AbortController(), listeners: 0 };
+      current.promise = Promise.resolve().then(() => load(current.controller.signal)).then(value => {
+        if (!current.controller.signal.aborted) saved = { value, expires: Date.now() + ttl };
+        return value;
+      }).finally(() => { if (active === current) active = null; });
+      active = current;
+    }
+    const current = active;
+    current.listeners++;
+    return new Promise((resolve, reject) => {
+      let released = false;
+      function release(settle, value) {
+        if (released) return;
+        released = true;
+        signal?.removeEventListener('abort', abort);
+        if (--current.listeners === 0 && active === current) current.controller.abort();
+        settle(value);
+      }
+      function abort() { release(reject, signal.reason); }
+      signal?.addEventListener('abort', abort, { once: true });
+      current.promise.then(value => release(resolve, value), error => release(reject, error));
+    });
+  };
+}
+
+const sockets = new Map();
+function openSocket(url, ping, key, period) {
   const socket = new WebSocket(url);
   socket.binaryType = 'arraybuffer';
-  let heartbeat;
+  const messages = new Map();
+  let heartbeat, opened = false;
+  let closed = false;
+  const send = value => !closed && opened && socket.send(typeof value === 'string' ? value : JSON.stringify(value));
+  function close(notify) {
+    if (closed) return;
+    closed = true;
+    if (key) sockets.delete(key);
+    clearInterval(heartbeat);
+    socket.onopen = socket.onmessage = socket.onclose = socket.onerror = null;
+    if (socket.readyState < 2 || socket.readyState == null) socket.close();
+    const entries = [...messages.values()];
+    messages.clear();
+    if (notify) for (const entry of entries) for (const listener of entry.listeners) listener.onDisconnect();
+  }
   socket.onopen = () => {
-    socket.send(JSON.stringify(message));
-    if (ping) heartbeat = setInterval(() => socket.readyState === 1 && socket.send(JSON.stringify(ping)), 15000);
+    opened = true;
+    for (const { message } of messages.values()) send(message);
+    if (ping) heartbeat = setInterval(() => send(ping), period);
   };
   socket.onmessage = ({ data }) => {
     let frame;
     try { frame = typeof data === 'string' ? JSON.parse(data) : data; } catch { return; }
-    receive(frame);
+    for (const entry of messages.values()) for (const listener of entry.listeners) listener.receive(frame);
   };
-  socket.onerror = socket.onclose = onDisconnect;
+  socket.onerror = socket.onclose = () => close(true);
+  return { messages, send, close };
+}
+
+export function subscribe(url, message, receive, onDisconnect, ping, unsubscribe, period = 15000) {
+  const key = unsubscribe ? JSON.stringify([url, ping, period]) : null;
+  let connection = key && sockets.get(key);
+  if (!connection) {
+    connection = openSocket(url, ping, key, period);
+    if (key) sockets.set(key, connection);
+  }
+  const id = JSON.stringify(message);
+  const entry = connection.messages.get(id) ?? { message, listeners: new Set() };
+  const listener = { receive, onDisconnect };
+  entry.listeners.add(listener);
+  if (!connection.messages.has(id)) {
+    connection.messages.set(id, entry);
+    connection.send(message);
+  }
   return () => {
-    clearInterval(heartbeat);
-    socket.onopen = socket.onmessage = socket.onclose = socket.onerror = null;
-    socket.close();
+    if (!entry.listeners.delete(listener) || entry.listeners.size || !connection.messages.has(id)) return;
+    connection.messages.delete(id);
+    if (!connection.messages.size) connection.close(false);
+    else if (unsubscribe) connection.send(unsubscribe);
   };
 }
