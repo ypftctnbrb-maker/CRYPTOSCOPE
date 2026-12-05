@@ -15,13 +15,30 @@ import { aggregateCvd } from './numeric-cvd.mjs';
 
 const element = id => document.getElementById('instrument-' + id);
 const sentimentLabels = {
-  'Extreme Fear': ['extreme-fear', 'Крайний страх', 'M9 16q3-4 6 0'],
-  Fear: ['fear', 'Страх', 'M9 16q3-4 6 0'],
-  Neutral: ['neutral', 'Нейтрально', 'M9 15h6'],
-  Greed: ['greed', 'Жадность', 'M9 14q3 4 6 0'],
-  'Extreme Greed': ['extreme-greed', 'Крайняя жадность', 'M9 14q3 4 6 0'],
+  'Extreme Fear': ['extreme-fear', 'Крайний страх', 'M9 16q3-4 6 0', 25.5],
+  Fear: ['fear', 'Страх', 'M9 16q3-4 6 0', 46.5],
+  Neutral: ['neutral', 'Нейтрально', 'M9 15h6', 54.5],
+  Greed: ['greed', 'Жадность', 'M9 14q3 4 6 0', 75.5],
+  'Extreme Greed': ['extreme-greed', 'Крайняя жадность', 'M9 14q3 4 6 0', 100],
 };
 const dayMs = 86400000;
+
+// On the 270° scale, place each separator between two integer Alternative.me scores.
+const arcLength = 75;
+const halfGap = 0.2;
+const sentimentSegments = new Map();
+const trackDashes = [];
+let boundary = 0;
+for (const [classification, [, , , upperBound]] of Object.entries(sentimentLabels)) {
+  const nextBoundary = upperBound * arcLength / 100;
+  const start = boundary === 0 ? 0 : boundary + halfGap;
+  const end = nextBoundary === arcLength ? arcLength : nextBoundary - halfGap;
+  const length = end - start;
+  sentimentSegments.set(classification, { start, length });
+  trackDashes.push(length, nextBoundary === arcLength ? 100 - arcLength : 2 * halfGap);
+  boundary = nextBoundary;
+}
+element('fear-greed-track').setAttribute('stroke-dasharray', trackDashes.map(dash => dash.toFixed(3)).join(' '));
 
 function readSentimentEntry(entry) {
   if (!/^\d{1,3}$/.test(entry?.value ?? '') || !/^\d{10}$/.test(entry?.timestamp ?? '')) return null;
@@ -63,8 +80,9 @@ async function loadFearGreed() {
     needle.setAttribute('transform', 'rotate(' + (225 + value * 2.7) + ' 124 124)');
     needle.removeAttribute('hidden');
     const sector = element('fear-greed-sector');
-    const band = Math.min(4, Math.floor(value / 20));
-    sector.setAttribute('transform', 'rotate(' + (135 + band * 54) + ' 124 124)');
+    const { start, length } = sentimentSegments.get(classification);
+    sector.setAttribute('transform', 'rotate(' + (135 + start * 3.6) + ' 124 124)');
+    sector.setAttribute('stroke-dasharray', length.toFixed(3) + ' ' + (100 - length).toFixed(3));
     sector.removeAttribute('hidden');
 
     const previous = readSentimentEntry(data?.[1]);
