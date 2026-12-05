@@ -5,7 +5,6 @@ const { chromium, webkit } = require('playwright');
 const origin = process.env.ORIGIN || 'https://cryptoscope-preview-99.wr76j56yrh.chatgpt.site';
 const engine = process.env.ENGINE || 'chromium';
 const expected = process.env.EXPECTED_SHA;
-const red = process.env.RED === '1';
 const frames = (process.env.FRAMES || '5,15,30,60,240,360,1440,10080,43200').split(',').map(Number);
 const assetNames = (process.env.ASSETS || 'BTW,BTC').split(',');
 const widths = (process.env.WIDTHS || '390,1920').split(',').map(Number);
@@ -39,11 +38,11 @@ async function main() {
           await hit(page.locator('[data-minutes="' + frame + '"]'));
           let issue = null;
           try {
-            await page.waitForFunction(({ frame, ticker, red }) => {
+            await page.waitForFunction(({ frame, ticker }) => {
               const chart = document.getElementById('instrument-chart');
               return chart.dataset.interval === String(frame) && chart.dataset.source?.includes(ticker) &&
-                Number(chart.dataset.count) >= (red ? 2 : 1) && chart.dataset.coverage !== 'unavailable';
-            }, { frame, ticker, red }, { timeout: 14000 });
+                Number(chart.dataset.count) >= (frame >= 43200 ? 1 : 2) && chart.dataset.coverage === 'rest';
+            }, { frame, ticker }, { timeout: 14000 });
           } catch (error) { issue = error.message; failed = true; }
           const chart = await page.locator('#instrument-chart').evaluate(e => ({ ...e.dataset }));
           const status = await page.locator('#instrument-chart-status').innerText();

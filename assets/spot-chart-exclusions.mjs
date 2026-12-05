@@ -7,4 +7,5 @@ export const spotChartExclusions = {
   'dao-maker': ['DAOUSDT'],
   'rainbow-3-2': ['RNBWUSDT', 'RNBWUSDC'],
   farcana: ['FARUSDT'],
+  rize: ['RIZEUSDT'],
 };

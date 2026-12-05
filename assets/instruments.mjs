@@ -12,7 +12,7 @@ import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalize
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d466549505da';
 import { aggregateCvd } from './numeric-cvd.mjs';
-import { spotChartExclusions } from './spot-chart-exclusions.mjs';
+import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const element = id => document.getElementById('instrument-' + id);
 const sentimentLabels = {
