@@ -11,8 +11,9 @@ const dir = resolve(directory);
 const file = name => readFileSync(join(dir, name));
 const sha = data => createHash('sha256').update(data).digest('hex');
 const paths = readdirSync(dir, { recursive: true, withFileTypes: true })
-  .filter(entry => entry.isFile() && !entry.parentPath.slice(dir.length).startsWith('/server'))
-  .map(entry => join(entry.parentPath, entry.name).slice(dir.length + 1)).sort();
+  .filter(entry => entry.isFile())
+  .map(entry => join(entry.parentPath, entry.name).slice(dir.length + 1))
+  .filter(name => !name.startsWith('server/') && (name === '.nojekyll' || !name.startsWith('.'))).sort();
 for (const name of ['index.html', 'instruments.html']) {
   writeFileSync(join(dir, name), file(name).toString('utf8')
     .replace(/<body(?=[\s>])/, '<body data-candle-history-relay'));
