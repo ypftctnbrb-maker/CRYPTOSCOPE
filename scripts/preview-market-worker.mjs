@@ -187,7 +187,7 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false }
         'x-content-type-options': 'nosniff' };
       if (noMarketData) {
         headers['cache-control'] = 'no-store';
-        if (mime.startsWith('text/html')) headers['content-security-policy'] = "connect-src 'none'";
+        if (mime.startsWith('text/html')) headers['content-security-policy'] = "connect-src 'self'";
       }
       if (!noMarketData && request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
       if (request.method === 'HEAD') return new Response(null, { headers });

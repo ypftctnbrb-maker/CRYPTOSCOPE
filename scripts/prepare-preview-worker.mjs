@@ -21,6 +21,7 @@ if (noMarketData) {
   for (const name of ['assets/venue-catalogue.json', 'assets/market-cap-snapshot.json']) {
     rmSync(join(dir, name));
   }
+  writeFileSync(join(dir, 'assets/reviewed-spot-logo-assets.json'), '{}\n');
 }
 const paths = readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())

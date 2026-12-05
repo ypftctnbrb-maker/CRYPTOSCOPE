@@ -14,8 +14,8 @@ async function main() {
     return Response.json({ oldMarketData: true });
   } } };
   const restricted = [
-    '/market-data/mexc/klines?symbol=BTCUSDT&interval=5m',
-    '/market-data/bitfinex/klines?symbol=BTCUSD&interval=5m',
+    '/market-data/mexc/klines?symbol=BTCUSDT&interval=5m&limit=120',
+    '/market-data/bitfinex/klines?symbol=BTCUSD&interval=5m&limit=120',
     '/market-data/valuation?asset=bitcoin',
     '/assets/venue-catalogue.json',
     '/assets/market-cap-snapshot.json',
@@ -27,7 +27,7 @@ async function main() {
   }
   assert.equal(cacheReads, 0);
   const pageResponse = await worker.fetch(new Request(origin + '/'));
-  assert.equal(pageResponse.headers.get('content-security-policy'), "connect-src 'none'");
+  assert.equal(pageResponse.headers.get('content-security-policy'), "connect-src 'self'");
   assert.equal(pageResponse.headers.get('cache-control'), 'no-store');
 
   const catalogue = JSON.stringify(JSON.parse(readFileSync(seedFile, 'utf8')).catalogue);
@@ -40,6 +40,8 @@ async function main() {
       const requests = [];
       const sockets = [];
       const errors = [];
+      const consoleErrors = [];
+      page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
       page.on('request', request => requests.push(request.url()));
       page.on('websocket', socket => sockets.push(socket.url()));
       page.on('pageerror', error => errors.push(error.message));
@@ -55,7 +57,11 @@ async function main() {
       });
       await page.goto(origin + '/');
       await page.waitForFunction(() =>
-        document.querySelector('#instrument-status')?.textContent === 'Рыночные данные недоступны в этой сборке');
+        document.querySelector('#instrument-status')?.textContent === 'Рыночные данные недоступны в этой сборке',
+      undefined, { timeout: 8000 }).catch(error => {
+        console.error({ errors, consoleErrors, requests });
+        throw error;
+      });
       assert.equal(await page.locator('#instrument-results button').count(), 0);
       assert.match(await page.locator('#instrument-count').innerText(), /Активов: 0/);
       assert.ok(await page.locator('#instrument-refresh').isDisabled());
