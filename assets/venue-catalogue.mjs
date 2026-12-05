@@ -86,7 +86,7 @@ function verifiedMarket(market) {
   return keys[venue]?.includes(id) ?? false;
 }
 
-export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, caps = {}, minCapUsd } = {}) {
+export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd } = {}) {
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
   let hiddenUnverified = 0;
@@ -95,6 +95,7 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, c
     const entry = resolveLogo({ market, nativeLogo: native?.[1],
       network: market.network, contract: market.contract });
     const canonicalId = entry?.id ?? null;
+    if (canonicalId && excluded?.has(canonicalId)) continue;
     const nativeKey = Object.keys(verifiedAssets).find(base => verifiedAssets[base][1] === canonicalId);
     const key = nativeKey ?? canonicalId ?? identity(market);
     const cap = canonicalId && Object.hasOwn(caps, canonicalId) ? caps[canonicalId] : null;

@@ -1,0 +1,47 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { extname, join, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { rankAssetSources, searchAssets } from '../assets/venue-catalogue.mjs';
+import { spotChartExclusions } from '../assets/spot-chart-exclusions.mjs';
+
+const [directory, output] = process.argv.slice(2);
+if (!directory || !output) throw new Error('Usage: prepare-preview-worker.mjs <static files directory> <worker output file>');
+const dir = resolve(directory);
+const file = name => readFileSync(join(dir, name));
+const sha = data => createHash('sha256').update(data).digest('hex');
+const paths = readdirSync(dir, { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile() && !entry.parentPath.slice(dir.length).startsWith('/server'))
+  .map(entry => join(entry.parentPath, entry.name).slice(dir.length + 1)).sort();
+for (const name of ['index.html', 'instruments.html']) {
+  writeFileSync(join(dir, name), file(name).toString('utf8')
+    .replace(/<body(?=[\s>])/, '<body data-candle-history-relay'));
+}
+writeFileSync(join(dir, 'preview-sha256.txt'), paths.filter(name => name !== 'preview-sha256.txt')
+  .map(name => sha(file(name)) + '  ./' + name + '\n').join(''));
+
+const mime = {
+  '.mjs': 'text/javascript', '.js': 'text/javascript', '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8',
+};
+const payload = Object.fromEntries(paths.map(name => {
+  const blob = file(name);
+  const gzipped = gzipSync(blob, { level: 9 });
+  const useGzip = gzipped.length < blob.length;
+  return [name, [mime[extname(name).toLowerCase()] ?? 'application/octet-stream', useGzip,
+    (useGzip ? gzipped : blob).toString('base64'), '"' + sha(blob) + '"']];
+}));
+const { catalogue } = JSON.parse(file('assets/venue-catalogue.json'));
+const { assets: caps } = JSON.parse(file('assets/market-cap-snapshot.json'));
+const { assets } = searchAssets(catalogue, '', {
+  caps, minCapUsd: 1_000_000, limit: Infinity, excluded: new Set(Object.keys(spotChartExclusions)),
+});
+const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue,
+  [...new Set(assets.flatMap(asset => rankAssetSources(asset, 'spot')
+    .filter(market => market.venue === venue).map(market => market.id)))].sort()]));
+const runtime = readFileSync(new URL('./preview-market-worker.mjs', import.meta.url), 'utf8');
+mkdirSync(resolve(output, '..'), { recursive: true });
+writeFileSync(output, runtime + '\nexport default createPreviewWorker(' + JSON.stringify(payload) + ', ' +
+  JSON.stringify(markets) + ');\n');
+console.log(JSON.stringify({ files: paths.length, markets: Object.fromEntries(Object.entries(markets).map(([venue, ids]) => [venue, ids.length])) }));

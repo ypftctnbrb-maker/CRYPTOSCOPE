@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const http = require('node:http');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
@@ -10,6 +11,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 
 async function main() {
   const root = path.resolve(process.env.PREVIEW_ROOT);
+  const { spotChartExclusions } = await import(pathToFileURL(path.join(root, 'assets/spot-chart-exclusions.mjs')));
+  const exclusions = Object.keys(spotChartExclusions);
+  const expectedTotal = 1000 - exclusions.length;
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://local').pathname;
     const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
@@ -451,26 +455,34 @@ async function main() {
         const rows = page.locator('#instrument-results button');
         const keys = new Set();
         assert.equal(await prev.isDisabled(), true);
-        for (let offset = 0; offset < 1000; offset += 50) {
-          assert.equal(await count.innerText(), 'Активов: 1000 · ' + (offset + 1) + '–' + (offset + 50));
+        for (let offset = 0; offset < expectedTotal; offset += 50) {
+          const end = Math.min(expectedTotal, offset + 50);
+          assert.equal(await count.innerText(), 'Активов: ' + expectedTotal + ' · ' + (offset + 1) + '–' + end);
           const pageKeys = await rows.evaluateAll(items => items.map(item => item.dataset.marketKey));
-          assert.equal(pageKeys.length, 50);
+          assert.equal(pageKeys.length, end - offset);
           pageKeys.forEach(key => keys.add(key));
-          if (offset < 950) await next.click();
+          if (end < expectedTotal) await next.click();
         }
-        assert.equal(keys.size, 1000);
+        assert.equal(keys.size, expectedTotal);
+        for (const id of exclusions) assert.ok(!keys.has(id), id + ' must be absent from the catalogue');
         assert.equal(await next.isDisabled(), true);
         const last = await rows.last().evaluate(row => ({ key: row.dataset.marketKey, ticker: row.querySelector('strong').textContent }));
         await prev.click();
-        assert.equal(await count.innerText(), 'Активов: 1000 · 901–950');
+        const penultimate = (Math.ceil(expectedTotal / 50) - 2) * 50;
+        assert.equal(await count.innerText(), 'Активов: ' + expectedTotal + ' · ' + (penultimate + 1) + '–' + (penultimate + 50));
         await search.fill(last.ticker);
         assert.equal(await prev.isDisabled(), true);
         const result = page.locator('#instrument-results button[data-market-key=' + JSON.stringify(last.key) + ']');
         while (!await result.count() && !await next.isDisabled()) await next.click();
         assert.equal(await result.count(), 1, 'search includes assets on the last page');
+        for (const id of exclusions) {
+          const ticker = spotChartExclusions[id][0].replace(/USDT$/, '');
+          await search.fill(ticker);
+          assert.equal(await page.locator('#instrument-results button[data-market-key=' + JSON.stringify(id) + ']').count(), 0);
+        }
         await search.fill('');
-        assert.equal(await count.innerText(), 'Активов: 1000 · 1–50');
-        console.log(width, 'PASS: 20 pages, 1000 unique assets, both directions and search reset');
+        assert.equal(await count.innerText(), 'Активов: ' + expectedTotal + ' · 1–50');
+        console.log(width, 'PASS: ' + expectedTotal + ' unique assets, both directions, search and exclusions');
       }
       assert.deepEqual(remoteImages, []);
       assert.deepEqual(errors, []);

@@ -5,13 +5,20 @@ const host = 'https://api-pub.bitfinex.com/v2/';
 const ws = 'wss://api-pub.bitfinex.com/ws/2';
 const publicJson = rest();
 
-export function bitfinexAdapter(instrument, getJson = publicJson) {
+export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay = false } = {}) {
   const perp = instrument.type === 'perp';
   const symbol = 't' + instrument.id;
   const source = 'Bitfinex ' + instrument.type + ' · ' + symbol;
   // Trading quantities on the derivative feed are kept in native contract units.
   const unit = perp ? 'контрактов' : instrument.base ?? instrument.id.split(':')[0];
   const candleKey = minutes => 'trade:' + candlePlan('bitfinex', instrument.type, minutes).interval + ':' + symbol;
+  const candleUrl = (minutes, before) => {
+    const end = before === undefined ? undefined : String(before * 1000 - 1);
+    if (candleRelay && !perp) return './market-data/bitfinex/klines?' + new URLSearchParams({
+      symbol: instrument.id, interval: candlePlan('bitfinex', 'spot', minutes).interval, limit: '120', ...(end && { end }),
+    });
+    return host + 'candles/' + candleKey(minutes) + '/hist?limit=120' + (end ? '&end=' + end : '');
+  };
   const marketCandle = ([time, open, close, high, low, volume]) => candle(time, open, high, low, close, volume);
   const marketTrade = ([id, time, amount, price]) => trade(id, time, price, Math.abs(amount), amount > 0 ? 'Buy' : 'Sell');
 
@@ -56,7 +63,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
     async getCandles(signal, minutes = 5) {
       const key = candleKey(minutes);
       try {
-        const rows = await getJson(host + 'candles/' + key + '/hist?limit=120', signal);
+        const rows = await getJson(candleUrl(minutes), signal);
         return snapshot(source, unit, rows.filter(Array.isArray).map(marketCandle), 'candles');
       } catch (error) {
         if (!(error instanceof TypeError) || signal?.aborted) throw error;
@@ -64,8 +71,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson) {
       }
     },
     async getOlderCandles(before, signal, minutes = 5) {
-      const rows = await getJson(host + 'candles/' + candleKey(minutes) +
-        '/hist?limit=120&end=' + (before * 1000 - 1), signal);
+      const rows = await getJson(candleUrl(minutes, before), signal);
       return rows.filter(Array.isArray).map(marketCandle).filter(Boolean);
     },
     async getTrades(signal) {
