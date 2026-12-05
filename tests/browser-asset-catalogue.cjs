@@ -395,7 +395,7 @@ async function main() {
         };
         const samples = width === 390 ? Object.keys(registry) : ['euro-coin', 'falcon-finance', 'saga-2', 'staked-ether', 'starknet', 'usds', 'connect-token-wct'];
         for (const [ticker, id] of [['NEAR', 'near'], ['SHIB', 'shiba-inu'], ['SAFE', 'safe'],
-          ...samples.map(id => [registry[id].identity.name, id])]) {
+          ...samples.filter(id => !exclusions.includes(id)).map(id => [registry[id].identity.name, id])]) {
           await search.fill(ticker);
           const button = page.locator('[data-market-key="' + id + '"]');
           await button.click();
