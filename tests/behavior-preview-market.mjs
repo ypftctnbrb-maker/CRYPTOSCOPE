@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
+import { test } from 'node:test';
+import { createPreviewWorker } from '../scripts/preview-market-worker.mjs';
+import { mexcAdapter } from '../assets/mexc-market.mjs';
+import { bitfinexAdapter } from '../assets/bitfinex-market.mjs';
+
+const origin = 'https://preview.test';
+const route = (venue, query) => new Request(origin + '/market-data/' + venue + '/klines?' + query);
+const spot = { type: 'spot', id: 'BTWUSDT', base: 'BTW' };
+const histories = { mexc: [[1796478000000, '3.148754', '3.15', '3.12', '3.14', '55.68']],
+  bitfinex: [[1796478000000, 3.148754, 3.14, 3.15, 3.12, 55.68]] };
+
+test('only reviewed public spot candle requests reach the fixed venue hosts', async () => {
+  const loads = [];
+  const worker = createPreviewWorker({}, { mexc: ['BTWUSDT'], bitfinex: ['TOKEN:USD'] }, async url => {
+    loads.push(url.href);
+    return Response.json(histories[url.hostname === 'api.mexc.com' ? 'mexc' : 'bitfinex']);
+  });
+  const latest = route('mexc', 'symbol=BTWUSDT&interval=5m&limit=120');
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const result = await worker.fetch(latest);
+    assert.deepEqual(await result.json(), histories.mexc);
+  }
+  assert.deepEqual(loads, ['https://api.mexc.com/api/v3/klines?symbol=BTWUSDT&interval=5m&limit=120']);
+  assert.deepEqual(await (await worker.fetch(latest)).json(), histories.mexc);
+  assert.equal(loads.length, 1);
+  const old = route('bitfinex', 'symbol=TOKEN%3AUSD&interval=1D&limit=120&end=1600000000000');
+  assert.deepEqual(await (await worker.fetch(old)).json(), histories.bitfinex);
+  assert.equal(loads.at(-1), 'https://api-pub.bitfinex.com/v2/candles/trade:1D:tTOKEN:USD/hist?limit=120&end=1600000000000');
+  for (const query of [
+    'symbol=UNREVIEWED&interval=5m&limit=120', 'symbol=BTWUSDT&symbol=BTWUSDT&interval=5m&limit=120',
+    'symbol=BTWUSDT&interval=1s&limit=120', 'symbol=BTWUSDT&interval=5m&limit=1000',
+    'symbol=BTWUSDT&interval=5m&limit=120&endTime=1600000000000',
+    'symbol=BTWUSDT&interval=5m&limit=120&startTime=1100000000000&endTime=1600000000000',
+  ]) assert.equal((await worker.fetch(route('mexc', query))).status, 400, query);
+  assert.equal(loads.length, 2);
+});
+
+test('market limits are visible and subsequent clients respect Retry-After', async () => {
+  let requests = 0;
+  const worker = createPreviewWorker({}, { mexc: ['BTWUSDT'] }, async () => {
+    requests++;
+    return new Response('', { status: 429, headers: { 'retry-after': '60' } });
+  });
+  const latest = route('mexc', 'symbol=BTWUSDT&interval=5m&limit=120');
+  assert.equal((await worker.fetch(latest)).status, 429);
+  const blocked = await worker.fetch(latest);
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.headers.get('retry-after')) >= 59);
+  assert.equal(requests, 1);
+});
+
+test('worker serves the original static bytes and marks exact content versions', async () => {
+  const html = Buffer.from('<h1>CRYPTOSCOPE</h1>');
+  const asset = ['text/html', true, gzipSync(html).toString('base64'), '"same"'];
+  const worker = createPreviewWorker({ 'index.html': asset, 'graphics/index.html': asset }, {});
+  const page = await worker.fetch(new Request(origin + '/graphics/'));
+  assert.deepEqual(Buffer.from(await page.arrayBuffer()), html);
+  assert.equal(page.headers.get('etag'), '"same"');
+  const revalidated = await worker.fetch(new Request(origin, { headers: { 'if-none-match': '"same"' } }));
+  assert.equal(revalidated.status, 304);
+});
+
+test('adapters switch only spot candles and pagination to the isolated relay', async () => {
+  const urls = [];
+  const mexc = mexcAdapter(spot, async url => { urls.push(url); return histories.mexc; }, { candleRelay: true });
+  const bitfinex = bitfinexAdapter({ ...spot, id: 'TOKEN:USD' }, async url => {
+    urls.push(url);
+    return histories.bitfinex;
+  }, { candleRelay: true });
+  assert.equal((await mexc.getCandles()).candles.length, 1);
+  assert.equal((await bitfinex.getOlderCandles(1796479000)).length, 1);
+  assert.equal(urls[0], './market-data/mexc/klines?symbol=BTWUSDT&interval=5m&limit=120');
+  assert.equal(urls[1], './market-data/bitfinex/klines?symbol=TOKEN%3AUSD&interval=5m&limit=120&end=1796478999999');
+});

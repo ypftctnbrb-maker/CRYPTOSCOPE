@@ -9,7 +9,7 @@ const spotWs = 'wss://wbs-api.mexc.com/ws';
 const spotJson = rest();
 const perpJson = rest();
 
-export function mexcAdapter(instrument, getJson) {
+export function mexcAdapter(instrument, getJson, { candleRelay = false } = {}) {
   const spot = instrument.type === 'spot';
   const symbol = instrument.id;
   const source = 'MEXC ' + instrument.type + ' · ' + symbol;
@@ -46,8 +46,11 @@ export function mexcAdapter(instrument, getJson) {
       const end = before ?? Math.floor(Date.now() / 1000);
       const start = minutes === monthFrame ? shiftCandle(candleBucket(end, minutes), minutes, -120)
         : end - 120 * minutes * 60;
-      const rows = await spotQuery('klines', signal, { interval, limit: '120',
-        ...(before && { startTime: String(Math.max(0, start * 1000)), endTime: String(end * 1000 - 1) }) });
+      const parameters = { interval, limit: '120',
+        ...(before && { startTime: String(Math.max(0, start * 1000)), endTime: String(end * 1000 - 1) }) };
+      const rows = candleRelay
+        ? await json('./market-data/mexc/klines?' + new URLSearchParams({ symbol, ...parameters }), signal)
+        : await spotQuery('klines', signal, parameters);
       return snapshot(source, unit, rows.map(row => candle(...row.slice(0, 6))), 'candles');
     }
     const end = before ?? Math.floor(Date.now() / 1000) + 1;

@@ -1,17 +1,18 @@
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=3bb546c576de';
 import { bybitAdapter } from './bybit-market.mjs';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs';
-import { bitfinexAdapter } from './bitfinex-market.mjs';
-import { mexcAdapter } from './mexc-market.mjs';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=2d38f06d1295';
+import { mexcAdapter } from './mexc-market.mjs?v=536507362ee2';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
-import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs';
+import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=bf2cbf6db231';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d466549505da';
 import { aggregateCvd } from './numeric-cvd.mjs';
+import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const element = id => document.getElementById('instrument-' + id);
 const sentimentLabels = {
@@ -119,6 +120,9 @@ const storageKey = 'cryptoscope-venue-catalogue-v1';
 const pageSize = 50;
 const adapters = { bybit: bybitAdapter, okx: okxAdapter, hyperliquid: hyperliquidAdapter,
   bitfinex: bitfinexAdapter, mexc: mexcAdapter };
+const historyRelay = document.body.hasAttribute('data-candle-history-relay');
+const initialCandleCache = new Map();
+const initialCandleTtl = 20000;
 let catalogue = {}, offset = 0, selection, selectedKey, selectedAsset, timeframe = 5;
 let category = 'all';
 const favoritesKey = 'cryptoscope-instrument-favorites-v1';
@@ -140,6 +144,7 @@ const scopeLabels = { linear: 'Линейные деривативы', inverse: 
 const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' + unit : '');
 
 const minCapUsd = 1_000_000;
+const excludedAssets = new Set(Object.keys(spotChartExclusions));
 const qualifiedNote = element('category-note').textContent;
 const metricRows = Array.from(element('metrics').children, row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
@@ -159,7 +164,7 @@ function render() {
       : category === 'all' ? qualifiedNote
         : '';
   const { total, assets, hiddenUnverified } = searchAssets(catalogue, element('search').value, {
-    offset, limit: pageSize, only, caps: marketCaps, minCapUsd,
+    offset, limit: pageSize, only, excluded: excludedAssets, caps: marketCaps, minCapUsd,
   });
   element('count').title = 'Без подтверждённого ID: ' + hiddenUnverified + ' инструментов';
   element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
@@ -325,10 +330,12 @@ function choose(asset, refreshTrades = true) {
   }
   selectedAsset = asset;
   selectedKey = asset.key;
-  const ranked = rankAssetSources(asset, element('type').value);
+  const type = element('type').value || 'spot';
+  const browserFallback = market => Number(market.venue === 'bitfinex') + 2 * Number(market.venue === 'mexc');
+  const ranked = rankAssetSources(asset, type).sort((a, b) => browserFallback(a) - browserFallback(b));
   const [market, ...alternatives] = ranked;
-  if (refreshTrades) startCvd(asset, market?.type ?? element('type').value);
-  open(market ?? asset.markets[0], alternatives, false, !market);
+  if (refreshTrades) startCvd(asset, type);
+  open(market ?? { ...asset.markets[0], type }, alternatives, false, !market);
 }
 
 async function refresh() {
@@ -406,7 +413,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const { requested, minutes } = plan;
   const nextBar = time => shiftCandle(time, minutes);
   const distance = (start, end) => candleDistance(start, end, requested);
-  const adapter = adapters[market.venue](instrument);
+  const adapter = adapters[market.venue](instrument, undefined, { candleRelay: historyRelay });
+  const historyKey = JSON.stringify([selectedKey, market.venue, market.type, market.id, minutes]);
   const preferences = prepareChartTools({ host, assetKey: selectedKey, timeframe: requested });
   const buttonLabel = value => element('timeframes').querySelector('[data-minutes="' + value + '"]')?.textContent;
   const period = buttonLabel(requested) + (requested === minutes ? '' : ' · из свечей ' + buttonLabel(minutes));
@@ -641,11 +649,19 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     const connection = ++generation;
     const current = () => active() && generation === connection;
     try {
-      const snapshot = await adapter.getCandles(controller.signal, minutes);
+      const cached = initialCandleCache.get(historyKey);
+      const reuse = connection === 1 && cached && Date.now() - cached.at < initialCandleTtl;
+      const snapshot = reuse ? cached.snapshot : await adapter.getCandles(controller.signal, minutes);
       if (!current()) return;
       let fresh = normalizeHistory(snapshot.candles, minutes);
       if (!fresh.length) throw Error('No valid candles');
+      if (!rawBars.length && !priceHistory(fresh, plan).length && tryFallback()) return;
       transport = snapshot.transport ?? 'rest';
+      if (!reuse && transport === 'rest') {
+        initialCandleCache.delete(historyKey);
+        initialCandleCache.set(historyKey, { at: Date.now(), snapshot });
+        if (initialCandleCache.size > 64) initialCandleCache.delete(initialCandleCache.keys().next().value);
+      }
       historyError = null;
       try {
         fresh = await backfill(fresh);
@@ -684,8 +700,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       queueOlder();
     } catch (error) {
       if (!current()) return;
-      if (error.retryAt) return retry(error.retryAt);
       if (!rawBars.length && tryFallback()) return;
+      if (error.retryAt) return retry(error.retryAt);
       reconnecting = true;
       historyError = 'REST-история недоступна';
       if (chart) paintPrice(false);
@@ -782,7 +798,7 @@ element('search').addEventListener('input', () => {
   offset = 0;
   const query = element('search').value.trim().toLowerCase();
   if (query) {
-    const exact = searchAssets(catalogue, query, { limit: Infinity, caps: marketCaps, minCapUsd }).assets.filter(asset =>
+    const exact = searchAssets(catalogue, query, { limit: Infinity, excluded: excludedAssets, caps: marketCaps, minCapUsd }).assets.filter(asset =>
       asset.ticker.toLowerCase() === query ||
       (asset.verified && asset.name.toLowerCase().split(' · ').includes(query)));
     const match = exact.find(asset => asset.verified) ?? (exact.length === 1 ? exact[0] : null);
@@ -831,6 +847,6 @@ await fetch('./assets/market-cap-snapshot.json').then(response => response.ok ? 
 element('status').textContent = 'Сохранённые каталоги · проверьте время источника';
 render();
 if (document.body.hasAttribute('data-default-market')) {
-  const initial = searchAssets(catalogue, 'bitcoin', { caps: marketCaps, minCapUsd }).assets.find(asset => asset.key === 'BTC');
+  const initial = searchAssets(catalogue, 'bitcoin', { excluded: excludedAssets, caps: marketCaps, minCapUsd }).assets.find(asset => asset.key === 'BTC');
   if (initial) choose(initial);
 }

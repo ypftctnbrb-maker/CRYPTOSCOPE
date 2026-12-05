@@ -50,7 +50,7 @@ test('initial and paginated history pass the selected interval and ordered curso
   const examples = [
     ['bybit', 'BTCUSDT', bybitAdapter, ['5', '15', '30', '60', '240', '360', 'D', 'W', 'M'], { retCode: 0, result: { list: [] } }],
     ['okx', 'BTC-USDT', okxAdapter, ['5m', '15m', '30m', '1H', '4H', '6Hutc', '1Dutc', '1Wutc', '1Mutc'], { code: '0', data: [] }],
-    ['bitfinex', 'BTCUSD', bitfinexAdapter, ['5m', '15m', '30m', '1h', '1h', '6h', '1D', '1W', '1M'], []],
+    ['bitfinex', 'BTCUSD', bitfinexAdapter, ['5m', '15m', '30m', '1h', '4h', '6h', '1D', '1W', '1M'], []],
     ['hyperliquid', 'PURR/USDC', hyperliquidAdapter, ['5m', '15m', '30m', '1h', '4h', '1h', '1d', '1d', '1d'], []],
     ['mexc', 'BTCUSDT', mexcAdapter, ['5m', '15m', '30m', '60m', '4h', '60m', '1d', '1W', '1M'], []],
   ];
