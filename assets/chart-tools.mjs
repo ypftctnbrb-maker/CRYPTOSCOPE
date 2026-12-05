@@ -72,6 +72,21 @@ function loadSettings(settings, previous) {
 const paneKey = id => overlays.has(id) ? 'price' : id === 'mavol' ? 'volume' : id;
 const format = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 7 });
 
+function priceDifferenceFormat(close) {
+  // Price-derived values can be much smaller than either a cent or a tick.
+  const minMove = Math.min(0.01, 10 ** (Math.floor(Math.log10(close)) - 6));
+  return {
+    type: 'custom',
+    minMove,
+    formatter: value => {
+      if (!Number.isFinite(value)) return '—';
+      if (value === 0) return '0';
+      const magnitude = Math.abs(value);
+      return magnitude < 0.0001 ? value.toExponential(3).replace('.', ',') : format.format(value);
+    },
+  };
+}
+
 function reservePaneHeight(host, count) {
   const height = Math.min(108, Math.max(76, 126 - count * 8));
   host.style.setProperty('--indicator-extra', (count * height) + 'px');
@@ -108,6 +123,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   let bars = [], drawings = loadDrawings(drawingKey), drawingHandles = [];
   let first, pointer, editing = -1, frame, crosshair, fullHistory = true;
   let layoutChanged = true, dirty = true;
+  let activatedButton, differenceFormat;
 
   function updateStatus(message) { status.textContent = message; }
 
@@ -206,6 +222,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
     const button = event.target.closest('button');
     const id = buttons.get(button);
     if (!id) return;
+    activatedButton = button;
     settings[id].enabled = !settings[id].enabled;
     button.setAttribute('aria-pressed', String(settings[id].enabled));
     applyChange();
@@ -251,6 +268,10 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
       const color = appearance?.color ?? colors[i % colors.length];
       const options = { color, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
       if (id === 'volume' || id === 'mavol') options.priceFormat = { type: 'volume' };
+      if (id === 'atr' || id === 'macd') {
+        differenceFormat ??= priceDifferenceFormat(bars.at(-1).close);
+        options.priceFormat = differenceFormat;
+      }
       if (!histogram) options.lineWidth = appearance?.width ?? 1;
       if (id === 'sar') Object.assign(options, { lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 2 });
       let track = group.get(key);
@@ -331,6 +352,9 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
 
   function paint() {
     frame = null;
+    const button = activatedButton;
+    activatedButton = null;
+    const before = button?.getBoundingClientRect();
     if (dirty) {
       const calculate = indicatorInput(bars, timeframe);
       for (const id of Object.keys(settings)) {
@@ -353,7 +377,13 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
       dirty = false;
       fullHistory = false;
     }
-    if (layoutChanged) resize();
+    if (layoutChanged) {
+      resize();
+      if (before && before.top >= 0 && before.bottom <= window.innerHeight) {
+        const displacement = button.getBoundingClientRect().top - before.top;
+        if (Math.abs(displacement) >= 1) window.scrollBy({ top: displacement, behavior: 'instant' });
+      }
+    }
     renderLegends();
   }
 
