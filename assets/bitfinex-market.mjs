@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs';
+import { candle, finite, rest, snapshot, subscribe, trade, transportUnavailable } from './public-market.mjs';
 
 const host = 'https://api-pub.bitfinex.com/v2/';
 const ws = 'wss://api-pub.bitfinex.com/ws/2';
@@ -66,7 +66,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
         const rows = await getJson(candleUrl(minutes), signal);
         return snapshot(source, unit, rows.filter(Array.isArray).map(marketCandle), 'candles');
       } catch (error) {
-        if (!(error instanceof TypeError) || signal?.aborted) throw error;
+        if (!transportUnavailable(error) || signal?.aborted) throw error;
         return socketSnapshot({ channel: 'candles', key }, marketCandle, 'candles', signal);
       }
     },
@@ -80,7 +80,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
         rows = await getJson(host + 'trades/' + symbol + '/hist?limit=100', signal);
       } catch (error) {
         // A browser can reject public REST at the network layer without a CORS header.
-        if (!(error instanceof TypeError) || signal?.aborted) throw error;
+        if (!transportUnavailable(error) || signal?.aborted) throw error;
         return socketSnapshot({ channel: 'trades', symbol }, marketTrade, 'trades', signal);
       }
       return snapshot(source, unit, rows.filter(Array.isArray).map(marketTrade), 'trades');

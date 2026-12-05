@@ -5,11 +5,12 @@ import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCat
 import { bybitAdapter } from './bybit-market.mjs';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs';
-import { bitfinexAdapter } from './bitfinex-market.mjs?v=2d38f06d1295';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=61cc4225eff6';
 import { mexcAdapter } from './mexc-market.mjs?v=536507362ee2';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=bf2cbf6db231';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
+import { rest, transportUnavailable } from './public-market.mjs';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d466549505da';
 import { aggregateCvd } from './numeric-cvd.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
@@ -121,6 +122,8 @@ const pageSize = 50;
 const adapters = { bybit: bybitAdapter, okx: okxAdapter, hyperliquid: hyperliquidAdapter,
   bitfinex: bitfinexAdapter, mexc: mexcAdapter };
 const historyRelay = document.body.hasAttribute('data-candle-history-relay');
+const marketAdapter = market => adapters[market.venue](market, undefined, { candleRelay: historyRelay, batchQuotes: historyRelay });
+const valuationRelay = rest();
 const initialCandleCache = new Map();
 const initialCandleTtl = 20000;
 let catalogue = {}, offset = 0, selection, selectedKey, selectedAsset, timeframe = 5;
@@ -145,7 +148,7 @@ const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' +
 
 const minCapUsd = 1_000_000;
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
-const qualifiedNote = element('category-note').textContent;
+const qualifiedNote = Array.from(element('category-note').childNodes);
 const metricRows = Array.from(element('metrics').children, row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
 }));
@@ -159,10 +162,10 @@ function render() {
   const only = category === 'favorites' ? favorites : category === 'promising' ? new Set()
     : ranking ? new Set([...quotes].filter(([, quote]) => category === 'gainers' ? quote.percent > 0 : quote.percent < 0).map(([key]) => key))
       : undefined;
-  element('category-note').textContent = category === 'promising' ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
-    : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.'
-      : category === 'all' ? qualifiedNote
-        : '';
+  if (category === 'all') element('category-note').replaceChildren(...qualifiedNote);
+  else element('category-note').textContent = category === 'promising'
+    ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
+    : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.' : '';
   const { total, assets, hiddenUnverified } = searchAssets(catalogue, element('search').value, {
     offset, limit: pageSize, only, excluded: excludedAssets, caps: marketCaps, minCapUsd,
   });
@@ -291,6 +294,7 @@ function writeLiveField(name, sample, checking, assetKey) {
   if (text.nodeValue !== next) text.nodeValue = next;
   if (statusText.nodeValue !== label) statusText.nodeValue = label;
   const metadata = { asset: assetKey, source: sample?.source ?? '', pair: sample?.pair ?? '',
+    transport: sample?.transport ?? '',
     at: iso, fxAt: sample?.fxAt ? new Date(sample.fxAt).toISOString() : '', state: sample?.stale ? 'stale' : sample ? 'fresh' : 'missing' };
   for (const [field, data] of Object.entries(metadata)) {
     if (value.dataset[field] !== data) value.dataset[field] = data;
@@ -300,14 +304,16 @@ function writeLiveField(name, sample, checking, assetKey) {
 }
 
 const liveValues = createAssetValues({
+  loadCapFallback: historyRelay ? (id, signal) =>
+    valuationRelay('./market-data/valuation?' + new URLSearchParams({ asset: id }), signal) : undefined,
   async loadQuote(market, signal) {
-    const adapter = adapters[market.venue](market);
+    const adapter = marketAdapter(market);
     if (adapter.getQuote24) return adapter.getQuote24(signal);
     if (adapter.getSpotQuote) {
       try {
         return await adapter.getSpotQuote(signal);
       } catch (error) {
-        if (!(error instanceof TypeError) || signal.aborted) throw error;
+        if (!transportUnavailable(error) || signal.aborted) throw error;
         return takeLiveQuote((receive, disconnect) => adapter.streamCandles((candle, timestamp) => {
           receive({ price: candle.close, timestamp, source: adapter.source + ' · WS' });
         }, disconnect), signal);
@@ -381,6 +387,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     time.textContent = '';
   }
   const host = element('chart');
+  const statusLabel = element('chart-status');
+  statusLabel.removeAttribute('title');
   host.hidden = true;
   for (const name of ['source', 'interval', 'nativeInterval', 'count', 'gaps', 'latest', 'coverage']) {
     delete host.dataset[name];
@@ -413,7 +421,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const { requested, minutes } = plan;
   const nextBar = time => shiftCandle(time, minutes);
   const distance = (start, end) => candleDistance(start, end, requested);
-  const adapter = adapters[market.venue](instrument, undefined, { candleRelay: historyRelay });
+  const adapter = marketAdapter(instrument);
   const historyKey = JSON.stringify([selectedKey, market.venue, market.type, market.id, minutes]);
   const preferences = prepareChartTools({ host, assetKey: selectedKey, timeframe: requested });
   const buttonLabel = value => element('timeframes').querySelector('[data-minutes="' + value + '"]')?.textContent;
@@ -424,7 +432,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   host.dataset.coverage = 'loading';
   element('source').textContent = sourceLabel + (fallback ? ' · смена источника' : ' · источник выбран автоматически');
   let chart, chartTools, closeSocket, timer, olderTimer, delay = 1000;
-  const status = message => { element('chart-status').textContent = sourceLabel + ' · ' + period + ' · ' + message; };
+  const status = message => { statusLabel.textContent = sourceLabel + ' · ' + period + ' · ' + message; };
   let dayQuote;
   adapter.getQuote24?.(controller.signal).then(quote => {
     if (active()) { dayQuote = quote; paintPrice(false); }
@@ -449,6 +457,10 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const requests = new Map();
   for (const [index, [load, format]] of metrics.entries()) {
     const { value, time } = metricRows[index];
+    if (market.type === 'spot' && index > 0) {
+      value.textContent = ' · — · неприменимо к споту';
+      continue;
+    }
     value.textContent = ' · — · ' + sourceLabel;
     if (!requests.has(load)) requests.set(load, load(controller.signal));
     requests.get(load).then(snapshot => {
@@ -462,6 +474,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   let prices, rawBars = [], priceSource, priceTime, priceState = 'история';
   let renderedRows = [], loadingOlder = false, exhausted = false, nextHistoryAt = 0;
   let transport, historyError, generation = 0, reconnecting = false;
+  let missedLive = 0;
   const liveEvents = new Map();
   let hovered;
 
@@ -554,8 +567,10 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     Object.assign(host.dataset, { count: rows.length, gaps, latest: last?.time ?? '',
       coverage: transport ?? 'unavailable' });
     const hasCurrent = last?.time === candleBucket(Math.floor(Date.now() / 1000), requested);
+    if (exhausted) statusLabel.title = 'Источник не вернул более старые свечи';
+    else statusLabel.removeAttribute('title');
     const depth = historyError ?? (transport === 'ws' ? 'глубина ограничена · REST недоступен'
-      : rawBars.length >= 3000 ? 'достигнут лимит загрузки' : exhausted ? 'источник не вернул более старые свечи'
+      : rawBars.length >= 3000 ? 'достигнут лимит загрузки'
         : rows.length + ' свечей · с ' + new Date(rows[0]?.time * 1000 || 0).toISOString().slice(0, 10) + ' UTC');
     const required = chartTools.historyDepth();
     const available = continuousBars(rows.length - 1, required);
@@ -586,6 +601,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   }
   function retry(retryAt = 0) {
     if (!active()) return;
+    if (++missedLive >= 3 && tryFallback()) return;
     generation++;
     reconnecting = true;
     clearTimeout(timer);
@@ -746,6 +762,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         if (!finalizing) {
           priceTime = eventTime;
           priceState = 'LIVE';
+          missedLive = 0;
         }
         delay = 1000;
         paintPrice(firstLoad, !finalizing);

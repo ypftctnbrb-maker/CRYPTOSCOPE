@@ -20,11 +20,12 @@ export function hyperliquidAdapter(instrument, getJson = publicJson) {
   const query = (body, signal) => getJson(host, signal, body);
 
   function stream(type, receive, disconnect, interval) {
-    return subscribe(ws, { method: 'subscribe', subscription: { type, coin, ...(type === 'candle' && { interval }) } },
+    const subscription = { type, coin, ...(type === 'candle' && { interval }) };
+    return subscribe(ws, { method: 'subscribe', subscription },
       frame => {
         if (frame?.channel === 'error') return disconnect();
         if (frame?.channel === type) receive(frame.data);
-      }, disconnect, { method: 'ping' });
+      }, disconnect, { method: 'ping' }, { method: 'unsubscribe', subscription });
   }
 
   async function history(endTime, signal, minutes) {

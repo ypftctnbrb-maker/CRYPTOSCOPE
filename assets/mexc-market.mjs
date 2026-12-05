@@ -31,13 +31,13 @@ export function mexcAdapter(instrument, getJson, { candleRelay = false } = {}) {
       if (frame?.code != null && frame.code !== 0) return disconnect();
       const value = decodeMexc(frame, channel, symbol);
       if (value) receive(value);
-    }, disconnect, { method: 'PING' });
+    }, disconnect, { method: 'PING' }, { method: 'UNSUBSCRIPTION', params: [channel] });
   }
   function streamPerp(topic, receive, disconnect, parameters = {}) {
     return subscribe(perpWs, { method: 'sub.' + topic, param: { symbol, ...parameters } }, frame => {
       if (frame?.channel === 'rs.error') return disconnect();
       if (frame?.channel === 'push.' + topic && frame.symbol === symbol) receive(frame.data, frame.ts);
-    }, disconnect, { method: 'ping' });
+    }, disconnect, { method: 'ping' }, { method: 'unsub.' + topic, param: { symbol, ...parameters } });
   }
 
   async function history(signal, minutes, before) {

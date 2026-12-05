@@ -8,6 +8,7 @@ const { catalogue } = require('../assets/venue-catalogue.json');
 const registry = require('../assets/reviewed-spot-logo-assets.json');
 const snapshot = require('../assets/market-cap-snapshot.json');
 const reviewedPackageNames = require('./reviewed-package-logo-identities.json');
+const { valuationId } = require('../assets/asset-valuation-ids.mjs');
 
 // Inputs are saved JSON responses from these public endpoints. Keep the raw
 // responses outside the public artefact so reruns can use the same evidence.
@@ -31,10 +32,6 @@ const day = 86_400_000;
 const establishedIds = new Map(Object.entries({
   BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', XRP: 'xrp-xrp', APT: 'apt-aptos',
   ATOM: 'atom-cosmos', DGB: 'dgb-digibyte', HIVE: 'hive-hive',
-}));
-const aliases = new Map(Object.entries({
-  'xrp-xrp': 'ripple', 'apt-aptos': 'aptos', 'atom-cosmos': 'cosmos',
-  'dgb-digibyte': 'digibyte', 'hive-hive': 'hive',
 }));
 const normalizeName = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 const pair = (base, quote) => base + ':' + quote;
@@ -257,7 +254,7 @@ function main() {
   const nextRegistry = { ...manualRegistry };
   const capFor = row => ({ usd: row.market_cap, at: new Date(row.last_updated).toISOString() });
   const nextCaps = Object.fromEntries([...establishedIds.values()].map(id => {
-    const current = caps.get(aliases.get(id) ?? id);
+    const current = caps.get(valuationId(id));
     const stored = snapshot.assets[id];
     const cap = current ? capFor(current) : stored;
     if (!cap || cap.usd < cutoff || !Number.isFinite(Date.parse(cap.at))) throw Error('Missing capitalization: ' + id);

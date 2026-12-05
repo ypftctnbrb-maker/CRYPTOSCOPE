@@ -1,26 +1,19 @@
 import { candlePlan } from './candle-history.mjs';
+import { rest, sharedSnapshot, subscribe } from './public-market.mjs';
 const host = 'https://www.okx.com/api/v5/';
 const socketHost = 'wss://ws.okx.com/ws/v5/business';
-let retryAt = 0;
 
 function positive(value) {
   const result = Number(value);
   return Number.isFinite(result) && result > 0 ? result : null;
 }
 
-async function publicJson(url, signal) {
-  if (Date.now() < retryAt) throw Object.assign(Error('OKX REST rate limited'), { retryAt });
-  const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]) });
-  if (response.status === 429) {
-    const after = response.headers.get('Retry-After');
-    const now = Date.now();
-    const deadline = /^\d+$/.test(after ?? '') ? now + Number(after) * 1000 : Date.parse(after);
-    retryAt = Math.max(now + 30000, Number.isFinite(deadline) ? deadline : 0);
-    throw Object.assign(Error('OKX REST rate limited'), { retryAt });
-  }
-  if (!response.ok) throw Error('OKX HTTP ' + response.status);
-  return response.json();
-}
+const publicJson = rest({ rateLimited: response => response?.code === '50011' });
+const spotQuotes = sharedSnapshot(async signal => {
+  const result = await publicJson(host + 'market/tickers?instType=SPOT', signal);
+  if (result.code !== '0' || !Array.isArray(result.data)) throw Error('OKX spot tickers unavailable');
+  return new Map(result.data.map(row => [row.instId, row]));
+}, 4000);
 
 export async function resolveOkxContract(instrument, signal, getJson = publicJson) {
   if (instrument.type === 'spot' || instrument.contractSizeUnit) return instrument;
@@ -34,7 +27,7 @@ export async function resolveOkxContract(instrument, signal, getJson = publicJso
     precision: { ...instrument.precision, price: row.tickSz } };
 }
 
-export function okxAdapter(instrument, getJson = publicJson) {
+export function okxAdapter(instrument, getJson = publicJson, { batchQuotes = false } = {}) {
   if (instrument.venue !== 'okx' || !['spot', 'perp'].includes(instrument.type)) throw Error('Unsupported instrument');
   const spot = instrument.type === 'spot';
   const instId = instrument.id;
@@ -71,31 +64,14 @@ export function okxAdapter(instrument, getJson = publicJson) {
   }
 
   function stream(channel, onRows, onDisconnect) {
-    const socket = new WebSocket(socketHost);
-    let heartbeat;
-    socket.onopen = () => {
-      socket.send(JSON.stringify({ op: 'subscribe', args: [{ channel, instId }] }));
-      heartbeat = setInterval(() => {
-        if (socket.readyState === 1) socket.send('ping');
-      }, 15000);
-    };
-    socket.onmessage = ({ data }) => {
-      if (data === 'pong') return;
-      let message;
-      try { message = JSON.parse(data); } catch { return; }
-      if (message?.event === 'error' || message?.event === 'notice') return onDisconnect();
+    const args = [{ channel, instId }];
+    return subscribe(socketHost, { op: 'subscribe', args }, message => {
+      if (['error', 'notice'].includes(message?.event) && (!message.arg || message.arg.instId === instId)) onDisconnect();
       if (message?.arg?.channel === channel && message.arg.instId === instId && Array.isArray(message.data)) {
         onRows(message.data);
       }
-    };
-    socket.onerror = socket.onclose = onDisconnect;
-    return () => {
-      clearInterval(heartbeat);
-      socket.onopen = socket.onmessage = socket.onerror = socket.onclose = null;
-      socket.close();
-    };
+    }, onDisconnect, 'ping', { op: 'unsubscribe', args });
   }
-
   return {
     source, volumeUnit: supportedUnit ? volumeUnit : null, priceStep: positive(instrument.precision?.price),
     async getCandles(signal, minutes = 5) {
@@ -110,8 +86,13 @@ export function okxAdapter(instrument, getJson = publicJson) {
       return rows.map(candle).filter(Boolean);
     },
     async getQuote24(signal) {
-      const rows = await query('market/ticker', {}, signal);
-      const row = rows.find(item => item.instId === instId);
+      let row;
+      if (batchQuotes && spot && getJson === publicJson) {
+        try { row = (await spotQuotes(signal)).get(instId); } catch (error) {
+          if (signal?.aborted || error.retryAt) throw error;
+        }
+      }
+      if (!row) row = (await query('market/ticker', {}, signal)).find(item => item.instId === instId);
       const open = positive(row?.open24h), last = positive(row?.last);
       return { source, timestamp: positive(row?.ts), price: last, change: open && last ? (last / open - 1) * 100 : null };
     },

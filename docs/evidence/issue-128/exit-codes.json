@@ -1,0 +1,23 @@
+{
+  "node-test": 0,
+  "exact-bytes": 0,
+  "baseline-history": 0,
+  "baseline-live": 0,
+  "baseline-metrics": 0,
+  "baseline-cvd": 0,
+  "baseline-fallback": 1,
+  "green-sustained-live": 0,
+  "green-retry-live": 0,
+  "green-retry-cap": 0,
+  "green-final-cap": 0,
+  "green-history-recheck": 0,
+  "verified-worker-chromium": 0,
+  "verified-worker-webkit": 0,
+  "verified-warmup": 0,
+  "verified-fallback": 0,
+  "verified-browser-asset-catalogue": 0,
+  "verified-browser-asset-live-values": 0,
+  "verified-browser-candle-history": 0,
+  "verified-browser-chart-tools": 0,
+  "published-fear-greed": 0
+}
