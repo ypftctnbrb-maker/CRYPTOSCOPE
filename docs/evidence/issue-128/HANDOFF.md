@@ -109,3 +109,7 @@ node --test tests/behavior-market-transport.mjs tests/behavior-preview-market.mj
 **ПРОЧИТАНО.** `checks.yml` и `deploy.yml` не запускают четыре файла `behavior-market-transport.mjs`, `behavior-preview-market.mjs`, `behavior-asset-live-values.mjs` и `behavior-candle-history.mjs`. Зелёный GitHub CI относится к существующим заданиям. Для добавления этих четырёх тестов в smoke и в гейт публикации требуется разрешение владельца на изменение workflow. [CI](../../../.github/workflows/checks.yml) · [Гейт публикации](../../../.github/workflows/deploy.yml)
 
 **ТРЕБУЕТ ПОДТВЕРЖДЕНИЯ.** Физический Safari, реальная квота размещения, единый лимит Worker и письменные разрешения поставщиков. Для отправки подготовленных запросов нужны фактический оператор, география, контакт и отдельное поручение владельца. [Матрица прав](DATA-LICENSING.md) · [Письма](LICENSE-REQUESTS.en.md)
+
+## Исправления и локальная проверка от 06.12
+
+Новый код проверен на `ce3c2aa17cac29be9faa4a64299a5088ab9bb282`. Реестр замечаний содержит команды, доказательства и внешние условия. Патч CI приложен для применения после решения владельца. [Матрица](AUDIT-FOLLOWUP.md)
