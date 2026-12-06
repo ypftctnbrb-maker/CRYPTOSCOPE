@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { rankAssetSources, searchAssets } from '../assets/venue-catalogue.mjs';
 import { spotChartExclusions } from '../assets/spot-chart-exclusions.mjs';
 import { valuationId } from '../assets/asset-valuation-ids.mjs';
+import { marketSnapshotPaths } from './preview-market-worker.mjs';
 
 const [directory, output, profile, ...extra] = process.argv.slice(2);
 if (!directory || !output || (profile && profile !== '--no-market-data') || extra.length) {
@@ -18,8 +19,8 @@ if (noMarketData) {
   if (!file('index.html').toString('utf8').includes('<body data-default-market>')) {
     throw Error('--no-market-data requires a fresh --dashboard build');
   }
-  for (const name of ['assets/venue-catalogue.json', 'assets/market-cap-snapshot.json']) {
-    rmSync(join(dir, name));
+  for (const name of marketSnapshotPaths) {
+    rmSync(join(dir, name.slice(1)));
   }
   writeFileSync(join(dir, 'assets/reviewed-spot-logo-assets.json'), '{}\n');
 }

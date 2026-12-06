@@ -140,3 +140,27 @@ test('adapters switch only spot candles and pagination to the isolated relay', a
   assert.equal(urls[0], './market-data/mexc/klines?symbol=BTWUSDT&interval=5m&limit=120');
   assert.equal(urls[1], './market-data/bitfinex/klines?symbol=TOKEN%3AUSD&interval=5m&limit=120&end=1796478999999');
 });
+
+test('disabled profile never serves packaged market snapshots or reaches the HTTP cache', async t => {
+  const bytes = Buffer.from('{"unapproved":true}').toString('base64');
+  const item = ['application/json', false, bytes, '"market"'];
+  const files = { 'assets/venue-catalogue.json': item, 'assets/market-cap-snapshot.json': item };
+  let accesses = 0;
+  const previous = globalThis.caches;
+  globalThis.caches = { default: { match() { accesses++; return Response.json({ stale: true }); } } };
+  t.after(() => { globalThis.caches = previous; });
+  const worker = createPreviewWorker(files, { mexc: ['BTCUSDT'], coingecko: [['bitcoin', 'bitcoin']] },
+    () => { accesses++; return Response.json({ fake: true }); }, { noMarketData: true });
+  for (const path of [
+    '/assets/venue-catalogue.json', '/assets/market-cap-snapshot.json',
+    '/market-data/mexc/klines?symbol=BTCUSDT&interval=5m&limit=120',
+    '/market-data/valuation?asset=bitcoin',
+  ]) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await worker.fetch(new Request(origin + path, { method, headers: { 'If-None-Match': '"market"' } }));
+      assert.equal(response.status, 404, path);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+    }
+  }
+  assert.equal(accesses, 0);
+});

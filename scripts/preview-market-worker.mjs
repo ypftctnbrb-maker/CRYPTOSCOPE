@@ -7,6 +7,7 @@ const relayPath = /^\/market-data\/(mexc|bitfinex)\/klines$/;
 const valuationPath = '/market-data/valuation';
 const valuationFx = ['bitcoin', 'ethereum', 'tether', 'usd-coin'];
 const maxResponseBytes = 256000;
+export const marketSnapshotPaths = ['/assets/venue-catalogue.json', '/assets/market-cap-snapshot.json'];
 
 function candleRequest(url, venue, pairs, now) {
   const params = url.searchParams;
@@ -180,7 +181,7 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false }
   return {
     async fetch(request, env, context) {
       const url = new URL(request.url);
-      if (noMarketData && url.pathname.startsWith('/market-data/')) {
+      if (noMarketData && (url.pathname.startsWith('/market-data/') || marketSnapshotPaths.includes(url.pathname))) {
         return errorResponse(404, 'Market data unavailable in this build');
       }
       const match = url.pathname.match(relayPath);

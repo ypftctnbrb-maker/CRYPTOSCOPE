@@ -1,6 +1,13 @@
 // A sentinel for the calendar interval. Its length is determined in UTC.
 export const monthFrame = 43200;
 const daySeconds = 86400;
+export const candleLiveTimeoutMs = 120000;
+const candleClockToleranceMs = 30000;
+
+export function freshCandleEvent(eventTime, now = Date.now()) {
+  return Number.isFinite(eventTime) && eventTime > 0 &&
+    eventTime >= now - candleLiveTimeoutMs && eventTime <= now + candleClockToleranceMs;
+}
 
 // Exchange interval spellings shared by history, pagination and the current stream.
 // Three-day bars use UTC day candles to keep their anchor consistent.

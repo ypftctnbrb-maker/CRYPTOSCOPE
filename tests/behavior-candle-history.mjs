@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { candleBucket, candlePlan, chartTimeframes, mergeCandleHistory, normalizeHistory, priceHistory } from '../assets/candle-history.mjs';
+import { candleBucket, candlePlan, chartTimeframes, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory } from '../assets/candle-history.mjs';
 import { bybitAdapter } from '../assets/bybit-market.mjs';
 import { okxAdapter } from '../assets/okx-market.mjs';
 import { bitfinexAdapter } from '../assets/bitfinex-market.mjs';
@@ -127,4 +127,14 @@ test('native and derived bars preserve explicit finalization and reject invalid 
   assert.deepEqual(priceHistory(hours, rollup, after), [{ ...row(monday, 60), partial: true }]);
   hours[5].closed = true;
   assert.deepEqual(priceHistory(hours, rollup, after), [{ ...row(monday, 60), partial: false }]);
+});
+
+test('only recent nonfuture candle observations can renew the live watchdog', () => {
+  const now = 1796478000000;
+  for (const value of [null, 0, NaN, now - 120001, now + 30001]) {
+    assert.equal(freshCandleEvent(value, now), false);
+  }
+  for (const value of [now - 120000, now, now + 30000]) {
+    assert.equal(freshCandleEvent(value, now), true);
+  }
 });

@@ -8,7 +8,7 @@ import { hyperliquidAdapter } from './hyperliquid-market.mjs';
 import { bitfinexAdapter } from './bitfinex-market.mjs?v=61cc4225eff6';
 import { mexcAdapter } from './mexc-market.mjs?v=536507362ee2';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
-import { candleBucket, candleDistance, candlePlan, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=bf2cbf6db231';
+import { candleBucket, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=d975116e0446';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
 import { rest, transportUnavailable } from './public-market.mjs';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d466549505da';
@@ -693,7 +693,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       const previous = rawBars.at(-1);
       const now = Date.now();
       const currentBucket = candleBucket(now / 1000, minutes);
-      const preserveLive = previous?.time === currentBucket && liveEvents.has(previous.time);
+      const preserveLive = previous?.time === currentBucket && freshCandleEvent(liveEvents.get(previous.time), now);
       // A REST row without a comparable revision cannot displace a live
       // current bar or an explicit finalization. Closed REST rows can repair
       // provisional history after the interval has ended.
@@ -706,8 +706,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       if (!chart) mountChart();
       priceSource = snapshot.unit;
       const latest = rawBars.at(-1);
-      priceTime = preserveLive && latest === previous ? liveEvents.get(previous.time)
-        : latest.time === currentBucket ? now : latest.time * 1000;
+      priceTime = preserveLive && latest === previous ? liveEvents.get(previous.time) : latest.time * 1000;
       priceState = 'история';
       if (firstLoad) {
         // The chart emits a range event before its initial range is fully set.
@@ -732,13 +731,14 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
 
     const watch = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => { if (current()) retry(); }, 120000);
+      timer = setTimeout(() => { if (current()) retry(); }, candleLiveTimeoutMs);
     };
     try {
       closeSocket = adapter.streamCandles((row, eventTime) => {
         const latest = rawBars.at(-1)?.time;
-        if (!current() || !validCandle(row) || !Number.isFinite(eventTime) || eventTime <= 0 ||
-            row.time !== candleBucket(row.time, minutes) || row.time > candleBucket(Date.now() / 1000, minutes)) return;
+        const now = Date.now();
+        if (!current() || !validCandle(row) || !freshCandleEvent(eventTime, now) ||
+            row.time !== candleBucket(row.time, minutes) || row.time > candleBucket(now / 1000, minutes)) return;
         const revision = liveEvents.get(row.time);
         if (revision != null && eventTime < revision) return;
         const previous = rawBars.at(-2);
