@@ -50,9 +50,9 @@ const payload = Object.fromEntries(paths.map(name => {
 function allowedMarkets() {
   if (noMarketData) return {};
   const { catalogue } = JSON.parse(file('assets/venue-catalogue.json'));
-  const { assets: caps } = JSON.parse(file('assets/market-cap-snapshot.json'));
+  const { assets: caps, verifiedAt } = JSON.parse(file('assets/market-cap-snapshot.json'));
   const { assets } = searchAssets(catalogue, '', {
-    caps, minCapUsd: 1_000_000, limit: Infinity, excluded: new Set(Object.keys(spotChartExclusions)),
+    caps, valuedAt: Date.parse(verifiedAt), limit: Infinity, excluded: new Set(Object.keys(spotChartExclusions)),
   });
   const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue,
     [...new Set(assets.flatMap(asset => rankAssetSources(asset, 'spot')

@@ -1,18 +1,18 @@
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=3bb546c576de';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=c7c27e1d930d';
 import { bybitAdapter } from './bybit-market.mjs?v=dbc9826854a1';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=694a2c973fc5';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=49e439583041';
-import { bitfinexAdapter } from './bitfinex-market.mjs?v=b9f972559d59';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=175a2d0ecb1b';
 import { mexcAdapter } from './mexc-market.mjs?v=8577dc2dccc6';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=62abb4c0c78f';
-import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
+import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=6b52d148aeb2';
 import { derivativeObservation, rest, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
-import { aggregateCvd } from './numeric-cvd.mjs?v=feff62ff1afa';
+import { windowCvd } from './numeric-cvd.mjs?v=b3ae9301b964';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -148,7 +148,7 @@ const scopeLabels = { linear: 'Линейные деривативы', inverse: 
   swap: marketLabels.perp, 'perp-dex-list': 'Каталоги бессрочных фьючерсов', venue: 'Каталог' };
 const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' + unit : '');
 
-const minCapUsd = 1_000_000;
+const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, valuedAt: Date.now() });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
 const qualifiedNote = Array.from(element('category-note').childNodes);
 const metricRows = Array.from(element('metrics').children, row => ({
@@ -169,7 +169,7 @@ function render() {
     ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
     : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.' : '';
   const { total, assets, hiddenUnverified } = searchAssets(catalogue, element('search').value, {
-    offset, limit: pageSize, only, excluded: excludedAssets, caps: marketCaps, minCapUsd,
+    offset, limit: pageSize, only, ...catalogueOptions(),
   });
   element('count').title = 'Без подтверждённого ID: ' + hiddenUnverified + ' инструментов';
   element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
@@ -193,6 +193,7 @@ function render() {
     info.className = 'asset-info';
     const quote = text('small', '');
     quote.className = 'asset-quote';
+    quote.dataset.snapshot = liveNumber.format(asset.marketCap.priceUsd) + ' USD · ' + timestamp(Date.parse(asset.marketCap.at));
     const marketCap = text('small', asset.marketCap ? capFormat.format(asset.marketCap.usd) : 'Нет данных');
     marketCap.title = asset.marketCap ? 'Капитализация USD · CoinGecko · ' + asset.marketCap.at : 'Капитализация USD';
     info.append(text('strong', asset.ticker), description, marketCap, quote);
@@ -213,7 +214,7 @@ function renderQuotes() {
     const quote = quotes.get(button.dataset.marketKey);
     button.querySelector('.asset-quote').textContent = quote
       ? quote.price + ' · 24ч ' + quote.change + ' · ' + marketLabel(quote.type) + ' · ' + timestamp(quote.time)
-      : 'Цена — · 24ч —';
+      : button.querySelector('.asset-quote').dataset.snapshot + ' · 24ч —';
   }
 }
 
@@ -227,20 +228,25 @@ function renderCvd() {
   const period = cvdPeriod.selectedOptions[0].textContent;
   if (!cvdSample) {
     cvdStatus.textContent = period + ' · ожидание сделок';
+    cvdStatus.removeAttribute('title');
+    cvdValue.dataset.coverage = 'loading';
     return;
   }
-  const { type, sources, candidates, end } = cvdSample;
+  const { type, quote, sources, candidates, end } = cvdSample;
   const start = end - Number(cvdPeriod.value) * 1000;
-  const { value, venues } = aggregateCvd(sources, type, start, end);
+  const { value, venues, complete, status } = windowCvd(sources, type, start, end, { candidates, quote });
   if (value !== null) cvdValue.textContent = value.toLocaleString('ru-RU', {
-    signDisplay: 'always', maximumFractionDigits: 2,
-  }) + ' USD';
-  let coverage = 'неполная выборка сделок';
-  if (!candidates) coverage = 'нет подходящих рынков с котировкой в USD';
-  else if (!sources.length) coverage = 'источники сделок в USD недоступны';
-  else if (value === null) coverage = 'нет сопоставимых сделок в USD за период';
+    signDisplay: 'always', maximumSignificantDigits: 7,
+    ...(value !== 0 && Math.abs(value) < 0.01 && { notation: 'scientific' }),
+  }) + ' ' + quote;
+  let coverage = status === 'complete' ? 'окно подтверждено по доступным источникам' : 'неполная выборка сделок';
+  if (!candidates) coverage = 'нет подходящих рынков с подтверждённой единицей';
+  else if (!sources.length) coverage = 'источники сделок недоступны';
+  else if (value === null) coverage = 'нет подтверждённого значения за период';
   cvdStatus.textContent = [period, marketLabel(type), coverage,
-    venues + ' из 5 источников', new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].join(' · ');
+    venues + ' из ' + candidates + ' источников · полных: ' + complete, new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].join(' · ');
+  cvdStatus.title = sources.map(({ snapshot }) => snapshot.source).join(' · ');
+  cvdValue.dataset.coverage = status;
 }
 
 function stopCvd() {
@@ -254,28 +260,42 @@ function startCvd(asset, type) {
   renderCvd();
   const controller = new AbortController();
   cvdController = controller;
+  const ranked = rankAssetSources(asset, type).filter(market =>
+    /^[A-Z0-9]{2,12}$/.test(market.quote ?? '') && Object.hasOwn(adapters, market.venue) &&
+    (type === 'spot' || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
+  const quote = ranked.find(market => market.quote === 'USD')?.quote ?? ranked[0]?.quote;
   const markets = new Map();
-  for (const market of rankAssetSources(asset, type)) {
-    if (market.quote === 'USD' && Object.hasOwn(adapters, market.venue) && !markets.has(market.venue)) {
-      markets.set(market.venue, market);
-    }
+  for (const market of ranked) {
+    if (market.quote === quote && !markets.has(market.venue)) markets.set(market.venue, market);
   }
   async function refreshCvd() {
     const end = Date.now();
+    const start = end - Number(cvdPeriod.value) * 1000;
     const outcomes = await Promise.allSettled([...markets.values()].map(async market => {
       const instrument = market.venue === 'okx' && type === 'perp'
         ? await resolveOkxContract(market, controller.signal) : market;
-      return { market, snapshot: await adapters[market.venue](instrument).getTrades(controller.signal) };
+      const adapter = adapters[market.venue](instrument);
+      let snapshot;
+      if (adapter.getTradeHistory) {
+        try {
+          snapshot = await adapter.getTradeHistory(start, end, controller.signal);
+        } catch (error) {
+          if (controller.signal.aborted || !transportUnavailable(error)) throw error;
+        }
+      }
+      return { market, snapshot: snapshot ?? await adapter.getTrades(controller.signal) };
     }));
     if (controller.signal.aborted) return;
-    cvdSample = { type, end, candidates: markets.size,
+    cvdSample = { type, quote, end, candidates: markets.size,
       sources: outcomes.flatMap(result => result.status === 'fulfilled' ? [result.value] : []) };
     renderCvd();
     if (markets.size) cvdTimer = setTimeout(refreshCvd, 30000);
   }
   void refreshCvd();
 }
-cvdPeriod.addEventListener('change', renderCvd);
+cvdPeriod.addEventListener('change', () => {
+  if (selectedAsset && !document.hidden) startCvd(selectedAsset, element('type').value || 'spot');
+});
 
 const liveNumber = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 7 });
 const liveCompact = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumSignificantDigits: 5 });
@@ -346,6 +366,7 @@ function choose(asset, refreshTrades = true) {
   open(market ?? { ...asset.markets[0], type }, alternatives, false, !market);
 }
 
+let valuationOffset = 0;
 async function refresh() {
   if (noMarketData) return;
   element('refresh').disabled = true;
@@ -356,6 +377,21 @@ async function refresh() {
       offset = 0;
       render();
     });
+    const candidates = searchAssets(catalogue, '', { limit: Infinity, excluded: excludedAssets }).assets
+      .filter(asset => asset.verified && rankAssetSources(asset, 'spot').length)
+      .sort((a, b) => a.canonicalId.localeCompare(b.canonicalId));
+    const batch = candidates.slice(valuationOffset, valuationOffset + 50);
+    if (batch.length) {
+      try {
+        const observed = await loadCatalogueValuations(batch, AbortSignal.timeout(10000));
+        for (const [id, value] of Object.entries(observed)) {
+          if (!(Date.parse(marketCaps[id]?.at) > Date.parse(value.at))) marketCaps[id] = value;
+        }
+        offset = 0;
+        render();
+      } catch { /* Keep the dated USD observations after a provider failure. */ }
+      valuationOffset = valuationOffset + batch.length >= candidates.length ? 0 : valuationOffset + batch.length;
+    } else valuationOffset = 0;
     try { localStorage.setItem(storageKey, JSON.stringify(catalogue)); } catch { /* Storage unavailable or full. */ }
     element('status').textContent = 'Состояние источников указано в покрытии каталогов';
   } finally {
@@ -822,7 +858,7 @@ element('search').addEventListener('input', () => {
   offset = 0;
   const query = element('search').value.trim().toLowerCase();
   if (query) {
-    const exact = searchAssets(catalogue, query, { limit: Infinity, excluded: excludedAssets, caps: marketCaps, minCapUsd }).assets.filter(asset =>
+    const exact = searchAssets(catalogue, query, { limit: Infinity, ...catalogueOptions() }).assets.filter(asset =>
       asset.ticker.toLowerCase() === query ||
       (asset.verified && asset.name.toLowerCase().split(' · ').includes(query)));
     const match = exact.find(asset => asset.verified) ?? (exact.length === 1 ? exact[0] : null);
@@ -876,6 +912,6 @@ if (noMarketData) {
 }
 render();
 if (document.body.hasAttribute('data-default-market')) {
-  const initial = searchAssets(catalogue, 'bitcoin', { excluded: excludedAssets, caps: marketCaps, minCapUsd }).assets.find(asset => asset.key === 'BTC');
+  const initial = searchAssets(catalogue, 'bitcoin', catalogueOptions()).assets.find(asset => asset.key === 'BTC');
   if (initial) choose(initial);
 }

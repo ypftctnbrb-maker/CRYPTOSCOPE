@@ -27,7 +27,6 @@ const hyperliquid = 'https://api.hyperliquid.xyz/info';
 const marketsUrl = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=';
 const tickersUrl = id => 'https://api.coingecko.com/api/v3/exchanges/' + id + '/tickers?page=';
 const coinsListUrl = 'https://api.coingecko.com/api/v3/coins/list';
-const cutoff = 1_000_000;
 const day = 86_400_000;
 const establishedIds = new Map(Object.entries({
   BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', XRP: 'xrp-xrp', APT: 'apt-aptos',
@@ -41,7 +40,7 @@ const fresh = (time, now) => Number.isFinite(Date.parse(time)) && now - Date.par
 function main() {
   const { values } = parseArgs({ options: {
     inputs: { type: 'string' }, icons: { type: 'string' }, out: { type: 'string' },
-    at: { type: 'string' }, target: { type: 'string', default: '100' }, audit: { type: 'boolean' }, endpoints: { type: 'boolean' },
+    at: { type: 'string' }, target: { type: 'string' }, audit: { type: 'boolean' }, endpoints: { type: 'boolean' },
   } });
   if (values.endpoints) {
     for (const [venue, [url]] of Object.entries(official)) console.log('official.' + venue + '.json', url);
@@ -51,10 +50,10 @@ function main() {
     return;
   }
   const { inputs, icons, out, at } = values;
-  const target = Number(values.target);
+  const target = values.target === undefined ? null : Number(values.target);
   const now = Date.parse(at);
-  if (!inputs || !icons || !out || !Number.isFinite(now) || !Number.isSafeInteger(target) || target < 100) {
-    throw Error('Usage: --inputs DIR --icons PACKAGE --out DIR --at ISO_TIMESTAMP [--target 100]');
+  if (!inputs || !icons || !out || !Number.isFinite(now) || target !== null && (!Number.isSafeInteger(target) || target < 1)) {
+    throw Error('Usage: --inputs DIR --icons PACKAGE --out DIR --at ISO_TIMESTAMP [--target optional-ceiling]');
   }
   const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
   const inputFiles = readdirSync(inputs).sort();
@@ -79,7 +78,8 @@ function main() {
     for (const row of data) {
       if (!row || typeof row.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(row.id) ||
           typeof row.name !== 'string' || !row.name.trim() || typeof row.symbol !== 'string' ||
-          !Number.isFinite(row.market_cap) || row.market_cap < cutoff || !fresh(row.last_updated, now)) continue;
+          !Number.isFinite(row.market_cap) || row.market_cap <= 0 ||
+          !Number.isFinite(row.current_price) || row.current_price <= 0 || !fresh(row.last_updated, now)) continue;
       const last = caps.get(row.id);
       if (!last || Date.parse(row.last_updated) > Date.parse(last.last_updated)) caps.set(row.id, row);
     }
@@ -240,10 +240,9 @@ function main() {
     console.log(JSON.stringify(report));
     return;
   }
-  const available = target - establishedIds.size;
-  if (report.maximum < target || retained.size > available) throw Error(JSON.stringify(report));
+  const available = target === null ? eligible.length : Math.max(0, target - establishedIds.size);
   const selected = new Set(eligible.filter(candidate => !retained.has(candidate.id))
-    .slice(0, available - retained.size).map(candidate => candidate.id));
+    .slice(0, Math.max(0, available - retained.size)).map(candidate => candidate.id));
   const chosen = eligible.filter(candidate => retained.has(candidate.id) || selected.has(candidate.id));
 
   const pkg = readJson(path.join(icons, 'package.json'));
@@ -252,13 +251,13 @@ function main() {
   }
   const manifest = readJson(path.join(icons, 'manifest.json'));
   const nextRegistry = { ...manualRegistry };
-  const capFor = row => ({ usd: row.market_cap, at: new Date(row.last_updated).toISOString() });
-  const nextCaps = Object.fromEntries([...establishedIds.values()].map(id => {
+  const capFor = row => ({ usd: row.market_cap, priceUsd: row.current_price, at: new Date(row.last_updated).toISOString() });
+  const nextCaps = Object.fromEntries([...establishedIds.values()].flatMap(id => {
     const current = caps.get(valuationId(id));
     const stored = snapshot.assets[id];
     const cap = current ? capFor(current) : stored;
-    if (!cap || cap.usd < cutoff || !Number.isFinite(Date.parse(cap.at))) throw Error('Missing capitalization: ' + id);
-    return [id, cap];
+    if (!cap || !(cap.usd > 0) || !(cap.priceUsd > 0) || !Number.isFinite(Date.parse(cap.at))) return [];
+    return [[id, cap]];
   }));
   for (const { id, base, data, markets } of chosen) {
     const name = normalizeName(data.name);

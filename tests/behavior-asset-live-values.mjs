@@ -36,13 +36,13 @@ test('convert with a fresh USD rate, preserve the native unit when absent or sta
   assert.equal(presentedQuote({ ...raw, unit: 'EUR' }, {}, now).unit, 'EUR');
 });
 
-test('catalogue preserves 1000 verified IDs and native active spot bindings', () => {
+test('catalogue snapshot has unique verified USD valuations and native active spot bindings', () => {
   const read = name => JSON.parse(readFileSync(new URL('../assets/' + name + '.json', import.meta.url)));
   const { catalogue } = read('venue-catalogue');
-  const { assets: caps } = read('market-cap-snapshot');
-  const output = searchAssets(catalogue, '', { caps, minCapUsd: 1e6, limit: Infinity });
-  assert.equal(output.total, 1000);
-  assert.equal(new Set(output.assets.map(asset => asset.canonicalId)).size, 1000);
+  const { assets: caps, verifiedAt } = read('market-cap-snapshot');
+  const output = searchAssets(catalogue, '', { caps, valuedAt: Date.parse(verifiedAt), limit: Infinity });
+  assert.ok(output.total > 0);
+  assert.equal(new Set(output.assets.map(asset => asset.canonicalId)).size, output.total);
   for (const asset of output.assets) {
     assert.ok(asset.verified && Object.hasOwn(caps, asset.canonicalId), asset.key);
     const markets = liveSpotMarkets(asset);

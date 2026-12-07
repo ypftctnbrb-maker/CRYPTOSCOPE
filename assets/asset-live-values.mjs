@@ -34,6 +34,25 @@ export function readAssetValuations(data, id, now = Date.now()) {
   };
 }
 
+// Catalogue admission uses one dated USD observation for both values.
+export async function loadCatalogueValuations(assets, signal, load = catalogueValuationRequest) {
+  const entries = assets.map(asset => [asset.canonicalId, valuationId(asset.canonicalId)]);
+  const ids = [...new Set(entries.map(([, id]) => id))];
+  const query = new URLSearchParams({ ids: ids.join(','), vs_currencies: 'usd',
+    include_market_cap: 'true', include_last_updated_at: 'true' });
+  const data = await load(geckoHost + '?' + query, signal);
+  const now = Date.now();
+  return Object.fromEntries(entries.flatMap(([key, id]) => {
+    const row = Object.hasOwn(data ?? {}, id) ? data[id] : null;
+    const at = (finite(row?.last_updated_at) ?? 0) * 1000;
+    const price = sample(row?.usd, at, now);
+    const cap = sample(row?.usd_market_cap, at, now);
+    return price && cap ? [[key, { usd: cap.value, priceUsd: price.value, at: new Date(at).toISOString() }]] : [];
+  }));
+}
+
+const catalogueValuationRequest = rest();
+
 function newest(previous, next) {
   return next && (!previous || next.at >= previous.at) ? next : previous;
 }

@@ -85,6 +85,42 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
       }
       return snapshot(source, unit, rows.filter(Array.isArray).map(marketTrade), 'trades');
     },
+    // Bitfinex REST uses inclusive millisecond bounds. Overlap the last
+    // timestamp to avoid silently skipping trades sharing a page boundary.
+    ...(!perp && { async getTradeHistory(start, end, signal) {
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= end) {
+        throw new RangeError('Invalid trade window');
+      }
+      const limit = 500;
+      const trades = [];
+      let cursor = end - 1;
+      let verifiedStart = end;
+      for (let page = 0; page < 4; page++) {
+        const params = new URLSearchParams({ start, end: cursor, limit, sort: -1 });
+        let rows;
+        try {
+          rows = await getJson(host + 'trades/' + symbol + '/hist?' + params, signal);
+        } catch (error) {
+          if (signal?.aborted || !trades.length) throw error;
+          break;
+        }
+        if (!Array.isArray(rows) || rows.length > limit) break;
+        const parsed = rows.map(row => Array.isArray(row) ? marketTrade(row) : null);
+        trades.push(...parsed.filter(row => row && row.time >= start && row.time < end));
+        if (parsed.some((row, index) => !row || !Number.isSafeInteger(row.time) || row.time < start ||
+            row.time > cursor || index > 0 && parsed[index - 1]?.time < row.time)) break;
+        if (rows.length < limit) {
+          verifiedStart = start;
+          break;
+        }
+        const oldest = parsed.at(-1).time;
+        verifiedStart = oldest + 1;
+        if (oldest >= cursor) break;
+        cursor = oldest;
+      }
+      return { ...snapshot(source, unit, trades, 'trades'),
+        ...(verifiedStart < end && { coverage: { start: verifiedStart, end } }) };
+    } }),
     async getOI(signal) {
       if (!perp) return { source, value: null, timestamp: null };
       const row = await status(signal);

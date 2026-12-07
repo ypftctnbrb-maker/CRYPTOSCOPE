@@ -7,7 +7,7 @@
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
 <link rel="stylesheet" href="./assets/instruments.css?v=50c9d356afaa">
 <script defer src="./assets/lightweight-charts-5.3.0.js?v=338a625ece52"></script>
-<script type="module" src="./assets/instruments.mjs?v=c919f3c178b3"></script>
+<script type="module" src="./assets/instruments.mjs?v=108ef5c59659"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -36,7 +36,7 @@
 <button id="instrument-promising" aria-pressed="false" type="button">Перспективные</button>
 <button id="instrument-gainers" aria-pressed="false" type="button">Рост</button>
 <button id="instrument-losers" aria-pressed="false" type="button">Падение</button></div>
-<p id="instrument-category-note" class="instrument-note">Подтверждённые активы с капитализацией от $1 млн · <a href="https://www.coingecko.com/en/api" aria-label="Данные предоставлены CoinGecko">CoinGecko</a>.</p>
+<p id="instrument-category-note" class="instrument-note">Спотовые активы с подтверждённой ценой и капитализацией в USD · <a href="https://www.coingecko.com/en/api" aria-label="Данные предоставлены CoinGecko">CoinGecko</a>.</p>
 <div class="instrument-controls">
 <label>Поиск <input id="instrument-search" type="search" placeholder="Тикер или название"></label>
 </div>
@@ -109,7 +109,7 @@
         </select></label>
         <output id="instrument-cvd-value" for="instrument-cvd-period">—</output>
         <p id="instrument-cvd-status">—</p>
-        <p class="instrument-note">Покупки агрессора минус продажи в USD по доступным сделкам. Спот и бессрочные рынки считаются отдельно.</p>
+        <p class="instrument-note">Покупки агрессора минус продажи по исполненным сделкам, в валюте котировки. Спот и бессрочные рынки считаются отдельно.</p>
       </section>
     </div>
     <aside id="analysis" class="instrument-panel instrument-metrics" aria-labelledby="instrument-metrics-heading">
