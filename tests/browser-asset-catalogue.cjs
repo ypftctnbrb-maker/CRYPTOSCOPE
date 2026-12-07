@@ -39,7 +39,8 @@ async function main() {
         if (request.resourceType() === 'image' && !request.url().startsWith(origin)) remoteImages.push(request.url());
       });
       page.on('pageerror', error => errors.push(error.message));
-      const now = Date.now();
+      const now = Date.parse('2026-12-07T12:02:00Z');
+      await page.clock.setFixedTime(new Date(now));
       const minute = Math.floor(now / 300000) * 300000;
       await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
       await page.route('**/assets/venue-catalogue.json', async route => {

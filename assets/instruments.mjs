@@ -589,7 +589,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     const native = rawBars.at(-1);
     if (native) {
       const old = hasCurrent && rawBars.find(bar => bar.time === native.time - 86400);
-      const recentQuote = dayQuote && Math.abs(priceTime - dayQuote.timestamp) <= 900000 ? dayQuote : null;
+      const quoteAge = dayQuote?.timestamp ? Date.now() - dayQuote.timestamp : Infinity;
+      const recentQuote = quoteAge >= 0 && quoteAge <= 900000 ? dayQuote : null;
       const day = recentQuote?.change ?? (old?.close > 0 ? (native.close / old.close - 1) * 100 : null);
       if (hasCurrent && priceState !== 'переподключение') quotes.set(selectedKey, { price: displayPrice(native.close) + ' ' + (market.quote ?? ''),
         percent: day, change: day === null ? '—' : displayPrice(day) + '%' + (recentQuote ? '' : ' ≈'),
