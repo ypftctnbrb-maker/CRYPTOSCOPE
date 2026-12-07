@@ -245,9 +245,10 @@ async function main() {
       const liveMessage = (timestamp, close) => JSON.stringify({ topic: 'kline.M.BTCUSDT', data: [{
         start: month, timestamp, open: '999', high: '1250', low: '990', close, volume: '23',
       }] });
-      socket.send(liveMessage(now + 100000, '1120'));
-      socket.send(liveMessage(now + 100000, '1120'));
-      socket.send(liveMessage(now + 99900, '1100'));
+      const eventTime = await page.evaluate(() => Date.now());
+      socket.send(liveMessage(eventTime, '1120'));
+      socket.send(liveMessage(eventTime, '1120'));
+      socket.send(liveMessage(eventTime - 100, '1100'));
       await page.waitForFunction(previous => document.querySelector('#instrument-chart [data-indicator="rsi"]').innerText !== previous, beforeLive);
       assert.deepEqual(await range(), beforeRange);
       assert.deepEqual(await page.evaluate(() => ({
