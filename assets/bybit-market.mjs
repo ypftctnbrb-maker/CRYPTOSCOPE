@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { rest, sharedSnapshot, subscribe } from './public-market.mjs';
+import { rest, sharedSnapshot, snapshot, subscribe } from './public-market.mjs?v=85792f4ba299';
 const host = 'https://api.bybit.com/v5/market/';
 const number = value => (typeof value === 'number' || (typeof value === 'string' && value.trim())) &&
   Number.isFinite(Number(value)) ? Number(value) : null;
@@ -74,12 +74,8 @@ export function bybitAdapter(instrument, getJson = publicJson, { batchQuotes = f
     },
     async getTrades(signal) {
       const { rows, timestamp } = await query('recent-trade', { limit: '60' }, signal);
-      const trades = new Map();
-      for (const row of rows) {
-        const trade = normalizeTrade(row.execId, row.size, row.time, row.price, row.side);
-        if (trade) trades.set(trade.id, trade);
-      }
-      return { source, timestamp, unit: volumeUnit, trades: [...trades.values()].sort((a, b) => a.time - b.time) };
+      const trades = rows.map(row => normalizeTrade(row.execId, row.size, row.time, row.price, row.side));
+      return { ...snapshot(source, volumeUnit, trades, 'trades'), timestamp };
     },
     async getOI(signal) {
       if (category === 'spot') return { source, value: null, timestamp: null };

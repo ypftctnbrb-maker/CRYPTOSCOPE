@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { candle, finite, rest, snapshot, subscribe, trade, transportUnavailable } from './public-market.mjs';
+import { candle, finite, rest, snapshot, subscribe, trade, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
 
 const host = 'https://api-pub.bitfinex.com/v2/';
 const ws = 'wss://api-pub.bitfinex.com/ws/2';

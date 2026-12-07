@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs';
+import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs?v=85792f4ba299';
 
 const host = 'https://api.hyperliquid.xyz/info';
 const ws = 'wss://api.hyperliquid.xyz/ws';
@@ -59,12 +59,12 @@ export function hyperliquidAdapter(instrument, getJson = publicJson) {
     async getOI(signal) {
       if (spot) return { source, value: null, timestamp: null };
       const { row, timestamp } = await context(signal);
-      return { source, value: finite(row?.openInterest), timestamp, unit };
+      return { source, value: finite(row?.openInterest), timestamp, timestampKind: 'received', unit };
     },
     async getFunding(signal) {
       if (spot) return { source, value: null, timestamp: null };
       const { row, timestamp } = await context(signal);
-      return { source, value: finite(row?.funding), timestamp, unit: 'ratio' };
+      return { source, value: finite(row?.funding), timestamp, timestampKind: 'received', unit: 'ratio' };
     },
     streamCandles(onCandle, disconnect, minutes = 5) {
       const { channelInterval } = candlePlan('hyperliquid', instrument.type, minutes);

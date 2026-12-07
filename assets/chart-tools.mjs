@@ -1,4 +1,4 @@
-import { indicatorDefinitions, indicatorHistory, indicatorInput, validateIndicator } from './technical-indicators.mjs?v=ab854d8ed487';
+import { indicatorDefinitions, indicatorHistory, indicatorInput, validateIndicator } from './technical-indicators.mjs?v=ea98dbda1edd';
 
 const colors = ['#c49bef', '#83a995', '#e3b97e', '#b7777b'];
 const averagePeriods = [7, 14, 28, 50, 100, 200];

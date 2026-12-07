@@ -1,5 +1,5 @@
 import { candleBucket, candlePlan, monthFrame, shiftCandle } from './candle-history.mjs';
-import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs';
+import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs?v=85792f4ba299';
 import { decodeMexc } from './mexc-protobuf.mjs';
 
 const spotHost = 'https://api.mexc.com/api/v3/';

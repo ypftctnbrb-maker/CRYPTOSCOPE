@@ -2,17 +2,17 @@ import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
 import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=3bb546c576de';
-import { bybitAdapter } from './bybit-market.mjs';
-import { okxAdapter, resolveOkxContract } from './okx-market.mjs';
-import { hyperliquidAdapter } from './hyperliquid-market.mjs';
-import { bitfinexAdapter } from './bitfinex-market.mjs?v=61cc4225eff6';
-import { mexcAdapter } from './mexc-market.mjs?v=536507362ee2';
+import { bybitAdapter } from './bybit-market.mjs?v=dbc9826854a1';
+import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=694a2c973fc5';
+import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=49e439583041';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=b9f972559d59';
+import { mexcAdapter } from './mexc-market.mjs?v=8577dc2dccc6';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
-import { candleBucket, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=d975116e0446';
+import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=62abb4c0c78f';
 import { createAssetValues, takeLiveQuote } from './asset-live-values.mjs';
-import { rest, transportUnavailable } from './public-market.mjs';
-import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=d466549505da';
-import { aggregateCvd } from './numeric-cvd.mjs';
+import { derivativeObservation, rest, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
+import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
+import { aggregateCvd } from './numeric-cvd.mjs?v=feff62ff1afa';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -454,11 +454,11 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
 
   const metrics = [
     [adapter.getTrades, snapshot => snapshot.trades.length || '—'],
-    [adapter.getOI, snapshot => show(snapshot.value, snapshot.unit)],
-    [adapter.getFunding, snapshot => snapshot.value === null ? '—' : show(snapshot.value * 100, '%')],
+    [adapter.getOI, 'oi'],
+    [adapter.getFunding, 'funding'],
   ];
   const requests = new Map();
-  for (const [index, [load, format]] of metrics.entries()) {
+  for (const [index, [load, metric]] of metrics.entries()) {
     const { value, time } = metricRows[index];
     if (market.type === 'spot' && index > 0) {
       value.textContent = ' · — · неприменимо к споту';
@@ -468,8 +468,11 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     if (!requests.has(load)) requests.set(load, load(controller.signal));
     requests.get(load).then(snapshot => {
       if (!active()) return;
-      value.textContent = ' · ' + format(snapshot) + ' · ' + sourceLabel;
-      time.textContent = timestamp(snapshot.timestamp);
+      const observation = index > 0 ? derivativeObservation(metric, snapshot, adapter.source, Date.now()) : null;
+      const detail = index === 0 ? metric(snapshot) : show(observation?.value, observation?.unit);
+      value.textContent = ' · ' + detail + (observation?.status === 'stale' ? ' · устарело' : '') + ' · ' + sourceLabel;
+      time.textContent = (observation?.timestampKind === 'received' ? 'получено ' : '') +
+        timestamp(index === 0 ? snapshot.timestamp : observation?.timestamp);
     }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
   }
 
@@ -594,7 +597,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       renderQuotes();
     }
     element('volume').textContent = show(last?.volume, priceSource);
-    const change = last?.open > 0 ? (last.close / last.open - 1) * 100 : null;
+    const change = candleChangePercent(last);
     element('summary').textContent = change === null ? 'Нет непрерывной выборки для этого интервала.'
       : 'Изменение внутри свечи: ' + displayPrice(change) + '% · ' + sourceLabel + ' · ' + timestamp(priceTime);
     if (market.base === 'BTC' && last) {

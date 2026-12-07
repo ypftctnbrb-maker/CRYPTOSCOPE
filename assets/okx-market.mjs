@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { rest, sharedSnapshot, subscribe } from './public-market.mjs';
+import { rest, sharedSnapshot, snapshot, subscribe } from './public-market.mjs?v=85792f4ba299';
 const host = 'https://www.okx.com/api/v5/';
 const socketHost = 'wss://ws.okx.com/ws/v5/business';
 
@@ -98,13 +98,7 @@ export function okxAdapter(instrument, getJson = publicJson, { batchQuotes = fal
     },
     async getTrades(signal) {
       const rows = await query('market/history-trades', { limit: '100' }, signal);
-      const distinct = new Map();
-      for (const row of rows) {
-        const result = row?.instId === instId && trade(row);
-        if (result) distinct.set(result.id, result);
-      }
-      const trades = [...distinct.values()];
-      return { source, timestamp: trades.length ? Math.max(...trades.map(row => row.time)) : null, unit: volumeUnit, trades };
+      return snapshot(source, volumeUnit, rows.map(row => row?.instId === instId && trade(row)), 'trades');
     },
     async getOI(signal) {
       if (spot) return { source, value: null, timestamp: null };

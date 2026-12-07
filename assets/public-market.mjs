@@ -17,10 +17,22 @@ export function trade(id, time, price, quantity, side) {
 }
 
 export function snapshot(source, unit, rows, kind) {
-  const normalized = [...new Map(rows.filter(Boolean).map(row => [row.id ?? row.time, row])).values()]
-    .sort((a, b) => a.time - b.time);
+  const unique = new Map();
+  const tradeConflictTimes = new Set();
+  for (const row of rows.filter(Boolean)) {
+    const key = row.id ?? row.time;
+    const previous = unique.get(key);
+    if (kind === 'candles' && previous?.closed === true && row.closed === false) continue;
+    if (kind === 'trades' && previous && (previous.time !== row.time || previous.price !== row.price ||
+        previous.quantity !== row.quantity || previous.side !== row.side)) {
+      tradeConflictTimes.add(previous.time);
+      tradeConflictTimes.add(row.time);
+    }
+    unique.set(key, row);
+  }
+  const normalized = [...unique.values()].sort((a, b) => a.time - b.time);
   return { source, unit, timestamp: normalized.length ? normalized.at(-1).time * (kind === 'candles' ? 1000 : 1) : null,
-    [kind]: normalized };
+    [kind]: normalized, ...(tradeConflictTimes.size ? { tradeConflictTimes: [...tradeConflictTimes] } : {}) };
 }
 
 export function transportUnavailable(error) {
@@ -167,4 +179,21 @@ export function subscribe(url, message, receive, onDisconnect, ping, unsubscribe
     if (!connection.messages.size) connection.close(false);
     else if (unsubscribe) connection.send(unsubscribe);
   };
+}
+
+// Adapters expose either a native OI quantity or a funding ratio. Funding feeds
+// differ in cadence and settlement semantics, so their observations are dated
+// without implying a common funding interval.
+export function derivativeObservation(kind, observation, expectedSource, now) {
+  const { value, timestamp, unit, source, timestampKind = 'source' } = observation ?? {};
+  if (!Number.isFinite(value) || !Number.isSafeInteger(timestamp) || !Number.isFinite(now) ||
+      timestamp <= 0 || timestamp > now || !expectedSource || source !== expectedSource ||
+      !['source', 'received'].includes(timestampKind)) return null;
+  if (kind === 'funding' && unit === 'ratio' && Number.isFinite(value * 100)) {
+    return { value: value * 100, unit: '%', timestamp, timestampKind, source, status: 'observed' };
+  }
+  if (kind === 'oi' && value >= 0 && typeof unit === 'string' && unit.trim()) {
+    return { value, unit, timestamp, timestampKind, source, status: now - timestamp > 900000 ? 'stale' : 'observed' };
+  }
+  return null;
 }

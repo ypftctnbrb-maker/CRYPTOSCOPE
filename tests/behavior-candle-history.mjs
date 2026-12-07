@@ -138,3 +138,13 @@ test('only recent nonfuture candle observations can renew the live watchdog', ()
     assert.equal(freshCandleEvent(value, now), true);
   }
 });
+
+test('a provisional reconnect overlap cannot overwrite a finalized bar', () => {
+  const first = { ...row(monday, 1), closed: true };
+  const current = { ...row(monday + 300), closed: false };
+  assert.deepEqual(mergeCandleHistory([first], [
+    { ...row(monday, 99), closed: false }, current,
+  ], 5, monday + 301), [first, current]);
+  const corrected = { ...first, volume: 2 };
+  assert.deepEqual(mergeCandleHistory([first], [corrected], 5, monday + 301), [corrected]);
+});

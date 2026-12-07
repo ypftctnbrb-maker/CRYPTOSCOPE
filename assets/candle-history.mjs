@@ -67,11 +67,21 @@ export function validCandle(row) {
     row.high >= Math.max(row.open, row.close) && row.low <= Math.min(row.open, row.close);
 }
 
+export function candleChangePercent(row) {
+  if (!validCandle(row)) return null;
+  const value = (row.close - row.open) / row.open * 100;
+  return Number.isFinite(value) ? value : null;
+}
+
 export function normalizeHistory(rows, minutes, now = Math.floor(Date.now() / 1000)) {
   const current = candleBucket(now, minutes);
-  return [...new Map(rows.filter(row => validCandle(row) && row.time <= current &&
-    row.time === candleBucket(row.time, minutes)).map(row => [row.time, row])).values()]
-    .sort((a, b) => a.time - b.time);
+  const byTime = new Map();
+  for (const row of rows) {
+    if (!validCandle(row) || row.time > current || row.time !== candleBucket(row.time, minutes)) continue;
+    if (byTime.get(row.time)?.closed === true && row.closed === false) continue;
+    byTime.set(row.time, row);
+  }
+  return [...byTime.values()].sort((a, b) => a.time - b.time);
 }
 
 export function priceHistory(rows, plan, now = Math.floor(Date.now() / 1000)) {
