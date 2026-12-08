@@ -36,7 +36,16 @@ async function main() {
           return original(url, options);
         };
       });
-      await page.routeWebSocket('**/*', () => {});
+      const nmrSockets = [];
+      let repair = false;
+      let repairResponses = 0;
+      await page.routeWebSocket('**/*', socket => socket.onMessage(message => {
+        if (typeof message !== 'string' || !message.startsWith('{')) return;
+        const { op, args } = JSON.parse(message);
+        if (op === 'subscribe' && args?.some(arg => arg.channel === 'trades-all' && arg.instId === 'NMR-USDT')) {
+          nmrSockets.push(socket);
+        }
+      }));
       await page.route('**/*', async route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {
@@ -55,9 +64,11 @@ async function main() {
           });
         }
         if (url.pathname.endsWith('/market/history-trades') && url.searchParams.get('instId') === 'NMR-USDT') {
-          return route.fulfill({ json: { code: '0', data: [
-            { instId: 'NMR-USDT', tradeId: 'nmr', ts: String(now - 1), px: '11', sz: '2', side: 'buy' },
-          ] } });
+          if (repair) repairResponses++;
+          return route.fulfill({ json: { code: '0', data: repair
+            ? [{ instId: 'NMR-USDT', tradeId: 'repair', ts: String(now + 10000), px: '4', sz: '1', side: 'buy' }]
+            : [{ instId: 'NMR-USDT', tradeId: 'nmr', ts: String(now - 1), px: '11', sz: '2', side: 'buy' }],
+          } });
         }
         if (url.hostname === 'www.okx.com') return route.fulfill({ json: { code: '0', data: [] } });
         return route.fulfill({ status: 503 });
@@ -74,7 +85,8 @@ async function main() {
       const period = page.locator('#instrument-cvd-period');
       await page.goto(origin);
       await waitRequest(5);
-      await period.selectOption('900');
+      await page.locator('#instrument-timeframes [data-minutes="15"]').click();
+      assert.equal(await period.inputValue(), '900');
       await waitValue('+7 USD');
       waiting.get(String(now - 300000)).release();
       await period.selectOption('1800');
@@ -87,7 +99,31 @@ async function main() {
       assert.deepEqual(aborted, [String(now - 300000), String(now - 1800000)]);
       assert.equal(await page.locator('#instrument-cvd-value').getAttribute('data-coverage'), 'partial');
       assert.equal(await page.locator('#instrument-cvd-value').innerText(), '+22 USDT');
-      console.log(JSON.stringify({ source: 'synthetic', width, aborted, newPeriod: '+7 USD', newAsset: '+22 USDT' }));
+      const waitSockets = async (count) => {
+        for (let attempts = 0; attempts < 160 && nmrSockets.length < count; attempts++) {
+          await new Promise(resolve => setTimeout(resolve, 25));
+        }
+        assert.ok(nmrSockets.length >= count);
+      };
+      await waitSockets(1);
+      const late = JSON.stringify({ arg: { channel: 'trades-all', instId: 'NMR-USDT' },
+        data: [{ instId: 'NMR-USDT', tradeId: 'late', ts: String(now - 1000), px: '11', sz: '1', side: 'buy' }] });
+      nmrSockets.at(-1).send(late);
+      nmrSockets.at(-1).send(late);
+      await waitValue('+33 USDT');
+
+      // Restore after a socket gap. REST intentionally returns only the missed
+      // trade. Both earlier observations must survive together with the repair.
+      const previousConnections = nmrSockets.length;
+      await page.clock.setFixedTime(new Date(now + 12000));
+      repair = true;
+      await nmrSockets.at(-1).close();
+      await waitSockets(previousConnections + 1);
+      await waitValue('+37 USDT');
+      assert.ok(repairResponses > 0);
+      assert.equal(await page.locator('#instrument-cvd-value').getAttribute('data-coverage'), 'partial');
+      console.log(JSON.stringify({ source: 'synthetic', width, aborted, newPeriod: '+7 USD', newAsset: '+22 USDT',
+        afterRepeatedLateTrade: '+33 USDT', afterReconnect: '+37 USDT', repairResponses }));
       await page.close();
     }
   } finally {

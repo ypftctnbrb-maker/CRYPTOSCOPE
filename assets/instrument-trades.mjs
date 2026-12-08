@@ -136,3 +136,108 @@ export function tradeHistory(trades) {
   }
   return buckets;
 }
+
+const tradeWindowAge = 7 * 86400000;
+
+export function createTradeWindowHistory(source, unit, limit = 4096) {
+  const trades = new Map();
+  const conflicts = new Set();
+  let coverage = [], pruneAt = 0;
+
+  function append(observation, now) {
+    if (observation.source !== source || observation.unit !== unit) return;
+    const cutoff = now - tradeWindowAge;
+    for (const row of observation.trades) {
+      if (!Number.isSafeInteger(row.time) || row.time < cutoff || row.time > now + 30000) continue;
+      const previous = trades.get(row.id);
+      if (!previous) trades.set(row.id, row);
+      else if (['time', 'price', 'quantity', 'side'].some(field => previous[field] !== row[field])) {
+        conflicts.add(previous.time);
+        conflicts.add(row.time);
+      }
+    }
+    for (const time of observation.tradeConflictTimes ?? []) conflicts.add(time);
+
+    const prune = now >= pruneAt;
+    let retainedStart = cutoff;
+    if (trades.size > limit) {
+      const evicted = [...trades.values()].sort(compareTrades).slice(0, trades.size - limit + Math.floor(limit / 8));
+      for (const row of evicted) trades.delete(row.id);
+      // A partial millisecond can no longer be certified.
+      retainedStart = Math.max(cutoff, evicted.at(-1).time + 1);
+    }
+    if (prune) {
+      for (const [id, row] of trades) if (row.time < cutoff) trades.delete(id);
+      for (const time of conflicts) if (time < cutoff) conflicts.delete(time);
+      pruneAt = now + 30000;
+    }
+
+    const interval = observation.coverage;
+    if (!interval && !prune && retainedStart === cutoff) return;
+    const intervals = interval && Number.isSafeInteger(interval.start) && Number.isSafeInteger(interval.end) &&
+        interval.start < interval.end && interval.end <= now
+      ? [...coverage, interval].sort((a, b) => a.start - b.start) : coverage;
+    const joined = [];
+    for (const { start, end } of intervals) {
+      if (end <= retainedStart) continue;
+      const previous = joined.at(-1);
+      if (previous && previous.end >= start) previous.end = Math.max(previous.end, end);
+      else joined.push({ start: Math.max(start, retainedStart), end });
+    }
+    coverage = joined.slice(-64);
+  }
+
+  function read(start, end) {
+    const within = time => time >= start && time < end;
+    return { source, unit, trades: [...trades.values()].filter(row => within(row.time)),
+      tradeConflictTimes: [...conflicts].filter(within),
+      coverage: coverage.find(interval => interval.start <= start && interval.end >= end) };
+  }
+
+  function backfillStart(start, end) {
+    const existing = coverage.find(interval => interval.start <= start && interval.end > start);
+    // Requery a small overlap to recover late reports along with the new range.
+    return existing ? Math.max(start, Math.min(end, existing.end) - 10000) : start;
+  }
+
+  return { append, read, backfillStart };
+}
+
+export function followTradeStream(adapter, receive, recover, clock = globalThis) {
+  let close, timer, generation = 0, delay = 1000, stopped = false;
+
+  function connect() {
+    const current = ++generation;
+    function disconnected() {
+      if (stopped || generation !== current) return;
+      generation++;
+      close?.();
+      close = undefined;
+      timer = clock.setTimeout(() => {
+        connect();
+        recover();
+      }, delay);
+      delay = Math.min(delay * 2, 30000);
+    }
+    try {
+      const unsubscribe = adapter.streamTrades(rows => {
+        if (!stopped && generation === current) {
+          delay = 1000;
+          receive(rows);
+        }
+      }, disconnected);
+      if (generation === current) close = unsubscribe;
+      else unsubscribe?.();
+    } catch {
+      disconnected();
+    }
+  }
+
+  if (adapter.streamTrades) connect();
+  return () => {
+    stopped = true;
+    generation++;
+    close?.();
+    clock.clearTimeout(timer);
+  };
+}

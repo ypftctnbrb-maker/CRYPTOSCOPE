@@ -7,6 +7,7 @@ import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=694a2c973fc5'
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=49e439583041';
 import { bitfinexAdapter } from './bitfinex-market.mjs?v=175a2d0ecb1b';
 import { mexcAdapter } from './mexc-market.mjs?v=8577dc2dccc6';
+import { createTradeWindowHistory, followTradeStream } from './instrument-trades.mjs?v=d326de01334a';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=62abb4c0c78f';
 import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=6b52d148aeb2';
@@ -221,7 +222,8 @@ function renderQuotes() {
 const cvdPeriod = element('cvd-period');
 const cvdValue = element('cvd-value');
 const cvdStatus = element('cvd-status');
-let cvdController, cvdTimer, cvdSample;
+const cvdHistory = new Map();
+let cvdController, cvdSample;
 
 function renderCvd() {
   cvdValue.textContent = '—';
@@ -251,7 +253,6 @@ function renderCvd() {
 
 function stopCvd() {
   cvdController?.abort();
-  clearTimeout(cvdTimer);
   cvdSample = null;
 }
 
@@ -260,6 +261,8 @@ function startCvd(asset, type) {
   renderCvd();
   const controller = new AbortController();
   cvdController = controller;
+  const { signal } = controller;
+  const duration = Number(cvdPeriod.value) * 1000;
   const ranked = rankAssetSources(asset, type).filter(market =>
     /^[A-Z0-9]{2,12}$/.test(market.quote ?? '') && Object.hasOwn(adapters, market.venue) &&
     (type === 'spot' || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
@@ -268,30 +271,91 @@ function startCvd(asset, type) {
   for (const market of ranked) {
     if (market.quote === quote && !markets.has(market.venue)) markets.set(market.venue, market);
   }
+  let timer, liveTimer, ready = false, refreshing = false, repairRequested = false, lastRefreshAt = 0, lastLiveAt = 0;
+  const feeds = [];
+  signal.addEventListener('abort', () => {
+    clearTimeout(timer);
+    clearTimeout(liveTimer);
+  }, { once: true });
+
+  function publish(end) {
+    if (signal.aborted) return;
+    const sources = feeds.flatMap(({ market, history, observed }) => {
+      const snapshot = history.read(end - duration, end);
+      return observed || snapshot.trades.length || snapshot.coverage || snapshot.tradeConflictTimes.length
+        ? [{ market, snapshot }] : [];
+    });
+    cvdSample = { type, quote, end, candidates: markets.size, sources };
+    renderCvd();
+  }
+
+  function scheduleRepair() {
+    if (signal.aborted) return;
+    if (!ready || refreshing) { repairRequested = true; return; }
+    clearTimeout(timer);
+    timer = setTimeout(refreshCvd, Math.max(0, lastRefreshAt + 10000 - Date.now()));
+  }
+
   async function refreshCvd() {
+    if (signal.aborted || refreshing) return;
+    refreshing = true;
     const end = Date.now();
-    const start = end - Number(cvdPeriod.value) * 1000;
-    const outcomes = await Promise.allSettled([...markets.values()].map(async market => {
-      const instrument = market.venue === 'okx' && type === 'perp'
-        ? await resolveOkxContract(market, controller.signal) : market;
-      const adapter = adapters[market.venue](instrument);
+    lastRefreshAt = end;
+    await Promise.allSettled(feeds.map(async feed => {
+      const { history, adapter } = feed;
       let snapshot;
       if (adapter.getTradeHistory) {
         try {
-          snapshot = await adapter.getTradeHistory(start, end, controller.signal);
+          snapshot = await adapter.getTradeHistory(history.backfillStart(end - duration, end), end, signal);
         } catch (error) {
-          if (controller.signal.aborted || !transportUnavailable(error)) throw error;
+          if (signal.aborted || !transportUnavailable(error)) throw error;
         }
       }
-      return { market, snapshot: snapshot ?? await adapter.getTrades(controller.signal) };
+      snapshot ??= await adapter.getTrades(signal);
+      if (!signal.aborted) {
+        history.append(snapshot, Date.now());
+        feed.observed = true;
+      }
     }));
-    if (controller.signal.aborted) return;
-    cvdSample = { type, quote, end, candidates: markets.size,
-      sources: outcomes.flatMap(result => result.status === 'fulfilled' ? [result.value] : []) };
-    renderCvd();
-    if (markets.size) cvdTimer = setTimeout(refreshCvd, 30000);
+    refreshing = false;
+    if (signal.aborted) return;
+    publish(lastLiveAt > end ? Date.now() : end);
+    if (repairRequested) {
+      repairRequested = false;
+      scheduleRepair();
+    } else if (feeds.length) timer = setTimeout(refreshCvd, 30000);
   }
-  void refreshCvd();
+
+  async function connectMarket(market) {
+    const instrument = market.venue === 'okx' && type === 'perp'
+      ? await resolveOkxContract(market, signal) : market;
+    if (signal.aborted) return;
+    const adapter = adapters[market.venue](instrument);
+    const { source, volumeUnit: unit } = adapter;
+    const key = JSON.stringify([asset.key, market.venue, market.type, market.id, quote, source, unit,
+      instrument.contractSize, instrument.contractSizeUnit]);
+    const history = cvdHistory.get(key) ?? createTradeWindowHistory(source, unit);
+    cvdHistory.delete(key);
+    cvdHistory.set(key, history);
+    if (cvdHistory.size > 12) cvdHistory.delete(cvdHistory.keys().next().value);
+    feeds.push({ market, history, adapter });
+    const close = followTradeStream(adapter, trades => {
+      if (signal.aborted) return;
+      lastLiveAt = Date.now();
+      history.append({ source, unit, trades }, lastLiveAt);
+      liveTimer ??= setTimeout(() => {
+        liveTimer = undefined;
+        if (!refreshing) publish(Date.now());
+      }, 1000);
+    }, scheduleRepair);
+    signal.addEventListener('abort', close, { once: true });
+  }
+
+  void Promise.allSettled([...markets.values()].map(connectMarket)).then(() => {
+    ready = true;
+    repairRequested = false;
+    return refreshCvd();
+  });
 }
 cvdPeriod.addEventListener('change', () => {
   if (selectedAsset && !document.hidden) startCvd(selectedAsset, element('type').value || 'spot');
@@ -851,7 +915,14 @@ element('timeframes').addEventListener('click', event => {
   for (const button of element('timeframes').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button === target));
   }
-  if (selectedAsset) choose(selectedAsset, false);
+  if (selectedAsset) {
+    choose(selectedAsset, false);
+    const period = String(timeframe * 60);
+    if (cvdPeriod.value !== period && [...cvdPeriod.options].some(option => option.value === period)) {
+      cvdPeriod.value = period;
+      startCvd(selectedAsset, element('type').value || 'spot');
+    }
+  }
 });
 
 element('search').addEventListener('input', () => {

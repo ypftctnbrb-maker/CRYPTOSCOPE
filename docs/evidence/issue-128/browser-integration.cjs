@@ -83,6 +83,10 @@ async function main() {
         if (pathname.endsWith('/kline') && ['BTCUSDT', 'ETHUSDT'].includes(symbol)) {
           list = fixtureCandles(interval, isEther);
         }
+        if (pathname.endsWith('/recent-trade') && ['BTCUSDT', 'ETHUSDT'].includes(symbol)) {
+          list = [{ execId: symbol + '-buy', size: '2', time: String(now - 1000), price: isEther ? '210' : '500', side: 'Buy' },
+            { execId: symbol + '-sell', size: '1', time: String(now - 2000), price: isEther ? '210' : '500', side: 'Sell' }];
+        }
         if (pathname.endsWith('/open-interest') && symbol === 'BTCUSDT') {
           list = [{ openInterest: '125.5', timestamp: String(now - 960000) }];
         }
@@ -104,6 +108,9 @@ async function main() {
         await page.waitForEvent('close', { timeout: 0 });
         break;
       }
+      const cvd = page.locator('#instrument-cvd-value');
+      await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').textContent === '+500 USDT');
+      assert.equal(await cvd.getAttribute('data-coverage'), 'partial');
       const readout = (indicator, period) => chart.locator('[data-indicator="' + indicator + '"]')
         .filter({ hasText: new RegExp('^' + (indicator === 'sma' ? 'MA' : 'EMA') + ' ' + period + ' ') });
       const selectFrame = async minutes => {
@@ -143,6 +150,8 @@ async function main() {
       await page.mouse.move(0, 0);
       await waitHistory(5, 'Bybit linear · ETHUSDT');
       await metric('Funding').getByText(/· 0 % ·/).waitFor();
+      await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').textContent === '+210 USDT');
+      assert.equal(await cvd.getAttribute('data-coverage'), 'partial');
       assert.match(await metric('OI').locator('span').innerText(), /· — ·/);
       assert.equal(await metric('OI').locator('small').innerText(), 'время неизвестно');
       assert.match(await page.locator('#instrument-ohlc').innerText(), /C 210$/);
