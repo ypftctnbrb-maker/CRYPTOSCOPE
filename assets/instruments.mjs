@@ -7,13 +7,13 @@ import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=694a2c973fc5'
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=49e439583041';
 import { bitfinexAdapter } from './bitfinex-market.mjs?v=175a2d0ecb1b';
 import { mexcAdapter } from './mexc-market.mjs?v=8577dc2dccc6';
-import { createTradeWindowHistory, followTradeStream } from './instrument-trades.mjs?v=d326de01334a';
+import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=ecf6b14cdb0b';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=62abb4c0c78f';
 import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=6b52d148aeb2';
 import { derivativeObservation, rest, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
-import { windowCvd } from './numeric-cvd.mjs?v=b3ae9301b964';
+import { windowCvd } from './numeric-cvd.mjs?v=e3a22081c738';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -223,6 +223,11 @@ const cvdPeriod = element('cvd-period');
 const cvdValue = element('cvd-value');
 const cvdStatus = element('cvd-status');
 const cvdHistory = new Map();
+// Exchange retention rights are unresolved. The intercept-only QA profile uses
+// its own reserved host and cannot turn on storage on the public origin.
+const cvdCheckpoints = !noMarketData && location.hostname === 'cryptoscope.test' &&
+  document.body.hasAttribute('data-cvd-fixtures') && globalThis.indexedDB
+  ? openTradeCheckpoints(globalThis.indexedDB) : null;
 let cvdController, cvdSample;
 
 function renderCvd() {
@@ -236,7 +241,7 @@ function renderCvd() {
   }
   const { type, quote, sources, candidates, end } = cvdSample;
   const start = end - Number(cvdPeriod.value) * 1000;
-  const { value, venues, complete, status } = windowCvd(sources, type, start, end, { candidates, quote });
+  const { value, venues, complete, status, trades } = windowCvd(sources, type, start, end, { candidates, quote, details: true });
   if (value !== null) cvdValue.textContent = value.toLocaleString('ru-RU', {
     signDisplay: 'always', maximumSignificantDigits: 7,
     ...(value !== 0 && Math.abs(value) < 0.01 && { notation: 'scientific' }),
@@ -246,7 +251,7 @@ function renderCvd() {
   else if (!sources.length) coverage = 'источники сделок недоступны';
   else if (value === null) coverage = 'нет подтверждённого значения за период';
   cvdStatus.textContent = [period, marketLabel(type), coverage,
-    venues + ' из ' + candidates + ' источников · полных: ' + complete, new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].join(' · ');
+    venues + ' из ' + candidates + ' источников · полных: ' + complete, 'сделок: ' + trades, new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].join(' · ');
   cvdStatus.title = sources.map(({ snapshot }) => snapshot.source).join(' · ');
   cvdValue.dataset.coverage = status;
 }
@@ -302,7 +307,7 @@ function startCvd(asset, type) {
     const end = Date.now();
     lastRefreshAt = end;
     await Promise.allSettled(feeds.map(async feed => {
-      const { history, adapter } = feed;
+      const { history, adapter, checkpoint } = feed;
       let snapshot;
       if (adapter.getTradeHistory) {
         try {
@@ -314,6 +319,7 @@ function startCvd(asset, type) {
       snapshot ??= await adapter.getTrades(signal);
       if (!signal.aborted) {
         history.append(snapshot, Date.now());
+        checkpoint.save();
         feed.observed = true;
       }
     }));
@@ -334,15 +340,23 @@ function startCvd(asset, type) {
     const { source, volumeUnit: unit } = adapter;
     const key = JSON.stringify([asset.key, market.venue, market.type, market.id, quote, source, unit,
       instrument.contractSize, instrument.contractSizeUnit]);
-    const history = cvdHistory.get(key) ?? createTradeWindowHistory(source, unit);
+    let cached = cvdHistory.get(key);
+    if (!cached) {
+      const history = createTradeWindowHistory(source, unit);
+      cached = { history, checkpoint: keepTradeCheckpoint(cvdCheckpoints, key, history) };
+    }
     cvdHistory.delete(key);
-    cvdHistory.set(key, history);
+    cvdHistory.set(key, cached);
     if (cvdHistory.size > 12) cvdHistory.delete(cvdHistory.keys().next().value);
-    feeds.push({ market, history, adapter });
+    const { history, checkpoint } = cached;
+    if (cvdCheckpoints) await checkpoint.ready;
+    if (signal.aborted) return;
+    feeds.push({ market, history, adapter, checkpoint });
     const close = followTradeStream(adapter, trades => {
       if (signal.aborted) return;
       lastLiveAt = Date.now();
       history.append({ source, unit, trades }, lastLiveAt);
+      checkpoint.save();
       liveTimer ??= setTimeout(() => {
         liveTimer = undefined;
         if (!refreshing) publish(Date.now());

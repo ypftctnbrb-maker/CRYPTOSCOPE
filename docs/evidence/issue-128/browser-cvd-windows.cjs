@@ -1,0 +1,125 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { chromium, webkit } = require('playwright');
+
+const origin = 'https://cryptoscope.test';
+const now = Date.UTC(2026, 11, 8, 12, 0, 0, 250);
+const minutes = [5, 15, 30, 60, 240, 360, 1440, 10080];
+const types = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript',
+  '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const edges = minutes.flatMap((period, i) => {
+  const t = now - period * 60000;
+  return [[i * 2, t, 1, 2], [i * 2 + 1, t - 1, 1, 1]];
+});
+edges.push([123, now, 1, 1000]);
+
+async function testPage(browser, root, catalogue, width, mode) {
+  const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: width === 390 });
+  let replay = false;
+  try {
+    await page.clock.setFixedTime(new Date(now));
+    await page.routeWebSocket('**/*', () => {});
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === origin) {
+        if (url.pathname === '/assets/venue-catalogue.json') return route.fulfill({ json: catalogue });
+        const file = path.join(root, url.pathname);
+        let body = await fs.readFile(file);
+        if (url.pathname === '/instruments.html') body = body.toString('utf8').replace('<body>', '<body data-cvd-fixtures>');
+        return route.fulfill({ contentType: types[path.extname(file)], body });
+      }
+      if (url.hostname === 'api-pub.bitfinex.com' && url.pathname === '/v2/trades/tBTCUSD/hist') {
+        const start = url.searchParams.get('start');
+        if (!start) return route.fulfill({ json: [] });
+        if (replay) return route.fulfill({ status: 503 });
+        const end = Number(url.searchParams.get('end'));
+        // This response is intentionally not proof of completeness. A trade at
+        // END is outside the request and must never enter the displayed window.
+        const rows = mode === 'partial' ? [[123, now, 1, 1000], [999, now - 1000, 1, 3]]
+          : edges.filter(row => row[1] >= Number(start) && row[1] <= end).sort((a, b) => b[1] - a[1]);
+        return route.fulfill({ json: rows });
+      }
+      return route.fulfill({ status: 503 });
+    });
+    const startPage = async () => {
+      await page.goto(origin + '/instruments.html');
+      await page.locator('[data-market-key="BTC"]').click();
+    };
+    const value = page.locator('#instrument-cvd-value');
+    const period = page.locator('#instrument-cvd-period');
+    const status = page.locator('#instrument-cvd-status');
+    const wait = (usd, coverage) => page.waitForFunction(({ usd, coverage }) => {
+      const field = document.querySelector('#instrument-cvd-value');
+      return field.dataset.coverage === coverage && field.textContent === usd;
+    }, { usd, coverage });
+    await startPage();
+    if (mode === 'edges') {
+      const grid = [];
+      for (const [index, duration] of minutes.entries()) {
+        await period.selectOption(String(duration * 60));
+        const expected = '+' + (2 + index * 3) + ' USD';
+        await wait(expected, 'complete');
+        assert.match(await status.innerText(), new RegExp('сделок: ' + (1 + 2 * index) + '\\b'));
+        grid.push(await value.innerText());
+      }
+      return { grid, coverage: 'complete' };
+    }
+    await wait('+3 USD', 'partial');
+    await period.selectOption('604800');
+    await wait('+3 USD', 'partial');
+    await page.waitForFunction(async () => {
+      if (!await indexedDB.databases().then(databases => databases.some(db => db.name === 'cryptoscope-cvd-v1'))) return false;
+      return new Promise(resolve => {
+        const req = indexedDB.open('cryptoscope-cvd-v1', 1);
+        req.onsuccess = () => {
+          const db = req.result;
+          const count = db.transaction('windows').objectStore('windows').count();
+          count.onsuccess = () => { db.close(); resolve(count.result === 1); };
+        };
+        req.onerror = () => resolve(false);
+      });
+    }, undefined, { timeout: 15000, polling: 250 });
+    const cas = await page.evaluate(async () => {
+      const { openTradeCheckpoints } = await import('/assets/instrument-trades.mjs');
+      const first = openTradeCheckpoints(indexedDB);
+      const second = openTradeCheckpoints(indexedDB);
+      const now = Date.now();
+      const token = await first.write('race-test', null, {}, now);
+      const changed = await second.write('race-test', token, {}, now);
+      return token !== changed && await first.write('race-test', token, {}, now) === null;
+    });
+    assert.equal(cas, true);
+    replay = true;
+    await startPage();
+    await wait('+3 USD', 'partial');
+    assert.match(await status.innerText(), /сделок: 1\b/);
+    return { first: '+3 USD', longer: '+3 USD', afterReloadWithNoTradesFromNetwork: '+3 USD',
+      coverage: 'partial', checkpointRejectsStaleWriter: cas };
+  } finally {
+    await page.close();
+  }
+}
+
+async function main() {
+  const root = path.resolve(process.env.PREVIEW_ROOT);
+  const catalogue = JSON.parse(await fs.readFile(path.join(root, 'assets/venue-catalogue.json'))).catalogue;
+  for (const scopes of Object.values(catalogue)) for (const scope of scopes) {
+    for (const market of scope.markets) market.active = market.venue === 'bitfinex' && market.type === 'spot' && market.id === 'BTCUSD';
+  }
+  const engine = process.env.BROWSER_ENGINE || 'chromium';
+  const browser = engine === 'webkit' ? await webkit.launch() : await chromium.launch({
+    executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  });
+  try {
+    for (const width of [390, 1920]) for (const mode of ['edges', 'partial']) {
+      const sample = await testPage(browser, root, { catalogue }, width, mode);
+      console.log(JSON.stringify({ source: 'synthetic', engine, version: browser.version(), width, mode, ...sample }));
+    }
+  } finally { await browser.close(); }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -6,12 +6,17 @@ function decimal(value) {
   return [BigInt(whole + fraction), Number(exponent) - fraction.length];
 }
 
+function addDecimal([left, leftScale], [right, rightScale]) {
+  const scale = Math.min(leftScale, rightScale);
+  return [left * 10n ** BigInt(leftScale - scale) + right * 10n ** BigInt(rightScale - scale), scale];
+}
+
 function evaluateCvd(sources, type, start, end, quote = 'USD') {
-  const missing = { value: null, venues: 0, complete: 0 };
+  const missing = { value: null, venues: 0, complete: 0, trades: 0 };
   if (!['spot', 'perp'].includes(type) || !Number.isFinite(start) || !Number.isFinite(end) || start >= end) return missing;
   const eligible = sources.filter(({ market }) => market.type === type && market.quote === quote);
   if (new Set(eligible.map(({ market }) => market.base)).size > 1) return missing;
-  let sum = 0n, scale = 0, complete = 0;
+  let total = [0n, 0], complete = 0, count = 0;
   const covered = new Set();
   for (const { market, snapshot } of eligible) {
     if (covered.has(market.venue) || !Array.isArray(snapshot?.trades)) continue;
@@ -33,19 +38,23 @@ function evaluateCvd(sources, type, start, end, quote = 'USD') {
     if (conflicting || !full && !trades.size) continue;
     covered.add(market.venue);
     if (full) complete++;
-    for (const { quantity, price, side } of trades.values()) {
+    // Complete minute buckets use an exact decimal subtotal. For the two
+    // edge minutes only the executions already filtered into the window count.
+    const minuteSums = new Map();
+    for (const { time, quantity, price, side } of trades.values()) {
       const [amount, amountScale] = decimal(quantity);
       const [rate, rateScale] = snapshot.unit === quote ? [1n, 0] : decimal(price);
-      const exponent = amountScale + rateScale;
-      const common = Math.min(scale, exponent);
       const signed = side === 'Buy' ? amount * rate : -amount * rate;
-      sum = sum * 10n ** BigInt(scale - common) + signed * 10n ** BigInt(exponent - common);
-      scale = common;
+      const minute = Math.floor(time / 60000);
+      minuteSums.set(minute, addDecimal(minuteSums.get(minute) ?? [0n, 0], [signed, amountScale + rateScale]));
     }
+    for (const subtotal of minuteSums.values()) total = addDecimal(total, subtotal);
+    count += trades.size;
   }
+  const [sum, scale] = total;
   const value = Number(sum + 'e' + scale);
   return { value: covered.size && Number.isFinite(value) && (value !== 0 || sum === 0n) ? value : null,
-    venues: covered.size, complete };
+    venues: covered.size, complete, trades: count };
 }
 
 export function aggregateCvd(sources, type, start, end) {
@@ -53,10 +62,10 @@ export function aggregateCvd(sources, type, start, end) {
   return { value, venues };
 }
 
-export function windowCvd(sources, type, start, end, { candidates = sources.length, quote = 'USD' } = {}) {
-  const { value, venues, complete } = evaluateCvd(sources, type, start, end, quote);
+export function windowCvd(sources, type, start, end, { candidates = sources.length, quote = 'USD', details = false } = {}) {
+  const { value, venues, complete, trades } = evaluateCvd(sources, type, start, end, quote);
   const full = complete > 0 && complete === candidates;
   const confirmed = !full && value === 0 ? null : value;
-  return { value: confirmed, venues, complete,
+  return { value: confirmed, venues, complete, ...(details && { trades }),
     status: confirmed === null ? 'unavailable' : full ? 'complete' : 'partial' };
 }

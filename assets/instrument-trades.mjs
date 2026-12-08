@@ -137,7 +137,8 @@ export function tradeHistory(trades) {
   return buckets;
 }
 
-const tradeWindowAge = 7 * 86400000;
+// Keep a minute of slack for the request that closes an exact seven-day window.
+const tradeWindowAge = 7 * 86400000 + 60000;
 
 export function createTradeWindowHistory(source, unit, limit = 4096) {
   const trades = new Map();
@@ -156,7 +157,16 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
         conflicts.add(row.time);
       }
     }
-    for (const time of observation.tradeConflictTimes ?? []) conflicts.add(time);
+    for (const time of observation.tradeConflictTimes ?? []) {
+      if (Number.isSafeInteger(time) && time >= cutoff && time <= now + 30000) conflicts.add(time);
+    }
+    if (conflicts.size > 2 * limit) {
+      // Discard observations together with their proof if conflicts exceed the budget.
+      trades.clear();
+      conflicts.clear();
+      coverage = [];
+      return;
+    }
 
     const prune = now >= pruneAt;
     let retainedStart = cutoff;
@@ -172,11 +182,11 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
       pruneAt = now + 30000;
     }
 
-    const interval = observation.coverage;
-    if (!interval && !prune && retainedStart === cutoff) return;
-    const intervals = interval && Number.isSafeInteger(interval.start) && Number.isSafeInteger(interval.end) &&
-        interval.start < interval.end && interval.end <= now
-      ? [...coverage, interval].sort((a, b) => a.start - b.start) : coverage;
+    const reported = observation.coverageRanges ?? (observation.coverage ? [observation.coverage] : []);
+    if (!reported.length && !prune && retainedStart === cutoff) return;
+    const intervals = [...coverage, ...reported.filter(interval => interval &&
+      Number.isSafeInteger(interval.start) && Number.isSafeInteger(interval.end) &&
+      interval.start < interval.end && interval.end <= now)].sort((a, b) => a.start - b.start);
     const joined = [];
     for (const { start, end } of intervals) {
       if (end <= retainedStart) continue;
@@ -200,7 +210,21 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
     return existing ? Math.max(start, Math.min(end, existing.end) - 10000) : start;
   }
 
-  return { append, read, backfillStart };
+  function checkpoint() {
+    return { source, unit, trades: [...trades.values()], tradeConflictTimes: [...conflicts], coverageRanges: coverage };
+  }
+
+  function restore(saved, now) {
+    if (!saved || !Array.isArray(saved.trades) || saved.trades.length > limit ||
+        !Array.isArray(saved.tradeConflictTimes) || saved.tradeConflictTimes.length > 2 * limit ||
+        !Array.isArray(saved.coverageRanges) || saved.coverageRanges.length > 64 ||
+        saved.trades.some(row => !row || !row.id || !Number.isSafeInteger(row.time) ||
+          !Number.isFinite(row.quantity) || row.quantity <= 0 || !Number.isFinite(row.price) || row.price <= 0 ||
+          !['Buy', 'Sell'].includes(row.side))) return;
+    append(saved, now);
+  }
+
+  return { append, read, backfillStart, checkpoint, restore };
 }
 
 export function followTradeStream(adapter, receive, recover, clock = globalThis) {
@@ -240,4 +264,101 @@ export function followTradeStream(adapter, receive, recover, clock = globalThis)
     close?.();
     clock.clearTimeout(timer);
   };
+}
+
+export function openTradeCheckpoints(indexedDB) {
+  let connection;
+  function database() {
+    return connection ??= new Promise((resolve, reject) => {
+      const request = indexedDB.open('cryptoscope-cvd-v1', 1);
+      request.onupgradeneeded = () => {
+        const entries = request.result.createObjectStore('windows', { keyPath: 'key' });
+        entries.createIndex('updated', 'updated');
+      };
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(Error('Checkpoint storage unavailable'));
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => db.close();
+        resolve(db);
+      };
+    });
+  }
+
+  async function read(key, now) {
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      const request = db.transaction('windows').objectStore('windows').get(key);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const row = request.result;
+        resolve(row && { token: row.token,
+          history: row.updated <= now && now - row.updated <= tradeWindowAge ? row.history : null });
+      };
+    });
+  }
+
+  async function write(key, expected, history, now) {
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      let token = null;
+      const tx = db.transaction('windows', 'readwrite');
+      const entries = tx.objectStore('windows');
+      const reading = entries.get(key);
+      reading.onsuccess = () => {
+        if ((reading.result?.token ?? null) !== expected) return;
+        token = crypto.randomUUID();
+        entries.put({ key, token, history, updated: now });
+        const count = entries.count();
+        count.onsuccess = () => {
+          let excess = count.result - 12;
+          const listing = entries.index('updated').openCursor();
+          listing.onsuccess = () => {
+            const cursor = listing.result;
+            if (!cursor || (excess <= 0 && cursor.key >= now - tradeWindowAge)) return;
+            if (cursor.primaryKey !== key) {
+              cursor.delete();
+              excess--;
+            }
+            cursor.continue();
+          };
+        };
+      };
+      tx.oncomplete = () => resolve(token);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+  return { read, write };
+}
+
+/** Maintain an origin-local checkpoint for explicitly authorized test data. */
+export function keepTradeCheckpoint(store, key, history, clock = globalThis) {
+  if (!store) return { ready: Promise.resolve(), save() {} };
+  let token = null, writable = true, timer, writing = false, dirty = false;
+  const ready = store.read(key, clock.Date.now()).then(row => {
+    token = row?.token ?? null;
+    history.restore(row?.history, clock.Date.now());
+  }).catch(() => { writable = false; });
+
+  async function flush() {
+    timer = undefined;
+    writing = true;
+    dirty = false;
+    try {
+      token = await store.write(key, token, history.checkpoint(), clock.Date.now());
+      writable = token !== null;
+    } catch {
+      writable = false;
+    } finally {
+      writing = false;
+      if (dirty) save();
+    }
+  }
+
+  function save() {
+    dirty = true;
+    if (writable && timer === undefined && !writing) timer = clock.setTimeout(flush, 5000);
+  }
+
+  return { ready, save };
 }
