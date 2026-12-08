@@ -1,6 +1,6 @@
 # CRYPTOSCOPE #128 · Рыночные данные
 
-[Интеграционная приёмка и локальная сборка от 7 декабря](INTEGRATION-HANDOFF.md) · [Продолжение по каталогу и CVD](CVD-CATALOGUE-HANDOFF.md)
+[Интеграционная приёмка и локальная сборка от 7 декабря](INTEGRATION-HANDOFF.md) · [Продолжение по каталогу и CVD](CVD-CATALOGUE-HANDOFF.md) · [Интеграция платформы от 8 декабря](PLATFORM-CVD-HANDOFF.md)
 
 **База** `b5da6ce921f5bd98849afd5e1f4fb7a942697921`, PREVIEW v55 и Draft #127. **Проверенный код** `9032b37ca6dcccc69717fcd4dda549d452948eef`. Исторические браузерные измерения в этом разделе относятся к указанному SHA. После него черновик получил дополнительные изменения кода, тестов и документации. Повторные проверки на `8dc89fc9513407eec0e0e6773aecea852c850a82` приведены в конце. [Поручение](https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/128) · [Pickup](https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/128#issuecomment-7440934928) · [Draft #129](https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/pull/129)
 

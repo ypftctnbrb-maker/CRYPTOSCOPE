@@ -63,6 +63,7 @@ async function main() {
         if (route.request().url().includes('/kline?')) requests.push('Bybit');
         return route.fulfill({ status: 503 });
       });
+      await page.routeWebSocket('**/*', () => {});
       await page.routeWebSocket('wss://stream.bybit.com/**', () => {});
       await page.route('https://www.okx.com/**', async route => {
         const url = new URL(route.request().url());

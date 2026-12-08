@@ -71,6 +71,7 @@ async function main() {
           if (symbol !== 'SOLUSDT') throw error;
         });
       });
+      await page.routeWebSocket('**/*', () => {});
       await page.routeWebSocket('wss://stream.bybit.com/**', () => {});
       await page.route('https://api.coingecko.com/**', async route => {
         const ids = new URL(route.request().url()).searchParams.get('ids').split(',');

@@ -83,7 +83,8 @@ async function main() {
       const waitValue = value => page.waitForFunction(value =>
         document.querySelector('#instrument-cvd-value').textContent === value, value);
       const period = page.locator('#instrument-cvd-period');
-      await page.goto(origin);
+      await page.goto(origin + '/instruments.html');
+      await page.locator('[data-market-key="BTC"]').click();
       await waitRequest(5);
       await page.locator('#instrument-timeframes [data-minutes="15"]').click();
       assert.equal(await period.inputValue(), '900');
