@@ -28,7 +28,7 @@ async function testPage(browser, root, catalogue, width, mode) {
         if (url.pathname === '/assets/venue-catalogue.json') return route.fulfill({ json: catalogue });
         const file = path.join(root, url.pathname);
         let body = await fs.readFile(file);
-        if (url.pathname === '/instruments.html') body = body.toString('utf8').replace('<body>', '<body data-cvd-fixtures>');
+        if (url.pathname === '/instruments.html' && mode === 'partial') body = body.toString('utf8').replace('<body>', '<body data-cvd-fixtures>');
         return route.fulfill({ contentType: types[path.extname(file)], body });
       }
       if (url.hostname === 'api-pub.bitfinex.com' && url.pathname === '/v2/trades/tBTCUSD/hist') {
@@ -65,23 +65,29 @@ async function testPage(browser, root, catalogue, width, mode) {
         assert.match(await status.innerText(), new RegExp('сделок: ' + (1 + 2 * index) + '\\b'));
         grid.push(await value.innerText());
       }
-      return { grid, coverage: 'complete' };
+      assert.equal(await page.evaluate(async () =>
+        (await indexedDB.databases()).some(db => db.name === 'cryptoscope-cvd-v1')), false);
+      return { grid, coverage: 'complete', storedInDefaultProfile: false };
     }
     await wait('+3 USD', 'partial');
     await period.selectOption('604800');
     await wait('+3 USD', 'partial');
-    await page.waitForFunction(async () => {
-      if (!await indexedDB.databases().then(databases => databases.some(db => db.name === 'cryptoscope-cvd-v1'))) return false;
-      return new Promise(resolve => {
-        const req = indexedDB.open('cryptoscope-cvd-v1', 1);
-        req.onsuccess = () => {
-          const db = req.result;
-          const count = db.transaction('windows').objectStore('windows').count();
-          count.onsuccess = () => { db.close(); resolve(count.result === 1); };
-        };
-        req.onerror = () => resolve(false);
-      });
-    }, undefined, { timeout: 15000, polling: 250 });
+    const savedCount = () => page.evaluate(() => new Promise((resolve, reject) => {
+      const req = indexedDB.open('cryptoscope-cvd-v1', 1);
+      req.onsuccess = () => {
+        const db = req.result;
+        const count = db.transaction('windows').objectStore('windows').count();
+        count.onsuccess = () => { db.close(); resolve(count.result); };
+        count.onerror = () => { db.close(); reject(count.error); };
+      };
+      req.onerror = () => reject(req.error);
+    }));
+    let count = 0;
+    for (let attempt = 0; attempt < 60 && count === 0; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 250));
+      count = await savedCount();
+    }
+    assert.equal(count, 1);
     const cas = await page.evaluate(async () => {
       const { openTradeCheckpoints } = await import('/assets/instrument-trades.mjs');
       const first = openTradeCheckpoints(indexedDB);
@@ -94,7 +100,15 @@ async function testPage(browser, root, catalogue, width, mode) {
     assert.equal(cas, true);
     replay = true;
     await startPage();
-    await wait('+3 USD', 'partial');
+    await wait('+3 USD', 'partial').catch(async error => {
+      console.error(await page.evaluate(() => ({
+        value: document.querySelector('#instrument-cvd-value').textContent,
+        state: document.querySelector('#instrument-cvd-status').textContent,
+        fixtures: document.body.hasAttribute('data-cvd-fixtures'),
+        now: Date.now(),
+      })));
+      throw error;
+    });
     assert.match(await status.innerText(), /сделок: 1\b/);
     return { first: '+3 USD', longer: '+3 USD', afterReloadWithNoTradesFromNetwork: '+3 USD',
       coverage: 'partial', checkpointRejectsStaleWriter: cas };
