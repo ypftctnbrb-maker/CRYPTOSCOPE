@@ -38,7 +38,7 @@ async function testPage(browser, root, catalogue, width, mode) {
         const end = Number(url.searchParams.get('end'));
         // This response is intentionally not proof of completeness. A trade at
         // END is outside the request and must never enter the displayed window.
-        const rows = mode === 'partial' ? [[123, now, 1, 1000], [999, now - 1000, 1, 3]]
+        const rows = mode !== 'edges' ? [[123, now, 1, 1000], [999, now - 1000, 1, 3]]
           : edges.filter(row => row[1] >= Number(start) && row[1] <= end).sort((a, b) => b[1] - a[1]);
         return route.fulfill({ json: rows });
       }
@@ -53,8 +53,16 @@ async function testPage(browser, root, catalogue, width, mode) {
     const status = page.locator('#instrument-cvd-status');
     const wait = (usd, coverage) => page.waitForFunction(({ usd, coverage }) => {
       const field = document.querySelector('#instrument-cvd-value');
-      return field.dataset.coverage === coverage && field.textContent === usd;
-    }, { usd, coverage });
+      const note = document.querySelector('#instrument-cvd-status');
+      if (field.dataset.coverage !== coverage) return false;
+      if (coverage === 'partial') return field.textContent === '—' && note.textContent.includes('частичная сумма ' + usd);
+      return field.textContent === usd;
+    }, { usd, coverage }, { timeout: 9000 });
+    const checkWindow = async (duration, count) => {
+      assert.equal(await value.getAttribute('data-window-start'), String(now - duration * 60000));
+      assert.equal(await value.getAttribute('data-window-end'), String(now));
+      assert.equal(await value.getAttribute('data-trades'), String(count));
+    };
     await startPage();
     if (mode === 'edges') {
       const grid = [];
@@ -62,6 +70,7 @@ async function testPage(browser, root, catalogue, width, mode) {
         await period.selectOption(String(duration * 60));
         const expected = '+' + (2 + index * 3) + ' USD';
         await wait(expected, 'complete');
+        await checkWindow(duration, 1 + 2 * index);
         assert.match(await status.innerText(), new RegExp('сделок: ' + (1 + 2 * index) + '\\b'));
         grid.push(await value.innerText());
       }
@@ -69,9 +78,20 @@ async function testPage(browser, root, catalogue, width, mode) {
         (await indexedDB.databases()).some(db => db.name === 'cryptoscope-cvd-v1')), false);
       return { grid, coverage: 'complete', storedInDefaultProfile: false };
     }
-    await wait('+3 USD', 'partial');
-    await period.selectOption('604800');
-    await wait('+3 USD', 'partial');
+    const partial = [];
+    for (const duration of minutes) {
+      await period.selectOption(String(duration * 60));
+      await wait('+3 USD', 'partial');
+      await checkWindow(duration, 1);
+      partial.push({ minutes: duration, value: await value.innerText(), count: 1 });
+    }
+    if (mode === 'ordinary') {
+      replay = true;
+      await startPage();
+      await wait('—', 'unavailable');
+      assert.equal(await value.getAttribute('data-trades'), '0');
+      return { partialAmount: '+3 USD', partial, afterReload: 'unavailable' };
+    }
     const savedCount = () => page.evaluate(() => new Promise((resolve, reject) => {
       const req = indexedDB.open('cryptoscope-cvd-v1', 1);
       req.onsuccess = () => {
@@ -129,7 +149,7 @@ async function main() {
     args: ['--no-sandbox', '--disable-dev-shm-usage'],
   });
   try {
-    for (const width of [390, 1920]) for (const mode of ['edges', 'partial']) {
+    for (const width of [390, 1920]) for (const mode of ['ordinary', 'edges', 'partial']) {
       const sample = await testPage(browser, root, { catalogue }, width, mode);
       console.log(JSON.stringify({ source: 'synthetic', engine, version: browser.version(), width, mode, ...sample }));
     }

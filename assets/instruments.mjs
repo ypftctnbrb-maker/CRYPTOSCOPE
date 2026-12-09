@@ -232,28 +232,31 @@ let cvdController, cvdSample;
 
 function renderCvd() {
   cvdValue.textContent = '—';
-  const period = cvdPeriod.selectedOptions[0].textContent;
   if (!cvdSample) {
-    cvdStatus.textContent = period + ' · ожидание сделок';
+    cvdStatus.textContent = cvdPeriod.selectedOptions[0].textContent + ' · ожидание сделок';
     cvdStatus.removeAttribute('title');
     cvdValue.dataset.coverage = 'loading';
+    delete cvdValue.dataset.windowStart;
+    delete cvdValue.dataset.windowEnd;
+    delete cvdValue.dataset.trades;
     return;
   }
-  const { type, quote, sources, candidates, end } = cvdSample;
-  const start = end - Number(cvdPeriod.value) * 1000;
+  const { type, quote, sources, candidates, start, end, period } = cvdSample;
   const { value, venues, complete, status, trades } = windowCvd(sources, type, start, end, { candidates, quote, details: true });
-  if (value !== null) cvdValue.textContent = value.toLocaleString('ru-RU', {
+  const amount = value === null ? null : value.toLocaleString('ru-RU', {
     signDisplay: 'always', maximumSignificantDigits: 7,
     ...(value !== 0 && Math.abs(value) < 0.01 && { notation: 'scientific' }),
   }) + ' ' + quote;
-  let coverage = status === 'complete' ? 'окно подтверждено по доступным источникам' : 'неполная выборка сделок';
+  if (status === 'complete') cvdValue.textContent = amount;
+  let coverage = status === 'complete' ? 'окно подтверждено по доступным источникам'
+    : 'неполная выборка сделок · частичная сумма ' + amount;
   if (!candidates) coverage = 'нет подходящих рынков с подтверждённой единицей';
   else if (!sources.length) coverage = 'источники сделок недоступны';
   else if (value === null) coverage = 'нет подтверждённого значения за период';
   cvdStatus.textContent = [period, marketLabel(type), coverage,
     venues + ' из ' + candidates + ' источников · полных: ' + complete, 'сделок: ' + trades, new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].join(' · ');
   cvdStatus.title = sources.map(({ snapshot }) => snapshot.source).join(' · ');
-  cvdValue.dataset.coverage = status;
+  Object.assign(cvdValue.dataset, { coverage: status, windowStart: start, windowEnd: end, trades });
 }
 
 function stopCvd() {
@@ -268,6 +271,7 @@ function startCvd(asset, type) {
   cvdController = controller;
   const { signal } = controller;
   const duration = Number(cvdPeriod.value) * 1000;
+  const period = cvdPeriod.selectedOptions[0].textContent;
   const ranked = rankAssetSources(asset, type).filter(market =>
     /^[A-Z0-9]{2,12}$/.test(market.quote ?? '') && Object.hasOwn(adapters, market.venue) &&
     (type === 'spot' || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
@@ -285,12 +289,13 @@ function startCvd(asset, type) {
 
   function publish(end) {
     if (signal.aborted) return;
+    const start = end - duration;
     const sources = feeds.flatMap(({ market, history, observed }) => {
-      const snapshot = history.read(end - duration, end);
+      const snapshot = history.read(start, end);
       return observed || snapshot.trades.length || snapshot.coverage || snapshot.tradeConflictTimes.length
         ? [{ market, snapshot }] : [];
     });
-    cvdSample = { type, quote, end, candidates: markets.size, sources };
+    cvdSample = { type, quote, start, end, period, candidates: markets.size, sources };
     renderCvd();
   }
 

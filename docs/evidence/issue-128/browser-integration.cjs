@@ -109,7 +109,7 @@ async function main() {
         break;
       }
       const cvd = page.locator('#instrument-cvd-value');
-      await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').textContent === '+500 USDT');
+      await page.waitForFunction(() => document.querySelector('#instrument-cvd-status').textContent.includes('частичная сумма +500 USDT'));
       assert.equal(await cvd.getAttribute('data-coverage'), 'partial');
       const readout = (indicator, period) => chart.locator('[data-indicator="' + indicator + '"]')
         .filter({ hasText: new RegExp('^' + (indicator === 'sma' ? 'MA' : 'EMA') + ' ' + period + ' ') });
@@ -150,7 +150,7 @@ async function main() {
       await page.mouse.move(0, 0);
       await waitHistory(5, 'Bybit linear · ETHUSDT');
       await metric('Funding').getByText(/· 0 % ·/).waitFor();
-      await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').textContent === '+210 USDT');
+      await page.waitForFunction(() => document.querySelector('#instrument-cvd-status').textContent.includes('частичная сумма +210 USDT'));
       assert.equal(await cvd.getAttribute('data-coverage'), 'partial');
       assert.match(await metric('OI').locator('span').innerText(), /· — ·/);
       assert.equal(await metric('OI').locator('small').innerText(), 'время неизвестно');

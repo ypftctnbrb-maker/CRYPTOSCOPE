@@ -180,7 +180,7 @@ async function main() {
         await sentiment.screenshot({ path: path.join(process.env.PREVIEW_SCREENSHOTS, 'sentiment-' + width + '.png') });
       }
       await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('смена источника') &&
-        document.querySelector('#instrument-cvd-value').textContent === '+20 USD');
+        document.querySelector('#instrument-cvd-status').textContent.includes('частичная сумма +20 USD'));
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
       const themeButton = page.getByRole('button', { name: /Сменить тему/ });
       assert.equal(await themeButton.count(), 1);
@@ -212,16 +212,21 @@ async function main() {
       assert.equal(await page.locator('#instrument-cvd-period option').count(), 8);
       const cvdStatus = page.locator('#instrument-cvd-status');
       const cvdValue = page.locator('#instrument-cvd-value');
+      const waitFifteenSum = () => page.waitForFunction(shouldBePartial => {
+        const value = document.querySelector('#instrument-cvd-value').textContent;
+        const status = document.querySelector('#instrument-cvd-status').textContent;
+        return shouldBePartial ? value === '—' && status.includes('частичная сумма -10 USD') : value === '-10 USD';
+      }, width === 390);
       assert.match(await cvdStatus.innerText(), /5m.*неполная.*1 из 1/);
       for (const [seconds, label] of [[900, '15m'], [1800, '30m'], [3600, '1h'], [14400, '4h'],
         [21600, '6h'], [86400, '1d'], [604800, '1w']]) {
         await page.locator('#instrument-cvd-period').selectOption(String(seconds));
-        await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').textContent === '-10 USD');
+        await waitFifteenSum();
         assert.match(await cvdStatus.innerText(), new RegExp('^' + label));
         assert.equal(await cvdValue.getAttribute('data-coverage'), width === 390 ? 'partial' : 'complete');
       }
       await page.locator('#instrument-cvd-period').selectOption('900');
-      await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').textContent === '-10 USD');
+      await waitFifteenSum();
       if (width === 1920) {
         const chart = page.locator('#instrument-chart');
         await chart.scrollIntoViewIfNeeded();
@@ -376,7 +381,7 @@ async function main() {
         const logo = document.querySelector('#instrument-sphere-logo');
         return logo.dataset.logo === 'numeraire' && logo.querySelector('img')?.naturalWidth > 0;
       });
-      await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').textContent.endsWith(' USDT'));
+      await page.waitForFunction(() => /частичная сумма [^·]+ USDT/.test(document.querySelector('#instrument-cvd-status').textContent));
       assert.equal(await page.locator('#instrument-cvd-value').getAttribute('data-coverage'), 'partial');
       await search.fill('EURC');
       await page.locator('[data-market-key="euro-coin"]').click();
