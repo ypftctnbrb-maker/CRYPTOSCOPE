@@ -64,6 +64,16 @@ async function testPage(browser, root, catalogue, width, mode) {
       assert.equal(await value.getAttribute('data-trades'), String(count));
     };
     await startPage();
+    if (process.env.CVD_BASELINE === '1') {
+      const before = [];
+      for (const duration of minutes) {
+        await period.selectOption(String(duration * 60));
+        await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').dataset.coverage === 'partial');
+        before.push({ minutes: duration, value: await value.innerText(), coverage: await value.getAttribute('data-coverage') });
+      }
+      console.log(JSON.stringify({ source: 'synthetic', width, actual: before }));
+      assert.ok(before.every(row => row.value === '—'), 'Partial totals should be absent from the primary field');
+    }
     if (mode === 'edges') {
       const grid = [];
       for (const [index, duration] of minutes.entries()) {
