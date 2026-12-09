@@ -542,3 +542,17 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   border-radius: 50%;
   background: var(--reading-color);
 }
+
+.cvd-series + .cvd-series, #instrument-cvd-additional:not(:empty) { margin-top: 1rem; }
+.cvd-amounts { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: .65rem 0; }
+.cvd-amounts dd { margin: .25rem 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cvd-series { --cvd-buy-color: #83a995; --cvd-sell-color: #b7777b; }
+.cvd-series [data-direction="buy"] { color: var(--cvd-buy-color); }
+.cvd-series [data-direction="sell"] { color: var(--cvd-sell-color); }
+.cvd-shares { margin: .5rem 0; }
+.cvd-share-bar {
+  height: .375rem;
+  border-radius: .25rem;
+  background: linear-gradient(to right, var(--cvd-buy-color) var(--cvd-buy-share), var(--cvd-sell-color) var(--cvd-buy-share));
+}
+.cvd-series [data-cvd-status] { overflow-wrap: anywhere; }

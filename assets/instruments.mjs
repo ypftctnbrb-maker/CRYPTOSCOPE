@@ -13,7 +13,8 @@ import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs,
 import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=6b52d148aeb2';
 import { derivativeObservation, rest, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
-import { windowCvd } from './numeric-cvd.mjs?v=e3a22081c738';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=1972daf3b81c';
+import { windowCvd } from './numeric-cvd.mjs?v=42d4ad98da3d';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -220,7 +221,12 @@ function renderQuotes() {
 }
 
 const cvdPeriod = element('cvd-period');
-const cvdValue = element('cvd-value');
+const cvdPrimary = element('cvd-primary');
+const cvdAdditional = element('cvd-additional');
+const cvdSeries = new Map();
+const binanceReviewHost = ['localhost', '127.0.0.1', 'cryptoscope.test'].includes(location.hostname);
+const binanceCvdEnabled = !noMarketData && binanceReviewHost && document.body.hasAttribute('data-binance-cvd-review');
+const binanceCvdFeeds = new Map();
 const cvdStatus = element('cvd-status');
 const cvdHistory = new Map();
 // Exchange retention rights are unresolved. The intercept-only QA profile uses
@@ -230,33 +236,85 @@ const cvdCheckpoints = !noMarketData && location.hostname === 'cryptoscope.test'
   ? openTradeCheckpoints(globalThis.indexedDB) : null;
 let cvdController, cvdSample;
 
-function renderCvd() {
-  cvdValue.textContent = '—';
-  if (!cvdSample) {
-    cvdStatus.textContent = cvdPeriod.selectedOptions[0].textContent + ' · ожидание сделок';
-    cvdStatus.removeAttribute('title');
-    cvdValue.dataset.coverage = 'loading';
-    delete cvdValue.dataset.windowStart;
-    delete cvdValue.dataset.windowEnd;
-    delete cvdValue.dataset.trades;
+function renderCvdSeries(panel, sample) {
+  const valueField = panel.querySelector('[data-cvd-value]');
+  const statusField = panel.querySelector('[data-cvd-status]');
+  const buyField = panel.querySelector('[data-cvd-buy]');
+  const sellField = panel.querySelector('[data-cvd-sell]');
+  const shares = panel.querySelector('[data-cvd-shares]');
+  const bar = panel.querySelector('[data-cvd-bar]');
+  valueField.textContent = buyField.textContent = sellField.textContent = '—';
+  delete valueField.dataset.direction;
+  shares.hidden = bar.hidden = true;
+  if (!sample) {
+    statusField.textContent = cvdPeriod.selectedOptions[0].textContent + ' · ожидание сделок';
+    statusField.removeAttribute('title');
+    valueField.dataset.coverage = 'loading';
+    delete valueField.dataset.windowStart;
+    delete valueField.dataset.windowEnd;
+    delete valueField.dataset.trades;
     return;
   }
-  const { type, quote, sources, candidates, start, end, period } = cvdSample;
-  const { value, venues, complete, status, trades } = windowCvd(sources, type, start, end, { candidates, quote, details: true });
-  const amount = value === null ? null : value.toLocaleString('ru-RU', {
-    signDisplay: 'always', maximumSignificantDigits: 7,
-    ...(value !== 0 && Math.abs(value) < 0.01 && { notation: 'scientific' }),
+  const { type, quote, sources, markets, start, end, period, minuteAligned } = sample;
+  const candidates = markets.length;
+  const { value, buy, sell, buyShare, sellShare, venues, complete, status, trades, sourceCoverage } =
+    windowCvd(sources, type, start, end, { candidates, quote, details: true, flows: true });
+  const money = (number, signed = false) => number === null ? '—' : number.toLocaleString('ru-RU', {
+    ...(signed && { signDisplay: 'always' }), maximumSignificantDigits: 7,
+    ...(number !== 0 && Math.abs(number) < 0.01 && { notation: 'scientific' }),
   }) + ' ' + quote;
-  if (status === 'complete') cvdValue.textContent = amount;
+  const amount = money(value, true);
+  if (status === 'complete') {
+    valueField.textContent = amount;
+    buyField.textContent = money(buy);
+    sellField.textContent = money(sell);
+    if (value !== 0) valueField.dataset.direction = value > 0 ? 'buy' : 'sell';
+    if (buyShare !== null) {
+      const percent = fraction => fraction.toLocaleString('ru-RU', { style: 'percent', maximumFractionDigits: 1 });
+      shares.textContent = 'Доли объёма · покупки ' + percent(buyShare) + ' · продажи ' + percent(sellShare);
+      bar.style.setProperty('--cvd-buy-share', (buyShare * 100) + '%');
+      shares.hidden = bar.hidden = false;
+    }
+  }
   let coverage = status === 'complete' ? 'окно подтверждено по доступным источникам'
     : 'неполная выборка сделок · частичная сумма ' + amount;
   if (!candidates) coverage = 'нет подходящих рынков с подтверждённой единицей';
   else if (!sources.length) coverage = 'источники сделок недоступны';
   else if (value === null) coverage = 'нет подтверждённого значения за период';
-  cvdStatus.textContent = [period, marketLabel(type), coverage,
-    venues + ' из ' + candidates + ' источников · полных: ' + complete, 'сделок: ' + trades, new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].join(' · ');
-  cvdStatus.title = sources.map(({ snapshot }) => snapshot.source).join(' · ');
-  Object.assign(cvdValue.dataset, { coverage: status, windowStart: start, windowEnd: end, trades });
+  if (status !== 'complete' && buy !== null && sell !== null)
+    coverage += ' · частичные покупки ' + money(buy) + ' · частичные продажи ' + money(sell);
+  statusField.textContent = [period, marketLabel(type), quote, coverage,
+    venues + ' из ' + candidates + ' источников · полных: ' + complete, 'сделок: ' + trades,
+    ...(minuteAligned ? ['закрытые минуты UTC'] : []),
+    new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].filter(Boolean).join(' · ');
+  statusField.title = markets.map(market => {
+    const result = sourceCoverage.find(item => item.venue === market.venue);
+    const label = (venueNames[market.venue] ?? 'Binance') + ' ' + market.id;
+    return label + ' · ' + (result ? (result.complete ? 'полный' : 'частичный') + ' · сделок: ' + result.trades : 'нет данных');
+  }).join(' · ');
+  Object.assign(valueField.dataset, { coverage: status, windowStart: start, windowEnd: end, trades });
+}
+
+function renderCvd() {
+  const [first, ...rest] = cvdSample ?? [];
+  renderCvdSeries(cvdPrimary, first);
+  const quotes = new Set(rest.map(sample => sample.quote));
+  for (const [quote, panel] of cvdSeries) {
+    if (!quotes.has(quote)) {
+      panel.remove();
+      cvdSeries.delete(quote);
+    }
+  }
+  for (const sample of rest) {
+    if (!cvdSeries.has(sample.quote)) {
+      const panel = cvdPrimary.cloneNode(true);
+      panel.removeAttribute('id');
+      panel.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      cvdSeries.set(sample.quote, panel);
+      cvdAdditional.append(panel);
+    }
+    renderCvdSeries(cvdSeries.get(sample.quote), sample);
+  }
 }
 
 function stopCvd() {
@@ -275,11 +333,36 @@ function startCvd(asset, type) {
   const ranked = rankAssetSources(asset, type).filter(market =>
     /^[A-Z0-9]{2,12}$/.test(market.quote ?? '') && Object.hasOwn(adapters, market.venue) &&
     (type === 'spot' || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
-  const quote = ranked.find(market => market.quote === 'USD')?.quote ?? ranked[0]?.quote;
-  const markets = new Map();
-  for (const market of ranked) {
-    if (market.quote === quote && !markets.has(market.venue)) markets.set(market.venue, market);
+  const primaryQuote = ranked.find(market => market.quote === 'USD')?.quote ?? ranked[0]?.quote;
+  const binanceMarket = binanceCvdEnabled ? binanceCvdMarket(asset, type) : null;
+  const groups = new Map();
+  const defaultQuote = primaryQuote ?? binanceMarket?.quote;
+  groups.set(defaultQuote, new Map());
+  const venues = new Set();
+  for (const market of [...ranked.filter(market => market.quote === defaultQuote), ...ranked]) {
+    if (market.quote !== defaultQuote && market.quote !== binanceMarket?.quote && venues.has(market.venue)) continue;
+    if (!groups.has(market.quote)) groups.set(market.quote, new Map());
+    const group = groups.get(market.quote);
+    if (!group.has(market.venue)) group.set(market.venue, market);
+    venues.add(market.venue);
   }
+  let binance;
+  if (binanceMarket) {
+    if (!groups.has(binanceMarket.quote)) groups.set(binanceMarket.quote, new Map());
+    groups.get(binanceMarket.quote).set(binanceMarket.venue, binanceMarket);
+    if (!binanceCvdFeeds.has(binanceMarket.id)) {
+      const loadArchive = document.body.hasAttribute('data-binance-cvd-local-archive') ? async (day, signal) => {
+        const url = './binance-cvd-archive/' + binanceMarket.id + '-1m-' + day + '.json';
+        const response = await fetch(url, {
+          signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]), cache: 'no-store',
+        });
+        return response.ok ? response.json() : null;
+      } : undefined;
+      binanceCvdFeeds.set(binanceMarket.id, binanceCvdAdapter(binanceMarket, undefined, loadArchive));
+    }
+    binance = binanceCvdFeeds.get(binanceMarket.id);
+  }
+  let binanceSnapshot;
   let timer, liveTimer, ready = false, refreshing = false, repairRequested = false, lastRefreshAt = 0, lastLiveAt = 0;
   const feeds = [];
   signal.addEventListener('abort', () => {
@@ -289,13 +372,20 @@ function startCvd(asset, type) {
 
   function publish(end) {
     if (signal.aborted) return;
-    const start = end - duration;
-    const sources = feeds.flatMap(({ market, history, observed }) => {
-      const snapshot = history.read(start, end);
-      return observed || snapshot.trades.length || snapshot.coverage || snapshot.tradeConflictTimes.length
-        ? [{ market, snapshot }] : [];
+    cvdSample = [...groups].map(([quote, markets]) => {
+      const minuteAligned = markets.has('binance');
+      const windowEnd = minuteAligned ? Math.floor(end / binanceMinuteMs) * binanceMinuteMs : end;
+      const start = windowEnd - duration;
+      const sources = feeds.flatMap(({ market, history, observed }) => {
+        if (!markets.has(market.venue) || market.quote !== quote) return [];
+        const snapshot = history.read(start, windowEnd);
+        return observed || snapshot.trades.length || snapshot.coverage || snapshot.tradeConflictTimes.length
+          ? [{ market, snapshot }] : [];
+      });
+      if (minuteAligned && binanceSnapshot) sources.push({ market: binanceMarket, snapshot: binanceSnapshot });
+      return { type, quote, start, end: windowEnd, period, markets: [...markets.values()], sources, minuteAligned };
     });
-    cvdSample = { type, quote, start, end, period, candidates: markets.size, sources };
+
     renderCvd();
   }
 
@@ -311,12 +401,14 @@ function startCvd(asset, type) {
     refreshing = true;
     const end = Date.now();
     lastRefreshAt = end;
-    await Promise.allSettled(feeds.map(async feed => {
+    const updates = feeds.map(async feed => {
       const { history, adapter, checkpoint } = feed;
       let snapshot;
       if (adapter.getTradeHistory) {
         try {
-          snapshot = await adapter.getTradeHistory(history.backfillStart(end - duration, end), end, signal);
+          const aligned = groups.get(feed.market.quote).has('binance');
+          const start = (aligned ? Math.floor(end / binanceMinuteMs) * binanceMinuteMs : end) - duration;
+          snapshot = await adapter.getTradeHistory(history.backfillStart(start, end), end, signal);
         } catch (error) {
           if (signal.aborted || !transportUnavailable(error)) throw error;
         }
@@ -327,14 +419,23 @@ function startCvd(asset, type) {
         checkpoint.save();
         feed.observed = true;
       }
-    }));
+    });
+    if (binance) {
+      const minuteEnd = Math.floor(end / binanceMinuteMs) * binanceMinuteMs;
+      updates.push(binance.getMinutes(minuteEnd - duration, minuteEnd, signal).then(snapshot => {
+        if (!signal.aborted) binanceSnapshot = snapshot;
+      }, () => {
+        if (!signal.aborted) binanceSnapshot = undefined;
+      }));
+    }
+    await Promise.allSettled(updates);
     refreshing = false;
     if (signal.aborted) return;
     publish(lastLiveAt > end ? Date.now() : end);
     if (repairRequested) {
       repairRequested = false;
       scheduleRepair();
-    } else if (feeds.length) timer = setTimeout(refreshCvd, 30000);
+    } else if (feeds.length || binance) timer = setTimeout(refreshCvd, 30000);
   }
 
   async function connectMarket(market) {
@@ -343,7 +444,7 @@ function startCvd(asset, type) {
     if (signal.aborted) return;
     const adapter = adapters[market.venue](instrument);
     const { source, volumeUnit: unit } = adapter;
-    const key = JSON.stringify([asset.key, market.venue, market.type, market.id, quote, source, unit,
+    const key = JSON.stringify([asset.key, market.venue, market.type, market.id, market.quote, source, unit,
       instrument.contractSize, instrument.contractSizeUnit]);
     let cached = cvdHistory.get(key);
     if (!cached) {
@@ -370,7 +471,8 @@ function startCvd(asset, type) {
     signal.addEventListener('abort', close, { once: true });
   }
 
-  void Promise.allSettled([...markets.values()].map(connectMarket)).then(() => {
+  const markets = [...groups.values()].flatMap(group => [...group.values()]);
+  void Promise.allSettled(markets.filter(market => market.venue !== 'binance').map(connectMarket)).then(() => {
     ready = true;
     repairRequested = false;
     return refreshCvd();
@@ -967,7 +1069,7 @@ document.addEventListener('visibilitychange', () => {
     stopSelection();
     stopCvd();
     liveValues.stop();
-    cvdValue.textContent = '—';
+    renderCvd();
     cvdStatus.textContent = 'Обновление приостановлено';
     selection = { market, stop() {} };
     element('chart-status').textContent = 'Обновление приостановлено';
