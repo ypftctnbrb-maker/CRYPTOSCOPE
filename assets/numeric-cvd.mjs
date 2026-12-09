@@ -32,7 +32,7 @@ function minuteFlows(rows, start, end) {
     sells = addDecimal(sells, decimal(sell));
     trades += count;
   }
-  return { buys, sells, trades, full: selected.size * minuteMs === end - start };
+  return { buys, sells, trades, coveredMs: selected.size * minuteMs };
 }
 
 function exactNumber([sum, scale]) {
@@ -40,61 +40,79 @@ function exactNumber([sum, scale]) {
   return Number.isFinite(result) && (result !== 0 || sum === 0n) ? result : null;
 }
 
-function evaluateCvd(sources, type, start, end, quote = 'USD') {
+function tradeCoverage(snapshot, start, end) {
+  const ranges = snapshot.coverageRanges ?? (snapshot.coverage ? [snapshot.coverage] : []);
+  let last = start, coveredMs = 0;
+  for (const range of [...ranges].sort((a, b) => a.start - b.start)) {
+    if (!Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end)) continue;
+    const left = Math.max(start, range.start, last);
+    const right = Math.min(end, range.end);
+    if (right > left) {
+      coveredMs += right - left;
+      last = right;
+    }
+  }
+  return coveredMs;
+}
+
+function tradeFlows(market, snapshot, start, end, quote) {
+  if (!Array.isArray(snapshot?.trades) || ![market.base, quote].includes(snapshot.unit) ||
+      snapshot.tradeConflictTimes?.some(time => time >= start && time < end)) return null;
+  const trades = new Map();
+  let invalid = false;
+  for (const { id, time, quantity, price, side } of snapshot.trades) {
+    if (!Number.isSafeInteger(time)) { invalid = true; continue; }
+    if (time < start || time >= end) continue;
+    if (!id || !Number.isFinite(quantity) || quantity <= 0 || !['Buy', 'Sell'].includes(side) ||
+        snapshot.unit !== quote && !(Number.isFinite(price) && price > 0)) { invalid = true; continue; }
+    const previous = trades.get(id);
+    if (previous && (previous.time !== time || previous.quantity !== quantity ||
+        previous.price !== price || previous.side !== side)) return null;
+    trades.set(id, { time, quantity, price, side });
+  }
+  const coveredMs = invalid ? 0 : tradeCoverage(snapshot, start, end);
+  if (!coveredMs && !trades.size) return null;
+  let buys = zero, sells = zero;
+  for (const { quantity, price, side } of trades.values()) {
+    const [amount, amountScale] = decimal(quantity);
+    const [rate, rateScale] = snapshot.unit === quote ? [1n, 0] : decimal(price);
+    const turnover = [amount * rate, amountScale + rateScale];
+    if (side === 'Buy') buys = addDecimal(buys, turnover);
+    else sells = addDecimal(sells, turnover);
+  }
+  return { buys, sells, trades: trades.size, coveredMs };
+}
+
+function evaluateCvd(sources, type, start, end, quote = 'USD', progressive = false) {
   const missing = { value: null, venues: 0, complete: 0, trades: 0, buy: null, sell: null, total: null, sourceCoverage: [] };
   if (!['spot', 'perp'].includes(type) || !Number.isFinite(start) || !Number.isFinite(end) || start >= end) return missing;
   const eligible = sources.filter(({ market }) => market.type === type && market.quote === quote);
   if (new Set(eligible.map(({ market }) => market.base)).size > 1) return missing;
-  let buys = zero, sells = zero, complete = 0, count = 0;
-  const sourceCoverage = [];
-  const covered = new Set();
+  const samples = new Map();
   for (const { market, snapshot } of eligible) {
-    if (covered.has(market.venue)) continue;
-    if (Array.isArray(snapshot?.minutes)) {
-      const sample = snapshot.unit === quote && !snapshot.trades?.length && minuteFlows(snapshot.minutes, start, end);
-      if (!sample) continue;
-      covered.add(market.venue);
-      buys = addDecimal(buys, sample.buys);
-      sells = addDecimal(sells, sample.sells);
-      count += sample.trades;
-      if (sample.full) complete++;
-      sourceCoverage.push({ venue: market.venue, complete: sample.full, trades: sample.trades });
-      continue;
-    }
-    if (!Array.isArray(snapshot?.trades)) continue;
-    if (![market.base, quote].includes(snapshot.unit) ||
-        snapshot.tradeConflictTimes?.some(time => time >= start && time < end)) continue;
-    const trades = new Map();
-    let conflicting = false, invalid = false;
-    for (const { id, time, quantity, price, side } of snapshot.trades) {
-      if (!Number.isSafeInteger(time)) { invalid = true; continue; }
-      if (time < start || time >= end) continue;
-      if (!id || !Number.isFinite(quantity) || quantity <= 0 || !['Buy', 'Sell'].includes(side) ||
-          snapshot.unit !== quote && !(Number.isFinite(price) && price > 0)) { invalid = true; continue; }
-      const previous = trades.get(id);
-      if (previous && (previous.time !== time || previous.quantity !== quantity ||
-          previous.price !== price || previous.side !== side)) conflicting = true;
-      trades.set(id, { time, quantity, price, side });
-    }
-    const full = !invalid && snapshot.coverage?.start <= start && snapshot.coverage?.end >= end;
-    if (conflicting || !full && !trades.size) continue;
-    covered.add(market.venue);
-    if (full) complete++;
-    for (const { quantity, price, side } of trades.values()) {
-      const [amount, amountScale] = decimal(quantity);
-      const [rate, rateScale] = snapshot.unit === quote ? [1n, 0] : decimal(price);
-      const turnover = [amount * rate, amountScale + rateScale];
-      if (side === 'Buy') buys = addDecimal(buys, turnover);
-      else sells = addDecimal(sells, turnover);
-    }
-    count += trades.size;
-    sourceCoverage.push({ venue: market.venue, complete: full, trades: trades.size });
+    const previous = samples.get(market.venue);
+    if (previous && (!progressive || previous.coveredMs === end - start)) continue;
+    const sample = Array.isArray(snapshot?.minutes) ?
+      snapshot.unit === quote && !snapshot.trades?.length && minuteFlows(snapshot.minutes, start, end) :
+      tradeFlows(market, snapshot, start, end, quote);
+    if (sample && (!previous || sample.coveredMs > previous.coveredMs)) samples.set(market.venue, sample);
   }
-  if (!covered.size) return missing;
+  if (!samples.size) return missing;
+  const sourceCoverage = [...samples].map(([venue, sample]) => ({
+    venue, complete: sample.coveredMs === end - start, coveredMs: sample.coveredMs, trades: sample.trades,
+  }));
+  const complete = sourceCoverage.filter(item => item.complete).length;
+  let buys = zero, sells = zero, trades = 0;
+  for (const sample of samples.values()) {
+    if (progressive && complete && sample.coveredMs !== end - start) continue;
+    buys = addDecimal(buys, sample.buys);
+    sells = addDecimal(sells, sample.sells);
+    trades += sample.trades;
+  }
   return {
     value: exactNumber(addDecimal(buys, [-sells[0], sells[1]])),
     buy: exactNumber(buys), sell: exactNumber(sells), total: exactNumber(addDecimal(buys, sells)),
-    venues: covered.size, complete, trades: count, sourceCoverage,
+    venues: samples.size, complete, trades, sourceCoverage,
   };
 }
 
@@ -103,12 +121,15 @@ export function aggregateCvd(sources, type, start, end) {
   return { value, venues };
 }
 
-export function windowCvd(sources, type, start, end, { candidates = sources.length, quote = 'USD', details = false, flows = false } = {}) {
-  const { value, venues, complete, trades, buy, sell, total, sourceCoverage } = evaluateCvd(sources, type, start, end, quote);
+export function windowCvd(sources, type, start, end, { candidates = sources.length, quote = 'USD', details = false, flows = false, progressive = false } = {}) {
+  const { value, venues, complete, trades, buy, sell, total, sourceCoverage } = evaluateCvd(sources, type, start, end, quote, progressive);
   const full = complete > 0 && complete === candidates;
-  const confirmed = !full && value === 0 ? null : value;
+  const verified = full || progressive && complete > 0;
+  const confirmed = !verified && value === 0 ? null : value;
+  const status = verified && confirmed !== null ? full ? 'complete' : 'confirmed'
+    : confirmed !== null || progressive && venues ? 'partial' : 'unavailable';
   return { value: confirmed, venues, complete, ...(details && { trades }),
-    status: confirmed === null ? 'unavailable' : full ? 'complete' : 'partial',
+    status,
     ...(flows && { buy, sell, total, buyShare: total > 0 ? buy / total : null,
       sellShare: total > 0 ? sell / total : null, sourceCoverage }),
   };

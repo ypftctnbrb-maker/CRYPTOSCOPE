@@ -90,9 +90,8 @@ def reconcile(symbol, start):
             "cors": {"klines": candles_cors, "aggTrades": trades_cors, "archive": archive_cors}}
 
 
-def latest_windows(symbol):
+def latest_windows(symbol, periods=(5, 15, 30, 60, 240, 360, 1440, 10080)):
     """Download one week once, verify all windows against production JS and discard rows."""
-    periods = (5, 15, 30, 60, 240, 360, 1440, 10080)
     observed = int(time.time() * 1000)
     # Use the last published closed minute, allowing an in-flight provider rollover.
     latest, cors = api("klines", symbol=symbol, interval="1m", limit=5)
@@ -115,7 +114,7 @@ def latest_windows(symbol):
       const market = { id: symbol, base: symbol.slice(0, -4), quote: 'USDT', venue: 'binance', type: 'spot' };
       const snapshot = { unit: 'USDT', minutes: rows.map(row => binanceMinute(row)) };
       console.log(JSON.stringify(periods.map(n => windowCvd([{ market, snapshot }], 'spot',
-        end - n * 60000, end, { quote: 'USDT', flows: true, details: true }))));
+        end - n * 60000, end, { quote: 'USDT', candidates: 2, progressive: true, flows: true, details: true }))));
     """
     code = subprocess.run(["node", "--input-type=module", "-e", js],
                           input=json.dumps({"rows": rows, "periods": periods, "end": end, "symbol": symbol}),
@@ -127,7 +126,7 @@ def latest_windows(symbol):
         total = sum(Decimal(row[7]) for row in sample)
         buy = sum(Decimal(row[10]) for row in sample)
         sell = total - buy
-        assert result["status"] == "complete"
+        assert result["status"] == "confirmed"
         assert result["trades"] == sum(row[8] for row in sample)
         for field, expected in (("buy", buy), ("sell", sell), ("total", total), ("value", buy - sell)):
             assert abs(result[field] - expected) <= max(abs(expected), 1) * Decimal("1e-15"), field
@@ -142,6 +141,8 @@ def latest_windows(symbol):
 if __name__ == "__main__":
     if sys.argv[1] == "--windows":
         print(json.dumps(latest_windows(sys.argv[2])))
+    elif sys.argv[1] == "--short":
+        print(json.dumps(latest_windows(sys.argv[2], (5, 15, 30))))
     elif sys.argv[1] == "--archive-day":
         print(json.dumps(archive_day(sys.argv[2], sys.argv[3])[0]))
     else:

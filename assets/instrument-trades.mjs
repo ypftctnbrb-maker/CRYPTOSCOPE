@@ -201,7 +201,8 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
     const within = time => time >= start && time < end;
     return { source, unit, trades: [...trades.values()].filter(row => within(row.time)),
       tradeConflictTimes: [...conflicts].filter(within),
-      coverage: coverage.find(interval => interval.start <= start && interval.end >= end) };
+      coverage: coverage.find(interval => interval.start <= start && interval.end >= end),
+      coverageRanges: coverage.filter(interval => interval.start < end && interval.end > start) };
   }
 
   function backfillStart(start, end) {
