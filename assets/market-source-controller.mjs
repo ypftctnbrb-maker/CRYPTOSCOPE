@@ -121,17 +121,21 @@ export function createMarketSourceController({ now = Date.now, sleep = delay, ra
       let normalized;
       if (!fault) {
         try {
-          const { asOf, resolution, unit = spec.unit, value } = observed;
+          const { asOf, resolution, unit = spec.unit, value, reportedSource } = observed;
           const receivedAt = now();
           if (unit !== spec.unit || !Number.isSafeInteger(asOf) || asOf > receivedAt + 1000 ||
-              asOf > windowEnd || !Number.isSafeInteger(resolution) || resolution < 1)
+              spec.kind !== 'point' && asOf > windowEnd || !Number.isSafeInteger(resolution) || resolution < 1)
             throw TypeError('Invalid source observation');
           const coverageIntervals = normalizeCoverage(observed.coverageIntervals, windowStart, windowEnd);
-          const full = coverageIntervals.length === 1 && coverageIntervals[0][0] === windowStart &&
+          const point = spec.kind === 'point';
+          if (point && (!Number.isFinite(value) || coverageIntervals.length)) throw TypeError('Invalid point observation');
+          if (spec.kind === 'sample' && coverageIntervals.length) throw TypeError('Sample cannot attest coverage');
+          const full = point || coverageIntervals.length === 1 && coverageIntervals[0][0] === windowStart &&
             coverageIntervals[0][1] === windowEnd;
           const stale = receivedAt - asOf > (spec.maxAge ?? maxAge);
           normalized = { ...initial(spec, stale ? 'stale' : full ? 'healthy' : 'partial'),
-            asOf, receivedAt, resolution, coverageIntervals, value: stale || !full ? null : value,
+            asOf, receivedAt, resolution, coverageIntervals, value: stale || !full && spec.kind !== 'sample' ? null : value,
+            ...(typeof reportedSource === 'string' && { reportedSource }),
             lastSuccessfulAt: stale ? previous?.lastSuccessfulAt ?? null : receivedAt };
         } catch {
           fault = { code: 'invalid_observation' };

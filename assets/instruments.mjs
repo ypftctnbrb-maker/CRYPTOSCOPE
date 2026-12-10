@@ -11,10 +11,11 @@ import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openT
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=62abb4c0c78f';
 import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=6b52d148aeb2';
-import { derivativeObservation, rest, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
+import { derivativeObservation, rest, sharedSnapshot } from './public-market.mjs?v=85792f4ba299';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=bf054686acd8';
-import { createMarketSourceController } from './market-source-controller.mjs?v=7aee00a5f88a';
+import { createMarketSourceController } from './market-source-controller.mjs?v=91d313984669';
+import { marketFlowSpec, marketPriceObservation, recentTradeObservation } from './market-flow-normalization.mjs?v=aa80d1717bd4';
 import { windowCvd } from './numeric-cvd.mjs?v=297238c3576f';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
@@ -230,7 +231,18 @@ const binanceCvdEnabled = !noMarketData && binanceReviewHost && document.body.ha
 const binanceCvdFeeds = new Map();
 const cvdStatus = element('cvd-status');
 const cvdHistory = new Map();
-const cvdSources = createMarketSourceController();
+const marketSources = createMarketSourceController();
+const recentTradesCache = new Map();
+
+function recentTrades(market, adapter, signal) {
+  const key = JSON.stringify([market.venue, market.type, market.id, market.quote, adapter.source, adapter.volumeUnit]);
+  const read = recentTradesCache.get(key) ?? sharedSnapshot(s => adapter.getTrades(s), 1200);
+  recentTradesCache.delete(key);
+  recentTradesCache.set(key, read);
+  if (recentTradesCache.size > 24) recentTradesCache.delete(recentTradesCache.keys().next().value);
+  return read(signal);
+}
+
 const cvdVenues = ['binance', 'okx', 'bybit', 'bitfinex', 'hyperliquid', 'mexc'];
 // Exchange retention rights are unresolved. The intercept-only QA profile uses
 // its own reserved host and cannot turn on storage on the public origin.
@@ -445,7 +457,7 @@ function startCvd(asset, type) {
     cvdPrimary.dataset.sourceDiagnostics = JSON.stringify(cvdVenues.map(source => {
       const markets = allMarkets.filter(market => market.venue === source);
       const observations = markets.map(market => {
-        const record = cvdSources.state(marketSpec(market, end));
+        const record = marketSources.state(marketSpec(market, end));
         return unsupportedMarkets.has(marketKey(market))
           ? { ...record, status: 'unsupported', error: { code: 'unverified_volume_unit' } } : record;
       });
@@ -482,16 +494,16 @@ function startCvd(asset, type) {
         if (snapshot.error) sample.error = snapshot.error;
         return assess(market, sample, spec);
       }
-      const recent = requestSignal => receive(s => adapter.getTrades(s), requestSignal);
+      const recent = requestSignal => receive(s => recentTrades(market, adapter, s), requestSignal);
       const bounded = adapter.getTradeHistory && (requestSignal => receive(s => adapter.getTradeHistory(
         history.backfillStart(spec.windowStart, spec.windowEnd), spec.windowEnd, s), requestSignal));
-      const record = await cvdSources.fetch({ spec, signal, load: bounded || recent, fallback: bounded ? recent : undefined });
+      const record = await marketSources.fetch({ spec, signal, load: bounded || recent, fallback: bounded ? recent : undefined });
       sourceRecords.set(marketKey(market), record);
       publish(end);
     });
     if (binance) {
       const spec = marketSpec(binanceMarket, end);
-      updates.push(cvdSources.fetch({ spec, signal, load: async requestSignal => {
+      updates.push(marketSources.fetch({ spec, signal, load: async requestSignal => {
         const snapshot = await binance.getMinutes(spec.windowStart, spec.windowEnd, requestSignal);
         requestSignal.throwIfAborted();
         binanceSnapshot = snapshot;
@@ -593,20 +605,26 @@ const liveValues = createAssetValues({
     valuationRelay('./market-data/valuation?' + new URLSearchParams({ asset: id }), signal) : undefined,
   async loadQuote(market, signal) {
     const adapter = marketAdapter(market);
-    if (adapter.getQuote24) return adapter.getQuote24(signal);
-    if (adapter.getSpotQuote) {
-      try {
-        return await adapter.getSpotQuote(signal);
-      } catch (error) {
-        if (!transportUnavailable(error) || signal.aborted) throw error;
-        return takeLiveQuote((receive, disconnect) => adapter.streamCandles((candle, timestamp) => {
-          receive({ price: candle.close, timestamp, source: adapter.source + ' · WS' });
-        }, disconnect), signal);
-      }
+    const spec = marketFlowSpec(market, 'price', Date.now(), market.quote);
+    async function read(requestSignal) {
+      if (adapter.getQuote24) return adapter.getQuote24(requestSignal);
+      if (adapter.getSpotQuote) return adapter.getSpotQuote(requestSignal);
+      const history = await recentTrades(market, adapter, requestSignal);
+      const recent = recentTradeObservation({ ...spec, unit: adapter.volumeUnit,
+        windowStart: spec.windowEnd - 300_000, windowEnd: Date.now() + 1 },
+        history, adapter.source);
+      return { price: recent.value.lastPrice, timestamp: recent.asOf, source: adapter.source };
     }
-    const history = await adapter.getTrades(signal);
-    const last = history.trades.reduce((latest, trade) => !latest || trade.time > latest.time ? trade : latest, null);
-    return last && { price: last.price, timestamp: last.time, source: adapter.source };
+    const load = async requestSignal => marketPriceObservation(spec, await read(requestSignal), adapter.source);
+    const fallback = adapter.getSpotQuote && (async requestSignal => marketPriceObservation(spec,
+      await takeLiveQuote((receive, disconnect) => adapter.streamCandles((candle, timestamp) => {
+        receive({ price: candle.close, timestamp, source: adapter.source + ' · WS' });
+      }, disconnect), requestSignal), adapter.source));
+    const result = await marketSources.fetch({ spec, signal, load, fallback });
+    if (result.status === 'healthy') return { price: result.value, timestamp: result.asOf, source: result.reportedSource };
+    throw Object.assign(Error('Market price ' + result.status), {
+      status: result.error?.code, ...(result.retryAt !== null && { retryAt: result.retryAt }),
+    });
   },
   render({ key, quote, cap, checkingQuote, checkingCap }) {
     writeLiveField('price', quote, checkingQuote, key);
@@ -687,6 +705,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   for (const { value, time } of metricRows) {
     value.textContent = ' · —';
     time.textContent = '';
+    time.removeAttribute('title');
+    delete value.dataset.sourceDiagnostic;
   }
   const host = element('chart');
   const statusLabel = element('chart-status');
@@ -751,27 +771,42 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     chart?.remove();
   } };
 
-  const metrics = [
-    [adapter.getTrades, snapshot => snapshot.trades.length || '—'],
-    [adapter.getOI, 'oi'],
-    [adapter.getFunding, 'funding'],
-  ];
-  const requests = new Map();
+  {
+    const { value, time } = metricRows[0];
+    const spec = marketFlowSpec(market, 'recent_trades', Date.now(), adapter.volumeUnit);
+    const acceptedUnit = [market.base, market.quote].filter(Boolean).includes(adapter.volumeUnit);
+    value.textContent = ' · — · ' + sourceLabel;
+    void marketSources.fetch({ spec, signal: controller.signal,
+      ...(acceptedUnit ? { load: async signal => recentTradeObservation(spec,
+        await recentTrades(market, adapter, signal), adapter.source) } : { unsupported: 'unverified_volume_unit' }),
+    }).then(result => {
+      if (!active()) return;
+      value.dataset.sourceDiagnostic = JSON.stringify(result);
+      const sample = result.value;
+      if (!sample) {
+        value.textContent = ' · ' + (result.status === 'stale' ? 'устарело' : 'недоступно') + ' · ' + sourceLabel;
+        return;
+      }
+      value.textContent = ' · ' + sample.count + ' · выборка · ' + sourceLabel;
+      time.textContent = timestamp(result.asOf);
+      time.title = new Date(sample.observedStart).toISOString() + ' — ' + new Date(sample.observedEnd).toISOString();
+    }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
+  }
+
+  const metrics = [[adapter.getOI, 'oi'], [adapter.getFunding, 'funding']];
   for (const [index, [load, metric]] of metrics.entries()) {
-    const { value, time } = metricRows[index];
-    if (market.type === 'spot' && index > 0) {
+    const { value, time } = metricRows[index + 1];
+    if (market.type === 'spot') {
       value.textContent = ' · — · неприменимо к споту';
       continue;
     }
     value.textContent = ' · — · ' + sourceLabel;
-    if (!requests.has(load)) requests.set(load, load(controller.signal));
-    requests.get(load).then(snapshot => {
+    load(controller.signal).then(snapshot => {
       if (!active()) return;
-      const observation = index > 0 ? derivativeObservation(metric, snapshot, adapter.source, Date.now()) : null;
-      const detail = index === 0 ? metric(snapshot) : show(observation?.value, observation?.unit);
+      const observation = derivativeObservation(metric, snapshot, adapter.source, Date.now());
+      const detail = show(observation?.value, observation?.unit);
       value.textContent = ' · ' + detail + (observation?.status === 'stale' ? ' · устарело' : '') + ' · ' + sourceLabel;
-      time.textContent = (observation?.timestampKind === 'received' ? 'получено ' : '') +
-        timestamp(index === 0 ? snapshot.timestamp : observation?.timestamp);
+      time.textContent = (observation?.timestampKind === 'received' ? 'получено ' : '') + timestamp(observation?.timestamp);
     }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
   }
 
