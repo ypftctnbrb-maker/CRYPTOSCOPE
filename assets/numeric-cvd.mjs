@@ -18,21 +18,25 @@ const exactAmount = value => typeof value === 'string' && /^\d{1,30}(?:\.\d{1,20
 function minuteFlows(rows, start, end) {
   const selected = new Map();
   for (const row of rows) {
-    const { time, buy, sell, count } = row;
-    if (!Number.isSafeInteger(time) || time % minuteMs || time < start || time + minuteMs > end) continue;
+    const { time, buy, sell, count, resolution = minuteMs } = row;
+    if (![minuteMs, 3_600_000].includes(resolution) || !Number.isSafeInteger(time) ||
+        time % resolution || time < start || time + resolution > end) continue;
     if (!exactAmount(buy) || !exactAmount(sell) || !Number.isSafeInteger(count) || count < 0) return null;
     const previous = selected.get(time);
-    if (previous && (previous.buy !== buy || previous.sell !== sell || previous.count !== count)) return null;
+    if (previous && (previous.buy !== buy || previous.sell !== sell || previous.count !== count || (previous.resolution ?? minuteMs) !== resolution)) return null;
     selected.set(time, row);
   }
   if (!selected.size) return null;
-  let buys = zero, sells = zero, trades = 0;
-  for (const { buy, sell, count } of selected.values()) {
+  let buys = zero, sells = zero, trades = 0, coveredMs = 0, cursor = start;
+  for (const { time, buy, sell, count, resolution = minuteMs } of [...selected.values()].sort((a, b) => a.time - b.time)) {
+    if (time < cursor) return null;
+    cursor = time + resolution;
+    coveredMs += resolution;
     buys = addDecimal(buys, decimal(buy));
     sells = addDecimal(sells, decimal(sell));
     trades += count;
   }
-  return { buys, sells, trades, coveredMs: selected.size * minuteMs };
+  return { buys, sells, trades, coveredMs };
 }
 
 function exactNumber([sum, scale]) {

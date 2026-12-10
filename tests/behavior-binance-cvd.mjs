@@ -70,19 +70,48 @@ test('REST pages respect limits, reuse closed minutes, leave gaps partial and us
     assert.ok(limit <= 1000);
     return Array.from({ length: limit }, (_, i) => candle(start + i * min)).filter(row => row[0] !== end - min);
   });
-  const start = end - 10080 * min;
+  const start = end - 1440 * min;
   const sample = await adapter.getMinutes(start, end);
-  assert.equal(requests.length, 11);
-  assert.equal(sample.minutes.length, 10079);
+  assert.equal(requests.length, 2);
+  assert.equal(sample.minutes.length, 1439);
   assert.equal(numeric.windowCvd([{ market: btc, snapshot: sample }], 'spot', start, end, { quote }).status, 'partial');
   await adapter.getMinutes(end - 5 * min, end);
-  assert.equal(requests.length, 12);
+  assert.equal(requests.length, 3);
   assert.deepEqual(requests.at(-1), [end - min, end - 1, 1]);
   const trades = (await adapter.getAggTrades(end - min, end)).trades;
   assert.deepEqual(trades.map(t => t.side), ['Sell', 'Buy']);
   const cancelled = new AbortController();
   cancelled.abort();
   await assert.rejects(adapter.getMinutes(end - min, end, cancelled.signal), { name: 'AbortError' });
+});
+
+test('weekly review uses non-overlapping hourly interior and minute edges', async () => {
+  const endTime = end + 5 * min;
+  const start = endTime - 10080 * min;
+  const requests = [];
+  const adapter = binanceCvdAdapter(btc, async url => {
+    const params = new URL(url).searchParams;
+    const interval = params.get('interval');
+    const scale = interval === '1h' ? 60 : 1;
+    const resolution = scale * min;
+    const first = Number(params.get('startTime'));
+    const count = Number(params.get('limit'));
+    requests.push(interval);
+    assert.equal(first % resolution, 0);
+    return Array.from({ length: count }, (_, i) => {
+      const row = candle(first + i * resolution, scale, String(4 * scale), String(scale));
+      row[6] = row[0] + resolution - 1;
+      return row;
+    });
+  });
+  const result = await adapter.getMinutes(start, endTime);
+  assert.deepEqual(requests, ['1m', '1h', '1m']);
+  assert.equal(result.minutes.length, 227);
+  const proof = numeric.windowCvd([{ market: btc, snapshot: result }], 'spot', start, endTime,
+    { quote, flows: true, details: true });
+  assert.deepEqual([proof.status, proof.trades, proof.value], ['complete', 10080, -20160]);
+  result.minutes.push({ time: start + 60 * min, buy: '1', sell: '3', count: 1 });
+  assert.equal(numeric.windowCvd([{ market: btc, snapshot: result }], 'spot', start, endTime, { quote }).status, 'unavailable');
 });
 
 test('429/451 stop the adapter without a fallback host or a second network request during cooldown', async () => {

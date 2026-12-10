@@ -5,7 +5,7 @@ import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCat
 import { bybitAdapter } from './bybit-market.mjs?v=dbc9826854a1';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=694a2c973fc5';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=49e439583041';
-import { bitfinexAdapter } from './bitfinex-market.mjs?v=175a2d0ecb1b';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=8c6481f1801d';
 import { mexcAdapter } from './mexc-market.mjs?v=8577dc2dccc6';
 import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=b3d185276367';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
@@ -13,8 +13,9 @@ import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs,
 import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=6b52d148aeb2';
 import { derivativeObservation, rest, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
-import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=1972daf3b81c';
-import { windowCvd } from './numeric-cvd.mjs?v=a231b8c98191';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=bf054686acd8';
+import { createMarketSourceController } from './market-source-controller.mjs?v=7aee00a5f88a';
+import { windowCvd } from './numeric-cvd.mjs?v=297238c3576f';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -229,6 +230,8 @@ const binanceCvdEnabled = !noMarketData && binanceReviewHost && document.body.ha
 const binanceCvdFeeds = new Map();
 const cvdStatus = element('cvd-status');
 const cvdHistory = new Map();
+const cvdSources = createMarketSourceController();
+const cvdVenues = ['binance', 'okx', 'bybit', 'bitfinex', 'hyperliquid', 'mexc'];
 // Exchange retention rights are unresolved. The intercept-only QA profile uses
 // its own reserved host and cannot turn on storage on the public origin.
 const cvdCheckpoints = !noMarketData && location.hostname === 'cryptoscope.test' &&
@@ -333,6 +336,7 @@ function renderCvd() {
 
 function stopCvd() {
   cvdController?.abort();
+  delete cvdPrimary.dataset.sourceDiagnostics;
   cvdSample = null;
 }
 
@@ -376,7 +380,34 @@ function startCvd(asset, type) {
     }
     binance = binanceCvdFeeds.get(binanceMarket.id);
   }
+  const allMarkets = [...groups.values()].flatMap(group => [...group.values()]);
+  const marketSpec = (market, end) => {
+    const windowEnd = groups.get(market.quote).has('binance') ? Math.floor(end / binanceMinuteMs) * binanceMinuteMs : end;
+    return { source: market.venue, instrument: market.id, market: type, metric: 'cvd', unit: market.quote,
+      window: duration, windowStart: windowEnd - duration, windowEnd,
+      maxAge: groups.get(market.quote).has('binance') ? 90_000 : 60_000 };
+  };
+
+  function assess(market, snapshot, spec) {
+    const { windowStart, windowEnd } = spec;
+    const { sourceCoverage, value } = windowCvd([{ market, snapshot }], type, windowStart, windowEnd,
+      { quote: market.quote, flows: true, progressive: true });
+    const source = sourceCoverage[0];
+    const bins = snapshot.minutes ?? [];
+    const resolution = Math.max(1, ...bins.map(bin => bin.resolution ?? binanceMinuteMs));
+    const intervals = bins.length ? bins.map(bin => [bin.time, bin.time + (bin.resolution ?? binanceMinuteMs)])
+      : (snapshot.coverageRanges ?? (snapshot.coverage ? [snapshot.coverage] : [])).map(({ start, end }) => [start, end]);
+    if (snapshot.error && !source?.complete) throw snapshot.error;
+    if (!source && !snapshot.trades?.length && !bins.length) throw { code: 'empty_observation' };
+    const recent = snapshot.trades?.reduce((latest, trade) => Math.max(latest, trade.time), 0) ?? 0;
+    const asOf = source?.complete ? windowEnd : Math.min(windowEnd, Math.max(recent, ...intervals.map(range => range[1]))) || windowEnd;
+    return { asOf, resolution, unit: market.quote, coverageIntervals: source?.coveredMs ? intervals : [], value };
+  }
+
   let binanceSnapshot;
+  const sourceRecords = new Map();
+  const unsupportedMarkets = new Set();
+  const marketKey = market => market.venue + ':' + market.id;
   let timer, liveTimer, ready = false, refreshing = false, repairRequested = false, lastRefreshAt = 0;
   const feeds = [];
   signal.addEventListener('abort', () => {
@@ -393,14 +424,37 @@ function startCvd(asset, type) {
       const sources = feeds.flatMap(({ market, history, observed }) => {
         if (!markets.has(market.venue) || market.quote !== quote) return [];
         const snapshot = history.read(start, windowEnd);
+        const record = sourceRecords.get(marketKey(market));
+        if (record && !['healthy', 'partial'].includes(record.status)) {
+          snapshot.coverage = undefined;
+          snapshot.coverageRanges = [];
+          if (record.status === 'stale') return [];
+        }
         return observed || snapshot.trades.length || snapshot.coverageRanges.length || snapshot.tradeConflictTimes.length
           ? [{ market, snapshot }] : [];
       });
-      if (minuteAligned && binanceSnapshot) sources.push({ market: binanceMarket, snapshot: binanceSnapshot });
+      if (minuteAligned && binanceSnapshot) {
+        const record = sourceRecords.get(marketKey(binanceMarket));
+        if (!record || ['healthy', 'partial'].includes(record.status))
+          sources.push({ market: binanceMarket, snapshot: binanceSnapshot });
+      }
       return { type, quote, start, end: windowEnd, period, markets: [...markets.values()], sources, minuteAligned };
     });
 
     renderCvd();
+    cvdPrimary.dataset.sourceDiagnostics = JSON.stringify(cvdVenues.map(source => {
+      const markets = allMarkets.filter(market => market.venue === source);
+      const observations = markets.map(market => {
+        const record = cvdSources.state(marketSpec(market, end));
+        return unsupportedMarkets.has(marketKey(market))
+          ? { ...record, status: 'unsupported', error: { code: 'unverified_volume_unit' } } : record;
+      });
+      if (observations.length) return { source, observations };
+      return { source, observations: [{ source, market: type, instrument: asset.key, metric: 'cvd', unit: null,
+        windowStart: end - duration, windowEnd: end, asOf: null, receivedAt: null, resolution: null,
+        coverageIntervals: [], value: null, lastSuccessfulAt: null, retryAt: null,
+        status: 'unsupported', error: { code: source === 'binance' && !binanceCvdEnabled ? 'data_rights_gate' : 'no_market' } }] };
+    }));
   }
 
   function scheduleRepair() {
@@ -416,36 +470,38 @@ function startCvd(asset, type) {
     const end = Date.now();
     lastRefreshAt = end;
     const updates = feeds.map(async feed => {
-      const { history, adapter, checkpoint } = feed;
-      let snapshot;
-      if (adapter.getTradeHistory) {
-        try {
-          const aligned = groups.get(feed.market.quote).has('binance');
-          const start = (aligned ? Math.floor(end / binanceMinuteMs) * binanceMinuteMs : end) - duration;
-          snapshot = await adapter.getTradeHistory(history.backfillStart(start, end), end, signal);
-        } catch (error) {
-          if (signal.aborted || !transportUnavailable(error)) throw error;
-        }
-      }
-      snapshot ??= await adapter.getTrades(signal);
-      if (!signal.aborted) {
+      const { history, adapter, checkpoint, market } = feed;
+      const spec = marketSpec(market, end);
+      async function receive(request, requestSignal) {
+        const snapshot = await request(requestSignal);
+        requestSignal.throwIfAborted();
         history.append(snapshot, Date.now());
         checkpoint.save();
         feed.observed = true;
-        publish(end);
+        const sample = history.read(spec.windowStart, spec.windowEnd);
+        if (snapshot.error) sample.error = snapshot.error;
+        return assess(market, sample, spec);
       }
+      const recent = requestSignal => receive(s => adapter.getTrades(s), requestSignal);
+      const bounded = adapter.getTradeHistory && (requestSignal => receive(s => adapter.getTradeHistory(
+        history.backfillStart(spec.windowStart, spec.windowEnd), spec.windowEnd, s), requestSignal));
+      const record = await cvdSources.fetch({ spec, signal, load: bounded || recent, fallback: bounded ? recent : undefined });
+      sourceRecords.set(marketKey(market), record);
+      publish(end);
     });
     if (binance) {
-      const minuteEnd = Math.floor(end / binanceMinuteMs) * binanceMinuteMs;
-      updates.push(binance.getMinutes(minuteEnd - duration, minuteEnd, signal).then(snapshot => {
-        if (!signal.aborted) {
-          binanceSnapshot = snapshot;
-          publish(end);
-        }
-      }, () => {
-        if (!signal.aborted) binanceSnapshot = undefined;
+      const spec = marketSpec(binanceMarket, end);
+      updates.push(cvdSources.fetch({ spec, signal, load: async requestSignal => {
+        const snapshot = await binance.getMinutes(spec.windowStart, spec.windowEnd, requestSignal);
+        requestSignal.throwIfAborted();
+        binanceSnapshot = snapshot;
+        return assess(binanceMarket, snapshot, spec);
+      } }).then(record => {
+        sourceRecords.set(marketKey(binanceMarket), record);
+        publish(end);
       }));
     }
+    publish(end);
     await Promise.allSettled(updates);
     refreshing = false;
     if (signal.aborted) return;
@@ -462,6 +518,10 @@ function startCvd(asset, type) {
     if (signal.aborted) return;
     const adapter = adapters[market.venue](instrument);
     const { source, volumeUnit: unit } = adapter;
+    if (unit !== market.base && unit !== market.quote) {
+      unsupportedMarkets.add(marketKey(market));
+      return;
+    }
     const key = JSON.stringify([asset.key, market.venue, market.type, market.id, market.quote, source, unit,
       instrument.contractSize, instrument.contractSizeUnit]);
     let cached = cvdHistory.get(key);
@@ -490,8 +550,7 @@ function startCvd(asset, type) {
     else if (ready) scheduleRepair();
   }
 
-  const markets = [...groups.values()].flatMap(group => [...group.values()]);
-  const connecting = Promise.allSettled(markets.filter(market => market.venue !== 'binance').map(connectMarket));
+  const connecting = Promise.allSettled(allMarkets.filter(market => market.venue !== 'binance').map(connectMarket));
   ready = true;
   repairRequested = false;
   if (feeds.length || binance) void refreshCvd();

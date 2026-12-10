@@ -94,7 +94,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
       const limit = 500;
       const trades = [];
       let cursor = end - 1;
-      let verifiedStart = end;
+      let verifiedStart = end, failure;
       for (let page = 0; page < 4; page++) {
         const params = new URLSearchParams({ start, end: cursor, limit, sort: -1 });
         let rows;
@@ -102,6 +102,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
           rows = await getJson(host + 'trades/' + symbol + '/hist?' + params, signal);
         } catch (error) {
           if (signal?.aborted || !trades.length) throw error;
+          failure = error;
           break;
         }
         if (!Array.isArray(rows) || rows.length > limit) break;
@@ -119,7 +120,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
         cursor = oldest;
       }
       return { ...snapshot(source, unit, trades, 'trades'),
-        ...(verifiedStart < end && { coverage: { start: verifiedStart, end } }) };
+        ...(verifiedStart < end && { coverage: { start: verifiedStart, end } }), ...(failure && { error: failure }) };
     } }),
     async getOI(signal) {
       if (!perp) return { source, value: null, timestamp: null };

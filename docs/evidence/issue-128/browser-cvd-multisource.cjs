@@ -60,11 +60,13 @@ async function review(browser, width, reviewEnabled, statusCode = null) {
         const start = Number(params.get('startTime'));
         const total = Number(params.get('limit'));
         assert.ok(total <= 1000);
-        const buy = params.get('symbol') === 'BTCUSDT' ? '7' : '2';
+        const scale = params.get('interval') === '1h' ? 60 : 1;
+        const buy = (params.get('symbol') === 'BTCUSDT' ? 7 : 2) * scale;
         return route.fulfill({ json: Array.from({ length: total }, (_, i) => {
-          const time = start + i * minute;
+          const time = start + i * minute * scale;
           // Fixture provides executed taker quote data independently of OHLC.
-          return [time, 100, 100, 100, 100, '4', time + minute - 1, '10', 2, '1', buy, '0'];
+          return [time, 100, 100, 100, 100, '4', time + minute * scale - 1,
+            String(10 * scale), 2 * scale, '1', String(buy), '0'];
         }) });
       }
       return route.fulfill({ status: 503 });
