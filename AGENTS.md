@@ -12,9 +12,12 @@ Before implementation or diagnosis, read the relevant checked-in skill in `.agen
 
 | Task | Read |
 | --- | --- |
-| Exchange API, failed data flows, retries, or regression diagnosis | [.agents/skills/cryptoscope-debugging/SKILL.md](.agents/skills/cryptoscope-debugging/SKILL.md) |
+| Exchange API contracts, rights, time windows, and source coverage | [.agents/skills/market-data-normalization/SKILL.md](.agents/skills/market-data-normalization/SKILL.md) |
+| Failed data flows, retries, or regression diagnosis | [.agents/skills/cryptoscope-debugging/SKILL.md](.agents/skills/cryptoscope-debugging/SKILL.md) |
 | CVD, financial formulas, units, or numeric precision | [.agents/skills/cryptoscope-math/SKILL.md](.agents/skills/cryptoscope-math/SKILL.md) |
 | Market replay, delayed events, collisions, or asset changes | [.agents/skills/market-replay-testing/SKILL.md](.agents/skills/market-replay-testing/SKILL.md) |
-| Desktop or mobile browser acceptance | [.agents/skills/cryptoscope-browser-checks/SKILL.md](.agents/skills/cryptoscope-browser-checks/SKILL.md) |
+| Asset price, capitalization, and CoinGecko validation | [.agents/skills/financial-data-validation/SKILL.md](.agents/skills/financial-data-validation/SKILL.md) |
+| RED/GREEN evidence, draft PR review, and Actions log inspection | [.agents/skills/cryptoscope-handoff/SKILL.md](.agents/skills/cryptoscope-handoff/SKILL.md) |
+| Frozen visual and desktop or mobile browser acceptance | [.agents/skills/cryptoscope-browser-checks/SKILL.md](.agents/skills/cryptoscope-browser-checks/SKILL.md) |
 
 Keep the owner’s scope and permissions in force. Record the skills actually applied and the verification that used them.
