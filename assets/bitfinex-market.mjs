@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { candle, finite, rest, snapshot, subscribe, trade, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
+import { candle, finite, rest, sharedSnapshot, snapshot, subscribe, trade, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
 
 const host = 'https://api-pub.bitfinex.com/v2/';
 const ws = 'wss://api-pub.bitfinex.com/ws/2';
@@ -52,12 +52,10 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
     });
   }
 
-  let statusRequest;
-  function status(signal) {
-    statusRequest ??= getJson(host + 'status/deriv?keys=' + encodeURIComponent(symbol), signal).then(rows =>
-      rows.find(row => row[0] === symbol));
-    return statusRequest;
-  }
+  const status = sharedSnapshot(async signal => {
+    const rows = await getJson(host + 'status/deriv?keys=' + encodeURIComponent(symbol), signal);
+    return rows.find(row => row[0] === symbol);
+  }, 15000);
   return {
     source, volumeUnit: unit, priceStep: null,
     async getCandles(signal, minutes = 5) {

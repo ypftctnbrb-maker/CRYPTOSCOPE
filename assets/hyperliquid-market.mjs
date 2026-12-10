@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs?v=85792f4ba299';
+import { candle, finite, rest, sharedSnapshot, snapshot, subscribe, trade } from './public-market.mjs?v=85792f4ba299';
 
 const host = 'https://api.hyperliquid.xyz/info';
 const ws = 'wss://api.hyperliquid.xyz/ws';
@@ -35,14 +35,11 @@ export function hyperliquidAdapter(instrument, getJson = publicJson) {
     return snapshot(source, unit, rows.map(row => marketCandle(row, interval)), 'candles');
   }
 
-  let contextRequest;
-  function context(signal) {
-    contextRequest ??= query({ type: 'metaAndAssetCtxs', ...(dex && { dex }) }, signal).then(([meta, contexts]) => {
-      const index = meta.universe.findIndex(row => row.name === coin);
-      return { row: contexts[index], timestamp: Date.now() };
-    });
-    return contextRequest;
-  }
+  const context = sharedSnapshot(async signal => {
+    const [meta, contexts] = await query({ type: 'metaAndAssetCtxs', ...(dex && { dex }) }, signal);
+    const index = meta.universe.findIndex(row => row.name === coin);
+    return { row: contexts[index], timestamp: Date.now() };
+  }, 15000);
 
   return {
     source, volumeUnit: unit, priceStep,
@@ -64,7 +61,7 @@ export function hyperliquidAdapter(instrument, getJson = publicJson) {
     async getFunding(signal) {
       if (spot) return { source, value: null, timestamp: null };
       const { row, timestamp } = await context(signal);
-      return { source, value: finite(row?.funding), timestamp, timestampKind: 'received', unit: 'ratio' };
+      return { source, value: finite(row?.funding), timestamp, timestampKind: 'received', unit: 'ratio', fundingKind: 'indicative', intervalMs: 3_600_000 };
     },
     streamCandles(onCandle, disconnect, minutes = 5) {
       const { channelInterval } = candlePlan('hyperliquid', instrument.type, minutes);

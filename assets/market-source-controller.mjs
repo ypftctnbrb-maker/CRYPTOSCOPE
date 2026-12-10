@@ -64,7 +64,7 @@ export function createMarketSourceController({ now = Date.now, sleep = delay, ra
   function state(spec) {
     const record = states.get(windowKey(spec)) ?? initial(spec, 'idle');
     if (record.status === 'healthy' && (record.windowStart !== spec.windowStart ||
-        record.windowEnd !== spec.windowEnd || now() - record.asOf > (spec.maxAge ?? maxAge)))
+        record.windowEnd !== spec.windowEnd || now() - record.asOf > (record.freshFor ?? spec.maxAge ?? maxAge)))
       return { ...record, status: 'stale', value: null };
     return record;
   }
@@ -121,7 +121,7 @@ export function createMarketSourceController({ now = Date.now, sleep = delay, ra
       let normalized;
       if (!fault) {
         try {
-          const { asOf, resolution, unit = spec.unit, value, reportedSource } = observed;
+          const { asOf, resolution, unit = spec.unit, value, reportedSource, derivative, validForMs } = observed;
           const receivedAt = now();
           if (unit !== spec.unit || !Number.isSafeInteger(asOf) || asOf > receivedAt + 1000 ||
               spec.kind !== 'point' && asOf > windowEnd || !Number.isSafeInteger(resolution) || resolution < 1)
@@ -132,10 +132,13 @@ export function createMarketSourceController({ now = Date.now, sleep = delay, ra
           if (spec.kind === 'sample' && coverageIntervals.length) throw TypeError('Sample cannot attest coverage');
           const full = point || coverageIntervals.length === 1 && coverageIntervals[0][0] === windowStart &&
             coverageIntervals[0][1] === windowEnd;
-          const stale = receivedAt - asOf > (spec.maxAge ?? maxAge);
+          const freshFor = Number.isSafeInteger(validForMs) && validForMs > 0
+            ? Math.min(validForMs, spec.maxAge ?? maxAge) : spec.maxAge ?? maxAge;
+          const stale = receivedAt - asOf > freshFor;
           normalized = { ...initial(spec, stale ? 'stale' : full ? 'healthy' : 'partial'),
             asOf, receivedAt, resolution, coverageIntervals, value: stale || !full && spec.kind !== 'sample' ? null : value,
             ...(typeof reportedSource === 'string' && { reportedSource }),
+            ...(derivative && { derivative, freshFor }),
             lastSuccessfulAt: stale ? previous?.lastSuccessfulAt ?? null : receivedAt };
         } catch {
           fault = { code: 'invalid_observation' };

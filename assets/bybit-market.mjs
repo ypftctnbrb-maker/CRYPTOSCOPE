@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { rest, sharedSnapshot, snapshot, subscribe } from './public-market.mjs?v=85792f4ba299';
+import { rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe } from './public-market.mjs?v=9a07d1cb64e1';
 const host = 'https://api.bybit.com/v5/market/';
 const number = value => (typeof value === 'number' || (typeof value === 'string' && value.trim())) &&
   Number.isFinite(Number(value)) ? Number(value) : null;
@@ -80,13 +80,19 @@ export function bybitAdapter(instrument, getJson = publicJson, { batchQuotes = f
     async getOI(signal) {
       if (category === 'spot') return { source, value: null, timestamp: null };
       const { rows } = await query('open-interest', { intervalTime: '5min', limit: '1' }, signal);
-      return { source, value: number(rows[0]?.openInterest), timestamp: number(rows[0]?.timestamp),
+      const row = rows[0];
+      const matched = !row?.symbol || row.symbol === symbol;
+      return { source, value: matched ? number(row?.openInterest) : null, timestamp: number(row?.timestamp),
         unit: category === 'inverse' ? instrument.quote : instrument.base };
     },
     async getFunding(signal) {
       if (category === 'spot') return { source, value: null, timestamp: null };
-      const { rows } = await query('funding/history', { limit: '1' }, signal);
-      return { source, value: number(rows[0]?.fundingRate), timestamp: number(rows[0]?.fundingRateTimestamp), unit: 'ratio' };
+      const { rows } = await query('funding/history', { limit: '2' }, signal);
+      const [row, previous] = rows.filter(row => row && (!row.symbol || row.symbol === symbol))
+        .sort((left, right) => Number(right.fundingRateTimestamp) - Number(left.fundingRateTimestamp));
+      const timestamp = number(row?.fundingRateTimestamp);
+      return { source, value: number(row?.fundingRate), timestamp, unit: 'ratio', fundingKind: 'settled',
+        intervalMs: settledFundingInterval(timestamp, number(previous?.fundingRateTimestamp)) };
     },
     streamCandles(onCandle, onDisconnect, minutes = 5) {
       const { channelInterval } = candlePlan('bybit', instrument.type, minutes);

@@ -197,3 +197,10 @@ export function derivativeObservation(kind, observation, expectedSource, now) {
   }
   return null;
 }
+
+// An observed difference between adjacent realizations, with no prediction of the next one.
+export function settledFundingInterval(latest, previous) {
+  if (!Number.isSafeInteger(latest) || !Number.isSafeInteger(previous) || previous <= 0) return null;
+  const interval = latest - previous;
+  return interval >= 60_000 && interval <= 86_400_000 && interval % 60_000 === 0 ? interval : null;
+}

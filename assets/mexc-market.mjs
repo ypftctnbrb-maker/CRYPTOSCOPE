@@ -94,7 +94,10 @@ export function mexcAdapter(instrument, getJson, { candleRelay = false } = {}) {
     async getFunding(signal) {
       if (spot) return { source, value: null, timestamp: null };
       const row = await perpQuery('funding_rate/' + symbol, signal);
-      return { source, value: row.symbol === symbol ? finite(row.fundingRate) : null, unit: 'ratio', timestamp: finite(row.timestamp) };
+      const hours = finite(row.collectCycle);
+      return { source, value: row.symbol === symbol ? finite(row.fundingRate) : null, unit: 'ratio',
+        timestamp: finite(row.timestamp), fundingKind: 'indicative',
+        intervalMs: Number.isInteger(hours) && hours > 0 && hours <= 24 ? hours * 3_600_000 : null };
     },
     streamCandles(onCandle, disconnect, minutes = 5) {
       const { channelInterval } = candlePlan('mexc', instrument.type, minutes);

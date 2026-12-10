@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { rest, sharedSnapshot, snapshot, subscribe } from './public-market.mjs?v=85792f4ba299';
+import { finite, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe } from './public-market.mjs?v=9a07d1cb64e1';
 const host = 'https://www.okx.com/api/v5/';
 const socketHost = 'wss://ws.okx.com/ws/v5/business';
 
@@ -103,14 +103,17 @@ export function okxAdapter(instrument, getJson = publicJson, { batchQuotes = fal
     async getOI(signal) {
       if (spot) return { source, value: null, timestamp: null };
       const [row] = await query('public/open-interest', { instType: 'SWAP' }, signal);
-      return { source, value: row?.oiCcy === '0' ? 0 : positive(row?.oiCcy), timestamp: positive(row?.ts), unit: instrument.base };
+      return { source, value: row?.instId && row.instId !== instId ? null : finite(row?.oiCcy),
+        timestamp: positive(row?.ts), unit: instrument.base };
     },
     async getFunding(signal) {
       if (spot) return { source, value: null, timestamp: null };
-      const [row] = await query('public/funding-rate-history', { limit: '1' }, signal);
-      const rate = row?.realizedRate;
-      return { source, value: rate && Number.isFinite(Number(rate)) ? Number(rate) : null,
-        timestamp: positive(row?.fundingTime), unit: 'ratio' };
+      const rows = await query('public/funding-rate-history', { limit: '2' }, signal);
+      const [row, previous] = rows.filter(row => row && (!row.instId || row.instId === instId))
+        .sort((left, right) => Number(right.fundingTime) - Number(left.fundingTime));
+      const timestamp = positive(row?.fundingTime);
+      return { source, value: finite(row?.realizedRate), timestamp, unit: 'ratio', fundingKind: 'settled',
+        intervalMs: settledFundingInterval(timestamp, positive(previous?.fundingTime)) };
     },
     streamCandles(onCandle, onDisconnect, minutes = 5) {
       const { channelInterval } = candlePlan('okx', instrument.type, minutes);

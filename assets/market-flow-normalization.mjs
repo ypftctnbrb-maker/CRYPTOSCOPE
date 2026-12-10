@@ -1,4 +1,4 @@
-import { finite } from './public-market.mjs';
+import { derivativeObservation, finite } from './public-market.mjs';
 
 const recentWindow = 300_000;
 const invalid = () => Object.assign(new Error('Invalid market observation'), { code: 'invalid_observation' });
@@ -41,4 +41,38 @@ export function recentTradeObservation(spec, snapshot, expectedSource) {
   if (!last) throw empty();
   return { asOf: last.time, resolution: 1, coverageIntervals: [], unit: spec.unit,
     value: { count: trades.size, observedStart: first, observedEnd: last.time, lastPrice: last.price } };
+}
+
+export function derivativeSpec(market, metric, end) {
+  const nativeOi = {
+    bybit: market.inverse ? market.quote : market.base,
+    okx: market.base,
+    hyperliquid: market.base,
+    bitfinex: 'контрактов',
+    mexc: 'контрактов',
+  };
+  const settled = metric === 'funding' && ['bybit', 'okx'].includes(market.venue);
+  const window = settled ? 86_400_000 : market.venue === 'hyperliquid' ? 120_000 : 900_000;
+  return { source: market.venue, market: market.type, instrument: market.id, metric, window,
+    unit: metric === 'funding' ? '%' : nativeOi[market.venue],
+    windowStart: end - window, windowEnd: end, maxAge: window, kind: 'point' };
+}
+
+export function marketDerivativeObservation(spec, snapshot, expectedSource, now) {
+  const normalized = derivativeObservation(spec.metric, snapshot, expectedSource, now);
+  if (spec.market !== 'perp' || !normalized || normalized.unit !== spec.unit) throw invalid();
+  const { fundingKind, intervalMs } = snapshot;
+  const validPeriod = Number.isSafeInteger(intervalMs) && intervalMs >= 60_000 &&
+    intervalMs <= 86_400_000 && intervalMs % 60_000 === 0;
+  return { asOf: normalized.timestamp, value: normalized.value, unit: normalized.unit, resolution: 1,
+    coverageIntervals: [], reportedSource: expectedSource,
+    ...(spec.metric === 'funding' && fundingKind === 'settled' && validPeriod &&
+      { validForMs: intervalMs + 600_000 }),
+    derivative: { timestampKind: normalized.timestampKind,
+      ...(spec.metric === 'funding' && {
+        fundingKind: ['settled', 'indicative'].includes(fundingKind) ? fundingKind : 'unclassified',
+        intervalMs: validPeriod ? intervalMs : null,
+      }),
+    },
+  };
 }

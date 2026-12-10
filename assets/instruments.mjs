@@ -2,20 +2,20 @@ import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
 import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=c7c27e1d930d';
-import { bybitAdapter } from './bybit-market.mjs?v=dbc9826854a1';
-import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=694a2c973fc5';
-import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=49e439583041';
-import { bitfinexAdapter } from './bitfinex-market.mjs?v=8c6481f1801d';
-import { mexcAdapter } from './mexc-market.mjs?v=8577dc2dccc6';
+import { bybitAdapter } from './bybit-market.mjs?v=6a10c8c41580';
+import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=aed0d7763e44';
+import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=f36e796f588e';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=e69192144438';
+import { mexcAdapter } from './mexc-market.mjs?v=7ba867be8692';
 import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=b3d185276367';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
 import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=62abb4c0c78f';
 import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=6b52d148aeb2';
-import { derivativeObservation, rest, sharedSnapshot } from './public-market.mjs?v=85792f4ba299';
+import { rest, sharedSnapshot } from './public-market.mjs?v=9a07d1cb64e1';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=bf054686acd8';
-import { createMarketSourceController } from './market-source-controller.mjs?v=91d313984669';
-import { marketFlowSpec, marketPriceObservation, recentTradeObservation } from './market-flow-normalization.mjs?v=aa80d1717bd4';
+import { createMarketSourceController } from './market-source-controller.mjs?v=8ffdb503718b';
+import { derivativeSpec, marketDerivativeObservation, marketFlowSpec, marketPriceObservation, recentTradeObservation } from './market-flow-normalization.mjs?v=c4edd3f0e4cd';
 import { windowCvd } from './numeric-cvd.mjs?v=297238c3576f';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
@@ -793,21 +793,43 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
   }
 
-  const metrics = [[adapter.getOI, 'oi'], [adapter.getFunding, 'funding']];
-  for (const [index, [load, metric]] of metrics.entries()) {
+  for (const [index, [load, metric]] of [[adapter.getOI, 'oi'], [adapter.getFunding, 'funding']].entries()) {
     const { value, time } = metricRows[index + 1];
-    if (market.type === 'spot') {
+    if (market.type !== 'perp') {
       value.textContent = ' · — · неприменимо к споту';
       continue;
     }
     value.textContent = ' · — · ' + sourceLabel;
-    load(controller.signal).then(snapshot => {
-      if (!active()) return;
-      const observation = derivativeObservation(metric, snapshot, adapter.source, Date.now());
-      const detail = show(observation?.value, observation?.unit);
-      value.textContent = ' · ' + detail + (observation?.status === 'stale' ? ' · устарело' : '') + ' · ' + sourceLabel;
-      time.textContent = (observation?.timestampKind === 'received' ? 'получено ' : '') + timestamp(observation?.timestamp);
-    }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
+    let refreshTimer;
+    controller.signal.addEventListener('abort', () => clearTimeout(refreshTimer), { once: true });
+    async function refreshMetric() {
+      try {
+        const spec = derivativeSpec(instrument, metric, Date.now());
+        const result = await marketSources.fetch({ spec, signal: controller.signal,
+          ...(load && spec.unit ? { load: async signal => marketDerivativeObservation(spec,
+            await load(signal), adapter.source, Date.now()) } : { unsupported: 'unverified_metric' }),
+        });
+        if (!active()) return;
+        value.dataset.sourceDiagnostic = JSON.stringify(result);
+        const detail = result.value === null ? '—' : result.value.toLocaleString('ru-RU', { maximumSignificantDigits: 10 }) + ' ' + result.unit;
+        const stateLabel = { stale: 'устарело', unavailable: 'недоступно', rate_limited: 'лимит запросов',
+          unsupported: 'нет подтверждённой единицы' }[result.status];
+        value.textContent = [' · ' + detail, stateLabel, sourceLabel].filter(Boolean).join(' · ');
+        const derivative = result.derivative;
+        const interval = derivative?.intervalMs / 60_000;
+        const fundingLabel = derivative?.fundingKind === 'settled' ? 'расчётная'
+          : derivative?.fundingKind === 'indicative' ? 'текущая оценка' : '';
+        const period = metric === 'funding' && derivative ? interval > 0
+          ? (interval % 60 === 0 ? interval / 60 + ' ч' : interval + ' мин') : 'период неизвестен' : '';
+        time.textContent = result.asOf === null ? '' : [fundingLabel, period,
+          (derivative?.timestampKind === 'received' ? 'получено ' : '') + timestamp(result.asOf)].filter(Boolean).join(' · ');
+        if (result.status !== 'unsupported') refreshTimer = setTimeout(refreshMetric,
+          Math.min(2147483647, Math.max(60_000, (result.retryAt ?? 0) - Date.now())));
+      } catch {
+        if (active()) value.textContent = ' · недоступно · ' + sourceLabel;
+      }
+    }
+    void refreshMetric();
   }
 
   const step = adapter.priceStep;
