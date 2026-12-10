@@ -1,0 +1,280 @@
+{
+  "base": "c7576b68fb410da7203a86e5cb591798e0c88a6f",
+  "verifiedTree": "e012eed245f13c241e9b6774e4d106ecf4416887",
+  "red": {
+    "nodeExit": 1,
+    "failed": 3,
+    "browserExit": 1
+  },
+  "green": {
+    "nodeExit": 0,
+    "filesPassed": 33,
+    "focusedCasesPassed": 3,
+    "browserFixtures": [
+      {
+        "width": 320,
+        "engine": "156.0.8078.79",
+        "transport": "fixtures",
+        "calls": 3,
+        "zeroShares": true,
+        "latePacket": "ignored",
+        "assetChange": "cleared",
+        "reconnect": "recovered",
+        "staleLiquidation": "cleared",
+        "retryAfter": "honored",
+        "staleSentiment": "cleared"
+      },
+      {
+        "width": 390,
+        "engine": "156.0.8078.79",
+        "transport": "fixtures",
+        "calls": 3,
+        "zeroShares": true,
+        "latePacket": "ignored",
+        "assetChange": "cleared",
+        "reconnect": "recovered",
+        "staleLiquidation": "cleared",
+        "retryAfter": "honored",
+        "staleSentiment": "cleared"
+      },
+      {
+        "width": 430,
+        "engine": "156.0.8078.79",
+        "transport": "fixtures",
+        "calls": 3,
+        "zeroShares": true,
+        "latePacket": "ignored",
+        "assetChange": "cleared",
+        "reconnect": "recovered",
+        "staleLiquidation": "cleared",
+        "retryAfter": "honored",
+        "staleSentiment": "cleared"
+      },
+      {
+        "width": 1920,
+        "engine": "156.0.8078.79",
+        "transport": "fixtures",
+        "calls": 3,
+        "zeroShares": true,
+        "latePacket": "ignored",
+        "assetChange": "cleared",
+        "reconnect": "recovered",
+        "staleLiquidation": "cleared",
+        "retryAfter": "honored",
+        "staleSentiment": "cleared"
+      }
+    ],
+    "flowCardFixtures": [
+      {
+        "source": "synthetic",
+        "browser": "156.0.8078.79",
+        "width": 390,
+        "resultBeforeSlowFeed": true,
+        "confirmedMinutes": [
+          5,
+          15,
+          30,
+          60,
+          240,
+          360,
+          1440,
+          10080
+        ],
+        "transitionFromAccumulatingWithoutInteraction": true,
+        "exactZero": true,
+        "unavailableAfterReload": true,
+        "boundedCalls": 11
+      },
+      {
+        "source": "synthetic",
+        "browser": "156.0.8078.79",
+        "width": 1920,
+        "resultBeforeSlowFeed": true,
+        "confirmedMinutes": [
+          5,
+          15,
+          30,
+          60,
+          240,
+          360,
+          1440,
+          10080
+        ],
+        "transitionFromAccumulatingWithoutInteraction": true,
+        "exactZero": true,
+        "unavailableAfterReload": true,
+        "boundedCalls": 11
+      }
+    ],
+    "packagedChecksums": 938,
+    "fngBoundaryBrowser": {
+      "exit": 0,
+      "cases": 16,
+      "widths": [
+        390,
+        1920
+      ]
+    }
+  },
+  "nativeSkillSelection": {
+    "processExitCode": 0,
+    "initialized": true,
+    "discoveryResponse": true,
+    "expectedProjectSkills": 25,
+    "matchesProjectInventory": true,
+    "selectedSkill": "market-data-normalization",
+    "threadAccepted": true,
+    "turnAccepted": true,
+    "turnStatus": null,
+    "environmentErrors": [],
+    "wallMs": 5331,
+    "childCpuMs": 504,
+    "childMaxRssKiB": 61336
+  },
+  "httpsBodySha256": {
+    "ratio-doc": "38d5deb532ba7f5fa3b7ad76d80eea6ef4c89100078994432955e11e149ffaeb",
+    "liq-doc": "4e180c5a3419a784bb157ce29c0d0b7a64e1e5993372d623b3339b64bdabd01c",
+    "fng-doc": "dd4be1253bb91cf95816a417b0391263cb669eddf418e23e510d35235a64ce3b",
+    "ratio-btc": "7be9a991337519f6adcf20fe0226859b427394e8a10e2f02d2434590fdb34b52",
+    "ratio-eth": "0c2b756677b2e3017879082ee3f8b67b300875c14f1cbe6dd89064603c8a888d",
+    "fng": "cb67bd40ad61272264c61f8fb6bd13258eedc9199d1d08a624caca523cd77737"
+  },
+  "browserRestObservations": [
+    {
+      "width": 390,
+      "market": "index",
+      "instrument": "BTC",
+      "metric": "fear_greed",
+      "asOf": 1796860800000,
+      "receivedAt": 1796934542741,
+      "unit": "points",
+      "value": {
+        "score": 5,
+        "classification": "Extreme Fear",
+        "delta": 0
+      },
+      "source": "Alternative.me"
+    },
+    {
+      "width": 390,
+      "market": "perp",
+      "instrument": "BTCUSDT",
+      "metric": "long_short",
+      "asOf": 1796934300000,
+      "receivedAt": 1796934544260,
+      "unit": "%",
+      "value": {
+        "long": 66.4,
+        "short": 33.6
+      },
+      "source": "Bybit linear · BTCUSDT"
+    },
+    {
+      "width": 390,
+      "market": "perp",
+      "instrument": "ETHUSDT",
+      "metric": "long_short",
+      "asOf": 1796934300000,
+      "receivedAt": 1796934544753,
+      "unit": "%",
+      "value": {
+        "long": 72.7,
+        "short": 27.3
+      },
+      "source": "Bybit linear · ETHUSDT"
+    },
+    {
+      "width": 1920,
+      "market": "index",
+      "instrument": "BTC",
+      "metric": "fear_greed",
+      "asOf": 1796860800000,
+      "receivedAt": 1796934546590,
+      "unit": "points",
+      "value": {
+        "score": 5,
+        "classification": "Extreme Fear",
+        "delta": 0
+      },
+      "source": "Alternative.me"
+    },
+    {
+      "width": 1920,
+      "market": "perp",
+      "instrument": "BTCUSDT",
+      "metric": "long_short",
+      "asOf": 1796934300000,
+      "receivedAt": 1796934548188,
+      "unit": "%",
+      "value": {
+        "long": 66.4,
+        "short": 33.6
+      },
+      "source": "Bybit linear · BTCUSDT"
+    },
+    {
+      "width": 1920,
+      "market": "perp",
+      "instrument": "ETHUSDT",
+      "metric": "long_short",
+      "asOf": 1796934300000,
+      "receivedAt": 1796934548883,
+      "unit": "%",
+      "value": {
+        "long": 72.7,
+        "short": 27.3
+      },
+      "source": "Bybit linear · ETHUSDT"
+    }
+  ],
+  "httpsIndependentDecimal": {
+    "BTC": {
+      "asOf": 1796934000000,
+      "value": {
+        "long": 66.4,
+        "short": 33.6
+      },
+      "reportedSource": "Bybit linear · BTCUSDT",
+      "unit": "%",
+      "resolution": 300000,
+      "coverageIntervals": []
+    },
+    "ETH": {
+      "asOf": 1796934000000,
+      "value": {
+        "long": 72.71,
+        "short": 27.29
+      },
+      "reportedSource": "Bybit linear · ETHUSDT",
+      "unit": "%",
+      "resolution": 300000,
+      "coverageIntervals": []
+    },
+    "fng": {
+      "asOf": 1796860800000,
+      "value": {
+        "score": 5,
+        "classification": "Extreme Fear",
+        "delta": 0
+      },
+      "reportedSource": "Alternative.me",
+      "unit": "points",
+      "resolution": 86400000,
+      "coverageIntervals": []
+    }
+  },
+  "liqWebSocket": [
+    {
+      "utc": "2026-12-10T20:29:19.570Z",
+      "subscription": true,
+      "reason": ""
+    },
+    {
+      "timeout": true,
+      "readyState": 1
+    },
+    {
+      "closed": 1005
+    }
+  ]
+}

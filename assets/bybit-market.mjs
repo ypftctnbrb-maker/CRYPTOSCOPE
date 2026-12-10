@@ -37,7 +37,7 @@ export function bybitAdapter(instrument, getJson = publicJson, { batchQuotes = f
   function stream(topic, onRows, onDisconnect) {
     const args = [topic];
     return subscribe('wss://stream.bybit.com/v5/public/' + category, { req_id: topic, op: 'subscribe', args }, response => {
-      if (response?.op === 'subscribe' && response.req_id === topic && response.success === false) onDisconnect();
+      if (response?.op === 'subscribe' && response.req_id === topic && response.success === false) onDisconnect('subscription_denied');
       if (response?.topic === topic && Array.isArray(response.data)) onRows(response.data, response);
     }, onDisconnect, { op: 'ping' }, { op: 'unsubscribe', args }, 20000);
   }
@@ -94,6 +94,17 @@ export function bybitAdapter(instrument, getJson = publicJson, { batchQuotes = f
       return { source, value: number(row?.fundingRate), timestamp, unit: 'ratio', fundingKind: 'settled',
         intervalMs: settledFundingInterval(timestamp, number(previous?.fundingRateTimestamp)) };
     },
+    ...(category !== 'spot' && {
+      async getLongShort(signal) {
+        const { rows } = await query('account-ratio', { period: '5min', limit: '2' }, signal);
+        return { source, rows };
+      },
+    }),
+    ...(category === 'linear' && {
+      streamLiquidations(onRows, onDisconnect) {
+        return stream('allLiquidation.' + symbol, onRows, onDisconnect);
+      },
+    }),
     streamCandles(onCandle, onDisconnect, minutes = 5) {
       const { channelInterval } = candlePlan('bybit', instrument.type, minutes);
       return stream('kline.' + channelInterval + '.' + symbol, (rows, response) => {

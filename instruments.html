@@ -7,7 +7,7 @@
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
 <link rel="stylesheet" href="./assets/instruments.css?v=cf5a6faabf36">
 <script defer src="./assets/lightweight-charts-5.3.0.js?v=338a625ece52"></script>
-<script type="module" src="./assets/instruments.mjs?v=751cd390e407"></script>
+<script type="module" src="./assets/instruments.mjs?v=f862dd55daa3"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -130,12 +130,12 @@
       </ul>
       <dl class="metric-summary">
         <div><dt>Объём свечи</dt><dd id="instrument-volume">—</dd></div>
-        <div><dt>Ликвидации</dt><dd>—</dd></div>
+        <div><dt>Ликвидации</dt><dd id="instrument-liquidation-summary">—</dd></div>
         <div><dt>Доминирование BTC</dt><dd>—</dd></div>
       </dl>
       <h3 class="analysis-heading">Сводный анализ</h3>
       <p id="instrument-summary">Выберите рынок для сводки цены и объёма.</p>
-      <p class="instrument-note">Ликвидации и доминирование: источник для этой сборки не подключён.</p>
+      <p class="instrument-note">Ликвидации показывают последнее наблюдение. Источник доминирования BTC не подключён.</p>
     </aside>
   </div>
 </section>
@@ -185,9 +185,9 @@
       <small class="sentiment-updated"><time id="instrument-fear-greed-time" hidden></time></small>
     </footer>
   </article>
-  <article><h2>Long / Short</h2><p>—</p><small>Источник не подключён</small></article>
-  <article><h2>Ликвидации</h2><p>—</p><small>Источник не подключён</small></article>
-  <article><h2>Потоки капитала</h2><p>—</p><small>Источник не подключён</small></article>
+  <article><h2>Long / Short</h2><p id="instrument-long-short">—</p><small id="instrument-long-short-source">Выберите бессрочный рынок</small></article>
+  <article><h2>Ликвидации</h2><p id="instrument-liquidation">—</p><small id="instrument-liquidation-source">Выберите бессрочный рынок</small></article>
+  <article><h2>Потоки сделок</h2><p id="instrument-trade-flow">—</p><small id="instrument-trade-flow-source">Ожидание подтверждённого окна</small></article>
   <article><h2>Календарь</h2><p>—</p><small>Источник не подключён</small></article>
 </section>
 <section class="market-cards" aria-label="Дополнительные разделы">

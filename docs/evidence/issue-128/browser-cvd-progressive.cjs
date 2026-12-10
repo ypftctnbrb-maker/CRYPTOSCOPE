@@ -77,6 +77,9 @@ async function verify(browser, width) {
       return value.dataset.coverage === status && value.textContent === shown;
     }, { status, shown }, { timeout: 8000 });
     await expect('confirmed', '+1 USD');
+    const flow = page.locator('#instrument-trade-flow');
+    assert.equal(await flow.innerText(), '+1 USD');
+    assert.match(await page.locator('#instrument-trade-flow-source').innerText(), /Дельта сделок.*Bitfinex.*1\/2/);
     assert.equal(bybitRequested, true);
     assert.match(await note.innerText(), /учтены Bitfinex.*полных: 1/);
     resumeBybit();
@@ -90,6 +93,7 @@ async function verify(browser, width) {
     }
     await go(60);
     await expect('partial', '—');
+    assert.equal(await flow.innerText(), '—');
     assert.match(await note.innerText(), /Накопление данных.*подтверждено до .* из 60 мин/);
     // A new result from the next scheduled refresh opens the long window.
     backfillAvailable = true;
@@ -100,6 +104,7 @@ async function verify(browser, width) {
     }
     await page.locator('[data-market-key="ETH"]').click();
     await expect('complete', '+0 USD');
+    assert.equal(await flow.innerText(), '+0 USD');
     off = true;
     await page.reload();
     await page.locator('[data-market-key="ETH"]').click();
