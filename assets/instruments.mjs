@@ -8,7 +8,7 @@ import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=f36e796f588e';
 import { bitfinexAdapter } from './bitfinex-market.mjs?v=e69192144438';
 import { mexcAdapter } from './mexc-market.mjs?v=7ba867be8692';
 import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=b3d185276367';
-import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars } from './instrument-charts.mjs';
+import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=62abb4c0c78f';
 import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=6b52d148aeb2';
 import { rest, sharedSnapshot } from './public-market.mjs?v=9a07d1cb64e1';
@@ -85,8 +85,7 @@ async function loadFearGreed() {
     const timestamp = new Date(time).toISOString();
     const timeEl = element('fear-greed-time');
     timeEl.dateTime = timestamp;
-    timeEl.textContent = 'Обновлено ' + timestamp.slice(8, 10) + '.' + timestamp.slice(5, 7) + '.' +
-      timestamp.slice(0, 4) + ', ' + timestamp.slice(11, 16) + ' UTC';
+    timeEl.textContent = 'Обновлено ' + formatUtc(time, 'minute');
     timeEl.hidden = false;
 
     const needle = element('fear-greed-needle');
@@ -148,14 +147,15 @@ try {
 
 const quotes = new Map();
 const text = (tag, content) => Object.assign(document.createElement(tag), { textContent: content });
-const timestamp = value => value && Number.isFinite(new Date(value).valueOf())
-  ? new Date(value).toLocaleString('ru-RU') : 'время неизвестно';
+const timestamp = formatUtc;
 const statusLabels = { complete: 'полный', partial: 'частичный', unavailable: 'недоступен' };
 const marketLabels = { spot: 'Спот', perp: 'Бессрочный фьючерс', futures: 'Фьючерс' };
 const marketLabel = type => marketLabels[type] ?? 'Тип рынка не подтверждён';
 const scopeLabels = { linear: 'Линейные деривативы', inverse: 'Обратные деривативы',
   swap: marketLabels.perp, 'perp-dex-list': 'Каталоги бессрочных фьючерсов', venue: 'Каталог' };
-const show = (value, unit = '') => value == null ? '—' : value + (unit ? ' ' + unit : '');
+const marketNumber = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 9 });
+const show = (value, unit = '') => value == null ? '—'
+  : (typeof value === 'number' ? marketNumber.format(value) : value) + (unit ? ' ' + unit : '');
 
 const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, valuedAt: Date.now() });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
@@ -204,7 +204,7 @@ function render() {
     quote.className = 'asset-quote';
     quote.dataset.snapshot = liveNumber.format(asset.marketCap.priceUsd) + ' USD · ' + timestamp(Date.parse(asset.marketCap.at));
     const marketCap = text('small', asset.marketCap ? capFormat.format(asset.marketCap.usd) : 'Нет данных');
-    marketCap.title = asset.marketCap ? 'Капитализация USD · CoinGecko · ' + asset.marketCap.at : 'Капитализация USD';
+    marketCap.title = asset.marketCap ? 'Капитализация USD · CoinGecko · ' + timestamp(asset.marketCap.at) : 'Капитализация USD';
     info.append(text('strong', asset.ticker), description, marketCap, quote);
     button.append(logo, info);
     button.addEventListener('click', () => choose(asset));
@@ -317,7 +317,7 @@ function renderCvdSeries(panel, sample) {
     venues + ' из ' + candidates + ' источников · полных: ' + complete, 'сделок: ' + trades,
     ...(status === 'partial' ? ['подтверждено до ' + durationLabel(bestCoverage) + ' из ' + durationLabel(end - start)] : []),
     ...(minuteAligned ? ['закрытые минуты UTC'] : []),
-    new Date(start).toISOString() + ' — ' + new Date(end).toISOString()].filter(Boolean).join(' · ');
+    timestamp(start) + ' — ' + timestamp(end)].filter(Boolean).join(' · ');
   statusField.title = markets.map(market => {
     const result = sourceCoverage.find(item => item.venue === market.venue);
     return label(market) + ' · ' + (result
@@ -606,7 +606,8 @@ function writeLiveField(name, sample, checking, assetKey) {
   for (const [field, data] of Object.entries(metadata)) {
     if (value.dataset[field] !== data) value.dataset[field] = data;
   }
-  if (status.title !== iso) status.title = iso;
+  const title = sample ? timestamp(sample.at) : '';
+  if (status.title !== title) status.title = title;
   if (value.title !== next) value.title = next;
 }
 
@@ -892,7 +893,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       }
       value.textContent = ' · ' + sample.count + ' · выборка · ' + sourceLabel;
       time.textContent = timestamp(result.asOf);
-      time.title = new Date(sample.observedStart).toISOString() + ' — ' + new Date(sample.observedEnd).toISOString();
+      time.title = timestamp(sample.observedStart) + ' — ' + timestamp(sample.observedEnd);
     }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
   }
 
@@ -943,7 +944,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const liveEvents = new Map();
   let hovered;
 
-  const displayPrice = value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 9 });
+  const displayPrice = value => marketNumber.format(value);
   function renderOhlc(row) {
     element('ohlc').textContent = row
       ? ['O', 'H', 'L', 'C'].map((label, i) => label + ' ' + displayPrice(row[['open', 'high', 'low', 'close'][i]])).join(' · ')
@@ -1036,7 +1037,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     else statusLabel.removeAttribute('title');
     const depth = historyError ?? (transport === 'ws' ? 'глубина ограничена · REST недоступен'
       : rawBars.length >= 3000 ? 'достигнут лимит загрузки'
-        : rows.length + ' свечей · с ' + new Date(rows[0]?.time * 1000 || 0).toISOString().slice(0, 10) + ' UTC');
+        : rows.length + ' свечей · с ' + formatUtc(rows[0]?.time * 1000, 'date'));
     const required = chartTools.historyDepth();
     const available = continuousBars(rows.length - 1, required);
     status(rows.length ? [priceState, hasCurrent && last.partial && 'текущая свеча неполная',
@@ -1104,7 +1105,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     host.hidden = false;
     const library = window.LightweightCharts;
     const style = themedChartStyle();
-    chart = library.createChart(host, { ...style, width: host.clientWidth, height: host.clientHeight,
+    chart = library.createChart(host, { ...style, localization: chartLocalization, width: host.clientWidth, height: host.clientHeight,
       layout: { ...style.layout, panes: { enableResize: false, separatorColor: style.grid.horzLines.color } },
       rightPriceScale: { ...style.rightPriceScale, minimumWidth: 55 },
       timeScale: { ...style.timeScale, barSpacing: 11, minBarSpacing: 3, rightOffset: 2,
@@ -1112,9 +1113,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true },
       handleScroll: { horzTouchDrag: true, vertTouchDrag: false, mouseWheel: true, pressedMouseMove: true },
     });
-    const priceFormat = step > 0 ? { type: 'price', minMove: step } : {
-      type: 'custom', formatter: value => value.toLocaleString('ru-RU', { maximumSignificantDigits: 10 }),
-    };
+    const priceFormat = chartPriceFormat(step);
     prices = chart.addSeries(library.CandlestickSeries, { ...candleStyle, priceFormat, lastValueVisible: true });
     chart.subscribeCrosshairMove(event => {
       hovered = event.seriesData.get(prices);

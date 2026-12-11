@@ -12,6 +12,32 @@ export function themedChartStyle() {
     grid: { vertLines: { color: border }, horzLines: { color: border } },
     rightPriceScale: { borderColor: border }, timeScale: { borderColor: border, timeVisible: true } };
 }
+const locale = 'ru-RU';
+const dateOptions = { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' };
+const utcDate = new Intl.DateTimeFormat(locale, dateOptions);
+const utcMinute = new Intl.DateTimeFormat(locale, { ...dateOptions, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const utcSecond = new Intl.DateTimeFormat(locale, { ...dateOptions, hour: '2-digit', minute: '2-digit',
+  second: '2-digit', hourCycle: 'h23' });
+
+export function formatUtc(value, accuracy = 'second') {
+  const time = typeof value === 'number' ? value : typeof value === 'string' ? Date.parse(value) : NaN;
+  if (!Number.isFinite(time) || Math.abs(time) > 8.64e15) return 'время неизвестно';
+  const formatter = accuracy === 'date' ? utcDate : accuracy === 'minute' ? utcMinute : utcSecond;
+  return formatter.format(time) + ' UTC';
+}
+
+export const chartLocalization = { locale, timeFormatter: seconds => formatUtc(seconds * 1000, 'minute') };
+
+export function chartPriceFormat(step) {
+  const hasTick = Number.isFinite(step) && step > 0;
+  const [digits, exponent = '0'] = String(step).split('e');
+  const decimals = Math.min(20, Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(exponent)));
+  const number = new Intl.NumberFormat(locale, hasTick
+    ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals } : { maximumSignificantDigits: 10 });
+  return { type: 'custom', ...(hasTick && { minMove: step }),
+    formatter: value => Number.isFinite(value) ? number.format(value === 0 ? 0 : value) : '—' };
+}
+
 export const candleStyle = {
   upColor: '#83a995', wickUpColor: '#83a995', borderUpColor: '#83a995',
   downColor: '#b7777b', wickDownColor: '#b7777b', borderDownColor: '#b7777b',

@@ -30,9 +30,9 @@ async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {
-    for (const width of [320, 375, 390, 430, 1920]) {
+    for (const width of (process.env.WIDTHS || '320,375,390,430,1920').split(',').map(Number)) {
       const page = await browser.newPage({ viewport: { width, height: width === 1920 ? 1080 : 844 },
-        isMobile: width < 500, hasTouch: width < 500, reducedMotion: 'reduce' });
+        isMobile: width < 500, hasTouch: width < 500, reducedMotion: 'reduce', timezoneId: 'America/New_York' });
       await page.clock.install({ time: new Date(now) });
       const faults = [], consoleErrors = [], requests = [];
       let latestTick = 51943;
@@ -86,6 +86,22 @@ async function main() {
       });
       await page.addInitScript(() => {
         window.abortedMarketUrls = [];
+        let charts;
+        Object.defineProperty(window, 'LightweightCharts', {
+          get: () => charts,
+          set: library => { charts = { ...library, createChart(host, options) {
+            const chart = library.createChart(host, options);
+            if (host.id !== 'instrument-chart') return chart;
+            const add = chart.addSeries.bind(chart);
+            chart.addSeries = (type, ...args) => {
+              const series = add(type, ...args);
+              if (type === library.CandlestickSeries) window.priceAxis = series;
+              return series;
+            };
+            window.chartLocalization = options.localization;
+            return chart;
+          } }; },
+        });
         const original = window.fetch;
         window.fetch = (url, options) => {
           if (options?.signal && /tickers|simple\/price/.test(String(url))) {
@@ -105,6 +121,16 @@ async function main() {
       assert.match(await price.innerText(), /^≈ 50[\s\u00a0]644/);
       assert.match(await marketCap.innerText(), /1,8\s*трлн USD/);
       assert.equal(await price.getAttribute('data-pair'), 'BTCUSDT');
+      const utcStamp = '04.12.2026, 13:20:00 UTC';
+      const chartStatus = await page.locator('#instrument-chart-status').innerText();
+      const axis = await page.evaluate(time => ({ price: window.priceAxis.priceFormatter().format(51900.1),
+        crosshair: window.chartLocalization?.timeFormatter?.(time), zone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+      Math.floor(now / 300000) * 300);
+      assert.equal(axis.zone, 'America/New_York');
+      assert.ok(chartStatus.includes(utcStamp), chartStatus);
+      assert.ok(chartStatus.includes('04.12.2026 UTC'), chartStatus);
+      assert.match(axis.price, /^51[\s\u00a0]900,1$/);
+      assert.equal(axis.crosshair, '04.12.2026, 13:20 UTC');
       await bar.scrollIntoViewIfNeeded();
       const measure = () => page.evaluate(() => {
         const rect = node => {
@@ -117,6 +143,13 @@ async function main() {
           chart: rect(chart), y: scrollY, viewportWidth: innerWidth, documentWidth: document.documentElement.scrollWidth };
       });
       const before = await measure();
+      const theme = page.locator('#instrument-theme');
+      for (const color of ['green', 'blue', 'lilac']) {
+        await theme.click();
+        assert.equal(await page.locator('html').getAttribute('data-theme'), color);
+        await bar.scrollIntoViewIfNeeded();
+        assert.deepEqual(await measure(), before);
+      }
       await page.evaluate(() => {
         const bar = document.querySelector('.asset-live-values');
         const reference = document.querySelector('#instrument-live-price');
@@ -159,6 +192,18 @@ async function main() {
         await bar.screenshot({ path: path.join(process.env.EVIDENCE, 'values-' + width + '.png') });
       }
 
+      const chart = page.locator('#instrument-chart');
+      const panelSize = after.bar.slice(2);
+      for (const minutes of [15, 5]) {
+        await page.locator('[data-minutes="' + minutes + '"]').click();
+        await page.waitForFunction(minutes => {
+          const chart = document.querySelector('#instrument-chart');
+          return Number(chart.dataset.interval) === minutes && Number(chart.dataset.count) > 0;
+        }, minutes);
+        const metrics = await measure();
+        assert.deepEqual(metrics.bar.slice(2), panelSize);
+        assert.ok(metrics.documentWidth <= metrics.viewportWidth);
+      }
       if (width === 390) {
         rateLimit = true;
         const limitStart = requests.length;
@@ -195,9 +240,15 @@ async function main() {
         const recovered = requests.slice(limitStart).find(entry => entry.kind === 'cap' && !entry.rateLimit);
         assert.ok(recovered.timestamp - limit.timestamp >= 180000);
       }
+      if (width !== 390) {
+        await page.locator('[data-market-key="ETH"]').click();
+        await page.waitForFunction(() => document.querySelector('#instrument-live-price').dataset.pair === 'ETHUSDT');
+      } else await page.locator('#instrument-search').clear();
+      await page.locator('[data-market-key="BTC"]').click();
+      await page.waitForFunction(() => document.querySelector('#instrument-live-price').dataset.pair === 'BTCUSDT');
       assert.deepEqual(faults, []);
       assert.ok(consoleErrors.every(error => /429|503|net::ERR_ABORTED/.test(error)), JSON.stringify(consoleErrors));
-      console.log(JSON.stringify({ width, steps, before, after, layout, pageErrors: faults, consoleErrors, requests }));
+      console.log(JSON.stringify({ width, steps, before, after, layout, pageErrors: faults, consoleErrors, requests, axis, chartStatus, themeSwitches: 3, periods: [15, 5], assetSwitches: 2 }));
       await page.close();
     }
   } finally { await browser.close(); }
