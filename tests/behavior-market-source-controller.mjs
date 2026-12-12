@@ -83,3 +83,50 @@ test('all six can recover independently, with retry using only the supplied same
   assert.ok(waitTimes.every(ms => ms === 350));
   assert.equal(controller.issues().length, 0);
 });
+
+test('partial context samples expire, preserve fresh zero and reload for the next window', async () => {
+  let now = end;
+  const controller = createMarketSourceController({ now: () => now, maxAge: 1000 });
+  const spec = { ...key('bybit'), market: 'perp', metric: 'liquidation', kind: 'sample', unit: 'BTC' };
+  const sample = value => async () => ({ asOf: now, resolution: 1, coverageIntervals: [], value });
+  await controller.fetch(options(spec, sample(0)));
+  now += 1000;
+  assert.equal(controller.state(spec).status, 'partial');
+  assert.equal(controller.state(spec).value, 0);
+  now++;
+  assert.equal(controller.state(spec).status, 'stale');
+  assert.equal(controller.state(spec).value, null);
+
+  const next = { ...spec, windowStart: now - spec.window, windowEnd: now };
+  const cached = controller.state(next);
+  assert.equal(cached.status, 'stale');
+  assert.equal(cached.windowStart, next.windowStart);
+  assert.equal(cached.windowEnd, next.windowEnd);
+  assert.equal(cached.asOf, null);
+  assert.equal(cached.lastSuccessfulAt, end);
+  const current = await controller.fetch(options(next, sample({ count: 1 })));
+  assert.equal(current.status, 'partial');
+  assert.deepEqual(controller.state(next).value, { count: 1 });
+});
+
+test('CVD coverage from another window is dropped even when the prior observation is fresh', async () => {
+  const controller = createMarketSourceController({ now: () => end });
+  const full = key('binance');
+  const partial = key('bitfinex');
+  await controller.fetch(options(full));
+  await controller.fetch(options(partial, async () => ({ ...exact(partial),
+    coverageIntervals: [[partial.windowStart + 1, partial.windowEnd]],
+  })));
+  assert.equal(controller.state(full).value, 0);
+  assert.equal(controller.state(partial).status, 'partial');
+  assert.equal(controller.state(partial).value, null);
+  for (const spec of [full, partial]) {
+    const shifted = { ...spec, windowEnd: spec.windowEnd - 1, windowStart: spec.windowStart - 1 };
+    const record = controller.state(shifted);
+    assert.equal(record.status, 'stale');
+    assert.equal(record.windowEnd, shifted.windowEnd);
+    assert.deepEqual(record.coverageIntervals, []);
+    assert.equal(record.value, null);
+    assert.equal(controller.state(spec).windowEnd, end);
+  }
+});

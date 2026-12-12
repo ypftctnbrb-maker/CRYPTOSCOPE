@@ -63,8 +63,12 @@ export function createMarketSourceController({ now = Date.now, sleep = delay, ra
 
   function state(spec) {
     const record = states.get(windowKey(spec)) ?? initial(spec, 'idle');
-    if (record.status === 'healthy' && (record.windowStart !== spec.windowStart ||
-        record.windowEnd !== spec.windowEnd || now() - record.asOf > (record.freshFor ?? spec.maxAge ?? maxAge)))
+    if (record.windowStart !== spec.windowStart || record.windowEnd !== spec.windowEnd) {
+      const status = record.asOf === null ? record.status : 'stale';
+      return { ...initial(spec, status), error: record.error, retryAt: record.retryAt,
+        lastSuccessfulAt: record.lastSuccessfulAt };
+    }
+    if (record.asOf !== null && now() - record.asOf > (record.freshFor ?? spec.maxAge ?? maxAge))
       return { ...record, status: 'stale', value: null };
     return record;
   }

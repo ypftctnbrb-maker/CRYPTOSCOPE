@@ -14,7 +14,7 @@ import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './ass
 import { rest, sharedSnapshot } from './public-market.mjs?v=9a07d1cb64e1';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=bf054686acd8';
-import { createMarketSourceController } from './market-source-controller.mjs?v=8ffdb503718b';
+import { createMarketSourceController } from './market-source-controller.mjs?v=8f6d5bddfefd';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=62941d6a1fbb';
 import { windowCvd } from './numeric-cvd.mjs?v=297238c3576f';
