@@ -1,0 +1,412 @@
+{
+  "appSha": "1d3a40a50ce926ce5ded135ac498872d888bb3e1",
+  "publishedPreviewSha": "b5da6ce921f5bd98849afd5e1f4fb7a942697921",
+  "publishedInstrumentsSha256": "f754dd95f882de2f34a78082adc8517f030cdb523bf9cd25c672403bc0518274",
+  "previousDownloadSha": "ee3233672cf3403ec0086d0e6e9b55daeb3ea34d",
+  "red": {
+    "source": "synthetic",
+    "width": 390,
+    "actual": [
+      {
+        "minutes": 5,
+        "value": "+3 USD",
+        "coverage": "partial"
+      },
+      {
+        "minutes": 15,
+        "value": "+3 USD",
+        "coverage": "partial"
+      },
+      {
+        "minutes": 30,
+        "value": "+3 USD",
+        "coverage": "partial"
+      },
+      {
+        "minutes": 60,
+        "value": "+3 USD",
+        "coverage": "partial"
+      },
+      {
+        "minutes": 240,
+        "value": "+3 USD",
+        "coverage": "partial"
+      },
+      {
+        "minutes": 360,
+        "value": "+3 USD",
+        "coverage": "partial"
+      },
+      {
+        "minutes": 1440,
+        "value": "+3 USD",
+        "coverage": "partial"
+      },
+      {
+        "minutes": 10080,
+        "value": "+3 USD",
+        "coverage": "partial"
+      }
+    ]
+  },
+  "nodeTests": 117,
+  "decimalWindows": 8,
+  "browser": [
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "mode": "ordinary",
+      "partialAmount": "+3 USD",
+      "partial": [
+        {
+          "minutes": 5,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 15,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 30,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 60,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 240,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 360,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 1440,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 10080,
+          "value": "—",
+          "count": 1
+        }
+      ],
+      "afterReload": "unavailable"
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "mode": "ordinary",
+      "partialAmount": "+3 USD",
+      "partial": [
+        {
+          "minutes": 5,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 15,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 30,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 60,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 240,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 360,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 1440,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 10080,
+          "value": "—",
+          "count": 1
+        }
+      ],
+      "afterReload": "unavailable"
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 390,
+      "mode": "ordinary",
+      "partialAmount": "+3 USD",
+      "partial": [
+        {
+          "minutes": 5,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 15,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 30,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 60,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 240,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 360,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 1440,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 10080,
+          "value": "—",
+          "count": 1
+        }
+      ],
+      "afterReload": "unavailable"
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 390,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 390,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 1920,
+      "mode": "ordinary",
+      "partialAmount": "+3 USD",
+      "partial": [
+        {
+          "minutes": 5,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 15,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 30,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 60,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 240,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 360,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 1440,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 10080,
+          "value": "—",
+          "count": 1
+        }
+      ],
+      "afterReload": "unavailable"
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 1920,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 1920,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    }
+  ],
+  "reconnect": [
+    {
+      "source": "synthetic",
+      "width": 390,
+      "aborted": [
+        "1796644500000",
+        "1796643000000"
+      ],
+      "newPeriod": "+7 USD",
+      "newAsset": "+22 USDT",
+      "afterRepeatedLateTrade": "+33 USDT",
+      "afterReconnect": "+37 USDT",
+      "repairResponses": 1
+    },
+    {
+      "source": "synthetic",
+      "width": 1920,
+      "aborted": [
+        "1796644500000",
+        "1796643000000"
+      ],
+      "newPeriod": "+7 USD",
+      "newAsset": "+22 USDT",
+      "afterRepeatedLateTrade": "+33 USDT",
+      "afterReconnect": "+37 USDT",
+      "repairResponses": 1
+    }
+  ]
+}

@@ -4,6 +4,10 @@ const mexcIntervals = new Map([['5m', 300000], ['15m', 900000], ['30m', 1800000]
   ['60m', 3600000], ['4h', 14400000], ['1d', dayMs], ['1W', 7 * dayMs], ['1M', 31 * dayMs]]);
 const bitfinexIntervals = new Set(['5m', '15m', '30m', '1h', '4h', '6h', '1D', '1W', '1M']);
 const relayPath = /^\/market-data\/(mexc|bitfinex)\/klines$/;
+const valuationPath = '/market-data/valuation';
+const valuationFx = ['bitcoin', 'ethereum', 'tether', 'usd-coin'];
+const maxResponseBytes = 256000;
+export const marketSnapshotPaths = ['/assets/venue-catalogue.json', '/assets/market-cap-snapshot.json'];
 
 function candleRequest(url, venue, pairs, now) {
   const params = url.searchParams;
@@ -29,36 +33,94 @@ function candleRequest(url, venue, pairs, now) {
     upstream.searchParams.set('limit', '120');
   }
   if (historical) for (const [index, field] of range.entries()) upstream.searchParams.set(field, times[index]);
-  return { upstream, expiresIn: historical ? 300 : 15 };
+  return { upstream, expiresIn: historical ? 300 : 15, normalize: data => Array.isArray(data) && data };
+}
+
+function valuationRequest(url, assets) {
+  const asset = assets?.get(url.searchParams.get('asset'));
+  if (url.searchParams.size !== 1 || !asset) return null;
+  const ids = [...new Set([asset, ...valuationFx])].sort();
+  const upstream = new URL('https://api.coingecko.com/api/v3/simple/price');
+  upstream.search = new URLSearchParams({ ids: ids.join(','), vs_currencies: 'usd',
+    include_market_cap: 'true', include_last_updated_at: 'true' });
+  function normalize(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    const entries = ids.flatMap(id => {
+      const row = Object.hasOwn(data, id) && data[id];
+      if (!row || !Number.isSafeInteger(row.last_updated_at)) return [];
+      const usd = valuationFx.includes(id) && Number.isFinite(row.usd) && row.usd > 0;
+      const cap = id === asset && Number.isFinite(row.usd_market_cap) && row.usd_market_cap > 0;
+      if (!usd && !cap) return [];
+      return [[id, { last_updated_at: row.last_updated_at,
+        ...(usd && { usd: row.usd }), ...(cap && { usd_market_cap: row.usd_market_cap }) }]];
+    });
+    return entries.length ? Object.fromEntries(entries) : null;
+  }
+  return { upstream, expiresIn: 35, normalize };
+}
+
+async function readLimited(response) {
+  if (Number(response.headers.get('content-length')) > maxResponseBytes) {
+    await response.body?.cancel();
+    throw Error('Market response exceeds byte limit');
+  }
+  const reader = response.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder();
+  let count = 0, body = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return body + decoder.decode();
+      count += value.byteLength;
+      if (count > maxResponseBytes) {
+        await reader.cancel();
+        throw Error('Market response exceeds byte limit');
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+  } finally { reader.releaseLock(); }
 }
 
 const errorResponse = (status, error, extra = {}) => Response.json({ error }, {
   status, headers: { 'cache-control': 'no-store', ...extra },
 });
-const candleResponse = (body, venue, ttl) => new Response(body, {
+const marketResponse = (body, venue, ttl) => new Response(body, {
   headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + ttl, 'x-market-source': venue },
 });
 
-export function createPreviewWorker(files, pairs, load) {
-  const markets = Object.fromEntries(Object.entries(pairs).map(([venue, ids]) => [venue, new Set(ids)]));
-  const limits = { mexc: { gap: 180, next: 0, retry: 0 }, bitfinex: { gap: 2200, next: 0, retry: 0 } };
+export function createPreviewWorker(files, pairs, load, { noMarketData = false } = {}) {
+  const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue, new Set(pairs[venue])]));
+  const valuations = new Map(pairs.coingecko);
+  const limits = Object.fromEntries(Object.entries({ mexc: 180, bitfinex: 2200, coingecko: 4000 })
+    .map(([venue, gap]) => [venue, { gap, next: 0, retry: 0, failures: 0 }]));
   const responses = new Map();
 
-  async function candles(request, url, venue, context) {
+  async function market(request, url, venue, context) {
     if (request.method !== 'GET') return errorResponse(405, 'GET required', { allow: 'GET' });
-    const plan = candleRequest(url, venue, markets[venue], Date.now());
-    if (!plan) return errorResponse(400, 'Unsupported spot candle request');
+    const plan = venue === 'coingecko' ? valuationRequest(url, valuations)
+      : candleRequest(url, venue, markets[venue], Date.now());
+    if (!plan) return errorResponse(400, 'Unsupported market request');
     const key = plan.upstream.href;
     const cacheUrl = new URL(url);
     cacheUrl.searchParams.sort();
-    const saved = responses.get(key);
-    if (saved?.expires > Date.now()) {
-      // Worker streams belong to the invocation that created them.
-      return candleResponse(saved.body, venue, Math.max(0, Math.floor((saved.expires - Date.now()) / 1000)));
+    function cachedBytes() {
+      const saved = responses.get(key);
+      if (saved?.expires > Date.now()) {
+        // Worker streams belong to the invocation that created them.
+        return marketResponse(saved.body, venue, Math.max(0, Math.floor((saved.expires - Date.now()) / 1000)));
+      }
+      return null;
     }
+    const local = cachedBytes();
+    if (local) return local;
     const cached = await globalThis.caches?.default?.match(cacheUrl.href).catch(() => null);
     if (cached) return cached;
     const limit = limits[venue];
+    const failure = status => {
+      if (status === 403 || status === 451) limit.retry = Date.now() + 60000;
+      else if (++limit.failures >= 3) limit.retry = Date.now() + 15000;
+    };
     const now = Date.now();
     if (limit.retry > now || limit.next > now + 2 * limit.gap) {
       return errorResponse(429, 'Market source rate limit', { 'retry-after': String(Math.ceil((Math.max(limit.next, limit.retry) - now) / 1000)) });
@@ -68,7 +130,11 @@ export function createPreviewWorker(files, pairs, load) {
     const controller = new AbortController();
     let timer;
     try {
-      if (readyAt > now) await new Promise(resolve => setTimeout(resolve, readyAt - now));
+      if (readyAt > now) {
+        await new Promise(resolve => setTimeout(resolve, readyAt - now));
+        const filled = cachedBytes();
+        if (filled) return filled;
+      }
       if (limit.retry > Date.now()) return errorResponse(429, 'Market source rate limit', {
         'retry-after': String(Math.ceil((limit.retry - Date.now()) / 1000)),
       });
@@ -84,12 +150,18 @@ export function createPreviewWorker(files, pairs, load) {
       }
       if (!upstream.ok) {
         await upstream.body?.cancel();
+        if (upstream.status === 403 || upstream.status === 451 || upstream.status >= 500) failure(upstream.status);
+        if (upstream.status === 403 || upstream.status === 451) {
+          return errorResponse(upstream.status, 'Market source access restricted', { 'retry-after': '60' });
+        }
         return errorResponse(502, 'Market source HTTP ' + upstream.status);
       }
-      const body = await upstream.text();
-      const data = body.length < 256000 ? JSON.parse(body) : null;
-      if (!Array.isArray(data)) return errorResponse(502, 'Unrecognized market response');
-      const fresh = candleResponse(body, venue, plan.expiresIn);
+      const original = await readLimited(upstream);
+      const data = plan.normalize(JSON.parse(original));
+      if (!data) throw Error('Unrecognized market response');
+      const body = venue === 'coingecko' ? JSON.stringify(data) : original;
+      limit.failures = 0;
+      const fresh = marketResponse(body, venue, plan.expiresIn);
       responses.delete(key);
       responses.set(key, { expires: Date.now() + plan.expiresIn * 1000, body });
       if (responses.size > 96) responses.delete(responses.keys().next().value);
@@ -98,8 +170,9 @@ export function createPreviewWorker(files, pairs, load) {
       }
       return fresh;
     } catch (error) {
-      console.error('Preview candle upstream', venue, error?.name, String(error?.message ?? '').slice(0, 200));
-      return errorResponse(502, 'Market history unavailable');
+      failure();
+      console.error('Preview market upstream', venue, error?.name, String(error?.message ?? '').slice(0, 160));
+      return errorResponse(502, 'Market data unavailable');
     } finally {
       clearTimeout(timer);
     }
@@ -108,17 +181,25 @@ export function createPreviewWorker(files, pairs, load) {
   return {
     async fetch(request, env, context) {
       const url = new URL(request.url);
+      if (noMarketData && (url.pathname.startsWith('/market-data/') || marketSnapshotPaths.includes(url.pathname))) {
+        return errorResponse(404, 'Market data unavailable in this build');
+      }
       const match = url.pathname.match(relayPath);
-      if (match) return candles(request, url, match[1], context);
+      if (match) return market(request, url, match[1], context);
+      if (url.pathname === valuationPath) return market(request, url, 'coingecko', context);
       if (request.method !== 'GET' && request.method !== 'HEAD') return errorResponse(405, 'GET or HEAD required');
       const name = url.pathname.replace(/^\//, '');
       const item = files[name] ?? files[name.replace(/\/?$/, '/') + 'index.html'] ??
         files[(name ? name.replace(/\/$/, '') : 'index') + '.html'];
-      if (!Array.isArray(item)) return new Response('Not found', { status: 404 });
+      if (!Array.isArray(item)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
       const [mime, zipped, encoded, etag] = item;
       const headers = { 'content-type': mime, 'cache-control': 'public, max-age=0, must-revalidate', etag,
         'x-content-type-options': 'nosniff' };
-      if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
+      if (noMarketData) {
+        headers['cache-control'] = 'no-store';
+        if (mime.startsWith('text/html')) headers['content-security-policy'] = "connect-src 'self'";
+      }
+      if (!noMarketData && request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
       if (request.method === 'HEAD') return new Response(null, { headers });
       const bytes = Uint8Array.from(atob(encoded), value => value.charCodeAt(0));
       const body = zipped ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')) : bytes;

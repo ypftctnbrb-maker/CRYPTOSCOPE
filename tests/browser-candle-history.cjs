@@ -169,11 +169,16 @@ async function main() {
       assert.equal(await chart.getAttribute('data-gaps'), '1');
       assert.ok(requests.some(request => request.interval === 'M' && request.symbol === 'BTCUSDT'));
       await waitFor(() => sockets.has('kline.M.BTCUSDT'));
-      sockets.get('kline.M.BTCUSDT').send(JSON.stringify({ topic: 'kline.M.BTCUSDT', data: [{
-        start: bucket(43200), timestamp: now + 183000, open: '100', high: '280', low: '90', close: '270', volume: '11',
-      }] }));
+      const monthlySocket = sockets.get('kline.M.BTCUSDT');
+      const observedAt = await page.evaluate(() => Date.now());
+      const sendMonthly = (timestamp, close) => monthlySocket.send(JSON.stringify({
+        topic: 'kline.M.BTCUSDT',
+        data: [{ start: bucket(43200), timestamp, open: '100', high: '280', low: '90', close, volume: '11' }],
+      }));
+      sendMonthly(observedAt + 60000, '271');
+      sendMonthly(observedAt, '270');
       await status.getByText(/LIVE/).waitFor();
-      assert.match(await page.locator('#instrument-ohlc').innerText(), /C 270/);
+      await page.locator('#instrument-ohlc').getByText(/C 270/).waitFor({ timeout: 5000 });
       if (process.env.EVIDENCE) {
         await chart.screenshot({ path: path.join(process.env.EVIDENCE, 'monthly-' + width + '.png') });
       }
@@ -207,7 +212,7 @@ async function main() {
       await waitFor(() => sockets.has('kline.W.ETHUSDT'));
       const socket = sockets.get('kline.W.ETHUSDT');
       socket.send(JSON.stringify({ topic: 'kline.W.ETHUSDT', data: [{
-        start: bucket(10080), timestamp: now + 183000, open: '200', high: '280', low: '190', close: '270', volume: '11',
+        start: bucket(10080), timestamp: await page.evaluate(() => Date.now()), open: '200', high: '280', low: '190', close: '270', volume: '11',
       }] }));
       await status.getByText(/LIVE/).waitFor();
       assert.match(await page.locator('#instrument-ohlc').innerText(), /C 270/);

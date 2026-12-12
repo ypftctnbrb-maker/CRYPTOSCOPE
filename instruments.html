@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.coingecko.com https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.coingecko.com https://data-api.binance.vision https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=34d1c1eac69e">
+<link rel="stylesheet" href="./assets/instruments.css?v=cf5a6faabf36">
 <script defer src="./assets/lightweight-charts-5.3.0.js?v=338a625ece52"></script>
-<script type="module" src="./assets/instruments.mjs?v=f754dd95f882"></script>
+<script type="module" src="./assets/instruments.mjs?v=6503c42e5242"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -36,7 +36,7 @@
 <button id="instrument-promising" aria-pressed="false" type="button">Перспективные</button>
 <button id="instrument-gainers" aria-pressed="false" type="button">Рост</button>
 <button id="instrument-losers" aria-pressed="false" type="button">Падение</button></div>
-<p id="instrument-category-note" class="instrument-note">Подтверждённые активы с капитализацией от $1 млн · CoinGecko.</p>
+<p id="instrument-category-note" class="instrument-note">Спотовые активы с подтверждённой ценой и капитализацией в USD · <a href="https://www.coingecko.com/en/api" aria-label="Данные предоставлены CoinGecko">CoinGecko</a>.</p>
 <div class="instrument-controls">
 <label>Поиск <input id="instrument-search" type="search" placeholder="Тикер или название"></label>
 </div>
@@ -107,9 +107,18 @@
           <option value="14400">4h</option><option value="21600">6h</option>
           <option value="86400">1d</option><option value="604800">1w</option>
         </select></label>
-        <output id="instrument-cvd-value" for="instrument-cvd-period">—</output>
-        <p id="instrument-cvd-status">—</p>
-        <p class="instrument-note">Покупки агрессора минус продажи в USD по доступным сделкам. Спот и бессрочные рынки считаются отдельно.</p>
+        <div id="instrument-cvd-primary" class="cvd-series">
+          <dl class="cvd-amounts">
+            <div><dt>Покупки</dt><dd data-cvd-buy>—</dd></div>
+            <div><dt>Продажи</dt><dd data-cvd-sell>—</dd></div>
+            <div><dt>Итого CVD</dt><dd><output id="instrument-cvd-value" data-cvd-value for="instrument-cvd-period">—</output></dd></div>
+          </dl>
+          <p class="cvd-shares" data-cvd-shares hidden></p>
+          <div class="cvd-share-bar" data-cvd-bar hidden aria-hidden="true"></div>
+          <p id="instrument-cvd-status" data-cvd-status role="status">—</p>
+        </div>
+        <div id="instrument-cvd-additional"></div>
+        <p class="instrument-note">Покупки агрессора минус продажи по исполненным сделкам, в валюте котировки. Спот и бессрочные рынки считаются отдельно.</p>
       </section>
     </div>
     <aside id="analysis" class="instrument-panel instrument-metrics" aria-labelledby="instrument-metrics-heading">
@@ -121,12 +130,12 @@
       </ul>
       <dl class="metric-summary">
         <div><dt>Объём свечи</dt><dd id="instrument-volume">—</dd></div>
-        <div><dt>Ликвидации</dt><dd>—</dd></div>
+        <div><dt>Ликвидации</dt><dd id="instrument-liquidation-summary">—</dd></div>
         <div><dt>Доминирование BTC</dt><dd>—</dd></div>
       </dl>
       <h3 class="analysis-heading">Сводный анализ</h3>
       <p id="instrument-summary">Выберите рынок для сводки цены и объёма.</p>
-      <p class="instrument-note">Ликвидации и доминирование: источник для этой сборки не подключён.</p>
+      <p class="instrument-note">Ликвидации показывают последнее наблюдение. Источник доминирования BTC не подключён.</p>
     </aside>
   </div>
 </section>
@@ -176,9 +185,9 @@
       <small class="sentiment-updated"><time id="instrument-fear-greed-time" hidden></time></small>
     </footer>
   </article>
-  <article><h2>Long / Short</h2><p>—</p><small>Источник не подключён</small></article>
-  <article><h2>Ликвидации</h2><p>—</p><small>Источник не подключён</small></article>
-  <article><h2>Потоки капитала</h2><p>—</p><small>Источник не подключён</small></article>
+  <article><h2>Long / Short</h2><p id="instrument-long-short">—</p><small id="instrument-long-short-source">Выберите бессрочный рынок</small></article>
+  <article><h2>Ликвидации</h2><p id="instrument-liquidation">—</p><small id="instrument-liquidation-source">Выберите бессрочный рынок</small></article>
+  <article><h2>Потоки сделок</h2><p id="instrument-trade-flow">—</p><small id="instrument-trade-flow-source">Ожидание подтверждённого окна</small></article>
   <article><h2>Календарь</h2><p>—</p><small>Источник не подключён</small></article>
 </section>
 <section class="market-cards" aria-label="Дополнительные разделы">

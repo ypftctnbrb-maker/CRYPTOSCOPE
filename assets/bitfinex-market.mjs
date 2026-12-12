@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { candle, finite, rest, snapshot, subscribe, trade } from './public-market.mjs';
+import { candle, finite, rest, sharedSnapshot, snapshot, subscribe, trade, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
 
 const host = 'https://api-pub.bitfinex.com/v2/';
 const ws = 'wss://api-pub.bitfinex.com/ws/2';
@@ -52,12 +52,10 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
     });
   }
 
-  let statusRequest;
-  function status(signal) {
-    statusRequest ??= getJson(host + 'status/deriv?keys=' + encodeURIComponent(symbol), signal).then(rows =>
-      rows.find(row => row[0] === symbol));
-    return statusRequest;
-  }
+  const status = sharedSnapshot(async signal => {
+    const rows = await getJson(host + 'status/deriv?keys=' + encodeURIComponent(symbol), signal);
+    return rows.find(row => row[0] === symbol);
+  }, 15000);
   return {
     source, volumeUnit: unit, priceStep: null,
     async getCandles(signal, minutes = 5) {
@@ -66,7 +64,7 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
         const rows = await getJson(candleUrl(minutes), signal);
         return snapshot(source, unit, rows.filter(Array.isArray).map(marketCandle), 'candles');
       } catch (error) {
-        if (!(error instanceof TypeError) || signal?.aborted) throw error;
+        if (!transportUnavailable(error) || signal?.aborted) throw error;
         return socketSnapshot({ channel: 'candles', key }, marketCandle, 'candles', signal);
       }
     },
@@ -80,11 +78,48 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
         rows = await getJson(host + 'trades/' + symbol + '/hist?limit=100', signal);
       } catch (error) {
         // A browser can reject public REST at the network layer without a CORS header.
-        if (!(error instanceof TypeError) || signal?.aborted) throw error;
+        if (!transportUnavailable(error) || signal?.aborted) throw error;
         return socketSnapshot({ channel: 'trades', symbol }, marketTrade, 'trades', signal);
       }
       return snapshot(source, unit, rows.filter(Array.isArray).map(marketTrade), 'trades');
     },
+    // Bitfinex REST uses inclusive millisecond bounds. Overlap the last
+    // timestamp to avoid silently skipping trades sharing a page boundary.
+    ...(!perp && { async getTradeHistory(start, end, signal) {
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= end) {
+        throw new RangeError('Invalid trade window');
+      }
+      const limit = 500;
+      const trades = [];
+      let cursor = end - 1;
+      let verifiedStart = end, failure;
+      for (let page = 0; page < 4; page++) {
+        const params = new URLSearchParams({ start, end: cursor, limit, sort: -1 });
+        let rows;
+        try {
+          rows = await getJson(host + 'trades/' + symbol + '/hist?' + params, signal);
+        } catch (error) {
+          if (signal?.aborted || !trades.length) throw error;
+          failure = error;
+          break;
+        }
+        if (!Array.isArray(rows) || rows.length > limit) break;
+        const parsed = rows.map(row => Array.isArray(row) ? marketTrade(row) : null);
+        trades.push(...parsed.filter(row => row && row.time >= start && row.time < end));
+        if (parsed.some((row, index) => !row || !Number.isSafeInteger(row.time) || row.time < start ||
+            row.time > cursor || index > 0 && parsed[index - 1]?.time < row.time)) break;
+        if (rows.length < limit) {
+          verifiedStart = start;
+          break;
+        }
+        const oldest = parsed.at(-1).time;
+        verifiedStart = oldest + 1;
+        if (oldest >= cursor) break;
+        cursor = oldest;
+      }
+      return { ...snapshot(source, unit, trades, 'trades'),
+        ...(verifiedStart < end && { coverage: { start: verifiedStart, end } }), ...(failure && { error: failure }) };
+    } }),
     async getOI(signal) {
       if (!perp) return { source, value: null, timestamp: null };
       const row = await status(signal);

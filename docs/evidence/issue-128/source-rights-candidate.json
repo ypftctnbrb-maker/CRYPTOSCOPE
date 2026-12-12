@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "registry_revision": 1,
+  "reviewed_on_utc": "2026-12-06",
+  "profile": "public_noncommercial_preview",
+  "operator": null,
+  "hosting_regions": null,
+  "audience_regions": null,
+  "default_decision": "DENIED",
+  "sources": {
+    "okx": {
+      "evidence_url": "https://www.okx.com/en-eu/help/okx-api-agreement",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "bybit": {
+      "evidence_url": "https://www.bybit.com/common-static/compliance/legal/BYBIT/df1923006718fbba8ba70d7d762b9866.pdf",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "mexc": {
+      "evidence_url": "https://www.mexc.com/terms",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "bitfinex": {
+      "evidence_url": "https://www.bitfinex.com/legal/general/market-data/",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "hyperliquid": {
+      "evidence_url": "https://hyperliquid.gitbook.io/hyperliquid-docs/historical-data",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "coin_metrics_community": {
+      "evidence_url": "https://kb.talostrading.com/coinmetrics/packages/coin-metrics-community-data",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "coingecko": {
+      "evidence_url": "https://www.coingecko.com/en/api_terms",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "onchain_ethereum_candidate": {
+      "evidence_url": "https://ethereum.org/developers/docs/apis/json-rpc/",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "testedSourceSha": "8dc89fc9513407eec0e0e6773aecea852c850a82",
+  "node": "24.22.3",
+  "bundleVerification": {
+    "standard": {
+      "exactSha": "8dc89fc9513407eec0e0e6773aecea852c850a82",
+      "objects": 936,
+      "mismatches": 0
+    },
+    "restricted": {
+      "exactSha": "8dc89fc9513407eec0e0e6773aecea852c850a82",
+      "objects": 934,
+      "mismatches": 0
+    }
+  },
+  "restrictedNegativeControl": {
+    "profile": "standard",
+    "upstream": "seeded worker cache fixture",
+    "actualStatus": 200,
+    "expectedStatus": 404,
+    "exit": 1
+  },
+  "restrictedOffline": {
+    "exit": 0,
+    "rows": [
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.79",
+        "width": 390,
+        "staleCatalogueIgnored": true,
+        "worker404": 5,
+        "workerCacheReads": 0,
+        "marketRequests": 0,
+        "sockets": 0
+      },
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.79",
+        "width": 1920,
+        "staleCatalogueIgnored": true,
+        "worker404": 5,
+        "workerCacheReads": 0,
+        "marketRequests": 0,
+        "sockets": 0
+      },
+      {
+        "engine": "webkit",
+        "version": "26.5",
+        "width": 390,
+        "staleCatalogueIgnored": true,
+        "worker404": 5,
+        "workerCacheReads": 0,
+        "marketRequests": 0,
+        "sockets": 0
+      },
+      {
+        "engine": "webkit",
+        "version": "26.5",
+        "width": 1920,
+        "staleCatalogueIgnored": true,
+        "worker404": 5,
+        "workerCacheReads": 0,
+        "marketRequests": 0,
+        "sockets": 0
+      }
+    ]
+  },
+  "assetValuesOffline": {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "quoteInput": "Bybit browser HTTP fixture",
+    "valuationInput": "CoinGecko browser HTTP fixture",
+    "exit": 0,
+    "rows": [
+      {
+        "width": 320,
+        "steps": 5,
+        "geometryUnchanged": true,
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 10,
+          "digits": "tabular-nums"
+        }
+      },
+      {
+        "width": 375,
+        "steps": 5,
+        "geometryUnchanged": true,
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 9,
+          "digits": "tabular-nums"
+        }
+      },
+      {
+        "width": 390,
+        "steps": 12,
+        "geometryUnchanged": true,
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 27,
+          "digits": "tabular-nums"
+        }
+      },
+      {
+        "width": 430,
+        "steps": 5,
+        "geometryUnchanged": true,
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 11,
+          "digits": "tabular-nums"
+        }
+      },
+      {
+        "width": 1920,
+        "steps": 5,
+        "geometryUnchanged": true,
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 11,
+          "digits": "tabular-nums"
+        }
+      }
+    ]
+  },
+  "isolatedLimiterFixture": {
+    "kind": "isolated-local-fixture",
+    "observations": [
+      {
+        "venue": "mexc",
+        "statuses": [
+          429,
+          429,
+          200
+        ],
+        "calls": [
+          "first",
+          "second"
+        ]
+      },
+      {
+        "venue": "bitfinex",
+        "statuses": [
+          429,
+          429,
+          200
+        ],
+        "calls": [
+          "first",
+          "second"
+        ]
+      }
+    ]
+  },
+  "nodeTests": {
+    "passed": 31,
+    "failed": 0,
+    "exit": 0
+  }
+}

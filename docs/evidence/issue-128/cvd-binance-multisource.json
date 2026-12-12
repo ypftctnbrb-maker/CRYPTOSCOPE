@@ -1,0 +1,279 @@
+{
+  "base": "3b8463da19915db229ad7560b5d5478ce8534ab4",
+  "red": {
+    "exitCode": 1,
+    "actual": "partial",
+    "expected": "complete"
+  },
+  "green": {
+    "binanceUnitTests": 6,
+    "isolatedNodeTestFiles": 19,
+    "smoke": "passed"
+  },
+  "chromiumMultisource": [
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "defaultProfileBinanceRequests": 0
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "grid": [
+        27,
+        67,
+        127,
+        247,
+        967,
+        1447,
+        5767,
+        40327
+      ],
+      "weekCallsDuringEightSelections": 17,
+      "assetSwitch": true,
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "statusCode": 429,
+      "calls": 1
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "defaultProfileBinanceRequests": 0
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "grid": [
+        27,
+        67,
+        127,
+        247,
+        967,
+        1447,
+        5767,
+        40327
+      ],
+      "weekCallsDuringEightSelections": 17,
+      "assetSwitch": true,
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "statusCode": 451,
+      "calls": 1
+    }
+  ],
+  "chromiumRetention": [
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "mode": "ordinary",
+      "partialAmount": "+3 USD",
+      "partial": [
+        {
+          "minutes": 5,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 15,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 30,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 60,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 240,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 360,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 1440,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 10080,
+          "value": "—",
+          "count": 1
+        }
+      ],
+      "afterReload": "unavailable"
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "mode": "ordinary",
+      "partialAmount": "+3 USD",
+      "partial": [
+        {
+          "minutes": 5,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 15,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 30,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 60,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 240,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 360,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 1440,
+          "value": "—",
+          "count": 1
+        },
+        {
+          "minutes": 10080,
+          "value": "—",
+          "count": 1
+        }
+      ],
+      "afterReload": "unavailable"
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    }
+  ],
+  "realBinance": {
+    "utcMinute": "2026-12-08T23:59:00Z",
+    "archiveTimestamps": "us",
+    "archiveChecksumVerified": true,
+    "publishedCORS": "*",
+    "minuteReconciliation": [
+      {
+        "symbol": "BTCUSDT",
+        "aggregates": 804,
+        "executions": 2043,
+        "DecimalAgreement": true
+      },
+      {
+        "symbol": "ETHUSDT",
+        "aggregates": 393,
+        "executions": 1074,
+        "DecimalAgreement": true
+      }
+    ],
+    "latestWindowUTC": "2026-12-09T10:31:00Z",
+    "lagSeconds": 28,
+    "minuteCoverage": 10080,
+    "windowMinutes": [
+      5,
+      15,
+      30,
+      60,
+      240,
+      360,
+      1440,
+      10080
+    ],
+    "allWindowsDecimalAgreement": true
+  }
+}

@@ -1,5 +1,6 @@
 import { finite, rest } from './public-market.mjs';
 import { rankAssetSources } from './venue-catalogue.mjs';
+import { valuationId } from './asset-valuation-ids.mjs';
 
 const geckoHost = 'https://api.coingecko.com/api/v3/simple/price';
 const fxIds = { USDT: 'tether', USDC: 'usd-coin', BTC: 'bitcoin', ETH: 'ethereum' };
@@ -32,6 +33,25 @@ export function readAssetValuations(data, id, now = Date.now()) {
     })),
   };
 }
+
+// Catalogue admission uses one dated USD observation for both values.
+export async function loadCatalogueValuations(assets, signal, load = catalogueValuationRequest) {
+  const entries = assets.map(asset => [asset.canonicalId, valuationId(asset.canonicalId)]);
+  const ids = [...new Set(entries.map(([, id]) => id))];
+  const query = new URLSearchParams({ ids: ids.join(','), vs_currencies: 'usd',
+    include_market_cap: 'true', include_last_updated_at: 'true' });
+  const data = await load(geckoHost + '?' + query, signal);
+  const now = Date.now();
+  return Object.fromEntries(entries.flatMap(([key, id]) => {
+    const row = Object.hasOwn(data ?? {}, id) ? data[id] : null;
+    const at = (finite(row?.last_updated_at) ?? 0) * 1000;
+    const price = sample(row?.usd, at, now);
+    const cap = sample(row?.usd_market_cap, at, now);
+    return price && cap ? [[key, { usd: cap.value, priceUsd: price.value, at: new Date(at).toISOString() }]] : [];
+  }));
+}
+
+const catalogueValuationRequest = rest();
 
 function newest(previous, next) {
   return next && (!previous || next.at >= previous.at) ? next : previous;
@@ -73,21 +93,28 @@ export function takeLiveQuote(subscribe, signal) {
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
   deadline.throwIfAborted();
   return new Promise((resolve, reject) => {
+    let close, finished = false;
     const finish = (settle, value) => {
+      if (finished) return;
+      finished = true;
       deadline.removeEventListener('abort', aborted);
-      close();
+      close?.();
       settle(value);
     };
     const aborted = () => finish(reject, deadline.reason);
-    const close = subscribe(quote => finish(resolve, quote), () => finish(reject, Error('Spot stream unavailable')));
     deadline.addEventListener('abort', aborted, { once: true });
+    try {
+      close = subscribe(quote => finish(resolve, quote), () => finish(reject, Error('Spot stream unavailable')));
+    } catch (error) { finish(reject, error); }
+    if (finished) close?.();
   });
 }
 
-export function createAssetValues({ loadQuote, render, loadCap = rest() }) {
+export function createAssetValues({ loadQuote, render, loadCap = rest(), loadCapFallback }) {
   const cache = new Map();
   const venueRetry = new Map();
-  let current, rates = {}, nextPriceAt = 0, nextCapAt = 0;
+  const valuationRetry = new Map();
+  let current, rates = {}, nextPriceAt = 0, nextCapAt = 0, valuationHold = 0;
 
   function stop() {
     current?.controller.abort();
@@ -99,7 +126,8 @@ export function createAssetValues({ loadQuote, render, loadCap = rest() }) {
     stop();
     const controller = new AbortController();
     const { signal } = controller;
-    const id = asset.verified && geckoId.test(asset.canonicalId ?? '') ? asset.canonicalId : null;
+    const canonicalId = asset.verified && geckoId.test(asset.canonicalId ?? '') ? asset.canonicalId : null;
+    const id = valuationId(canonicalId);
     const markets = liveSpotMarkets(asset);
     const state = cache.get(asset.key) ?? {};
     cache.delete(asset.key);
@@ -160,27 +188,51 @@ export function createAssetValues({ loadQuote, render, loadCap = rest() }) {
 
     async function refreshCap() {
       const now = Date.now();
-      if (now < nextCapAt) {
-        capTimer = setTimeout(refreshCap, Math.min(2147483647, nextCapAt - now));
+      const readyAt = Math.max(valuationHold, nextCapAt);
+      if (now < readyAt) {
+        capTimer = setTimeout(refreshCap, Math.min(2147483647, readyAt - now));
         return;
       }
       nextCapAt = now + 3000;
-      try {
-        const ids = [...new Set([id, ...Object.values(fxIds)].filter(Boolean))];
-        const query = new URLSearchParams({ ids: ids.join(','), vs_currencies: 'usd',
-          include_market_cap: 'true', include_last_updated_at: 'true' });
-        const result = readAssetValuations(await loadCap(geckoHost + '?' + query, signal), id);
+      const ids = [...new Set([id, ...Object.values(fxIds)].filter(Boolean))];
+      const query = new URLSearchParams({ ids: ids.join(','), vs_currencies: 'usd',
+        include_market_cap: 'true', include_last_updated_at: 'true' });
+      const direct = () => loadCap(geckoHost + '?' + query, signal);
+      const relay = () => loadCapFallback(canonicalId, signal);
+      const sources = [['direct', direct]];
+      if (id && loadCapFallback) sources.push(['relay', relay]);
+      if (state.capTransport === 'relay') sources.reverse();
+      let fresh = false;
+      for (const [transport, load] of sources) {
         if (signal.aborted) return;
-        if (result.cap) state.cap = newest(state.cap, { ...result.cap, source: 'CoinGecko' });
-        state.capReceivedAt = Date.now();
-        for (const [quote, value] of Object.entries(result.rates)) rates[quote] = newest(rates[quote], value);
-      } catch (error) {
-        if (error.retryAt) nextCapAt = Math.max(nextCapAt, error.retryAt);
+        if ((valuationRetry.get(transport) ?? 0) > Date.now()) continue;
+        try {
+          const result = readAssetValuations(await load(), id);
+          if (signal.aborted) return;
+          if (result.cap) state.cap = newest(state.cap, { ...result.cap, source: 'CoinGecko', transport });
+          for (const [quote, value] of Object.entries(result.rates)) rates[quote] = newest(rates[quote], value);
+          fresh = id ? result.cap && Date.now() - result.cap.at <= capTtl
+            : Object.values(result.rates).some(rate => Date.now() - rate.at <= capTtl);
+          if (fresh) {
+            state.capTransport = transport;
+            state.capReceivedAt = Date.now();
+            break;
+          }
+        } catch (error) {
+          if (signal.aborted) return;
+          valuationRetry.set(transport, Math.max(Date.now() + 20000, error.retryAt ?? 0));
+          if ([403, 429, 451].includes(error.status)) {
+            valuationHold = Math.max(Date.now() + 20000, error.retryAt ?? 0);
+            break;
+          }
+        }
       }
       if (signal.aborted) return;
       checkingCap = false;
       paint();
-      capTimer = setTimeout(refreshCap, Math.min(2147483647, Math.max(capPeriod, nextCapAt - Date.now())));
+      const retryAt = Math.min(...sources.map(([transport]) => valuationRetry.get(transport) ?? 0));
+      const wait = fresh ? capPeriod : Math.max(20000, Math.max(valuationHold, retryAt) - Date.now());
+      capTimer = setTimeout(refreshCap, Math.min(2147483647, wait));
     }
 
     signal.addEventListener('abort', () => {

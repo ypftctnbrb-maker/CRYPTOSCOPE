@@ -1,22 +1,36 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { rankAssetSources, searchAssets } from '../assets/venue-catalogue.mjs';
 import { spotChartExclusions } from '../assets/spot-chart-exclusions.mjs';
+import { valuationId } from '../assets/asset-valuation-ids.mjs';
+import { marketSnapshotPaths } from './preview-market-worker.mjs';
 
-const [directory, output] = process.argv.slice(2);
-if (!directory || !output) throw new Error('Usage: prepare-preview-worker.mjs <static files directory> <worker output file>');
+const [directory, output, profile, ...extra] = process.argv.slice(2);
+if (!directory || !output || (profile && profile !== '--no-market-data') || extra.length) {
+  throw Error('Usage: prepare-preview-worker.mjs <static files directory> <worker output file> [--no-market-data]');
+}
+const noMarketData = profile === '--no-market-data';
 const dir = resolve(directory);
 const file = name => readFileSync(join(dir, name));
 const sha = data => createHash('sha256').update(data).digest('hex');
+if (noMarketData) {
+  if (!file('index.html').toString('utf8').includes('<body data-default-market>')) {
+    throw Error('--no-market-data requires a fresh --dashboard build');
+  }
+  for (const name of marketSnapshotPaths) {
+    rmSync(join(dir, name.slice(1)));
+  }
+  writeFileSync(join(dir, 'assets/reviewed-spot-logo-assets.json'), '{}\n');
+}
 const paths = readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())
   .map(entry => join(entry.parentPath, entry.name).slice(dir.length + 1))
   .filter(name => !name.startsWith('server/') && (name === '.nojekyll' || !name.startsWith('.'))).sort();
 for (const name of ['index.html', 'instruments.html']) {
   writeFileSync(join(dir, name), file(name).toString('utf8')
-    .replace(/<body(?=[\s>])/, '<body data-candle-history-relay'));
+    .replace(/<body(?=[\s>])/, noMarketData ? '<body data-no-market-data' : '<body data-candle-history-relay'));
 }
 writeFileSync(join(dir, 'preview-sha256.txt'), paths.filter(name => name !== 'preview-sha256.txt')
   .map(name => sha(file(name)) + '  ./' + name + '\n').join(''));
@@ -33,16 +47,22 @@ const payload = Object.fromEntries(paths.map(name => {
   return [name, [mime[extname(name).toLowerCase()] ?? 'application/octet-stream', useGzip,
     (useGzip ? gzipped : blob).toString('base64'), '"' + sha(blob) + '"']];
 }));
-const { catalogue } = JSON.parse(file('assets/venue-catalogue.json'));
-const { assets: caps } = JSON.parse(file('assets/market-cap-snapshot.json'));
-const { assets } = searchAssets(catalogue, '', {
-  caps, minCapUsd: 1_000_000, limit: Infinity, excluded: new Set(Object.keys(spotChartExclusions)),
-});
-const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue,
-  [...new Set(assets.flatMap(asset => rankAssetSources(asset, 'spot')
-    .filter(market => market.venue === venue).map(market => market.id)))].sort()]));
+function allowedMarkets() {
+  if (noMarketData) return {};
+  const { catalogue } = JSON.parse(file('assets/venue-catalogue.json'));
+  const { assets: caps, verifiedAt } = JSON.parse(file('assets/market-cap-snapshot.json'));
+  const { assets } = searchAssets(catalogue, '', {
+    caps, valuedAt: Date.parse(verifiedAt), limit: Infinity, excluded: new Set(Object.keys(spotChartExclusions)),
+  });
+  const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue,
+    [...new Set(assets.flatMap(asset => rankAssetSources(asset, 'spot')
+      .filter(market => market.venue === venue).map(market => market.id)))].sort()]));
+  markets.coingecko = assets.map(({ canonicalId }) => [canonicalId, valuationId(canonicalId)]).sort();
+  return markets;
+}
+const markets = allowedMarkets();
 const runtime = readFileSync(new URL('./preview-market-worker.mjs', import.meta.url), 'utf8');
 mkdirSync(resolve(output, '..'), { recursive: true });
 writeFileSync(output, runtime + '\nexport default createPreviewWorker(' + JSON.stringify(payload) + ', ' +
-  JSON.stringify(markets) + ');\n');
+  JSON.stringify(markets) + ', undefined, ' + JSON.stringify({ noMarketData }) + ');\n');
 console.log(JSON.stringify({ files: paths.length, markets: Object.fromEntries(Object.entries(markets).map(([venue, ids]) => [venue, ids.length])) }));

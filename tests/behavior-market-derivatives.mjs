@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as normalize from '../assets/market-flow-normalization.mjs';
+import { bybitAdapter } from '../assets/bybit-market.mjs';
+import { hyperliquidAdapter } from '../assets/hyperliquid-market.mjs';
+import { createMarketSourceController } from '../assets/market-source-controller.mjs';
+
+const now = Date.UTC(2026, 11, 10, 10);
+const hour = 3_600_000;
+const linear = { venue: 'bybit', type: 'perp', id: 'BTCUSDT', base: 'BTC', quote: 'USDT' };
+const inverse = { ...linear, id: 'BTCUSD', quote: 'USD', inverse: true };
+
+test('linear and inverse Bybit OI retain native units and settled funding carries its interval', async () => {
+  const request = async raw => {
+    const url = new URL(raw);
+    const symbol = url.searchParams.get('symbol');
+    return { retCode: 0, result: { list: url.pathname.endsWith('open-interest') ?
+      [{ symbol, openInterest: '0', timestamp: String(now - 300_000) }] :
+      [{ symbol, fundingRate: '-0.0001', fundingRateTimestamp: String(now - hour) },
+        { symbol, fundingRate: '0.0001', fundingRateTimestamp: String(now - 9 * hour) }] } };
+  };
+  assert.equal((await bybitAdapter(linear, request).getOI()).unit, 'BTC');
+  assert.equal((await bybitAdapter(inverse, request).getOI()).unit, 'USD');
+  const adapter = bybitAdapter(linear, request);
+  const actual = await adapter.getFunding();
+  assert.deepEqual([actual.fundingKind, actual.intervalMs], ['settled', 8 * hour]);
+  const spec = normalize.derivativeSpec(linear, 'funding', now);
+  const result = normalize.marketDerivativeObservation(spec, actual, adapter.source, now);
+  assert.deepEqual([result.value, result.unit, result.asOf, result.derivative.intervalMs],
+    [-0.01, '%', now - hour, 8 * hour]);
+});
+
+test('Hyperliquid retries failed shared context and labels its hourly estimate as received', async () => {
+  let calls = 0;
+  const adapter = hyperliquidAdapter({ ...linear, venue: 'hyperliquid', id: 'BTC' }, async () => {
+    if (++calls === 1) throw Error('network');
+    return [{ universe: [{ name: 'BTC' }] }, [{ openInterest: '1.25', funding: '0' }]];
+  });
+  await assert.rejects(adapter.getOI());
+  const [oi, funding] = await Promise.all([adapter.getOI(), adapter.getFunding()]);
+  assert.equal(calls, 2);
+  assert.deepEqual([oi.unit, oi.value, funding.value, funding.timestampKind, funding.fundingKind, funding.intervalMs],
+    ['BTC', 1.25, 0, 'received', 'indicative', hour]);
+});
+
+test('missing, stale, wrong units and source mismatch stay distinct from zero', async () => {
+  const controller = createMarketSourceController({ now: () => now });
+  const spec = normalize.derivativeSpec(linear, 'oi', now);
+  const base = { source: 'Bybit', timestamp: now - 1, unit: 'BTC', value: 0 };
+  const load = update => async () => normalize.marketDerivativeObservation(spec, { ...base, ...update }, 'Bybit', now);
+  assert.equal((await controller.fetch({ spec, load: load({}) })).value, 0);
+  const stale = await controller.fetch({ spec, load: load({ timestamp: now - 16 * 60_000 }) });
+  assert.equal(stale.status, 'stale');
+  assert.equal(stale.value, null);
+  assert.throws(() => normalize.marketDerivativeObservation(spec, { ...base, unit: 'USDT' }, 'Bybit', now));
+  assert.throws(() => normalize.marketDerivativeObservation(spec, { ...base, source: 'Other' }, 'Bybit', now));
+  assert.throws(() => normalize.marketDerivativeObservation(spec, { ...base, value: null }, 'Bybit', now));
+});
+
+test('a settled funding period sets a bounded freshness deadline', async () => {
+  const controller = createMarketSourceController({ now: () => now });
+  const spec = normalize.derivativeSpec(linear, 'funding', now);
+  const native = { source: 'Bybit', value: 0.0001, unit: 'ratio', timestamp: now - 9 * hour,
+    fundingKind: 'settled', intervalMs: 8 * hour };
+  const result = await controller.fetch({ spec, load: async () =>
+    normalize.marketDerivativeObservation(spec, native, 'Bybit', now) });
+  assert.equal(result.status, 'stale');
+  assert.equal(result.value, null);
+  assert.equal(result.freshFor, 8 * hour + 600000);
+});

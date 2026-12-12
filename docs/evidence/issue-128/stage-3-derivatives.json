@@ -1,0 +1,165 @@
+{
+  "base": "a9acc35c5c6563a227a53ae57917f1ea07ffb351",
+  "redExitCode": 1,
+  "redFailures": 3,
+  "greenTests": 4,
+  "greenNodeFiles": 24,
+  "real": {
+    "measurements": [
+      [
+        {
+          "source": "bybit",
+          "market": "perp",
+          "instrument": "BTCUSDT",
+          "metric": "oi",
+          "unit": "BTC",
+          "windowStart": 1796893910485,
+          "windowEnd": 1796894810485,
+          "asOf": 1796894700000,
+          "receivedAt": 1796894810491,
+          "resolution": 1,
+          "coverageIntervals": [],
+          "status": "healthy",
+          "error": null,
+          "lastSuccessfulAt": 1796894810491,
+          "retryAt": null,
+          "reportedSource": "Bybit linear · BTCUSDT",
+          "derivative": {
+            "timestampKind": "source"
+          }
+        },
+        {
+          "source": "bybit",
+          "market": "perp",
+          "instrument": "BTCUSDT",
+          "metric": "funding",
+          "unit": "%",
+          "windowStart": 1796808410486,
+          "windowEnd": 1796894810486,
+          "asOf": 1796889600000,
+          "receivedAt": 1796894810491,
+          "resolution": 1,
+          "coverageIntervals": [],
+          "status": "healthy",
+          "error": null,
+          "lastSuccessfulAt": 1796894810491,
+          "retryAt": null,
+          "reportedSource": "Bybit linear · BTCUSDT",
+          "derivative": {
+            "timestampKind": "source",
+            "fundingKind": "settled",
+            "intervalMs": 28800000
+          }
+        }
+      ],
+      [
+        {
+          "source": "bybit",
+          "market": "perp",
+          "instrument": "BTCUSD",
+          "metric": "oi",
+          "unit": "USD",
+          "windowStart": 1796893910486,
+          "windowEnd": 1796894810486,
+          "asOf": 1796894700000,
+          "receivedAt": 1796894810491,
+          "resolution": 1,
+          "coverageIntervals": [],
+          "status": "healthy",
+          "error": null,
+          "lastSuccessfulAt": 1796894810491,
+          "retryAt": null,
+          "reportedSource": "Bybit inverse · BTCUSD",
+          "derivative": {
+            "timestampKind": "source"
+          }
+        }
+      ],
+      [
+        {
+          "source": "hyperliquid",
+          "market": "perp",
+          "instrument": "BTC",
+          "metric": "oi",
+          "unit": "BTC",
+          "windowStart": 1796894690487,
+          "windowEnd": 1796894810487,
+          "asOf": 1796894810490,
+          "receivedAt": 1796894810491,
+          "resolution": 1,
+          "coverageIntervals": [],
+          "status": "healthy",
+          "error": null,
+          "lastSuccessfulAt": 1796894810491,
+          "retryAt": null,
+          "reportedSource": "Hyperliquid perp · BTC",
+          "derivative": {
+            "timestampKind": "received"
+          }
+        },
+        {
+          "source": "hyperliquid",
+          "market": "perp",
+          "instrument": "BTC",
+          "metric": "funding",
+          "unit": "%",
+          "windowStart": 1796894690487,
+          "windowEnd": 1796894810487,
+          "asOf": 1796894810490,
+          "receivedAt": 1796894810491,
+          "resolution": 1,
+          "coverageIntervals": [],
+          "status": "healthy",
+          "error": null,
+          "lastSuccessfulAt": 1796894810491,
+          "retryAt": null,
+          "reportedSource": "Hyperliquid perp · BTC",
+          "derivative": {
+            "timestampKind": "received",
+            "fundingKind": "indicative",
+            "intervalMs": 3600000
+          }
+        }
+      ]
+    ],
+    "decimalAgreement": true,
+    "bybitIntervalMinutes": 480,
+    "hyperliquidSettlementJitterMs": [
+      -8,
+      15,
+      -8
+    ],
+    "cors": {
+      "linear": "https://cryptoscope.test",
+      "inverse": "https://cryptoscope.test",
+      "funding": "https://cryptoscope.test",
+      "contract": "https://cryptoscope.test",
+      "context": "*",
+      "history": "*"
+    }
+  },
+  "syntheticBrowser": [
+    {
+      "width": 390,
+      "source": "synthetic",
+      "oiReads": 2,
+      "fundingReads": 2,
+      "sharedHyperliquidReads": 1,
+      "spotSeparate": true,
+      "trueZero": true,
+      "cooldown": true,
+      "noPreviousAssetValue": true
+    },
+    {
+      "width": 1920,
+      "source": "synthetic",
+      "oiReads": 2,
+      "fundingReads": 2,
+      "sharedHyperliquidReads": 1,
+      "spotSeparate": true,
+      "trueZero": true,
+      "cooldown": true,
+      "noPreviousAssetValue": true
+    }
+  ]
+}
