@@ -128,6 +128,30 @@ async function testPage(browser, root, catalogue, width, mode) {
       return token !== changed && await first.write('race-test', token, {}, now) === null;
     });
     assert.equal(cas, true);
+    const checkpointCoverage = await page.evaluate(async () => {
+      const { createTradeWindowHistory, openTradeCheckpoints } = await import('/assets/instrument-trades.mjs');
+      const store = openTradeCheckpoints(indexedDB);
+      const source = 'fixture', unit = 'BTC', end = Date.now(), start = end - 500;
+      const coverage = { start, end };
+      const trades = Array.from({ length: 9 }, (_, i) => ({ id: String(i), time: start + i,
+        side: 'Buy', quantity: 1, price: 1 }));
+      const history = createTradeWindowHistory(source, unit, 8);
+      history.append({ source, unit, trades, coverage }, end);
+      const key = 'eviction-test';
+      const originalToken = await store.write(key, null, history.checkpoint(), end);
+      const restored = createTradeWindowHistory(source, unit, 8);
+      restored.restore((await store.read(key, end)).history, end);
+      restored.append({ source, unit, trades: [], coverage }, end);
+      const partial = restored.read(start, end).coverage === undefined;
+      const recoverable = { start: start + 1, end };
+      restored.append({ source, unit, trades: trades.slice(1), coverage: recoverable, authoritativeCoverage: true }, end);
+      const nextToken = await store.write(key, originalToken, restored.checkpoint(), end);
+      const reopened = createTradeWindowHistory(source, unit, 8);
+      reopened.restore((await store.read(key, end)).history, end);
+      return Boolean(originalToken && nextToken && partial && reopened.read(start + 1, end).coverage &&
+        !reopened.read(start, end).coverage && reopened.checkpoint().trades.length === 8);
+    });
+    assert.equal(checkpointCoverage, true);
     replay = true;
     await startPage();
     await wait('+3 USD', 'partial').catch(async error => {
@@ -141,7 +165,7 @@ async function testPage(browser, root, catalogue, width, mode) {
     });
     assert.match(await status.innerText(), /сделок: 1\b/);
     return { first: '+3 USD', longer: '+3 USD', afterReloadWithNoTradesFromNetwork: '+3 USD',
-      coverage: 'partial', checkpointRejectsStaleWriter: cas };
+      coverage: 'partial', checkpointRejectsStaleWriter: cas, checkpointCoverage };
   } finally {
     await page.close();
   }

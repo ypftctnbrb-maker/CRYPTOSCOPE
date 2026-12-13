@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as historyModule from '../assets/instrument-trades.mjs';
 import { windowCvd } from '../assets/numeric-cvd.mjs';
+import { bitfinexAdapter } from '../assets/bitfinex-market.mjs';
 
 const market = { venue: 'bitfinex', type: 'spot', id: 'BTCUSD', base: 'BTC', quote: 'USD' };
 const source = 'Bitfinex spot · tBTCUSD';
@@ -37,6 +38,60 @@ test('retention drops proof where trades were evicted and refuses incompatible s
   assert.deepEqual(history.read(at, at + 1000).trades.map(row => row.id), ['b', 'c']);
   assert.equal(history.read(at, at + 1000).coverage, undefined);
   assert.deepEqual(history.read(at + 2, at + 1000).coverage, range(2, 1000));
+});
+
+test('only a verified backfill with the evicted trades can restore coverage', async () => {
+  const end = at + 1000;
+  const rows = Array.from({ length: 9 }, (_, i) => trade(String(i), at + i * 100));
+  rows[2].time = rows[1].time; // One execution at the boundary remains in memory.
+  rows[2].side = 'Sell';
+  const history = historyModule.createTradeWindowHistory(source, 'BTC', 8);
+  history.append({ source, unit: 'BTC', trades: rows, coverage: range(0, 1000) }, end);
+  assert.equal(history.checkpoint().trades.length, 7);
+  assert.deepEqual(history.read(at, end).coverageRanges, [range(101, 1000)]);
+  const overlap = { source, unit: 'BTC', trades: [], coverage: range(0, 1000) };
+  history.append(overlap, end + 1);
+  assert.equal(history.read(at, end).coverage, undefined);
+
+  const restored = historyModule.createTradeWindowHistory(source, 'BTC', 8);
+  restored.restore(structuredClone(history.checkpoint()), end + 1);
+  restored.append(overlap, end + 2);
+  assert.equal(restored.read(at, end).coverage, undefined);
+  const start = at + 100;
+  assert.equal(restored.backfillStart(start, end), start);
+
+  let page = rows.slice(2);
+  const adapter = bitfinexAdapter(market, async url => {
+    const bounds = new URL(url).searchParams;
+    assert.equal(Number(bounds.get('start')), start);
+    assert.equal(Number(bounds.get('end')), end - 1);
+    return [...page].reverse().map(({ id, time, quantity, side, price }) =>
+      [id, time, side === 'Buy' ? quantity : -quantity, price]);
+  });
+  restored.append(await adapter.getTradeHistory(start, end), end + 2);
+  assert.equal(restored.read(start, end).coverage, undefined);
+  page = rows.slice(1);
+  restored.append(await adapter.getTradeHistory(start, end), end + 3);
+  const proven = restored.read(start, end);
+  assert.deepEqual(proven.coverage, range(100, 1000));
+  assert.equal(proven.trades.length, 8);
+  const second = historyModule.createTradeWindowHistory('second', 'BTC');
+  second.append({ source: 'second', unit: 'BTC', trades: [], coverage: range(100, 1000) }, end);
+  assert.deepEqual(windowCvd([{ market, snapshot: proven }, { market: { ...market, venue: 'second' },
+    snapshot: second.read(start, end) }], 'spot', start, end),
+  { value: 30, venues: 2, complete: 2, status: 'complete' });
+
+  const reopened = historyModule.createTradeWindowHistory(source, 'BTC', 8);
+  reopened.restore(structuredClone(restored.checkpoint()), end + 3);
+  reopened.append(overlap, end + 4);
+  assert.deepEqual(reopened.read(start, end).coverage, proven.coverage);
+  assert.equal(reopened.read(at, end).coverage, undefined);
+
+  const many = Array.from({ length: 70 }, (_, i) => trade('extra-' + i, at + i));
+  reopened.append({ ...overlap, trades: many }, end + 5);
+  const compact = reopened.checkpoint();
+  assert.ok(compact.trades.length <= 8 && compact.evictedTrades.length <= 8);
+  assert.equal(reopened.read(at, end).coverage, undefined);
 });
 
 test('a reconnect starts a new socket generation and requests repair; stop suppresses old frames', () => {

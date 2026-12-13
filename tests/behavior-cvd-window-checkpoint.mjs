@@ -52,4 +52,10 @@ test('a checkpoint restores coverage, duplicates and gaps without trusting expir
   const expired = createTradeWindowHistory(source, unit);
   expired.restore(saved, now + week + 61000);
   assert.equal(cvd(expired, now - 300000).value, null);
+
+  const legacy = createTradeWindowHistory(source, unit);
+  const { evictedThrough, evictedTrades, ...oldCheckpoint } = saved;
+  legacy.restore(oldCheckpoint, now + 1000);
+  assert.equal(cvd(legacy, now - 300000).value, 5);
+  assert.equal(cvd(legacy, now - 300000).status, 'partial');
 });

@@ -5,9 +5,9 @@ import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCat
 import { bybitAdapter } from './bybit-market.mjs?v=22f7310f569a';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=05753a6f3246';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=0bec3e847b24';
-import { bitfinexAdapter } from './bitfinex-market.mjs?v=b75dbb72f610';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=69bb9819b5cb';
 import { mexcAdapter } from './mexc-market.mjs?v=330bb7746dda';
-import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=7ce862f5205c';
+import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=91227d084ebb';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=62abb4c0c78f';
 import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=093ac1a4d818';

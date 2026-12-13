@@ -119,7 +119,8 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
         cursor = oldest;
       }
       return { ...snapshot(source, unit, trades, 'trades'),
-        ...(verifiedStart < end && { coverage: { start: verifiedStart, end } }), ...(failure && { error: failure }) };
+        ...(verifiedStart < end && { coverage: { start: verifiedStart, end }, authoritativeCoverage: true }),
+        ...(failure && { error: failure }) };
     } }),
     async getOI(signal) {
       if (!perp) return { source, value: null, timestamp: null };
