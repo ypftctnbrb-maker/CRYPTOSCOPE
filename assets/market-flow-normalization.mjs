@@ -45,6 +45,7 @@ export function recentTradeObservation(spec, snapshot, expectedSource) {
 export function derivativeSpec(market, metric, end) {
   const nativeOi = {
     bybit: market.inverse ? market.quote : market.base,
+    demo: market.base,
     okx: market.base,
     hyperliquid: market.base,
     bitfinex: 'контрактов',

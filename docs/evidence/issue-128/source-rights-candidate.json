@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "registry_revision": 1,
-  "reviewed_on_utc": "2026-12-06",
+  "registry_revision": 2,
+  "reviewed_on_utc": "2026-12-13",
   "profile": "public_noncommercial_preview",
   "operator": null,
   "hosting_regions": null,
@@ -82,6 +82,16 @@
     },
     "hyperliquid": {
       "evidence_url": "https://hyperliquid.gitbook.io/hyperliquid-docs/historical-data",
+      "native_on_chain_evidence": {
+        "scope": "Public native on-chain data. Hosted REST/WS and third-party HIP-3 rights are separate.",
+        "support_reply_utc": "2026-12-10T08:41:00Z",
+        "reviewed_on_utc": "2026-12-13",
+        "review_reference": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/128#issuecomment-7677024834",
+        "confirmed_operations": ["read", "store", "display"],
+        "commercial_use_in_scope": true,
+        "unconfirmed": ["hosted_rest_ws", "third_party_hip3", "derived", "aggregate"],
+        "free_route_verified": false
+      },
       "applicable_license": null,
       "attribution": null,
       "retention": null,

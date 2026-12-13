@@ -1,11 +1,11 @@
-const storageKey = 'cryptoscope-theme-v1';
 const themes = [
   ['lilac', 'Сиреневая'],
   ['green', 'Зелёная'],
   ['blue', 'Синяя'],
 ];
 
-export function mountThemeButton(button) {
+export function mountThemeButton(button, storagePrefix = '') {
+  const storageKey = storagePrefix + 'cryptoscope-theme-v1';
   let current = 0;
   try {
     const saved = localStorage.getItem(storageKey);

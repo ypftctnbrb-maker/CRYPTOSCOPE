@@ -1,0 +1,157 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+const origin = 'https://cryptoscope-demo.test';
+const now = Date.UTC(2026, 11, 13, 12, 0, 33);
+const windows = [300, 900, 1800, 3600, 14400, 21600, 86400, 604800];
+const productionKeys = {
+  'cryptoscope-theme-v1': 'green',
+  'cryptoscope-instrument-favorites-v1': '["ETH"]',
+  'cryptoscope-venue-catalogue-v1': '{"bybit":[{"scope":"spot","markets":[{"base":"SOL"}]}]}',
+  'cryptoscope-indicators-v2:["BTC",5]': '{"sma":{"enabled":true}}',
+};
+const forbiddenPaths = ['/market-data/mexc/klines', '/market-data/valuation',
+  '/assets/venue-catalogue.json', '/assets/market-cap-snapshot.json', '/assets/graphics-logo-index.json'];
+
+async function verifyPage(browser, worker, width) {
+  const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: width === 390 });
+  try {
+    const external = [], sockets = [], requests = [], errors = [], policyErrors = [];
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date(now));
+    await page.addInitScript(seed => {
+      for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, value);
+      window.marketDatabaseOpens = [];
+      const open = indexedDB.open.bind(indexedDB);
+      indexedDB.open = (...args) => {
+        window.marketDatabaseOpens.push(args[0]);
+        return open(...args);
+      };
+    }, productionKeys);
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (/content security policy/i.test(message.text())) policyErrors.push(message.text());
+    });
+    await page.routeWebSocket('**/*', socket => sockets.push(socket.url()));
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) {
+        external.push(url.href);
+        return route.abort();
+      }
+      requests.push(url.pathname);
+      const response = await worker.fetch(new Request(url));
+      await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers),
+        body: Buffer.from(await response.arrayBuffer()) });
+    });
+    const response = await page.goto(origin + '/');
+    await page.waitForFunction(() => /Демо|недоступны в этой сборке/.test(
+      document.querySelector('#instrument-status').textContent));
+    const assets = page.locator('#instrument-results button');
+    assert.equal(await assets.count(), 2, 'Синтетический каталог BTC/ETH должен быть доступен');
+    assert.deepEqual(await assets.evaluateAll(nodes => nodes.map(node => node.dataset.marketKey)), ['BTC', 'ETH']);
+    assert.equal(response.headers()['content-security-policy'], "connect-src 'self'");
+    assert.match(await page.locator('aside[aria-label="Тестовая сборка"]').innerText(), /Синтетические данные BTC и ETH/);
+    assert.ok(await page.locator('#instrument-refresh').isDisabled());
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
+
+    const chart = page.locator('#instrument-chart');
+    const waitChart = async interval => {
+      await page.waitForFunction(interval => {
+        const data = document.querySelector('#instrument-chart').dataset;
+        return data.source === 'Синтетические данные' && Number(data.interval) === interval && Number(data.count) >= 120;
+      }, interval);
+      assert.equal(await chart.getAttribute('data-gaps'), '0');
+    };
+    await waitChart(5);
+    assert.equal(await page.locator('#instrument-live-price').getAttribute('data-source'), 'Синтетические данные');
+    assert.equal(await page.locator('#instrument-live-cap').getAttribute('data-asset'), 'BTC');
+    assert.match(await page.locator('#instrument-chart-status').innerText(), /Синтетические данные/);
+
+    const cvd = page.locator('#instrument-cvd-value');
+    const period = page.locator('#instrument-cvd-period');
+    const seen = [];
+    for (const [asset, tradeValue] of [['BTC', 1000], ['ETH', -200]]) {
+      await assets.filter({ has: page.getByText(asset, { exact: true }) }).click();
+      await waitChart(5);
+      for (const seconds of windows) {
+        await period.selectOption(String(seconds));
+        const expected = new Intl.NumberFormat('ru-RU', { signDisplay: 'always', maximumSignificantDigits: 7 })
+          .format(tradeValue * (seconds / 300)) + ' USD';
+        await page.waitForFunction(({ seconds, expected }) => {
+          const node = document.querySelector('#instrument-cvd-value');
+          return node.dataset.coverage === 'complete' &&
+            Number(node.dataset.windowEnd) - Number(node.dataset.windowStart) === seconds * 1000 &&
+            node.textContent === expected;
+        }, { seconds, expected }, { timeout: 9000 });
+        assert.equal(Number(await cvd.getAttribute('data-trades')), seconds / 300);
+        seen.push([asset, seconds, expected]);
+      }
+    }
+    await page.locator('#instrument-timeframes [data-minutes="60"]').click();
+    await waitChart(60);
+    const oi = page.locator('#instrument-metrics li').filter({ hasText: /^OI/ });
+    assert.match(await oi.innerText(), /неприменимо к споту/);
+    await page.locator('#instrument-type').selectOption('perp');
+    await page.waitForFunction(() => {
+      const field = document.querySelector('#instrument-metrics li:nth-child(2) span');
+      const record = JSON.parse(field.dataset.sourceDiagnostic ?? 'null');
+      return record?.source === 'demo' && record.instrument === 'ETHUSD' && record.status === 'healthy' && record.value === 0;
+    });
+    assert.match(await oi.innerText(), /0 ETH/);
+    await page.waitForFunction(() => {
+      const value = document.querySelector('#instrument-cvd-value');
+      const records = JSON.parse(document.querySelector('#instrument-cvd-primary').dataset.sourceDiagnostics ?? '[]');
+      const expected = new Intl.NumberFormat('ru-RU', { signDisplay: 'always' }).format(-4800) + ' USD';
+      return value.textContent === expected && records.some(record => record.observations.some(observation =>
+        observation.market === 'perp' && observation.instrument === 'ETHUSD' && observation.status === 'healthy'));
+    });
+    const funding = page.locator('#instrument-metrics li').filter({ hasText: /^Funding/ });
+    await funding.getByText(/0 %/).waitFor();
+    assert.match(await page.locator('#instrument-liquidation').innerText(), /^—$/);
+    assert.equal(await page.locator('#instrument-live-price').getAttribute('data-asset'), 'ETH');
+    assert.equal(await page.locator('#instrument-favorite').getAttribute('aria-pressed'), 'false');
+    await page.locator('#instrument-favorite').click();
+    await page.locator('#instrument-theme').click();
+    await page.locator('[data-indicator-toggle="ema"]').click();
+    assert.deepEqual(await page.evaluate(keys => Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])),
+      Object.keys(productionKeys)), productionKeys);
+    assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-demo-v1:cryptoscope-instrument-favorites-v1')), '["ETH"]');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(
+      'cryptoscope-demo-v1:cryptoscope-indicators-v2:["ETH",60]')).ema.enabled), true);
+    assert.deepEqual(await page.evaluate(() => window.marketDatabaseOpens), []);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(requests.filter(path => forbiddenPaths.includes(path) || path.startsWith('/market-data/')), []);
+    assert.deepEqual(external, []);
+    assert.deepEqual(sockets, []);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(policyErrors, []);
+    console.log(JSON.stringify({ width, version: browser.version(), source: 'synthetic', windows: seen,
+      spotOiAbsent: true, perpZeroOi: true, perpCvdIndependent: true, externalRequests: 0, sockets: 0,
+      productionStorageUntouched: true }));
+  } finally {
+    await context.close();
+  }
+}
+
+async function main() {
+  const { default: worker } = await import(pathToFileURL(process.argv[2]).href);
+  globalThis.caches = { default: { match() { throw Error('Demo must not consult market cache'); } } };
+  for (const path of forbiddenPaths.slice(0, -1)) {
+    const response = await worker.fetch(new Request(origin + path));
+    assert.equal(response.status, 404, path);
+    assert.equal(response.headers.get('cache-control'), 'no-store', path);
+  }
+  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium',
+    args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  try {
+    for (const width of [390, 1920]) await verifyPage(browser, worker, width);
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

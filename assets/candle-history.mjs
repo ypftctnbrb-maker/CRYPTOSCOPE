@@ -28,6 +28,7 @@ export const chartTimeframes = [5, 15, 30, 60, 240, 360, 1440, 10080, monthFrame
 
 export function candlePlan(venue, type, requested) {
   if (![...chartTimeframes, 120, 720, 4320].includes(requested)) return null;
+  if (venue === 'demo') return { requested, minutes: requested, interval: String(requested) };
   if (venue === 'bitfinex' && type === 'spot' && requested === 240) {
     return { requested, minutes: requested, interval: '4h', channelInterval: '4h' };
   }

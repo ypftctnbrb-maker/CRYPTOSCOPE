@@ -93,13 +93,13 @@ function reservePaneHeight(host, count) {
   return height;
 }
 
-export function prepareChartTools({ host, assetKey, timeframe }) {
+export function prepareChartTools({ host, assetKey, timeframe, storagePrefix = '' }) {
   const scope = JSON.stringify([assetKey, timeframe]);
-  const settingKey = 'cryptoscope-indicators-v2:' + scope;
-  const settings = loadSettings(stored(settingKey), stored('cryptoscope-indicators-v1:' + scope));
+  const settingKey = storagePrefix + 'cryptoscope-indicators-v2:' + scope;
+  const settings = loadSettings(stored(settingKey), stored(storagePrefix + 'cryptoscope-indicators-v1:' + scope));
   const lower = new Set(Object.keys(settings).filter(id => settings[id].enabled && !overlays.has(id)).map(paneKey));
   reservePaneHeight(host, lower.size);
-  return { settings, settingKey };
+  return { settings, settingKey, storagePrefix };
 }
 
 export function mountChartTools({ controls, toolbar, host, chart, prices, assetKey, source, timeframe, preferences, onHistoryChange }) {
@@ -111,9 +111,9 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   const remove = controls.querySelector('[data-remove-drawing]');
   const reset = controls.querySelector('[data-reset-drawings]');
   const status = controls.querySelector('[data-tool-status]');
-  const { settings, settingKey } = preferences;
+  const { settings, settingKey, storagePrefix } = preferences;
   // Every adapter's source includes its venue, market type, and native symbol.
-  const drawingKey = 'cryptoscope-drawings-v1:' + JSON.stringify([assetKey, timeframe, source]);
+  const drawingKey = storagePrefix + 'cryptoscope-drawings-v1:' + JSON.stringify([assetKey, timeframe, source]);
   const buttons = new Map();
   const panes = new Map();
   const groups = new Map();

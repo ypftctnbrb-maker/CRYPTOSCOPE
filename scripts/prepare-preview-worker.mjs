@@ -8,13 +8,16 @@ import { valuationId } from '../assets/asset-valuation-ids.mjs';
 import { marketSnapshotPaths } from './preview-market-worker.mjs';
 
 const [directory, output, profile, ...extra] = process.argv.slice(2);
-if (!directory || !output || (profile && profile !== '--no-market-data') || extra.length) {
-  throw Error('Usage: prepare-preview-worker.mjs <static files directory> <worker output file> [--no-market-data]');
+if (!directory || !output || (profile && !['--no-market-data', '--demo'].includes(profile)) || extra.length) {
+  throw Error('Usage: prepare-preview-worker.mjs <static files directory> <worker output file> [--no-market-data|--demo]');
 }
-const noMarketData = profile === '--no-market-data';
+const demo = profile === '--demo';
+const noMarketData = demo || profile === '--no-market-data';
 const dir = resolve(directory);
 const file = name => readFileSync(join(dir, name));
 const sha = data => createHash('sha256').update(data).digest('hex');
+if (demo) file('assets/preview-demo.mjs');
+else rmSync(join(dir, 'assets/preview-demo.mjs'), { force: true });
 if (noMarketData) {
   if (!file('index.html').toString('utf8').includes('<body data-default-market>')) {
     throw Error('--no-market-data requires a fresh --dashboard build');
@@ -24,13 +27,22 @@ if (noMarketData) {
   }
   writeFileSync(join(dir, 'assets/reviewed-spot-logo-assets.json'), '{}\n');
 }
+if (demo) {
+  rmSync(join(dir, 'assets/market-logos'), { recursive: true });
+  rmSync(join(dir, 'assets/graphics-logo-index.json'));
+  writeFileSync(join(dir, 'assets/market-logo-index.json'), '{}\n');
+}
 const paths = readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())
   .map(entry => join(entry.parentPath, entry.name).slice(dir.length + 1))
   .filter(name => !name.startsWith('server/') && (name === '.nojekyll' || !name.startsWith('.'))).sort();
 for (const name of ['index.html', 'instruments.html']) {
-  writeFileSync(join(dir, name), file(name).toString('utf8')
-    .replace(/<body(?=[\s>])/, noMarketData ? '<body data-no-market-data' : '<body data-candle-history-relay'));
+  const mode = demo ? '<body data-no-market-data data-synthetic-demo' :
+    noMarketData ? '<body data-no-market-data' : '<body data-candle-history-relay';
+  let html = file(name).toString('utf8').replace(/<body(?=[\s>])/, mode);
+  if (demo) html = html.replace(/connect-src [^;]+/, "connect-src 'self'")
+    .replace('Тестовая сборка ·', 'Демо · Синтетические данные BTC и ETH ·');
+  writeFileSync(join(dir, name), html);
 }
 writeFileSync(join(dir, 'preview-sha256.txt'), paths.filter(name => name !== 'preview-sha256.txt')
   .map(name => sha(file(name)) + '  ./' + name + '\n').join(''));

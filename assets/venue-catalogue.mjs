@@ -73,9 +73,10 @@ const verifiedAssets = {
   ETH: ['Ethereum · Эфириум', 'ethereum'],
   SOL: ['Solana · Солана', 'solana'],
 };
-function verifiedMarket(market) {
+function verifiedMarket(market, demo) {
   const { venue, id, base, type } = market;
   if (!Object.hasOwn(verifiedAssets, base) || !['spot', 'perp'].includes(type)) return false;
+  if (demo) return venue === 'demo' && ['BTC', 'ETH'].includes(base) && id === base + 'USD';
   const keys = {
     bybit: type === 'spot' ? [base + 'USDT', base + 'USDC'] : [base + 'USDT'],
     okx: type === 'spot' ? [base + '-USDT', base + '-USDC'] : [base + '-USDT-SWAP'],
@@ -86,12 +87,12 @@ function verifiedMarket(market) {
   return keys[venue]?.includes(id) ?? false;
 }
 
-export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt } = {}) {
+export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false } = {}) {
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
   let hiddenUnverified = 0;
   for (const market of markets) {
-    const native = verifiedMarket(market) ? verifiedAssets[market.base] : null;
+    const native = verifiedMarket(market, demo) ? verifiedAssets[market.base] : null;
     const entry = resolveLogo({ market, nativeLogo: native?.[1],
       network: market.network, contract: market.contract });
     const canonicalId = entry?.id ?? null;

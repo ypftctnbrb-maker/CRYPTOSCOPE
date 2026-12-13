@@ -4,6 +4,10 @@
 
 ## Применимые редакции и ограничения
 
+### Hyperliquid · уточнение от 13.12.2026
+
+По проверке руководителя, ответ Hyperliquid Support от 10.12.2026 08:41 UTC подтверждает чтение, хранение и отображение публичных нативных on-chain данных в приложениях, включая коммерческие. Отдельно действуют права третьих сторон и правила использования марок HIP-3. Область письма не подтверждает права на hosted REST/WS, публикацию производных или межбиржевую агрегацию. В матрице ниже сохранён статус UNKNOWN для существующего пути приложения через hosted API. Бесплатный способ получения конкретных полей, лимиты и фактическая полнота нативного пути пока не проверены. [Проверка руководителя](https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/128#issuecomment-7677024834) · [Нативный узел](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/nodes/foundation-non-validating-node) · [HIP-3](https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals)
+
 | Источник | Наблюдаемая редакция и сторона | Что подтверждено и что требуется уточнить |
 | --- | --- | --- |
 | OKX | EU API Agreement опубликован 26.03.2026. Документы ЕЭЗ называют OKX Europe Limited (Мальта). Есть отдельная американская редакция. Применимость к проекту неизвестна. | §9.4 европейской редакции требует письменного согласия для публичного показа третьим лицам, включая бесплатный показ и общедоступные API. Положения о конкурирующем распространении и агрегации требуют отдельного согласования. Запросить территорию, действующую редакцию, охват API spot/swap и все остальные права матрицы. [EU API Agreement](https://www.okx.com/en-eu/help/okx-api-agreement) · [Индекс редакций](https://www.okx.com/en-eu/help/section/terms-of-agreement/page/5) · [EEA Terms](https://my.okx.com/en-eu/help/terms-of-service-eea) · [US API Agreement](https://www.okx.com/en-us/help/okx-api-agreement) |
