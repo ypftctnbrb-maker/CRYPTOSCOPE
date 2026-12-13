@@ -1,14 +1,8 @@
 import { candlePlan } from './candle-history.mjs';
-import { rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe, trade } from './public-market.mjs?v=8994e0908415';
+import { candle, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe, trade } from './public-market.mjs?v=b3c80c6e1081';
 const host = 'https://api.bybit.com/v5/market/';
 const number = value => (typeof value === 'number' || (typeof value === 'string' && value.trim())) &&
   Number.isFinite(Number(value)) ? Number(value) : null;
-const candle = (time, open, high, low, close, volume) => {
-  const values = [time, open, high, low, close, volume].map(number);
-  if (values.some(value => value === null) || values[5] < 0 || values.slice(0, 5).some(value => value <= 0)) return null;
-  const [timestamp, ...prices] = values;
-  return { time: timestamp / 1000, open: prices[0], high: prices[1], low: prices[2], close: prices[3], volume: prices[4] };
-};
 
 function normalizeTrade(id, size, timestamp, rate, side) {
   return typeof id === 'string' ? trade(id, timestamp, rate, size, side) : null;

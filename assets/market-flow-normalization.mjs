@@ -1,4 +1,4 @@
-import { derivativeObservation, finite, sameTrade } from './public-market.mjs?v=8994e0908415';
+import { derivativeObservation, finite, sameTrade } from './public-market.mjs?v=b3c80c6e1081';
 
 const recentWindow = 300_000;
 const invalid = () => Object.assign(new Error('Invalid market observation'), { code: 'invalid_observation' });

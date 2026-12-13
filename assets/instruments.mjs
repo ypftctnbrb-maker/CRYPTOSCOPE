@@ -2,22 +2,23 @@ import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
 import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=c7c27e1d930d';
-import { bybitAdapter } from './bybit-market.mjs?v=22f7310f569a';
-import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=05753a6f3246';
-import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=0bec3e847b24';
-import { bitfinexAdapter } from './bitfinex-market.mjs?v=69bb9819b5cb';
-import { mexcAdapter } from './mexc-market.mjs?v=330bb7746dda';
-import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=2b8b8b028980';
+import { bybitAdapter } from './bybit-market.mjs?v=cf1ec05ff800';
+import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=bf690367a41f';
+import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=a24584e8b8d8';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=ade02434d9f2';
+import { mexcAdapter } from './mexc-market.mjs?v=127a5733b91c';
+import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=c686cbb3c150';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
-import { candleBucket, candleChangePercent, candleDistance, candleLiveTimeoutMs, candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, shiftCandle, validCandle } from './candle-history.mjs?v=62abb4c0c78f';
-import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=093ac1a4d818';
-import { rest, sharedSnapshot } from './public-market.mjs?v=8994e0908415';
+import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
+  candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=79de76d1bfc1';
+import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=a7108283bc28';
+import { rest, sharedSnapshot } from './public-market.mjs?v=b3c80c6e1081';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
-import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=0ac22793cc2d';
-import { createMarketSourceController } from './market-source-controller.mjs?v=538f352e76e9';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=984a3f840d0e';
+import { createMarketSourceController } from './market-source-controller.mjs?v=5af712db291f';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
-  marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=38fa3dabedd3';
-import { windowCvd } from './numeric-cvd.mjs?v=0d8365e80721';
+  marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=52eb7cb17581';
+import { windowCvd } from './numeric-cvd.mjs?v=a639b27b2e66';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -969,7 +970,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
 
   function queueOlder() {
     if (olderTimer != null || !active() || !chartTools || reconnecting || loadingOlder || exhausted ||
-        !rawBars.length || rawBars.length >= 3000 || transport !== 'rest' ||
+        !rawBars.length || rawBars.length >= rawCandleLimit || transport !== 'rest' ||
         !wantsHistory(chart.timeScale().getVisibleLogicalRange())) return;
     olderTimer = setTimeout(() => {
       olderTimer = null;
@@ -979,7 +980,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
 
   async function loadOlder() {
     if (!active() || reconnecting || loadingOlder || exhausted || !rawBars.length ||
-        transport !== 'rest' || rawBars.length >= 3000 || !wantsHistory(chart.timeScale().getVisibleLogicalRange())) return;
+        transport !== 'rest' || rawBars.length >= rawCandleLimit || !wantsHistory(chart.timeScale().getVisibleLogicalRange())) return;
     loadingOlder = true;
     const start = rawBars[0].time;
     const epoch = generation;
@@ -987,7 +988,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     try {
       const older = normalizeHistory(await adapter.getOlderCandles(start, controller.signal, minutes), minutes);
       if (!active() || epoch !== generation || rawBars[0]?.time !== start) return;
-      const merged = prependPriceBars(rawBars, older);
+      const merged = prependPriceBars(rawBars, older, rawCandleLimit);
       advanced = merged.length > rawBars.length;
       exhausted = !advanced;
       historyError = null;
@@ -1036,13 +1037,15 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     if (exhausted) statusLabel.title = 'Источник не вернул более старые свечи';
     else statusLabel.removeAttribute('title');
     const depth = historyError ?? (transport === 'ws' ? 'глубина ограничена · REST недоступен'
-      : rawBars.length >= 3000 ? 'достигнут лимит загрузки'
+      : rawBars.length >= rawCandleLimit ? 'достигнут лимит загрузки'
         : rows.length + ' свечей · с ' + formatUtc(rows[0]?.time * 1000, 'date'));
     const required = chartTools.historyDepth();
     const available = continuousBars(rows.length - 1, required);
+    const capacity = candleHistoryCapacity(plan);
     status(rows.length ? [priceState, hasCurrent && last.partial && 'текущая свеча неполная',
       !hasCurrent && 'текущая свеча недоступна', gaps > 0 && 'пропуски: ' + gaps,
       depth, available < required && 'прогрев индикаторов ' + available + ' из ' + required,
+      required > capacity && 'лимит истории для этого интервала: ' + capacity,
       timestamp(priceTime), 'объём: ' + show(priceSource)].filter(Boolean).join(' · ')
       : 'нет подтверждённой истории для этого интервала' + (historyError ? ' · ' + historyError : ''));
     renderOhlc(hovered?.time === last?.time ? last : hovered ?? last);
@@ -1164,7 +1167,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         const observed = row.time === previous?.time ? previous : rawBars.at(-2);
         return observed?.closed !== true && !(preserveLive && row.time === currentBucket);
       });
-      rawBars = mergeCandleHistory(rawBars, fresh, minutes);
+      rawBars = mergeCandleHistory(rawBars, fresh, minutes, Math.floor(now / 1000), rawCandleLimit, transport === 'rest');
       if (!chart) mountChart();
       priceSource = snapshot.unit;
       const latest = rawBars.at(-1);
@@ -1199,15 +1202,15 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       closeSocket = adapter.streamCandles((row, eventTime) => {
         const latest = rawBars.at(-1)?.time;
         const now = Date.now();
+        const bucket = candleBucket(now / 1000, minutes);
         if (!current() || !validCandle(row) || !freshCandleEvent(eventTime, now) ||
-            row.time !== candleBucket(row.time, minutes) || row.time > candleBucket(now / 1000, minutes)) return;
+            row.time !== candleBucket(row.time, minutes) || row.time > bucket) return;
         const revision = liveEvents.get(row.time);
-        if (revision != null && eventTime < revision) return;
         const previous = rawBars.at(-2);
         const finalizing = row.time < latest && row.time === previous?.time && row.closed === true;
         if (row.time < latest && !finalizing) return;
         const existing = finalizing ? previous : row.time === latest ? rawBars.at(-1) : null;
-        if (existing?.closed === true && row.closed !== true) return;
+        if (!acceptCandleUpdate(existing, row, eventTime, revision, bucket)) return;
         const same = existing && ['open', 'high', 'low', 'close', 'volume', 'closed'].every(field => row[field] === existing[field]);
         if (same && (eventTime === revision || finalizing)) return;
         if (latest != null && row.time > nextBar(latest) && !reconnecting) return retry();
@@ -1220,7 +1223,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         if (existing) rawBars[rawBars.length - (finalizing ? 2 : 1)] = row;
         else {
           rawBars.push(row);
-          if (rawBars.length > 3000) rawBars.shift();
+          if (rawBars.length > rawCandleLimit) rawBars.shift();
         }
         liveEvents.set(row.time, eventTime);
         for (const time of liveEvents.keys()) if (time < (rawBars.at(-2)?.time ?? row.time)) liveEvents.delete(time);

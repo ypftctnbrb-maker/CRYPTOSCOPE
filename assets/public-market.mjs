@@ -1,3 +1,5 @@
+import { validCandle } from './candle-history.mjs';
+
 export function finite(value) {
   return (typeof value === 'number' || typeof value === 'string' && value.trim()) &&
     Number.isFinite(Number(value)) ? Number(value) : null;
@@ -7,7 +9,8 @@ export function candle(time, open, high, low, close, volume) {
   const values = [time, open, high, low, close, volume].map(finite);
   if (values.slice(0, 5).some(value => !(value > 0)) || values[5] === null || values[5] < 0) return null;
   const [ms, o, h, l, c, v] = values;
-  return { time: ms / 1000, open: o, high: h, low: l, close: c, volume: v };
+  const row = { time: ms / 1000, open: o, high: h, low: l, close: c, volume: v };
+  return validCandle(row) ? row : null;
 }
 
 // Bound the coefficient and exponent before constructing BigInts. The limits
@@ -57,12 +60,16 @@ export function sameTrade(left, right) {
 }
 
 export function snapshot(source, unit, rows, kind) {
+  if (kind === 'candles') {
+    // Retain competing rows until the timeframe-aware revision checks run.
+    const candles = rows.filter(validCandle).sort((a, b) => a.time - b.time);
+    return { source, unit, timestamp: candles.length ? candles.at(-1).time * 1000 : null, candles };
+  }
   const unique = new Map();
   const tradeConflictTimes = new Set();
   for (const row of rows.filter(Boolean)) {
     const key = row.id ?? row.time;
     const previous = unique.get(key);
-    if (kind === 'candles' && previous?.closed === true && row.closed === false) continue;
     if (kind === 'trades' && previous && !sameTrade(previous, row)) {
       tradeConflictTimes.add(previous.time);
       tradeConflictTimes.add(row.time);
@@ -70,7 +77,7 @@ export function snapshot(source, unit, rows, kind) {
     unique.set(key, row);
   }
   const normalized = [...unique.values()].sort((a, b) => a.time - b.time);
-  return { source, unit, timestamp: normalized.length ? normalized.at(-1).time * (kind === 'candles' ? 1000 : 1) : null,
+  return { source, unit, timestamp: normalized.at(-1)?.time ?? null,
     [kind]: normalized, ...(tradeConflictTimes.size ? { tradeConflictTimes: [...tradeConflictTimes] } : {}) };
 }
 

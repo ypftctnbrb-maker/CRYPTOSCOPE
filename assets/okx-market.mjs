@@ -1,5 +1,5 @@
-import { candlePlan } from './candle-history.mjs';
-import { finite, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe, trade } from './public-market.mjs?v=8994e0908415';
+import { candlePlan, validCandle } from './candle-history.mjs';
+import { finite, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe, trade } from './public-market.mjs?v=b3c80c6e1081';
 const host = 'https://www.okx.com/api/v5/';
 const socketHost = 'wss://ws.okx.com/ws/v5/business';
 
@@ -45,12 +45,13 @@ export function okxAdapter(instrument, getJson = publicJson, { batchQuotes = fal
   function candle(row) {
     if (!Array.isArray(row)) return null;
     const [time, open, high, low, close] = row.slice(0, 5).map(positive);
-    const rawVolume = row[5];
-    const volume = Number(rawVolume) * contractSize;
+    const rawVolume = finite(row[5]);
+    const volume = rawVolume * contractSize;
     if (!supportedUnit || !contractSize || !time || !open || !high || !low || !close ||
-        rawVolume == null || rawVolume === '' || !Number.isFinite(volume) || volume < 0) return null;
-    return { time: time / 1000, open, high, low, close, volume,
+        rawVolume === null || !Number.isFinite(volume) || volume < 0) return null;
+    const normalized = { time: time / 1000, open, high, low, close, volume,
       ...(row[8] === '0' || row[8] === '1' ? { closed: row[8] === '1' } : {}) };
+    return validCandle(normalized) ? normalized : null;
   }
 
   async function query(path, parameters, signal = new AbortController().signal) {
