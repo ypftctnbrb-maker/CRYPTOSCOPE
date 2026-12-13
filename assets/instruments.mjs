@@ -7,7 +7,7 @@ import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=bf690367a41f'
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=a24584e8b8d8';
 import { bitfinexAdapter } from './bitfinex-market.mjs?v=ade02434d9f2';
 import { mexcAdapter } from './mexc-market.mjs?v=127a5733b91c';
-import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=c686cbb3c150';
+import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=0013516c6606';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
   candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=a7bfd3ce135d';
@@ -15,7 +15,7 @@ import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './ass
 import { rest, sharedSnapshot } from './public-market.mjs?v=b3c80c6e1081';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=be7d53ec1b54';
-import { createMarketSourceController } from './market-source-controller.mjs?v=5af712db291f';
+import { createMarketSourceController } from './market-source-controller.mjs?v=020b33494949';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=52eb7cb17581';
 import { windowCvd } from './numeric-cvd.mjs?v=a639b27b2e66';
@@ -437,6 +437,7 @@ function startCvd(asset, type) {
   signal.addEventListener('abort', () => {
     clearTimeout(timer);
     clearTimeout(liveTimer);
+    for (const { checkpoint } of feeds) void checkpoint.flush();
   }, { once: true });
 
   function publish(end) {
@@ -469,7 +470,8 @@ function startCvd(asset, type) {
     cvdPrimary.dataset.sourceDiagnostics = JSON.stringify(cvdVenues.map(source => {
       const markets = allMarkets.filter(market => market.venue === source);
       const observations = markets.map(market => {
-        const record = marketSources.state(marketSpec(market, end));
+        const observed = feeds.find(feed => feed.market === market)?.streamStatus;
+        const record = { ...marketSources.state(marketSpec(market, end)), ...(observed && { streamStatus: observed }) };
         if (market.venue === 'binance' && binanceSnapshot?.revisionStatus === 'stale')
           return { ...record, revisionStatus: 'stale' };
         return unsupportedMarkets.has(marketKey(market))
@@ -561,16 +563,21 @@ function startCvd(asset, type) {
     const { history, checkpoint } = cached;
     if (cvdCheckpoints) await checkpoint.ready;
     if (signal.aborted) return;
-    feeds.push({ market, history, adapter, checkpoint });
-    const close = followTradeStream(adapter, trades => {
+    const feed = { market, history, adapter, checkpoint, streamStatus: adapter.streamTrades ? 'waiting' : undefined };
+    feeds.push(feed);
+    const close = followTradeStream(adapter, (trades, fresh) => {
       if (signal.aborted) return;
+      if (fresh) feed.streamStatus = 'live';
       history.append({ source, unit, trades }, Date.now());
       checkpoint.save();
       liveTimer ??= setTimeout(() => {
         liveTimer = undefined;
         if (!refreshing && lastRefreshAt) publish(lastRefreshAt);
       }, 1000);
-    }, scheduleRepair);
+    }, scheduleRepair, globalThis, () => {
+      feed.streamStatus = 'stale';
+      if (lastRefreshAt) publish(lastRefreshAt);
+    });
     signal.addEventListener('abort', close, { once: true });
     if (ready && !lastRefreshAt) void refreshCvd();
     else if (ready) scheduleRepair();

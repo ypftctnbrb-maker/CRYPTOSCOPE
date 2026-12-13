@@ -36,7 +36,7 @@ function normalizeCoverage(intervals, start, end) {
 }
 
 export function createMarketSourceController({ now = Date.now, sleep = delay, random = Math.random,
-  maxAge = 60_000, limit = 96, concurrency = 6 } = {}) {
+  maxAge = 60_000, limit = 96, concurrency = 6, queueLimit = limit } = {}) {
   const states = new Map(), active = new Map(), circuits = new Map(), problems = new Map();
   const queue = [];
   let running = 0;
@@ -44,6 +44,7 @@ export function createMarketSourceController({ now = Date.now, sleep = delay, ra
   function pump() {
     while (running < concurrency && queue.length) {
       const job = queue.shift();
+      job.signal.removeEventListener('abort', job.remove);
       if (job.signal.aborted) { job.reject(job.signal.reason); continue; }
       running++;
       job.run().then(job.resolve, job.reject).finally(() => { running--; pump(); });
@@ -89,6 +90,12 @@ export function createMarketSourceController({ now = Date.now, sleep = delay, ra
     const circuit = circuits.get(id);
     if (circuit?.retryAt > now()) {
       const record = { ...initial(spec, circuit.status), error: circuit.error, retryAt: circuit.retryAt,
+        lastSuccessfulAt: previous?.lastSuccessfulAt ?? null };
+      store(states, key, record);
+      return Promise.resolve(record);
+    }
+    if (running >= concurrency && queue.length >= queueLimit) {
+      const record = { ...initial(spec, 'unavailable'), error: { code: 'queue_full' },
         lastSuccessfulAt: previous?.lastSuccessfulAt ?? null };
       store(states, key, record);
       return Promise.resolve(record);
@@ -170,9 +177,19 @@ export function createMarketSourceController({ now = Date.now, sleep = delay, ra
     }
 
     holder.promise = new Promise((resolve, reject) => {
-      queue.push({ run, resolve, reject, signal: abort.signal });
+      function remove() {
+        const index = queue.indexOf(job);
+        if (index >= 0) queue.splice(index, 1);
+        reject(abort.signal.reason);
+      }
+      const job = { run, resolve, reject, signal: abort.signal, remove };
+      abort.signal.addEventListener('abort', remove, { once: true });
+      queue.push(job);
       pump();
-    }).finally(() => { if (active.get(request) === holder) active.delete(request); });
+    }).finally(() => {
+      if (active.get(request) === holder) active.delete(request);
+      if (abort.signal.aborted && states.get(key) === loading) states.delete(key);
+    });
     active.set(request, holder);
     return wait(holder, signal);
   }

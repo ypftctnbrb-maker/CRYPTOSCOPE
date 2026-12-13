@@ -288,28 +288,42 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
   return { append, read, backfillStart, checkpoint, restore };
 }
 
-export function followTradeStream(adapter, receive, recover, clock = globalThis) {
-  let close, timer, generation = 0, delay = 1000, stopped = false;
+export function followTradeStream(adapter, receive, recover, clock = globalThis, onStale) {
+  let close, timer, watchdog, generation = 0, delay = 1000, stopped = false;
 
   function connect() {
     const current = ++generation;
+    let lastTrade = -Infinity;
     function disconnected() {
       if (stopped || generation !== current) return;
       generation++;
+      clock.clearTimeout(watchdog);
       close?.();
       close = undefined;
+      onStale?.();
       timer = clock.setTimeout(() => {
         connect();
         recover();
       }, delay);
       delay = Math.min(delay * 2, 30000);
     }
+    watchdog = clock.setTimeout(disconnected, staleMs);
     try {
       const unsubscribe = adapter.streamTrades(rows => {
-        if (!stopped && generation === current) {
-          delay = 1000;
-          receive(rows);
+        if (stopped || generation !== current || !rows.length) return;
+        const now = clock.Date.now();
+        let latest = lastTrade;
+        for (const row of rows) {
+          if (Number.isSafeInteger(row.time) && row.time > now - staleMs && row.time <= now + 1000)
+            latest = Math.max(latest, row.time);
         }
+        if (latest > lastTrade) {
+          lastTrade = latest;
+          delay = 1000;
+          clock.clearTimeout(watchdog);
+          watchdog = clock.setTimeout(disconnected, Math.min(staleMs, latest + staleMs - now));
+        }
+        receive(rows, latest > -Infinity && latest > now - staleMs);
       }, disconnected);
       if (generation === current) close = unsubscribe;
       else unsubscribe?.();
@@ -323,6 +337,8 @@ export function followTradeStream(adapter, receive, recover, clock = globalThis)
     stopped = true;
     generation++;
     close?.();
+    close = undefined;
+    clock.clearTimeout(watchdog);
     clock.clearTimeout(timer);
   };
 }
@@ -394,26 +410,36 @@ export function openTradeCheckpoints(indexedDB) {
 
 /** Maintain an origin-local checkpoint for explicitly authorized test data. */
 export function keepTradeCheckpoint(store, key, history, clock = globalThis) {
-  if (!store) return { ready: Promise.resolve(), save() {} };
-  let token = null, writable = true, timer, writing = false, dirty = false;
+  if (!store) return { ready: Promise.resolve(), save() {}, async flush() {} };
+  let token = null, writable = true, timer, writing, dirty = false;
   const ready = store.read(key, clock.Date.now()).then(row => {
     token = row?.token ?? null;
     history.restore(row?.history, clock.Date.now());
   }).catch(() => { writable = false; });
 
-  async function flush() {
+  async function write() {
+    clock.clearTimeout(timer);
     timer = undefined;
-    writing = true;
     dirty = false;
     try {
       token = await store.write(key, token, history.checkpoint(), clock.Date.now());
       writable = token !== null;
     } catch {
       writable = false;
-    } finally {
-      writing = false;
-      if (dirty) save();
     }
+  }
+
+  async function flush() {
+    clock.clearTimeout(timer);
+    timer = undefined;
+    await ready;
+    if (writing) await writing;
+    if (!writable || !dirty) return;
+    writing = write().finally(() => {
+      writing = undefined;
+      if (dirty) save();
+    });
+    await writing;
   }
 
   function save() {
@@ -421,5 +447,5 @@ export function keepTradeCheckpoint(store, key, history, clock = globalThis) {
     if (writable && timer === undefined && !writing) timer = clock.setTimeout(flush, 5000);
   }
 
-  return { ready, save };
+  return { ready, save, flush };
 }

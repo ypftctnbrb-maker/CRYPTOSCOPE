@@ -136,7 +136,7 @@ test('overflowing conflict evidence leaves previously observed ranges unverified
 test('a reconnect starts a new socket generation and requests repair; stop suppresses old frames', () => {
   let timer, now = at, connect = 0, closes = 0, repairs = 0;
   const subscribers = [];
-  const clock = { setTimeout(run) { timer = run; return ++now; }, clearTimeout() { timer = null; } };
+  const clock = { Date: { now: () => now }, setTimeout(run) { timer = run; return ++now; }, clearTimeout() { timer = null; } };
   const received = [];
   const stop = historyModule.followTradeStream({
     streamTrades(rows, gap) {
@@ -157,4 +157,43 @@ test('a reconnect starts a new socket generation and requests repair; stop suppr
   assert.equal(closes, 2);
   assert.equal(repairs, 1);
   assert.equal(timer, null);
+});
+
+test('silent trade streams reconnect after 15 seconds despite empty heartbeat callbacks', () => {
+  let now = at, number = 0, opens = 0, closes = 0, stale = 0;
+  const pending = new Map(), callbacks = [];
+  const clock = { Date: { now: () => now }, setTimeout(fn, ms) { pending.set(++number, [now + ms, fn]); return number; },
+    clearTimeout(id) { pending.delete(id); } };
+  function advance(ms) {
+    const end = now + ms;
+    while (true) {
+      const next = [...pending].sort((a, b) => a[1][0] - b[1][0])[0];
+      if (!next || next[1][0] > end) break;
+      pending.delete(next[0]);
+      now = next[1][0];
+      next[1][1]();
+    }
+    now = end;
+  }
+  let repairs = 0, received = 0;
+  const stop = historyModule.followTradeStream({ streamTrades(onRows) {
+    opens++;
+    callbacks.push(onRows);
+    return () => closes++;
+  } }, () => received++, () => repairs++, clock, () => stale++);
+  for (let i = 0; i < 100; i++) {
+    advance(14999);
+    callbacks.at(-1)([]);
+    assert.equal(stale, i);
+    advance(1);
+    assert.equal(stale, i + 1);
+    const old = callbacks.at(-1);
+    advance(1000);
+    old([trade('late', now)]);
+    assert.equal(received, i);
+    callbacks.at(-1)([trade('current', now)]);
+    assert.equal(pending.size, 1);
+  }
+  stop();
+  assert.deepEqual([opens, closes, repairs, received, pending.size], [101, 101, 100, 100, 0]);
 });

@@ -129,7 +129,7 @@ async function testPage(browser, root, catalogue, width, mode) {
     });
     assert.equal(cas, true);
     const checkpointCoverage = await page.evaluate(async () => {
-      const { createTradeWindowHistory, openTradeCheckpoints } = await import('/assets/instrument-trades.mjs');
+      const { createTradeWindowHistory, openTradeCheckpoints, keepTradeCheckpoint } = await import('/assets/instrument-trades.mjs');
       const store = openTradeCheckpoints(indexedDB);
       const source = 'fixture', unit = 'BTC', end = Date.now(), start = end - 500;
       const coverage = { start, end };
@@ -157,8 +157,14 @@ async function testPage(browser, root, catalogue, width, mode) {
       capped.restore((await store.read(key, end)).history, end);
       const forgotten = { start: start + 100, end: start + 101 };
       capped.append({ source, unit, trades: [], coverage: forgotten, authoritativeCoverage: true }, end);
+      const stopped = keepTradeCheckpoint(store, 'selection-stop-test', capped);
+      await stopped.ready;
+      stopped.save();
+      await stopped.flush();
+      const flushed = await store.read('selection-stop-test', end);
       return Boolean(originalToken && nextToken && partial && recovered && cappedToken &&
-        !capped.read(forgotten.start, forgotten.end).coverage);
+        !capped.read(forgotten.start, forgotten.end).coverage &&
+        flushed?.history?.trades.length === capped.checkpoint().trades.length);
     });
     assert.equal(checkpointCoverage, true);
     replay = true;

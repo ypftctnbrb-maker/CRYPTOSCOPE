@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createTradeWindowHistory } from '../assets/instrument-trades.mjs';
+import { createTradeWindowHistory, keepTradeCheckpoint } from '../assets/instrument-trades.mjs';
 import { windowCvd } from '../assets/numeric-cvd.mjs';
 
 const now = Date.UTC(2026, 11, 8, 12, 0, 0, 250);
@@ -11,6 +11,24 @@ const source = 'Bitfinex spot · tBTCUSD', unit = 'BTC';
 const trade = (id, time, quantity, side = 'Buy') => ({ id, time, quantity, side, price: 1 });
 const cvd = (history, start, end = now) => windowCvd([{ market, snapshot: history.read(start, end) }],
   'spot', start, end, { details: true });
+
+test('flushing at selection stop drains the checkpoint timer and saves once', async () => {
+  const timers = new Map(), writes = [];
+  const clock = { Date: { now: () => now }, setTimeout(run) { timers.set(1, run); return 1; },
+    clearTimeout(id) { timers.delete(id); } };
+  const history = createTradeWindowHistory(source, unit);
+  const checkpoint = keepTradeCheckpoint({ read: async () => undefined,
+    write: async (key, token, snapshot) => { writes.push({ key, token, snapshot }); return 'token'; },
+  }, 'fixture', history, clock);
+  await checkpoint.ready;
+  history.append({ source, unit, trades: [trade('pending', now - 1, 2)] }, now);
+  checkpoint.save();
+  assert.equal(timers.size, 1);
+  await Promise.all([checkpoint.flush(), checkpoint.flush()]);
+  assert.equal(timers.size, 0);
+  assert.equal(writes.length, 1);
+  assert.deepEqual(writes[0].snapshot.trades.map(row => row.id), ['pending']);
+});
 
 test('distinct executions at each edge survive REST latency and exact minute rollup', () => {
   const history = createTradeWindowHistory(source, unit);

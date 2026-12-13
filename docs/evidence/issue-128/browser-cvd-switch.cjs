@@ -28,6 +28,17 @@ async function main() {
       }
       await page.addInitScript(() => {
         window.cvdAborted = [];
+        window.cvdPendingTimeouts = new Set();
+        const set = window.setTimeout, clear = window.clearTimeout;
+        window.setTimeout = (callback, wait, ...args) => {
+          const timer = set((...values) => {
+            cvdPendingTimeouts.delete(timer);
+            callback(...values);
+          }, wait, ...args);
+          cvdPendingTimeouts.add(timer);
+          return timer;
+        };
+        window.clearTimeout = timer => { cvdPendingTimeouts.delete(timer); clear(timer); };
         const original = window.fetch;
         window.fetch = (url, options) => {
           if (String(url).includes('/trades/tBTCUSD/hist?start=')) {
@@ -39,13 +50,21 @@ async function main() {
       const nmrSockets = [];
       let repair = false;
       let repairResponses = 0;
-      await page.routeWebSocket('**/*', socket => socket.onMessage(message => {
+      const activeSockets = new Set();
+      let maxSockets = 0, opens = 0, closes = 0;
+      await page.routeWebSocket('**/*', socket => {
+        activeSockets.add(socket);
+        opens++;
+        maxSockets = Math.max(maxSockets, activeSockets.size);
+        socket.onClose(() => { if (activeSockets.delete(socket)) closes++; });
+        socket.onMessage(message => {
         if (typeof message !== 'string' || !message.startsWith('{')) return;
         const { op, args } = JSON.parse(message);
         if (op === 'subscribe' && args?.some(arg => arg.channel === 'trades-all' && arg.instId === 'NMR-USDT')) {
           nmrSockets.push(socket);
         }
-      }));
+        });
+      });
       await page.route('**/*', async route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {
@@ -126,8 +145,34 @@ async function main() {
       await waitValue('+37 USDT', true);
       assert.ok(repairResponses > 0);
       assert.equal(await page.locator('#instrument-cvd-value').getAttribute('data-coverage'), 'partial');
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Performance.enable');
+      const measure = async () => {
+        await cdp.send('HeapProfiler.collectGarbage');
+        const { metrics } = await cdp.send('Performance.getMetrics');
+        return { ...Object.fromEntries(metrics.filter(x => ['Nodes', 'JSEventListeners', 'JSHeapUsedSize'].includes(x.name))
+          .map(x => [x.name, x.value])), timers: await page.evaluate(() => cvdPendingTimeouts.size), ws: activeSockets.size };
+      };
+      const before = await measure();
+      const count = Number(process.env.CVD_STRESS_SWITCHES || 0);
+      for (let i = 0; i < count; i++) {
+        const btc = i % 2 === 0;
+        await page.locator('#instrument-search').fill(btc ? 'Bitcoin' : 'Numeraire');
+        await page.locator(btc ? '[data-market-key="BTC"]' : '[data-market-key="numeraire"]').click();
+        await page.locator('#instrument-timeframes [data-minutes="5"]').click();
+        await page.locator('#instrument-timeframes [data-minutes="15"]').click();
+        await page.locator('#instrument-theme').click();
+        assert.equal(await period.inputValue(), '900');
+      }
+      const after = await measure();
+      await page.goto('about:blank');
+      for (let attempt = 0; attempt < 100 && activeSockets.size; attempt++) await new Promise(r => setTimeout(r, 20));
+      assert.equal(activeSockets.size, 0);
+      assert.equal(opens, closes);
+      await cdp.detach();
       console.log(JSON.stringify({ source: 'synthetic', width, aborted, newPeriod: '+7 USD', newAsset: '+22 USDT',
-        afterRepeatedLateTrade: '+33 USDT', afterReconnect: '+37 USDT', repairResponses }));
+        afterRepeatedLateTrade: '+33 USDT', afterReconnect: '+37 USDT', repairResponses,
+        count, before, after, opens, closes, maxSockets, activeAfterNavigation: activeSockets.size }));
       await page.close();
     }
   } finally {

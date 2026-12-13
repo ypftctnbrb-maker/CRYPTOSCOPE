@@ -12,6 +12,26 @@ const transportError = (status, retryAt) => Object.assign(Error('upstream'), { s
 const exact = spec => ({ asOf: spec.windowEnd, resolution: 1, coverageIntervals: [[spec.windowStart, spec.windowEnd]], value: 0 });
 const options = (spec, load = async () => exact(spec), extra = {}) => ({ spec, load, ...extra });
 
+test('the request queue is bounded and an aborted selection frees its slot immediately', async () => {
+  const controller = createMarketSourceController({ now: () => end, concurrency: 1, queueLimit: 1 });
+  const active = key('bybit'), old = key('okx'), next = key('mexc');
+  let release;
+  const run = controller.fetch(options(active, () => new Promise(resolve => { release = resolve; })));
+  const abort = new AbortController();
+  let oldLoads = 0;
+  const aborted = controller.fetch(options(old, async () => { oldLoads++; return exact(old); }, { signal: abort.signal }));
+  const overflow = await Promise.race([controller.fetch(options(next)), Promise.resolve(null)]);
+  assert.equal(overflow?.error?.code, 'queue_full');
+  abort.abort();
+  await assert.rejects(aborted, { name: 'AbortError' });
+  assert.equal(controller.state(old).status, 'idle');
+  const retry = controller.fetch(options(next));
+  release(exact(active));
+  assert.equal((await run).status, 'healthy');
+  assert.equal((await retry).status, 'healthy');
+  assert.equal(oldLoads, 0);
+});
+
 test('six independent states distinguish two healthy endpoints from four failures and recover', async () => {
   let now = end;
   const controller = createMarketSourceController({ now: () => now, sleep: async () => {}, random: () => 0 });
