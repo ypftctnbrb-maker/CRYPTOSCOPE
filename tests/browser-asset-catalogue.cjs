@@ -121,7 +121,8 @@ async function main() {
           data: [
             { value: width === 430 ? '72' : '12', value_classification: width === 430 ? 'Greed' : 'Extreme Fear',
               timestamp: String(Math.floor(now / 1000)) },
-            { value: '14', timestamp: String(Math.floor(now / 1000) - (width === 375 ? 3600 : 86400)) },
+            { value: '14', value_classification: 'Extreme Fear',
+              timestamp: String(Math.floor(now / 1000) - (width === 375 ? 3600 : 86400)) },
           ],
           metadata: { error: null },
         } });
