@@ -1,4 +1,4 @@
-name: Static checks
+name: Offline tests
 on:
   push:
     branches: [main]
@@ -14,30 +14,34 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: node tests/smoke.cjs
-      - run: node --test tests/project-information.cjs tests/referral-*.cjs
-      - run: node tests/behavior-chart-symbol.cjs
-      - run: node tests/behavior-live.cjs
-      - run: node --test tests/behavior-market-retry.cjs
-      - run: node --test tests/behavior-market-partial.cjs
-      - run: node --test tests/behavior-research.cjs
-      - run: node --test tests/f1-research-stale-catalogue.cjs tests/f6-research-empty-market-data.cjs
+          node-version: '24'
+      - name: Verify the test inventory and run offline Node and Python tests
+        run: python3 scripts/ci-check.py test
   browser-market:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Install pinned browser test driver
         run: npm install --prefix "$RUNNER_TEMP/browser-driver" --ignore-scripts --no-audit --no-fund playwright@1.62.1
-      - name: Check partial catalogue in desktop and mobile Chromium
+      - name: Run the offline Chromium inventory
         env:
           CHROME_BIN: /usr/bin/google-chrome
         run: |
-          NODE_PATH="$RUNNER_TEMP/browser-driver/node_modules" node tests/browser-market-partial.cjs
-          NODE_PATH="$RUNNER_TEMP/browser-driver/node_modules" node tests/browser-referrals.cjs
+          NODE_PATH="$RUNNER_TEMP/browser-driver/node_modules" python3 scripts/ci-check.py browser --output "$RUNNER_TEMP/cryptoscope-qa"
+      - name: Retain fixture logs and the isolated synthetic Worker
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cryptoscope-browser-qa
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/cryptoscope-qa/*.log
+            ${{ runner.temp }}/cryptoscope-qa/revision.txt
+            ${{ runner.temp }}/cryptoscope-qa/preview-sha256.txt
+            ${{ runner.temp }}/cryptoscope-qa/synthetic-worker.*

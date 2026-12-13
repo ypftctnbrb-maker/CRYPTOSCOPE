@@ -44,7 +44,12 @@ async function run() {
       const candles = new URL(route.request().url()).pathname.endsWith('/market/candles');
       return route.fulfill({ json: { code: '0', data: candles ? [row(333, 0), row(333, 1)] : [] } });
     });
-    await page.routeWebSocket('wss://stream.bybit.com/**', ws => sockets.push(ws));
+    await page.routeWebSocket('wss://stream.bybit.com/**', ws => {
+      ws.onMessage(frame => {
+        const { op, args } = JSON.parse(frame);
+        if (op === 'subscribe' && args?.some(topic => topic.startsWith('kline.')) && !sockets.includes(ws)) sockets.push(ws);
+      });
+    });
     await page.routeWebSocket('wss://ws.okx.com/**', () => {});
     await page.goto(origin + '/#catalogue', { waitUntil: 'domcontentloaded' });
     const chart = page.locator('#instrument-chart');

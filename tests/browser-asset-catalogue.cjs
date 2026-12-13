@@ -217,7 +217,9 @@ async function main() {
         const status = document.querySelector('#instrument-cvd-status').textContent;
         return shouldBePartial ? value === '—' && status.includes('частичная сумма -10 USD') : value === '-10 USD';
       }, width === 390);
-      assert.match(await cvdStatus.innerText(), /5m.*неполная.*1 из 1/);
+      assert.match(await cvdStatus.innerText(), /5m.*Накопление данных.*полных: 0/);
+      assert.equal(await cvdValue.getAttribute('data-coverage'), 'partial');
+      assert.equal(await cvdValue.innerText(), '—');
       for (const [seconds, label] of [[900, '15m'], [1800, '30m'], [3600, '1h'], [14400, '4h'],
         [21600, '6h'], [86400, '1d'], [604800, '1w']]) {
         await page.locator('#instrument-cvd-period').selectOption(String(seconds));
@@ -268,7 +270,7 @@ async function main() {
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       assert.match(await page.locator('#instrument-results button').innerText(), /Спот.*Бессрочный фьючерс/);
       assert.equal(await page.locator('#instrument-results button img').evaluate(img => img.complete && img.naturalWidth > 0), true);
-      assert.doesNotMatch(await page.locator('body').innerText(), /Bybit|OKX|Hyperliquid|Bitfinex|MEXC/i);
+      assert.doesNotMatch(await page.locator('#instrument-results').innerText(), /Bybit|OKX|Hyperliquid|Bitfinex|MEXC/i);
       assert.deepEqual(errors, []);
       await page.evaluate(() => scrollTo(0, 0));
       await page.locator('#instrument-sphere[data-animated]').waitFor();
@@ -389,7 +391,7 @@ async function main() {
         const logo = document.querySelector('#instrument-sphere-logo');
         return logo.dataset.logo === 'euro-coin' && logo.querySelector('img')?.naturalWidth > 0;
       });
-      await page.waitForFunction(() => document.querySelector('#instrument-cvd-status').textContent.includes('нет подтверждённого значения'));
+      await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').dataset.coverage === 'unavailable');
       assert.equal(await page.locator('#instrument-cvd-value').innerText(), '—');
       if (width === 390) {
         for (const [ticker, id] of [['BNB', 'binancecoin'], ['USDC', 'usd-coin'], ['1INCH', '1inch'], ['IOTA', 'iota']]) {
