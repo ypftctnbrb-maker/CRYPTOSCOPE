@@ -95,7 +95,7 @@ export function candleHistoryCapacity({ minutes, requested }) {
   return Math.floor(rawCandleLimit / (shortest / minutes)) + 1;
 }
 
-export function normalizeHistory(rows, minutes, now = Math.floor(Date.now() / 1000)) {
+export function normalizeHistory(rows, minutes, now = Math.floor(Date.now() / 1000), onConflict) {
   const current = candleBucket(now, minutes);
   const byTime = new Map();
   for (const row of rows) {
@@ -109,7 +109,12 @@ export function normalizeHistory(rows, minutes, now = Math.floor(Date.now() / 10
       previous.conflict = true;
     }
   }
-  return [...byTime.values()].filter(entry => !entry.conflict).map(entry => entry.row).sort((a, b) => a.time - b.time);
+  const verified = [];
+  for (const { row, conflict } of byTime.values()) {
+    if (conflict) onConflict?.(row.time);
+    else verified.push(row);
+  }
+  return verified.sort((a, b) => a.time - b.time);
 }
 
 export function priceHistory(rows, plan, now = Math.floor(Date.now() / 1000)) {

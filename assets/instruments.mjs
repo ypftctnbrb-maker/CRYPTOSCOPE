@@ -10,11 +10,11 @@ import { mexcAdapter } from './mexc-market.mjs?v=127a5733b91c';
 import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=c686cbb3c150';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
-  candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=79de76d1bfc1';
+  candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=a7bfd3ce135d';
 import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=a7108283bc28';
 import { rest, sharedSnapshot } from './public-market.mjs?v=b3c80c6e1081';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f35d320258e0';
-import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=984a3f840d0e';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=be7d53ec1b54';
 import { createMarketSourceController } from './market-source-controller.mjs?v=5af712db291f';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=52eb7cb17581';
@@ -420,7 +420,8 @@ function startCvd(asset, type) {
     const resolution = Math.max(1, ...bins.map(bin => bin.resolution ?? binanceMinuteMs));
     const intervals = bins.length ? bins.map(bin => [bin.time, bin.time + (bin.resolution ?? binanceMinuteMs)])
       : (snapshot.coverageRanges ?? (snapshot.coverage ? [snapshot.coverage] : [])).map(({ start, end }) => [start, end]);
-    if (snapshot.error && !source?.complete) throw snapshot.error;
+    if (snapshot.error && !source?.complete &&
+        (snapshot.revisionStatus !== 'stale' || [403, 429, 451].includes(snapshot.error.status))) throw snapshot.error;
     if (!source && !snapshot.trades?.length && !bins.length) throw { code: 'empty_observation' };
     const recent = snapshot.trades?.reduce((latest, trade) => Math.max(latest, trade.time), 0) ?? 0;
     const asOf = source?.complete ? windowEnd : Math.min(windowEnd, Math.max(recent, ...intervals.map(range => range[1]))) || windowEnd;
@@ -469,6 +470,8 @@ function startCvd(asset, type) {
       const markets = allMarkets.filter(market => market.venue === source);
       const observations = markets.map(market => {
         const record = marketSources.state(marketSpec(market, end));
+        if (market.venue === 'binance' && binanceSnapshot?.revisionStatus === 'stale')
+          return { ...record, revisionStatus: 'stale' };
         return unsupportedMarkets.has(marketKey(market))
           ? { ...record, status: 'unsupported', error: { code: 'unverified_volume_unit' } } : record;
       });
@@ -816,7 +819,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const statusLabel = element('chart-status');
   statusLabel.removeAttribute('title');
   host.hidden = true;
-  for (const name of ['source', 'interval', 'nativeInterval', 'count', 'gaps', 'latest', 'coverage']) {
+  for (const name of ['source', 'interval', 'nativeInterval', 'count', 'gaps', 'latest', 'coverage', 'disputedRevisions']) {
     delete host.dataset[name];
   }
   const sourceLabel = marketLabel(market.type);
@@ -943,6 +946,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   let transport, historyError, generation = 0, reconnecting = false;
   let missedLive = 0;
   const liveEvents = new Map();
+  const disputedCandles = new Set();
   let hovered;
 
   const displayPrice = value => marketNumber.format(value);
@@ -1031,7 +1035,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     if (fit && rows.length) chart.timeScale().setVisibleLogicalRange(initialPriceRange(rows.length, host.clientWidth));
     let gaps = 0;
     for (let i = 1; i < rows.length; i++) gaps += distance(rows[i - 1].time, rows[i].time) - 1;
-    Object.assign(host.dataset, { count: rows.length, gaps, latest: last?.time ?? '',
+    Object.assign(host.dataset, { count: rows.length, gaps, latest: last?.time ?? '', disputedRevisions: disputedCandles.size,
       coverage: transport ?? 'unavailable' });
     const hasCurrent = last?.time === candleBucket(Math.floor(Date.now() / 1000), requested);
     if (exhausted) statusLabel.title = 'Источник не вернул более старые свечи';
@@ -1046,6 +1050,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       !hasCurrent && 'текущая свеча недоступна', gaps > 0 && 'пропуски: ' + gaps,
       depth, available < required && 'прогрев индикаторов ' + available + ' из ' + required,
       required > capacity && 'лимит истории для этого интервала: ' + capacity,
+      disputedCandles.size && 'спорные ревизии свечей: ' + disputedCandles.size,
       timestamp(priceTime), 'объём: ' + show(priceSource)].filter(Boolean).join(' · ')
       : 'нет подтверждённой истории для этого интервала' + (historyError ? ' · ' + historyError : ''));
     renderOhlc(hovered?.time === last?.time ? last : hovered ?? last);
@@ -1137,8 +1142,15 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       const reuse = connection === 1 && cached && Date.now() - cached.at < initialCandleTtl;
       const snapshot = reuse ? cached.snapshot : await adapter.getCandles(controller.signal, minutes);
       if (!current()) return;
-      let fresh = normalizeHistory(snapshot.candles, minutes);
-      if (!fresh.length) throw Error('No valid candles');
+      const conflicts = new Set();
+      let fresh = normalizeHistory(snapshot.candles, minutes, undefined, time => conflicts.add(time));
+      for (const time of conflicts) disputedCandles.add(time);
+      while (disputedCandles.size > rawCandleLimit) disputedCandles.delete(disputedCandles.values().next().value);
+      if (!fresh.length) {
+        const error = Error('No valid candles');
+        if (conflicts.size) error.code = 'disputed_candle_revision';
+        throw error;
+      }
       if (!rawBars.length && !priceHistory(fresh, plan).length && tryFallback()) return;
       transport = snapshot.transport ?? 'rest';
       if (!reuse && transport === 'rest') {
@@ -1168,11 +1180,20 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         return observed?.closed !== true && !(preserveLive && row.time === currentBucket);
       });
       rawBars = mergeCandleHistory(rawBars, fresh, minutes, Math.floor(now / 1000), rawCandleLimit, transport === 'rest');
+      if (transport === 'rest' && !reuse) {
+        const accepted = new Set(rawBars);
+        for (const row of fresh) {
+          if (accepted.has(row) && (row.closed === true || row.closed !== false && row.time < currentBucket))
+            disputedCandles.delete(row.time);
+        }
+      }
+      for (const time of disputedCandles) if (time < rawBars[0].time) disputedCandles.delete(time);
       if (!chart) mountChart();
       priceSource = snapshot.unit;
       const latest = rawBars.at(-1);
-      priceTime = preserveLive && latest === previous ? liveEvents.get(previous.time) : latest.time * 1000;
-      priceState = 'история';
+      const disputedLatest = disputedCandles.has(previous?.time) && latest === previous;
+      if (!disputedLatest) priceTime = preserveLive && latest === previous ? liveEvents.get(previous.time) : latest.time * 1000;
+      priceState = disputedLatest ? 'свеча ожидает подтверждения' : 'история';
       if (firstLoad) {
         // The chart emits a range event before its initial range is fully set.
         // Permit pagination on the next interaction.
@@ -1186,7 +1207,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       if (!rawBars.length && tryFallback()) return;
       if (error.retryAt) return retry(error.retryAt);
       reconnecting = true;
-      historyError = 'REST-история недоступна';
+      historyError = error.code === 'disputed_candle_revision' ? 'спорная ревизия свечей' : 'REST-история недоступна';
       if (chart) paintPrice(false);
       else {
         host.dataset.coverage = 'unavailable';

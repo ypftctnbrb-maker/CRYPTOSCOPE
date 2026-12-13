@@ -158,7 +158,10 @@ test('closed conflicts in one response leave the same gap in either order', () =
   const right = { ...left, high: 20, close: 20 };
   const before = row(monday - 300), after = row(monday + 300);
   for (const batch of [[before, left, right, after], [after, right, left, before]]) {
-    assert.deepEqual(normalizeHistory(batch, 5, monday + 600), [before, after]);
+    const disputes = [];
+    assert.deepEqual(normalizeHistory(batch, 5, monday + 600, time => disputes.push(time)), [before, after]);
+    assert.deepEqual(disputes, [monday]);
+    assert.deepEqual(mergeCandleHistory([left], batch, 5, monday + 600), [before, left, after]);
     assert.deepEqual(normalizeHistory(snapshot('fixture', 'BTC', batch, 'candles').candles, 5, monday + 600), [before, after]);
     const series = indicatorInput(priceHistory(batch, { minutes: 5, requested: 5 }, monday + 600), 5)('sma', [[2]]);
     assert.deepEqual(series[0].points, [{ time: before.time }, { time: after.time }]);

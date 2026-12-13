@@ -1,4 +1,4 @@
-import { rest, snapshot, trade } from './public-market.mjs?v=b3c80c6e1081';
+import { rest, sharedSnapshot, snapshot, trade } from './public-market.mjs?v=b3c80c6e1081';
 
 const api = 'https://data-api.binance.vision/api/v3/';
 const request = rest();
@@ -45,7 +45,7 @@ export function binanceMinute(row, { archive = false, resolution = binanceMinute
   return { time, buy, sell, count, ...(resolution !== binanceMinuteMs && { resolution }) };
 }
 
-export function binanceCvdAdapter(market, get = request, loadArchive) {
+export function binanceCvdAdapter(market, get = request, loadArchive, { now = Date.now } = {}) {
   if (market.type !== 'spot' || market.quote !== 'USDT' || !/^[A-Z0-9]{2,20}USDT$/.test(market.id))
     throw new TypeError('Unsupported Binance CVD market');
   const source = 'Binance spot · ' + market.id;
@@ -53,6 +53,9 @@ export function binanceCvdAdapter(market, get = request, loadArchive) {
   const minutes = new Map();
   const hours = new Map();
   const archiveDays = new Set();
+  const stale = new Map([[binanceMinuteMs, new Set()], [hourMs, new Set()]]);
+  const reviewAfter = new Map();
+  const pending = new Map();
 
   async function readArchives(start, end, signal) {
     if (!loadArchive) return;
@@ -68,22 +71,38 @@ export function binanceCvdAdapter(market, get = request, loadArchive) {
       if (!parsed.every((row, i) => row?.time === day + i * binanceMinuteMs)) continue;
       archiveDays.add(day);
       for (const row of parsed) {
-        if (row.time >= end - 7 * dayMs && !minutes.has(row.time)) minutes.set(row.time, row);
+        if (row.time >= end - 7 * dayMs && !minutes.has(row.time) && !stale.get(binanceMinuteMs).has(row.time)) {
+          minutes.set(row.time, row);
+        }
       }
     }
   }
 
-  async function readBuckets(cache, start, end, resolution, signal) {
+  async function readBuckets(cache, start, end, resolution, signal, reviewTail = true) {
+    const unverified = stale.get(resolution);
+    const time = now();
+    let review;
+    if (reviewTail && time >= (reviewAfter.get(resolution) ?? 0)) {
+      // One recheck per symbol/resolution/minute, limited to the two last closed slots.
+      reviewAfter.set(resolution, time + binanceMinuteMs);
+      review = [...unverified].find(slot => slot >= start && slot < end) ??
+        [end - resolution, end - 2 * resolution].find(slot => slot >= start && cache.has(slot));
+      if (review !== undefined) {
+        cache.delete(review);
+        unverified.add(review);
+      }
+    }
+    const needsFetch = slot => slot === review || !cache.has(slot) && !unverified.has(slot);
     let cursor = start;
     while (cursor < end) {
       signal?.throwIfAborted();
-      if (cache.has(cursor)) {
+      if (!needsFetch(cursor)) {
         cursor += resolution;
         continue;
       }
       let until = Math.min(end, cursor + pageSize * resolution);
       for (let time = cursor + resolution; time < until; time += resolution) {
-        if (cache.has(time)) { until = time; break; }
+        if (!needsFetch(time)) { until = time; break; }
       }
       const rows = await get(url('klines', { interval: resolution === hourMs ? '1h' : '1m', startTime: cursor,
         endTime: until - 1, limit: (until - cursor) / resolution }), signal);
@@ -99,41 +118,65 @@ export function binanceCvdAdapter(market, get = request, loadArchive) {
         if (old && (old.buy !== row.buy || old.sell !== row.sell || old.count !== row.count)) conflicts.add(row.time);
         page.set(row.time, row);
       }
-      for (const [time, row] of page) if (!conflicts.has(time)) cache.set(time, row);
+      for (const [time, row] of page) {
+        if (conflicts.has(time)) continue;
+        cache.set(time, row);
+        unverified.delete(time);
+      }
       cursor = until;
     }
   }
 
+  async function loadMinutes(start, end, signal) {
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+        start % binanceMinuteMs || end % binanceMinuteMs || end <= start ||
+        end - start > 7 * dayMs || end > Math.floor(now() / binanceMinuteMs) * binanceMinuteMs)
+      throw new RangeError('Binance CVD requires closed UTC minutes within seven days');
+    for (const time of minutes.keys()) if (time < end - 7 * dayMs || time >= end) minutes.delete(time);
+    await readArchives(start, end, signal).catch(error => {
+      if (signal?.aborted) throw error;
+    });
+    for (const time of hours.keys()) if (time < end - 7 * dayMs || time >= end) hours.delete(time);
+    for (const slots of stale.values()) for (const time of slots) if (time < end - 7 * dayMs) slots.delete(time);
+    const weekly = end - start === 7 * dayMs;
+    const middleStart = weekly ? Math.ceil(start / hourMs) * hourMs : end;
+    const middleEnd = weekly ? Math.floor(end / hourMs) * hourMs : end;
+    let error;
+    try {
+      await readBuckets(minutes, start, middleStart, binanceMinuteMs, signal, !weekly);
+      if (weekly) {
+        await readBuckets(hours, middleStart, middleEnd, hourMs, signal);
+        await readBuckets(minutes, middleEnd, end, binanceMinuteMs, signal);
+      }
+    } catch (fault) {
+      if (signal?.aborted || !minutes.size && !hours.size) throw fault;
+      error = fault;
+    }
+    const buckets = [...minutes.values()].filter(row => row.time >= start && row.time < end &&
+      (!weekly || row.time < middleStart || row.time >= middleEnd));
+    if (weekly) buckets.push(...[...hours.values()].filter(row => row.time >= middleStart && row.time < middleEnd));
+    if (error && !buckets.length) throw error;
+    const staleRevision = [...stale.get(binanceMinuteMs)].some(time => time >= start && time < end &&
+      (!weekly || time < middleStart || time >= middleEnd)) ||
+      weekly && [...stale.get(hourMs)].some(time => time >= middleStart && time < middleEnd);
+    return { source, unit: market.quote, minutes: buckets, ...(error && { error }),
+      ...(staleRevision && { revisionStatus: 'stale' }) };
+  }
+
   return {
     async getMinutes(start, end, signal) {
-      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
-          start % binanceMinuteMs || end % binanceMinuteMs || end <= start ||
-          end - start > 7 * dayMs || end > Math.floor(Date.now() / binanceMinuteMs) * binanceMinuteMs)
-        throw new RangeError('Binance CVD requires closed UTC minutes within seven days');
-      for (const time of minutes.keys()) if (time < end - 7 * dayMs || time >= end) minutes.delete(time);
-      await readArchives(start, end, signal).catch(error => {
-        if (signal?.aborted) throw error;
-      });
-      for (const time of hours.keys()) if (time < end - 7 * dayMs || time >= end) hours.delete(time);
-      const weekly = end - start === 7 * dayMs;
-      const middleStart = weekly ? Math.ceil(start / hourMs) * hourMs : end;
-      const middleEnd = weekly ? Math.floor(end / hourMs) * hourMs : end;
-      let error;
-      try {
-        await readBuckets(minutes, start, middleStart, binanceMinuteMs, signal);
-        if (weekly) {
-          await readBuckets(hours, middleStart, middleEnd, hourMs, signal);
-          await readBuckets(minutes, middleEnd, end, binanceMinuteMs, signal);
-        }
-      } catch (fault) {
-        if (signal?.aborted || !minutes.size && !hours.size) throw fault;
-        error = fault;
+      signal?.throwIfAborted();
+      const key = `${start}/${end}`;
+      if (!pending.has(key)) {
+        let loading = 0;
+        const shared = sharedSnapshot(async activeSignal => {
+          loading++;
+          try { return await loadMinutes(start, end, activeSignal); }
+          finally { if (!--loading && pending.get(key) === shared) pending.delete(key); }
+        }, 0);
+        pending.set(key, shared);
       }
-      const buckets = [...minutes.values()].filter(row => row.time >= start && row.time < end &&
-        (!weekly || row.time < middleStart || row.time >= middleEnd));
-      if (weekly) buckets.push(...[...hours.values()].filter(row => row.time >= middleStart && row.time < middleEnd));
-      if (error && !buckets.length) throw error;
-      return { source, unit: market.quote, minutes: buckets, ...(error && { error }) };
+      return pending.get(key)(signal);
     },
 
     // The minute feed certifies minute windows. Use aggTrades for independent
