@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { aggregateCvd } from '../assets/numeric-cvd.mjs';
-import { snapshot } from '../assets/public-market.mjs';
+import { snapshot, trade } from '../assets/public-market.mjs';
+import { createTradeWindowHistory } from '../assets/instrument-trades.mjs';
+import { bybitAdapter } from '../assets/bybit-market.mjs';
+import { okxAdapter } from '../assets/okx-market.mjs';
 
 const row = (id, time, side = 'Buy', quantity = 2) => ({ id, time, side, quantity, price: 10 });
 const spot = { venue: 'bitfinex', type: 'spot', id: 'BTCUSD', base: 'BTC', quote: 'USD' };
@@ -46,3 +49,44 @@ for (const type of ['spot', 'perp']) {
   assert.deepEqual(aggregateCvd(singleType.reverse(), type, 100, 200), { value: 20, venues: 5 });
   assert.deepEqual(aggregateCvd(singleType, type, 100, eventAt), { value: null, venues: 0 });
 }
+
+const cancellation = [
+  trade('buy', 100, '10000000000000000', '1', 'Buy'),
+  trade('sell', 101, '9999999999999999', '1', 'Sell'),
+];
+assert.deepEqual(aggregateCvd([source(spot, cancellation)], 'spot', 100, 200), { value: 1, venues: 1 });
+
+const tiny = [
+  trade('tiny-buy', 100, '0.000000010000000000000001', '2', 'Buy'),
+  trade('tiny-sell', 101, '1e-8', '2', 'Sell'),
+];
+assert.equal(aggregateCvd([source(spot, tiny)], 'spot', 100, 200).value, 2e-24);
+const mixed = { ...cancellation[1], id: 'buy', time: 100, side: 'Buy' };
+assert.equal(snapshot('fixture', 'BTC', [cancellation[0], mixed], 'trades').tradeConflictTimes?.[0], 100);
+assert.equal(aggregateCvd([source(spot, [cancellation[0], mixed])], 'spot', 100, 200).value, null);
+assert.equal(snapshot('fixture', 'BTC', [cancellation[0], trade('buy', 100, '1.000e16', '1.0', 'Buy')], 'trades').tradeConflictTimes, undefined);
+assert.equal(trade('invalid', 100, '0x10', '1', 'Buy'), null);
+assert.equal(trade('invalid', 100, '1e9999999999', '1', 'Buy'), null);
+
+const window = createTradeWindowHistory('fixture', 'BTC');
+window.append(snapshot('fixture', 'BTC', cancellation, 'trades'), 200);
+const restored = createTradeWindowHistory('fixture', 'BTC');
+restored.restore(JSON.parse(JSON.stringify(window.checkpoint())), 200);
+assert.equal(aggregateCvd([{ market: spot, snapshot: restored.read(100, 200) }], 'spot', 100, 200).value, 1);
+restored.append(snapshot('fixture', 'BTC', [mixed], 'trades'), 200);
+assert.deepEqual(restored.read(100, 200).tradeConflictTimes, [100]);
+
+const bybitMarket = { ...spot, venue: 'bybit' };
+const bybit = bybitAdapter(bybitMarket, async () => ({ retCode: 0, result: { list: [
+  { execId: 'buy', symbol: spot.id, time: '100', price: '10000000000000000', size: '1', side: 'Buy' },
+  { execId: 'sell', symbol: spot.id, time: '101', price: '9999999999999999', size: '1', side: 'Sell' },
+] } }));
+assert.equal(aggregateCvd([{ market: bybitMarket, snapshot: await bybit.getTrades() }], 'spot', 100, 200).value, 1);
+
+const swap = { ...spot, venue: 'okx', type: 'perp', id: 'BTC-USD-SWAP', contractSize: '0.1', contractSizeUnit: 'USD' };
+const okx = okxAdapter(swap, async () => ({ code: '0', data: [
+  { tradeId: 'buy', instId: swap.id, ts: '100', px: '50000', sz: '10000000000000000', side: 'buy' },
+  { tradeId: 'sell', instId: swap.id, ts: '101', px: '50000', sz: '9999999999999999', side: 'sell' },
+] }));
+assert.equal(aggregateCvd([{ market: swap, snapshot: await okx.getTrades() }], 'perp', 100, 200).value, 0.1);
+console.log('Adapter decimal precision, contract conversion and checkpoint round trip PASS');

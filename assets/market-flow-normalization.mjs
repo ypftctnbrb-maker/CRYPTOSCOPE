@@ -1,4 +1,4 @@
-import { derivativeObservation, finite } from './public-market.mjs';
+import { derivativeObservation, finite, sameTrade } from './public-market.mjs?v=8994e0908415';
 
 const recentWindow = 300_000;
 const invalid = () => Object.assign(new Error('Invalid market observation'), { code: 'invalid_observation' });
@@ -32,8 +32,7 @@ export function recentTradeObservation(spec, snapshot, expectedSource) {
         !Number.isFinite(row.quantity) || row.quantity <= 0 || !Number.isFinite(row.price) || row.price <= 0) throw invalid();
     if (!inWindow(row.time)) continue;
     const previous = trades.get(row.id);
-    if (previous && (previous.time !== row.time || previous.side !== row.side ||
-        previous.price !== row.price || previous.quantity !== row.quantity)) throw invalid();
+    if (previous && !sameTrade(previous, row)) throw invalid();
     trades.set(row.id, row);
     first = Math.min(first, row.time);
     if (!last || row.time > last.time) last = row;

@@ -10,10 +10,50 @@ export function candle(time, open, high, low, close, volume) {
   return { time: ms / 1000, open: o, high: h, low: l, close: c, volume: v };
 }
 
-export function trade(id, time, price, quantity, side) {
+// Bound the coefficient and exponent before constructing BigInts. The limits
+// also cover finite JS numbers and products of venue price/size decimals.
+export function decimalParts(value) {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const input = String(value).trim();
+  if (input.length > 192) return null;
+  const match = /^\+?(\d*)(?:\.(\d+))?(?:e([+-]?\d{1,3}))?$/i.exec(input);
+  if (!match || !(match[1] || match[2])) return null;
+  const fraction = match[2] ?? '';
+  const digits = (match[1] + fraction).replace(/^0+/, '');
+  if (!digits) return [0n, 0];
+  const coefficient = digits.replace(/0+$/, '');
+  return [BigInt(coefficient), Number(match[3] ?? 0) - fraction.length + digits.length - coefficient.length];
+}
+
+const decimalText = ([coefficient, exponent]) => `${coefficient}e${exponent}`;
+
+export function trade(id, time, price, quantity, side, quantityFactor) {
+  const timestamp = finite(time);
   if (typeof id !== 'string' && !Number.isSafeInteger(id) || id === '' ||
-      !['Buy', 'Sell'].includes(side) || ![time, price, quantity].every(value => finite(value) > 0)) return null;
-  return { id: String(id), time: Number(time), price: Number(price), quantity: Number(quantity), side };
+      !['Buy', 'Sell'].includes(side) || !Number.isSafeInteger(timestamp) || timestamp <= 0) return null;
+  const exactPrice = decimalParts(price);
+  let exactQuantity = decimalParts(quantity);
+  if (!exactPrice?.[0] || !exactQuantity?.[0]) return null;
+  if (quantityFactor !== undefined) {
+    const factor = decimalParts(quantityFactor);
+    if (!factor?.[0]) return null;
+    exactQuantity = decimalParts(decimalText([exactQuantity[0] * factor[0], exactQuantity[1] + factor[1]]));
+    if (!exactQuantity) return null;
+  }
+  const priceText = decimalText(exactPrice), quantityText = decimalText(exactQuantity);
+  const priceNumber = Number(priceText), quantityNumber = Number(quantityText);
+  if (![priceNumber, quantityNumber].every(value => Number.isFinite(value) && value > 0)) return null;
+  // Keep the numeric fields for chart and legacy checkpoint consumers. Store
+  // an exact decimal alongside them only when the numeric form loses digits.
+  return { id: String(id), time: timestamp, price: priceNumber, quantity: quantityNumber, side,
+    ...(priceText !== decimalText(decimalParts(priceNumber)) && { priceDecimal: priceText }),
+    ...(quantityText !== decimalText(decimalParts(quantityNumber)) && { quantityDecimal: quantityText }) };
+}
+
+export function sameTrade(left, right) {
+  return left.time === right.time && left.side === right.side &&
+    (left.priceDecimal ?? left.price) === (right.priceDecimal ?? right.price) &&
+    (left.quantityDecimal ?? left.quantity) === (right.quantityDecimal ?? right.quantity);
 }
 
 export function snapshot(source, unit, rows, kind) {
@@ -23,8 +63,7 @@ export function snapshot(source, unit, rows, kind) {
     const key = row.id ?? row.time;
     const previous = unique.get(key);
     if (kind === 'candles' && previous?.closed === true && row.closed === false) continue;
-    if (kind === 'trades' && previous && (previous.time !== row.time || previous.price !== row.price ||
-        previous.quantity !== row.quantity || previous.side !== row.side)) {
+    if (kind === 'trades' && previous && !sameTrade(previous, row)) {
       tradeConflictTimes.add(previous.time);
       tradeConflictTimes.add(row.time);
     }

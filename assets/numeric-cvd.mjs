@@ -1,10 +1,4 @@
-// Use the decimal form of the normalized feed values, avoiding both binary
-// multiplication error and cancellation when very different trades net out.
-function decimal(value) {
-  const [digits, exponent = '0'] = String(value).split('e');
-  const [whole, fraction = ''] = digits.split('.');
-  return [BigInt(whole + fraction), Number(exponent) - fraction.length];
-}
+import { decimalParts, sameTrade } from './public-market.mjs?v=8994e0908415';
 
 function addDecimal([left, leftScale], [right, rightScale]) {
   const scale = Math.min(leftScale, rightScale);
@@ -32,8 +26,8 @@ function minuteFlows(rows, start, end) {
     if (time < cursor) return null;
     cursor = time + resolution;
     coveredMs += resolution;
-    buys = addDecimal(buys, decimal(buy));
-    sells = addDecimal(sells, decimal(sell));
+    buys = addDecimal(buys, decimalParts(buy));
+    sells = addDecimal(sells, decimalParts(sell));
     trades += count;
   }
   return { buys, sells, trades, coveredMs };
@@ -64,24 +58,27 @@ function tradeFlows(market, snapshot, start, end, quote) {
       snapshot.tradeConflictTimes?.some(time => time >= start && time < end)) return null;
   const trades = new Map();
   let invalid = false;
-  for (const { id, time, quantity, price, side } of snapshot.trades) {
+  for (const row of snapshot.trades) {
+    const { id, time, quantity, price, side } = row;
     if (!Number.isSafeInteger(time)) { invalid = true; continue; }
     if (time < start || time >= end) continue;
     if (!id || !Number.isFinite(quantity) || quantity <= 0 || !['Buy', 'Sell'].includes(side) ||
         snapshot.unit !== quote && !(Number.isFinite(price) && price > 0)) { invalid = true; continue; }
     const previous = trades.get(id);
-    if (previous && (previous.time !== time || previous.quantity !== quantity ||
-        previous.price !== price || previous.side !== side)) return null;
-    trades.set(id, { time, quantity, price, side });
+    if (previous) {
+      if (!sameTrade(previous.row, row)) return null;
+      continue;
+    }
+    const amount = decimalParts(row.quantityDecimal ?? quantity);
+    const rate = snapshot.unit === quote ? [1n, 0] : decimalParts(row.priceDecimal ?? price);
+    if (!amount?.[0] || !rate?.[0]) { invalid = true; continue; }
+    trades.set(id, { row, turnover: [amount[0] * rate[0], amount[1] + rate[1]] });
   }
   const coveredMs = invalid ? 0 : tradeCoverage(snapshot, start, end);
   if (!coveredMs && !trades.size) return null;
   let buys = zero, sells = zero;
-  for (const { quantity, price, side } of trades.values()) {
-    const [amount, amountScale] = decimal(quantity);
-    const [rate, rateScale] = snapshot.unit === quote ? [1n, 0] : decimal(price);
-    const turnover = [amount * rate, amountScale + rateScale];
-    if (side === 'Buy') buys = addDecimal(buys, turnover);
+  for (const { row, turnover } of trades.values()) {
+    if (row.side === 'Buy') buys = addDecimal(buys, turnover);
     else sells = addDecimal(sells, turnover);
   }
   return { buys, sells, trades: trades.size, coveredMs };

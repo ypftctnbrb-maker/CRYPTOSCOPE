@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { candle, finite, rest, sharedSnapshot, snapshot, subscribe, trade, transportUnavailable } from './public-market.mjs?v=85792f4ba299';
+import { candle, finite, rest, sharedSnapshot, snapshot, subscribe, trade, transportUnavailable } from './public-market.mjs?v=8994e0908415';
 
 const host = 'https://api-pub.bitfinex.com/v2/';
 const ws = 'wss://api-pub.bitfinex.com/ws/2';
@@ -20,7 +20,8 @@ export function bitfinexAdapter(instrument, getJson = publicJson, { candleRelay 
     return host + 'candles/' + candleKey(minutes) + '/hist?limit=120' + (end ? '&end=' + end : '');
   };
   const marketCandle = ([time, open, close, high, low, volume]) => candle(time, open, high, low, close, volume);
-  const marketTrade = ([id, time, amount, price]) => trade(id, time, price, Math.abs(amount), amount > 0 ? 'Buy' : 'Sell');
+  const marketTrade = ([id, time, amount, price]) => trade(id, time, price,
+    typeof amount === 'string' ? amount.trim().replace(/^-/, '') : Math.abs(amount), amount > 0 ? 'Buy' : 'Sell');
 
   function stream(subscription, receive, disconnect) {
     let channel;

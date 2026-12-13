@@ -1,4 +1,4 @@
-import { transportUnavailable } from './public-market.mjs';
+import { transportUnavailable } from './public-market.mjs?v=8994e0908415';
 
 const identity = ({ source, market, instrument, metric, unit }) => JSON.stringify([source, market, instrument, metric, unit]);
 const windowKey = spec => JSON.stringify([identity(spec), spec.window]);

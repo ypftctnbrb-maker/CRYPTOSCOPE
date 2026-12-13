@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { finite, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe } from './public-market.mjs?v=9a07d1cb64e1';
+import { finite, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe, trade } from './public-market.mjs?v=8994e0908415';
 const host = 'https://www.okx.com/api/v5/';
 const socketHost = 'wss://ws.okx.com/ws/v5/business';
 
@@ -36,12 +36,10 @@ export function okxAdapter(instrument, getJson = publicJson, { batchQuotes = fal
   const volumeUnit = spot ? instrument.base : instrument.contractSizeUnit;
   const supportedUnit = volumeUnit && [instrument.base, instrument.quote].includes(volumeUnit);
 
-  function trade(row) {
-    const price = positive(row.px), size = positive(row.sz), time = positive(row.ts);
-    const quantity = size * contractSize;
-    if (!supportedUnit || !Number.isFinite(quantity) || quantity <= 0 || !price || !time ||
-        typeof row.tradeId !== 'string' || !row.tradeId || !['buy', 'sell'].includes(row.side)) return null;
-    return { id: row.tradeId, price, quantity, time, side: row.side === 'buy' ? 'Buy' : 'Sell' };
+  function marketTrade(row) {
+    if (!supportedUnit || !contractSize || typeof row.tradeId !== 'string' || !['buy', 'sell'].includes(row.side)) return null;
+    return trade(row.tradeId, row.ts, row.px, row.sz, row.side === 'buy' ? 'Buy' : 'Sell',
+      spot ? undefined : instrument.contractSize);
   }
 
   function candle(row) {
@@ -98,7 +96,7 @@ export function okxAdapter(instrument, getJson = publicJson, { batchQuotes = fal
     },
     async getTrades(signal) {
       const rows = await query('market/history-trades', { limit: '100' }, signal);
-      return snapshot(source, volumeUnit, rows.map(row => row?.instId === instId && trade(row)), 'trades');
+      return snapshot(source, volumeUnit, rows.map(row => row?.instId === instId && marketTrade(row)), 'trades');
     },
     async getOI(signal) {
       if (spot) return { source, value: null, timestamp: null };
@@ -126,7 +124,7 @@ export function okxAdapter(instrument, getJson = publicJson, { batchQuotes = fal
     },
     streamTrades(onTrades, onDisconnect) {
       return stream('trades-all', rows => {
-        const trades = rows.filter(row => row?.instId === instId).map(trade).filter(Boolean);
+        const trades = rows.filter(row => row?.instId === instId).map(marketTrade).filter(Boolean);
         if (trades.length) onTrades(trades);
       }, onDisconnect);
     },

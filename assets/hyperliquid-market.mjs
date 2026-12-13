@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { candle, finite, rest, sharedSnapshot, snapshot, subscribe, trade } from './public-market.mjs?v=85792f4ba299';
+import { candle, finite, rest, sharedSnapshot, snapshot, subscribe, trade } from './public-market.mjs?v=8994e0908415';
 
 const host = 'https://api.hyperliquid.xyz/info';
 const ws = 'wss://api.hyperliquid.xyz/ws';

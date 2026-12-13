@@ -1,3 +1,5 @@
+import { sameTrade } from './public-market.mjs?v=8994e0908415';
+
 const candleMs = 300000;
 const staleMs = 15000;
 
@@ -152,7 +154,7 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
       if (!Number.isSafeInteger(row.time) || row.time < cutoff || row.time > now + 30000) continue;
       const previous = trades.get(row.id);
       if (!previous) trades.set(row.id, row);
-      else if (['time', 'price', 'quantity', 'side'].some(field => previous[field] !== row[field])) {
+      else if (!sameTrade(previous, row)) {
         conflicts.add(previous.time);
         conflicts.add(row.time);
       }
