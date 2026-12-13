@@ -146,7 +146,7 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
   const trades = new Map();
   const conflicts = new Set();
   const evictedTrades = new Map();
-  let coverage = [], pruneAt = 0, evictedThrough = null;
+  let coverage = [], pruneAt = 0, evictedThrough = null, unknownThrough = null;
 
   function append(observation, now, restoring = false) {
     if (observation.source !== source || observation.unit !== unit) return;
@@ -165,10 +165,14 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
     }
     if (conflicts.size > 2 * limit) {
       // Discard observations together with their proof if conflicts exceed the budget.
+      let discardedThrough = Math.max(now, evictedThrough ?? now);
+      for (const row of trades.values()) discardedThrough = Math.max(discardedThrough, row.time);
+      for (const time of conflicts) discardedThrough = Math.max(discardedThrough, time);
       trades.clear();
       conflicts.clear();
+      evictedTrades.clear();
       coverage = [];
-      evictedThrough = Math.max(evictedThrough ?? now, now);
+      evictedThrough = unknownThrough = discardedThrough;
       return;
     }
 
@@ -181,7 +185,11 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
         evictedTrades.delete(row.id);
         evictedTrades.set(row.id, row.time);
       }
-      while (evictedTrades.size > limit) evictedTrades.delete(evictedTrades.keys().next().value);
+      while (evictedTrades.size > limit) {
+        const [id, time] = evictedTrades.entries().next().value;
+        unknownThrough = Math.max(unknownThrough ?? time, time);
+        evictedTrades.delete(id);
+      }
       // A partial millisecond can no longer be certified.
       retainedStart = Math.max(cutoff, evicted.at(-1).time + 1);
       evictedThrough = Math.max(evictedThrough ?? cutoff, retainedStart - 1);
@@ -191,8 +199,11 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
       for (const time of conflicts) if (time < cutoff) conflicts.delete(time);
       for (const [id, time] of evictedTrades) if (time < cutoff) evictedTrades.delete(id);
       if (evictedThrough !== null && evictedThrough < cutoff) evictedThrough = null;
+      if (unknownThrough !== null && unknownThrough < cutoff) unknownThrough = null;
       pruneAt = now + 30000;
     }
+    // A snapshot cannot prove it returned trades whose identities were lost.
+    if (unknownThrough !== null) retainedStart = Math.max(retainedStart, unknownThrough + 1);
 
     const reported = observation.coverageRanges ?? (observation.coverage ? [observation.coverage] : []);
     if (!reported.length && !prune && retainedStart === cutoff) return;
@@ -240,7 +251,7 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
 
   function checkpoint() {
     return { source, unit, trades: [...trades.values()], tradeConflictTimes: [...conflicts], coverageRanges: coverage,
-      evictedThrough, evictedTrades: [...evictedTrades] };
+      evictedThrough, unknownThrough, evictedTrades: [...evictedTrades] };
   }
 
   function restore(saved, now) {
@@ -250,18 +261,26 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
         saved.trades.some(row => !row || !row.id || !Number.isSafeInteger(row.time) ||
           !Number.isFinite(row.quantity) || row.quantity <= 0 || !Number.isFinite(row.price) || row.price <= 0 ||
           !['Buy', 'Sell'].includes(row.side))) return;
+    const savedBoundary = Number.isSafeInteger(saved.evictedThrough) && saved.evictedThrough <= now + 30000;
     const supportedProof = Array.isArray(saved.evictedTrades) && saved.evictedTrades.length <= limit &&
       (saved.evictedThrough === null ? saved.evictedTrades.length === 0 :
-        Number.isSafeInteger(saved.evictedThrough) && saved.evictedThrough <= now + 30000) &&
+        savedBoundary) &&
+      (saved.unknownThrough === null || savedBoundary && Number.isSafeInteger(saved.unknownThrough) &&
+        saved.unknownThrough <= saved.evictedThrough) &&
       saved.evictedTrades.every(row => Array.isArray(row) && row.length === 2 &&
         typeof row[0] === 'string' && Number.isSafeInteger(row[1]) && row[1] <= saved.evictedThrough);
     // Older checkpoints did not preserve the eviction fence. Retain their
     // trades as a sample and rebuild coverage from the source.
     if (!supportedProof || trades.size || coverage.length || evictedThrough !== null) {
+      if (!supportedProof && savedBoundary) {
+        unknownThrough = Math.max(unknownThrough ?? saved.evictedThrough, saved.evictedThrough);
+        evictedThrough = Math.max(evictedThrough ?? unknownThrough, unknownThrough);
+      }
       append({ ...saved, coverageRanges: [], authoritativeCoverage: false }, now);
       return;
     }
     evictedThrough = saved.evictedThrough;
+    unknownThrough = saved.unknownThrough;
     for (const [id, time] of saved.evictedTrades) evictedTrades.set(id, time);
     append(saved, now, true);
   }

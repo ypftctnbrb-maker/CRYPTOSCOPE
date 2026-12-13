@@ -94,6 +94,45 @@ test('only a verified backfill with the evicted trades can restore coverage', as
   assert.equal(reopened.read(at, end).coverage, undefined);
 });
 
+test('a capped eviction ledger never recertifies the forgotten prefix, even across checkpoints', () => {
+  const now = at + 10000;
+  const rows = Array.from({ length: 30 }, (_, i) => trade(String(i), at + i * 100));
+  rows[15].time = rows[14].time;
+  const history = historyModule.createTradeWindowHistory(source, 'BTC', 8);
+  history.append({ source, unit: 'BTC', trades: rows, coverage: range(0, 10000) }, now);
+  assert.deepEqual(history.checkpoint().evictedTrades.map(([id]) => id), ['15', '16', '17', '18', '19', '20', '21', '22']);
+  const empty = { source, unit: 'BTC', trades: [], coverage: range(0, 100), authoritativeCoverage: true };
+  history.append(empty, now + 1);
+  assert.equal(history.read(at, at + 100).coverage, undefined);
+  const resumed = historyModule.createTradeWindowHistory(source, 'BTC', 8);
+  resumed.restore(structuredClone(history.checkpoint()), now + 1);
+  resumed.append(empty, now + 2);
+  assert.equal(history.read(at, at + 100).coverage, undefined);
+  assert.equal(resumed.read(at, at + 100).coverage, undefined);
+
+  resumed.append({ ...empty, trades: rows.slice(22), coverage: range(2200, 10000) }, now + 3);
+  assert.deepEqual(resumed.read(at + 2200, now).coverage, range(2200, 10000));
+  resumed.append({ ...empty, trades: [rows[15]], coverage: range(1400, 1500) }, now + 4);
+  assert.equal(resumed.read(at + 1400, at + 1500).coverage, undefined);
+  assert.ok(resumed.checkpoint().trades.length <= 8 && resumed.checkpoint().evictedTrades.length <= 8);
+});
+
+test('overflowing conflict evidence leaves previously observed ranges unverified', () => {
+  const now = at + 1000;
+  const history = historyModule.createTradeWindowHistory(source, 'BTC', 2);
+  history.append({ source, unit: 'BTC', trades: [trade('a', at + 100)], coverage: range(0, 1000) }, now);
+  history.append({ source, unit: 'BTC', trades: [], tradeConflictTimes: [1, 2, 3, 4, 5].map(i => at + i) }, now);
+  const restored = historyModule.createTradeWindowHistory(source, 'BTC', 2);
+  restored.restore(structuredClone(history.checkpoint()), now + 1);
+  for (const cache of [history, restored]) {
+    cache.append({ source, unit: 'BTC', trades: [], coverage: range(0, 1000), authoritativeCoverage: true }, now + 1);
+    assert.equal(cache.read(at, now).coverage, undefined);
+    assert.equal(windowCvd([{ market, snapshot: cache.read(at, now) }], 'spot', at, now).value, null);
+    cache.append({ source, unit: 'BTC', trades: [], coverage: range(1001, 1002), authoritativeCoverage: true }, now + 2);
+    assert.equal(windowCvd([{ market, snapshot: cache.read(now + 1, now + 2) }], 'spot', now + 1, now + 2).value, 0);
+  }
+});
+
 test('a reconnect starts a new socket generation and requests repair; stop suppresses old frames', () => {
   let timer, now = at, connect = 0, closes = 0, repairs = 0;
   const subscribers = [];

@@ -148,8 +148,17 @@ async function testPage(browser, root, catalogue, width, mode) {
       const nextToken = await store.write(key, originalToken, restored.checkpoint(), end);
       const reopened = createTradeWindowHistory(source, unit, 8);
       reopened.restore((await store.read(key, end)).history, end);
-      return Boolean(originalToken && nextToken && partial && reopened.read(start + 1, end).coverage &&
-        !reopened.read(start, end).coverage && reopened.checkpoint().trades.length === 8);
+      const recovered = reopened.read(start + 1, end).coverage && !reopened.read(start, end).coverage &&
+        reopened.checkpoint().trades.length === 8;
+      const many = Array.from({ length: 30 }, (_, i) => ({ ...trades[0], id: 'many-' + i, time: start + 100 + i }));
+      reopened.append({ source, unit, trades: many, coverage }, end);
+      const cappedToken = await store.write(key, nextToken, reopened.checkpoint(), end);
+      const capped = createTradeWindowHistory(source, unit, 8);
+      capped.restore((await store.read(key, end)).history, end);
+      const forgotten = { start: start + 100, end: start + 101 };
+      capped.append({ source, unit, trades: [], coverage: forgotten, authoritativeCoverage: true }, end);
+      return Boolean(originalToken && nextToken && partial && recovered && cappedToken &&
+        !capped.read(forgotten.start, forgotten.end).coverage);
     });
     assert.equal(checkpointCoverage, true);
     replay = true;
