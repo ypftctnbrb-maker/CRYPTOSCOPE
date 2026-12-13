@@ -68,6 +68,7 @@ async function main() {
       await page.route('https://www.okx.com/**', async route => {
         const url = new URL(route.request().url());
         const id = url.searchParams.get('instId');
+        const tradeTime = id === 'NMR-USDT' ? now : minute;
         const widthMs = (url.searchParams.get('bar') === '15m' ? 15 : 5) * 60000;
         if (url.pathname.endsWith('/history-candles')) {
           olderCandles++;
@@ -80,8 +81,8 @@ async function main() {
             [String(Math.floor(now / widthMs) * widthMs - i * widthMs), '61000', '61200', '60900', '61010', '5']),
           ticker: [{ instId: id, open24h: id?.startsWith('ETH') ? '62000' : '60000', last: '61010', ts: String(now) }],
           'history-trades': id === 'EURC-USDC' ? [] : [
-            { instId: id, tradeId: 'history-buy', ts: String(minute - 2000), px: '61000', sz: '2', side: 'buy' },
-            { instId: id, tradeId: 'history-sell', ts: String(minute - 1000), px: '61000', sz: '1', side: 'sell' },
+            { instId: id, tradeId: 'history-buy', ts: String(tradeTime - 2000), px: '61000', sz: '2', side: 'buy' },
+            { instId: id, tradeId: 'history-sell', ts: String(tradeTime - 1000), px: '61000', sz: '1', side: 'sell' },
           ],
         };
         if (url.pathname.endsWith('/candles')) {
@@ -139,8 +140,9 @@ async function main() {
       assert.equal(await sentiment.count(), 1, 'ring and value belong to the same sentiment card');
       await page.waitForFunction(() => !document.querySelector('#instrument-fear-greed-status').textContent.includes('Загрузка'));
       assert.equal(await page.locator('#instrument-fear-greed').innerText(), width === 320 ? '—' : width === 430 ? '72' : '12');
-      assert.equal(await page.locator('#instrument-fear-greed-delta').innerText(),
-        width === 320 || width === 375 ? '—' : width === 430 ? '▲ +58' : '▼ −2');
+      const expectedDelta = width === 320 || width === 375 ? '—' : width === 430 ? '▲ +58' : '▼ −2';
+      await page.waitForFunction(expected => document.querySelector('#instrument-fear-greed-delta').textContent === expected,
+        expectedDelta, { timeout: 5000 });
       assert.equal(await page.locator('#instrument-fear-greed-needle').isVisible(), width !== 320);
       assert.equal(await page.locator('#instrument-fear-greed-sector').isVisible(), width !== 320);
       if (width === 320) {

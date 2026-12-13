@@ -2,7 +2,6 @@
 """Run the tracked offline test inventory and static repository checks."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 from hashlib import file_digest
 from html.parser import HTMLParser
 import json
@@ -208,8 +207,7 @@ def browser_tests(manifest, output):
         return run_case(["node", "--require", ROOT / "scripts/ci-browser-guard.cjs", path, *args],
                         env=case_env, logfile=output / (Path(path).stem + ".log"))
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        return list(pool.map(execute, manifest["browser"].items()))
+    return [execute(item) for item in manifest["browser"].items()]
 
 
 def main():

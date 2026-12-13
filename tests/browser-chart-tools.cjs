@@ -168,7 +168,10 @@ async function main() {
       const ma33 = legend('sma').filter({ hasText: /MA 33/ });
       await ma33.waitFor();
       assert.equal(await ma33.evaluate(el => el.style.getPropertyValue('--reading-color')), '#abcdef');
-      assert.equal(await page.evaluate(() => chartAudit.chart.panes()[0].getSeries().find(track => track.options().color === '#abcdef').options().lineWidth), 3);
+      await page.waitForFunction(() => chartAudit.chart.panes()[0].getSeries().some(track => {
+        const { color, lineWidth } = track.options();
+        return color === '#abcdef' && lineWidth === 3;
+      }));
       await settings('ema').locator('summary').click();
       const showEma = settings('ema').locator('[data-average-row="14"] [data-average-setting=enabled]');
       await showEma.uncheck();
