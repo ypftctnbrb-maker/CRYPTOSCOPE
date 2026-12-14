@@ -36,7 +36,8 @@ console.log(JSON.stringify({
   move: candleChangePercent({ time: 1, high: open, low: close, open, close, volume: 0 }),
   funding: read('funding', Number(f.funding), 'ratio', asOf),
   oi: read('oi', f.oi, 'BTC', asOf - 900001, 'fixture', 'received'),
-  future: read('funding', Number(f.funding), 'ratio', asOf + 1),
+  toleratedFunding: read('funding', Number(f.funding), 'ratio', asOf + 1000),
+  future: read('funding', Number(f.funding), 'ratio', asOf + 1001),
   wrongSource: read('oi', 0, 'BTC', asOf, 'other'),
   noUnit: read('oi', 0, '', asOf),
   missingOi: read('oi', null, 'BTC', asOf),
@@ -59,6 +60,8 @@ assert actual["cvd"] == float(expected["cvd"])
 assert math.isclose(actual["move"], float(expected["move"]), abs_tol=1e-12, rel_tol=1e-12)
 assert actual["funding"]["value"] == float(expected["fundingPercent"])
 assert actual["funding"]["unit"] == "%" and actual["funding"]["status"] == "observed"
+assert actual["toleratedFunding"] == {**actual["funding"],
+    "timestamp": actual["funding"]["timestamp"] + 1000}
 assert actual["oi"]["value"] == expected["oi"] and actual["oi"]["status"] == "stale"
 assert actual["oi"]["timestampKind"] == "received"
 assert all(actual[key] is None for key in ("missingCvd", "future", "wrongSource", "noUnit", "missingOi"))

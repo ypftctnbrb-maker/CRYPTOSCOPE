@@ -1,11 +1,34 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { liveSpotMarkets, presentedQuote, readAssetValuations } from '../assets/asset-live-values.mjs';
+import { createAssetValues, liveSpotMarkets, presentedQuote, readAssetValuations } from '../assets/asset-live-values.mjs';
 import { searchAssets } from '../assets/venue-catalogue.mjs';
 
 const now = 1796400000000;
 const geckoRow = (usd, cap, milliseconds) => ({ usd, usd_market_cap: cap, last_updated_at: milliseconds / 1000 });
+
+for (const offset of [900, 1000, 1001, 1500, -60_001]) {
+  test('selected spot quote admission at offset ' + offset + ' ms', async t => {
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now });
+    let rendered;
+    const market = { venue: 'bitfinex', id: 'BTCUSD', type: 'spot', quote: 'USD', active: true };
+    const values = createAssetValues({
+      loadQuote: async () => ({ source: 'Bitfinex spot', price: 42, timestamp: Date.now() + offset }),
+      render: state => { rendered = state; },
+    });
+    try {
+      values.select({ key: 'BTC', markets: [market] });
+      t.mock.timers.tick(350);
+      await Promise.resolve();
+      assert.equal(rendered.checkingQuote, false);
+      if (offset < -60_000 || offset > 1000) assert.equal(rendered.quote, null);
+      else assert.deepEqual([rendered.quote.value, rendered.quote.at, rendered.quote.stale],
+        [42, now + 350 + offset, false]);
+    } finally {
+      values.stop();
+    }
+  });
+}
 
 test('use a matching stable ID and source timestamp, leaving invalid cap absent', () => {
   const data = { pepe: geckoRow(0.000003, 1.2e9, now), bitcoin: geckoRow(51000, 1e12, now),

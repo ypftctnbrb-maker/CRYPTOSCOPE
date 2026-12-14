@@ -1,4 +1,4 @@
-import { finite, rest } from './public-market.mjs?v=b3c80c6e1081';
+import { finite, rest, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { rankAssetSources } from './venue-catalogue.mjs';
 import { valuationId } from './asset-valuation-ids.mjs';
 
@@ -167,11 +167,12 @@ export function createAssetValues({ loadQuote, render, loadCap = rest(), loadCap
         try {
           const quote = await loadQuote(market, signal);
           if (signal.aborted) return;
-          const valid = sample(quote?.price, quote?.timestamp, Date.now());
-          if (!valid || Date.now() - valid.at > quoteTtl) continue;
-          state.quote = newest(state.quote, { ...valid, unit: marketCurrency(market), source: quote.source, pair: market.id });
+          const receivedAt = Date.now();
+          const value = finite(quote?.price), at = finite(quote?.timestamp);
+          if (!(value > 0) || !validMarketTimestamp(at, receivedAt) || receivedAt - at > quoteTtl) continue;
+          state.quote = newest(state.quote, { value, at, unit: marketCurrency(market), source: quote.source, pair: market.id });
           state.venue = market.venue;
-          state.quoteReceivedAt = Date.now();
+          state.quoteReceivedAt = receivedAt;
           updated = true;
           break;
         } catch (error) {

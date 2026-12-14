@@ -1,5 +1,5 @@
 import { candlePlan } from './candle-history.mjs';
-import { candle, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe, trade } from './public-market.mjs?v=b3c80c6e1081';
+import { candle, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe, trade } from './public-market.mjs?v=74c8190b923c';
 const host = 'https://api.bybit.com/v5/market/';
 const number = value => (typeof value === 'number' || (typeof value === 'string' && value.trim())) &&
   Number.isFinite(Number(value)) ? Number(value) : null;

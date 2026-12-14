@@ -68,3 +68,25 @@ test('a settled funding period sets a bounded freshness deadline', async () => {
   assert.equal(result.value, null);
   assert.equal(result.freshFor, 8 * hour + 600000);
 });
+
+for (const [metric, unit] of [['oi', 'BTC'], ['funding', 'ratio']]) {
+  test(metric + ' shares the point-observation clock boundary and preserves zero', async () => {
+    const spec = normalize.derivativeSpec(linear, metric, now);
+    const snapshot = { source: 'Bybit', value: 0, unit };
+    const read = (timestamp, value = 0) => createMarketSourceController({ now: () => now }).fetch({ spec,
+      load: async () => normalize.marketDerivativeObservation(spec, { ...snapshot, timestamp, value }, 'Bybit', now),
+    });
+    for (const offset of [0, 900, 1000]) {
+      const result = await read(now + offset);
+      assert.deepEqual([result.status, result.value, result.asOf], ['healthy', 0, now + offset], String(offset));
+    }
+    for (const timestamp of [now + 1001, now + 1500, now + 0.5, null, 0]) {
+      const result = await read(timestamp);
+      assert.deepEqual([result.status, result.value, result.asOf], ['unavailable', null, null], String(timestamp));
+    }
+    const stale = await read(now - spec.maxAge - 1);
+    assert.deepEqual([stale.status, stale.value, stale.asOf], ['stale', null, now - spec.maxAge - 1]);
+    const missing = await read(now, null);
+    assert.deepEqual([missing.status, missing.value, missing.asOf], ['unavailable', null, null]);
+  });
+}

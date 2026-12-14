@@ -41,3 +41,27 @@ test('price is a point observation in its native currency and never certifies a 
     { ...quote, timestamp: now - 120_000 }) });
   assert.deepEqual([stale.status, stale.value], ['stale', null]);
 });
+
+test('validate point prices against the response receipt clock, independently of freshness', async () => {
+  const spec = marketFlowSpec(bybit, 'price', now - 5000, bybit.quote);
+  const quote = { source: 'Bybit spot', price: '0.01' };
+  const read = (timestamp, price = quote.price) => createMarketSourceController({ now: () => now }).fetch({ spec,
+    load: async () => marketPriceObservation(spec, { ...quote, timestamp, price }, quote.source, now),
+  });
+  for (const offset of [0, 900, 1000]) {
+    const result = await read(now + offset);
+    assert.deepEqual([result.status, result.value, result.asOf], ['healthy', 0.01, now + offset]);
+  }
+  for (const offset of [1001, 1500]) {
+    assert.throws(() => marketPriceObservation(spec, { ...quote, timestamp: now + offset }, quote.source, now),
+      { code: 'invalid_observation' });
+    const result = await read(now + offset);
+    assert.deepEqual([result.status, result.value, result.asOf], ['unavailable', null, null]);
+  }
+  for (const price of [null, 0]) {
+    const result = await read(now, price);
+    assert.deepEqual([result.status, result.value], ['unavailable', null]);
+  }
+  const old = await read(now - 60_001);
+  assert.deepEqual([old.status, old.value, old.asOf], ['stale', null, now - 60_001]);
+});

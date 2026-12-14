@@ -1,4 +1,4 @@
-import { derivativeObservation, finite, sameTrade } from './public-market.mjs?v=b3c80c6e1081';
+import { derivativeObservation, finite, sameTrade, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 
 const recentWindow = 300_000;
 const invalid = () => Object.assign(new Error('Invalid market observation'), { code: 'invalid_observation' });
@@ -11,10 +11,10 @@ export function marketFlowSpec(market, metric, end, unit) {
     windowStart: end - window, windowEnd: end, ...(point ? { kind: 'point' } : { kind: 'sample', maxAge: recentWindow }) };
 }
 
-export function marketPriceObservation(spec, quote, expectedSource) {
+export function marketPriceObservation(spec, quote, expectedSource, receivedAt = spec.windowEnd) {
   const value = finite(quote?.price);
   const asOf = finite(quote?.timestamp);
-  if (!(value > 0) || !Number.isSafeInteger(asOf) || asOf <= 0 || !quote?.source ||
+  if (!(value > 0) || !validMarketTimestamp(asOf, receivedAt) || !quote?.source ||
       quote.unit && quote.unit !== spec.unit ||
       expectedSource && quote.source !== expectedSource && quote.source !== expectedSource + ' · WS') throw invalid();
   return { asOf, resolution: 1, coverageIntervals: [], unit: spec.unit, value, reportedSource: quote.source };

@@ -1,5 +1,5 @@
 import { candlePlan, validCandle } from './candle-history.mjs';
-import { finite, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe, trade } from './public-market.mjs?v=b3c80c6e1081';
+import { finite, rest, sharedSnapshot, snapshot, settledFundingInterval, subscribe, trade } from './public-market.mjs?v=74c8190b923c';
 const host = 'https://www.okx.com/api/v5/';
 const socketHost = 'wss://ws.okx.com/ws/v5/business';
 

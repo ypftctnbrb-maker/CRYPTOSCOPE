@@ -1,4 +1,4 @@
-import { decimalParts, sameTrade } from './public-market.mjs?v=b3c80c6e1081';
+import { decimalParts, sameTrade } from './public-market.mjs?v=74c8190b923c';
 
 function addDecimal([left, leftScale], [right, rightScale]) {
   const scale = Math.min(leftScale, rightScale);

@@ -1,4 +1,4 @@
-import { rest, sharedSnapshot, snapshot, trade } from './public-market.mjs?v=b3c80c6e1081';
+import { rest, sharedSnapshot, snapshot, trade } from './public-market.mjs?v=74c8190b923c';
 
 const api = 'https://data-api.binance.vision/api/v3/';
 const request = rest();

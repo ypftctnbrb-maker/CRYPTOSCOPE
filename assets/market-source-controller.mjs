@@ -1,4 +1,4 @@
-import { transportUnavailable } from './public-market.mjs?v=b3c80c6e1081';
+import { transportUnavailable, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 
 const identity = ({ source, market, instrument, metric, unit }) => JSON.stringify([source, market, instrument, metric, unit]);
 const windowKey = spec => JSON.stringify([identity(spec), spec.window]);
@@ -134,7 +134,7 @@ export function createMarketSourceController({ now = Date.now, sleep = delay, ra
         try {
           const { asOf, resolution, unit = spec.unit, value, reportedSource, derivative, validForMs } = observed;
           const receivedAt = now();
-          if (unit !== spec.unit || !Number.isSafeInteger(asOf) || asOf > receivedAt + 1000 ||
+          if (unit !== spec.unit || !validMarketTimestamp(asOf, receivedAt) ||
               spec.kind !== 'point' && asOf > windowEnd || !Number.isSafeInteger(resolution) || resolution < 1)
             throw TypeError('Invalid source observation');
           const coverageIntervals = normalizeCoverage(observed.coverageIntervals, windowStart, windowEnd);

@@ -5,6 +5,13 @@ export function finite(value) {
     Number.isFinite(Number(value)) ? Number(value) : null;
 }
 
+// Point observations share the source controller's one-second clock tolerance.
+// Callers still enforce their own age and coverage rules.
+export function validMarketTimestamp(timestamp, receivedAt) {
+  return Number.isSafeInteger(timestamp) && timestamp > 0 && Number.isSafeInteger(receivedAt) &&
+    timestamp - receivedAt <= 1000;
+}
+
 export function candle(time, open, high, low, close, volume) {
   const values = [time, open, high, low, close, volume].map(finite);
   if (values.slice(0, 5).some(value => !(value > 0)) || values[5] === null || values[5] < 0) return null;
@@ -232,8 +239,7 @@ export function subscribe(url, message, receive, onDisconnect, ping, unsubscribe
 // without implying a common funding interval.
 export function derivativeObservation(kind, observation, expectedSource, now) {
   const { value, timestamp, unit, source, timestampKind = 'source' } = observation ?? {};
-  if (!Number.isFinite(value) || !Number.isSafeInteger(timestamp) || !Number.isFinite(now) ||
-      timestamp <= 0 || timestamp > now || !expectedSource || source !== expectedSource ||
+  if (!Number.isFinite(value) || !validMarketTimestamp(timestamp, now) || !expectedSource || source !== expectedSource ||
       !['source', 'received'].includes(timestampKind)) return null;
   if (kind === 'funding' && unit === 'ratio' && Number.isFinite(value * 100)) {
     return { value: value * 100, unit: '%', timestamp, timestampKind, source, status: 'observed' };

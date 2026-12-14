@@ -10,6 +10,21 @@ const key = (source, instrument = 'BTCUSD', ms = 300_000) => ({
 });
 const transportError = (status, retryAt) => Object.assign(Error('upstream'), { status, retryAt });
 const exact = spec => ({ asOf: spec.windowEnd, resolution: 1, coverageIntervals: [[spec.windowStart, spec.windowEnd]], value: 0 });
+
+test('clock tolerance applies to point receipts without admitting samples past their window', async () => {
+  const receivedAt = 1796889600000;
+  for (const [kind, offset, status] of [['point', 900, 'healthy'], ['point', 1000, 'healthy'],
+    ['point', 1001, 'unavailable'], ['point', 1500, 'unavailable'], ['sample', 900, 'unavailable']]) {
+    const controller = createMarketSourceController({ now: () => receivedAt });
+    const spec = { source: 'bybit', market: 'spot', instrument: 'BTCUSDT', metric: 'price', kind,
+      window: 60_000, windowStart: receivedAt - 60_000, windowEnd: receivedAt, unit: 'USDT' };
+    const result = await controller.fetch({ spec, load: async () => ({
+      asOf: receivedAt + offset, resolution: 1, coverageIntervals: [], value: 5,
+    }) });
+    assert.equal(result.status, status, kind + ' ' + offset);
+    assert.equal(result.asOf, status === 'healthy' ? receivedAt + offset : null);
+  }
+});
 const options = (spec, load = async () => exact(spec), extra = {}) => ({ spec, load, ...extra });
 
 test('the request queue is bounded and an aborted selection frees its slot immediately', async () => {

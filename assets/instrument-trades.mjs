@@ -1,4 +1,4 @@
-import { sameTrade } from './public-market.mjs?v=b3c80c6e1081';
+import { sameTrade } from './public-market.mjs?v=74c8190b923c';
 
 const candleMs = 300000;
 const staleMs = 15000;

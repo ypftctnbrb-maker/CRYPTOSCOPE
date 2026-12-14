@@ -2,23 +2,23 @@ import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
 import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=0d43526e5598';
-import { bybitAdapter } from './bybit-market.mjs?v=cf1ec05ff800';
-import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=bf690367a41f';
-import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=a24584e8b8d8';
-import { bitfinexAdapter } from './bitfinex-market.mjs?v=ade02434d9f2';
-import { mexcAdapter } from './mexc-market.mjs?v=127a5733b91c';
-import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=0013516c6606';
+import { bybitAdapter } from './bybit-market.mjs?v=ed5fb5b8ee8c';
+import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=125fccfe923e';
+import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';
+import { bitfinexAdapter } from './bitfinex-market.mjs?v=0ae61e56885c';
+import { mexcAdapter } from './mexc-market.mjs?v=0a553505c987';
+import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=96e89ca91a79';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
   candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=e7b328c33122';
-import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=a7108283bc28';
-import { rest, sharedSnapshot } from './public-market.mjs?v=b3c80c6e1081';
+import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7ae79e885721';
+import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=8a3b91586af5';
-import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=be7d53ec1b54';
-import { createMarketSourceController } from './market-source-controller.mjs?v=020b33494949';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=255abd85d99c';
+import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
-  marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=7d7bfa8b3c8f';
-import { windowCvd } from './numeric-cvd.mjs?v=a639b27b2e66';
+  marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=ce846b91aa55';
+import { windowCvd } from './numeric-cvd.mjs?v=38c38f5c4a48';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -653,11 +653,11 @@ const liveValues = demo ? {
         history, adapter.source);
       return { price: recent.value.lastPrice, timestamp: recent.asOf, source: adapter.source };
     }
-    const load = async requestSignal => marketPriceObservation(spec, await read(requestSignal), adapter.source);
+    const load = async requestSignal => marketPriceObservation(spec, await read(requestSignal), adapter.source, Date.now());
     const fallback = adapter.getSpotQuote && (async requestSignal => marketPriceObservation(spec,
       await takeLiveQuote((receive, disconnect) => adapter.streamCandles((candle, timestamp) => {
         receive({ price: candle.close, timestamp, source: adapter.source + ' · WS' });
-      }, disconnect), requestSignal), adapter.source));
+      }, disconnect), requestSignal), adapter.source, Date.now()));
     const result = await marketSources.fetch({ spec, signal, load, fallback });
     if (result.status === 'healthy') return { price: result.value, timestamp: result.asOf, source: result.reportedSource };
     throw Object.assign(Error('Market price ' + result.status), {
@@ -1080,8 +1080,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     const native = rawBars.at(-1);
     if (native) {
       const old = hasCurrent && rawBars.find(bar => bar.time === native.time - 86400);
-      const quoteAge = dayQuote?.timestamp ? Date.now() - dayQuote.timestamp : Infinity;
-      const recentQuote = quoteAge >= 0 && quoteAge <= 900000 ? dayQuote : null;
+      const receivedAt = Date.now();
+      const recentQuote = validMarketTimestamp(dayQuote?.timestamp, receivedAt) &&
+        receivedAt - dayQuote.timestamp <= 900000 ? dayQuote : null;
       const day = recentQuote?.change ?? (old?.close > 0 ? (native.close / old.close - 1) * 100 : null);
       if (hasCurrent && priceState !== 'переподключение') quotes.set(selectedKey, { price: displayPrice(native.close) + ' ' + (market.quote ?? ''),
         percent: day, change: day === null ? '—' : displayPrice(day) + '%' + (recentQuote ? '' : ' ≈'),
