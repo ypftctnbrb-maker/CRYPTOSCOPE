@@ -1,13 +1,64 @@
 {
   "schema_version": 1,
-  "registry_revision": 2,
-  "reviewed_on_utc": "2026-12-13",
+  "registry_revision": 3,
+  "reviewed_on_utc": "2026-12-15",
   "profile": "public_noncommercial_preview",
   "operator": null,
   "hosting_regions": null,
   "audience_regions": null,
   "default_decision": "DENIED",
   "sources": {
+    "binance_vision_archive": {
+      "evidence_url": "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md",
+      "review_reference": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/128#issuecomment-7677085389",
+      "provenance": {
+        "kind": "historical_archive",
+        "origin": "https://data.binance.vision"
+      },
+      "applicable_license": "CC BY-NC-SA 4.0",
+      "attribution": "Binance Vision. Share derivatives under the same license where redistribution is permitted.",
+      "retention": null,
+      "limits": "Scope, non-commercial use, attribution, ShareAlike and rate limits apply. Operator, regions and applicable preview use await confirmation.",
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "DENIED",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "binance_live": {
+      "evidence_url": "https://github.com/binance/binance-public-data/issues/502",
+      "review_reference": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/128#issuecomment-7677085389",
+      "provenance": {
+        "kind": "live_rest_ws",
+        "origins": [
+          "https://api.binance.com",
+          "https://fapi.binance.com",
+          "https://data-api.binance.vision",
+          "wss://stream.binance.com:9443"
+        ]
+      },
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": "Separate REST and WebSocket evidence required. Historical responses obtained through REST remain in this group.",
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
     "okx": {
       "evidence_url": "https://www.okx.com/en-eu/help/okx-api-agreement",
       "applicable_license": null,

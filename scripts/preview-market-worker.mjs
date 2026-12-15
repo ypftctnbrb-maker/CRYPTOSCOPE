@@ -7,6 +7,7 @@ const relayPath = /^\/market-data\/(mexc|bitfinex)\/klines$/;
 const valuationPath = '/market-data/valuation';
 const valuationFx = ['bitcoin', 'ethereum', 'tether', 'usd-coin'];
 const maxResponseBytes = 256000;
+export const isolatedConnectPolicy = "connect-src 'self'";
 export const marketSnapshotPaths = ['/assets/venue-catalogue.json', '/assets/market-cap-snapshot.json'];
 
 function candleRequest(url, venue, pairs, now) {
@@ -197,7 +198,7 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false }
         'x-content-type-options': 'nosniff' };
       if (noMarketData) {
         headers['cache-control'] = 'no-store';
-        if (mime.startsWith('text/html')) headers['content-security-policy'] = "connect-src 'self'";
+        if (mime.startsWith('text/html')) headers['content-security-policy'] = isolatedConnectPolicy;
       }
       if (!noMarketData && request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
       if (request.method === 'HEAD') return new Response(null, { headers });

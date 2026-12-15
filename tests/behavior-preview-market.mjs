@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import { createPreviewWorker } from '../scripts/preview-market-worker.mjs';
@@ -163,4 +167,55 @@ test('disabled profile never serves packaged market snapshots or reaches the HTT
     }
   }
   assert.equal(accesses, 0);
+});
+
+test('Binance Vision archive provenance does not grant live REST or WebSocket rights', () => {
+  const registry = JSON.parse(readFileSync(new URL(
+    '../docs/evidence/issue-128/source-rights-candidate.json', import.meta.url)));
+  const archive = registry.sources.binance_vision_archive;
+  const live = registry.sources.binance_live;
+  assert.equal(registry.default_decision, 'DENIED');
+  assert.equal(archive.provenance.origin, 'https://data.binance.vision');
+  assert.equal(archive.provenance.kind, 'historical_archive');
+  assert.equal(archive.applicable_license, 'CC BY-NC-SA 4.0');
+  assert.equal(archive.decisions.raw_relay, 'DENIED');
+  assert.equal(archive.decisions.derived_display, 'UNKNOWN');
+  assert.equal(live.provenance.kind, 'live_rest_ws');
+  assert.ok(live.provenance.origins.includes('https://data-api.binance.vision'));
+  assert.equal(live.applicable_license, null);
+  assert.equal(Object.keys(live.decisions).length, Object.keys(archive.decisions).length);
+  assert.ok(Object.values(live.decisions).every(value => value === 'UNKNOWN'));
+});
+
+test('both isolated builds narrow HTML CSP and deny Binance archive and live routes', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'cryptoscope-preview-policy-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const html = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://data.binance.vision https://data-api.binance.vision wss://stream.binance.com:9443; object-src 'none'"><body data-default-market>`;
+  for (const profile of ['--no-market-data', '--demo']) {
+    const directory = join(root, profile);
+    const output = join(root, profile + '.mjs');
+    mkdirSync(join(directory, 'assets', 'market-logos'), { recursive: true });
+    writeFileSync(join(directory, 'index.html'), html);
+    writeFileSync(join(directory, 'instruments.html'), html);
+    writeFileSync(join(directory, 'graphics.html'), html);
+    for (const file of ['preview-demo.mjs', 'venue-catalogue.json', 'market-cap-snapshot.json', 'graphics-logo-index.json']) {
+      writeFileSync(join(directory, 'assets', file), '{}');
+    }
+    execFileSync(process.execPath, ['scripts/prepare-preview-worker.mjs', directory, output, profile], { stdio: 'inherit' });
+    const { default: worker } = await import(output);
+    for (const path of ['/', '/instruments.html', '/graphics.html']) {
+      const page = await worker.fetch(new Request(origin + path));
+      assert.equal(page.status, 200);
+      assert.equal(page.headers.get('content-security-policy'), "connect-src 'self'");
+      assert.match(await page.text(), /connect-src 'self'; object-src/);
+    }
+    for (const path of ['/market-data/binance/klines', '/market-data/binance/stream',
+      '/market-data/binance-vision/archive', '/market-data/binance-live/trades']) {
+      for (const method of ['GET', 'HEAD']) {
+        const blocked = await worker.fetch(new Request(origin + path, { method }));
+        assert.equal(blocked.status, 404, path);
+        assert.equal(blocked.headers.get('cache-control'), 'no-store');
+      }
+    }
+  }
 });

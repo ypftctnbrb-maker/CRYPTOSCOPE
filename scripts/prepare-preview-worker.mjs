@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { rankAssetSources, searchAssets } from '../assets/venue-catalogue.mjs';
 import { spotChartExclusions } from '../assets/spot-chart-exclusions.mjs';
 import { valuationId } from '../assets/asset-valuation-ids.mjs';
-import { marketSnapshotPaths } from './preview-market-worker.mjs';
+import { marketSnapshotPaths, isolatedConnectPolicy } from './preview-market-worker.mjs';
 
 const [directory, output, profile, ...extra] = process.argv.slice(2);
 if (!directory || !output || (profile && !['--no-market-data', '--demo'].includes(profile)) || extra.length) {
@@ -40,9 +40,14 @@ for (const name of ['index.html', 'instruments.html']) {
   const mode = demo ? '<body data-no-market-data data-synthetic-demo' :
     noMarketData ? '<body data-no-market-data' : '<body data-candle-history-relay';
   let html = file(name).toString('utf8').replace(/<body(?=[\s>])/, mode);
-  if (demo) html = html.replace(/connect-src [^;]+/, "connect-src 'self'")
-    .replace('Тестовая сборка ·', 'Демо · Синтетические данные BTC и ETH ·');
+  if (demo) html = html.replace('Тестовая сборка ·', 'Демо · Синтетические данные BTC и ETH ·');
   writeFileSync(join(dir, name), html);
+}
+if (noMarketData) {
+  for (const name of paths.filter(path => extname(path).toLowerCase() === '.html')) {
+    const html = file(name).toString('utf8').replace(/connect-src [^;"]+/g, isolatedConnectPolicy);
+    writeFileSync(join(dir, name), html);
+  }
 }
 writeFileSync(join(dir, 'preview-sha256.txt'), paths.filter(name => name !== 'preview-sha256.txt')
   .map(name => sha(file(name)) + '  ./' + name + '\n').join(''));
