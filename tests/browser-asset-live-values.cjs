@@ -250,7 +250,10 @@ async function main() {
       await page.locator('[data-market-key="BTC"]').click();
       await page.waitForFunction(() => document.querySelector('#instrument-live-price').dataset.pair === 'BTCUSDT');
       const snapshotSource = 'CoinGecko · snapshot';
-      await page.evaluate(() => { window.chartBeforeRefresh = document.querySelector('#instrument-chart canvas'); });
+      const chartBeforeRefresh = await page.waitForFunction(() => {
+        const chart = document.querySelector('#instrument-chart');
+        return chart.dataset.source === 'Bybit spot · BTCUSDT' && Number(chart.dataset.count) > 0 && chart.querySelector('canvas');
+      });
       await page.clock.fastForward(1500);
       await page.getByText('Источники и покрытие', { exact: true }).click();
       await page.locator('#instrument-refresh').click();
@@ -259,8 +262,8 @@ async function main() {
         return !document.querySelector('#instrument-refresh').disabled && panel.dataset.source === source &&
           /2,1\s*трлн USD/.test(panel.textContent);
       }, snapshotSource, { timeout: 8000 });
-      assert.equal(await page.evaluate(() => !!window.chartBeforeRefresh &&
-        window.chartBeforeRefresh === document.querySelector('#instrument-chart canvas')), true);
+      assert.equal(await chartBeforeRefresh.evaluate(canvas => canvas === document.querySelector('#instrument-chart canvas')), true);
+      await chartBeforeRefresh.dispose();
       assert.deepEqual(faults, []);
       assert.ok(consoleErrors.every(error => /429|503|net::ERR_ABORTED/.test(error)), JSON.stringify(consoleErrors));
       console.log(JSON.stringify({ width, steps, before, after, layout, pageErrors: faults, consoleErrors, requests, axis, chartStatus, themeSwitches: 3, periods: [15, 5], assetSwitches: 2 }));
