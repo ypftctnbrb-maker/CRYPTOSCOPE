@@ -210,7 +210,7 @@ async function main() {
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       await page.waitForFunction(() => /24ч.+%.*Спот/.test(document.querySelector('.asset-quote')?.textContent));
       assert.equal(await page.locator('#instrument-cvd-chart').count(), 0);
-      assert.equal(await page.locator('#instrument-cvd-period option').count(), 8);
+      assert.equal(await page.locator('#instrument-cvd-period option:not([value="auto"])').count(), 8);
       const cvdStatus = page.locator('#instrument-cvd-status');
       const cvdValue = page.locator('#instrument-cvd-value');
       const waitFifteenSum = () => page.waitForFunction(shouldBePartial => {

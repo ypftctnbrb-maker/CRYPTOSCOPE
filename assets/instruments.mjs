@@ -249,7 +249,8 @@ function renderQuotes() {
 }
 
 const cvdPeriod = element('cvd-period');
-let manualCvdPeriod = false;
+let automaticCvdWindow = cvdPeriod.querySelector('option[value="300"]');
+const effectiveCvdWindow = () => cvdPeriod.value === 'auto' ? automaticCvdWindow : cvdPeriod.selectedOptions[0];
 const cvdPrimary = element('cvd-primary');
 const cvdAdditional = element('cvd-additional');
 const cvdSeries = new Map();
@@ -288,7 +289,7 @@ function renderCvdSeries(panel, sample) {
   delete valueField.dataset.direction;
   shares.hidden = bar.hidden = true;
   if (!sample) {
-    statusField.textContent = cvdPeriod.selectedOptions[0].textContent + ' · ожидание сделок';
+    statusField.textContent = effectiveCvdWindow().textContent + ' · ожидание сделок';
     statusField.removeAttribute('title');
     valueField.dataset.coverage = 'loading';
     delete valueField.dataset.windowStart;
@@ -390,8 +391,9 @@ function startCvd(asset, type) {
   const controller = new AbortController();
   cvdController = controller;
   const { signal } = controller;
-  const duration = Number(cvdPeriod.value) * 1000;
-  const period = cvdPeriod.selectedOptions[0].textContent;
+  const windowOption = effectiveCvdWindow();
+  const duration = Number(windowOption.value) * 1000;
+  const period = windowOption.textContent;
   const ranked = rankAssetSources(asset, type).filter(market =>
     /^[A-Z0-9]{2,12}$/.test(market.quote ?? '') && Object.hasOwn(adapters, market.venue) &&
     (demo || type === 'spot' || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
@@ -611,7 +613,6 @@ function startCvd(asset, type) {
   else void connecting.then(() => { if (!feeds.length) publish(Date.now()); });
 }
 cvdPeriod.addEventListener('change', () => {
-  manualCvdPeriod = true;
   if (selectedAsset && !document.hidden) startCvd(selectedAsset, element('type').value || 'spot');
 });
 
@@ -1385,11 +1386,12 @@ element('timeframes').addEventListener('click', event => {
   for (const button of element('timeframes').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button === target));
   }
+  const previousWindow = effectiveCvdWindow();
+  const period = String(timeframe * 60);
+  automaticCvdWindow = [...cvdPeriod.options].find(option => option.value === period) ?? automaticCvdWindow;
   if (selectedAsset) {
     choose(selectedAsset, false);
-    const period = String(timeframe * 60);
-    if (!manualCvdPeriod && cvdPeriod.value !== period && [...cvdPeriod.options].some(option => option.value === period)) {
-      cvdPeriod.value = period;
+    if (effectiveCvdWindow() !== previousWindow) {
       startCvd(selectedAsset, element('type').value || 'spot');
     }
   }

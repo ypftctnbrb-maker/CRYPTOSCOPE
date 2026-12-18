@@ -109,7 +109,7 @@ async function main() {
       await page.locator('[data-market-key="BTC"]').click();
       await waitRequest(5);
       await page.locator('#instrument-timeframes [data-minutes="15"]').click();
-      assert.equal(await period.inputValue(), '900');
+      assert.equal(await period.inputValue(), 'auto');
       await waitValue('+7 USD');
       waiting.get(String(now - 300000)).release();
       await period.selectOption('1800');

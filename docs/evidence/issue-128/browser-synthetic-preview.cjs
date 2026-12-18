@@ -134,7 +134,20 @@ async function verifyPage(browser, worker, width) {
     assert.equal(await period.inputValue(), '604800', 'A manual CVD window must survive a candle interval change');
     assert.equal(Number(await cvd.getAttribute('data-window-end')) - Number(await cvd.getAttribute('data-window-start')),
       604800000);
-    await period.selectOption('3600');
+    assert.equal(await period.locator('option[value="auto"]').count(), 1, 'The CVD selector must offer a return to automatic mode');
+    await period.selectOption('auto');
+    const waitCvdWindow = seconds => page.waitForFunction(seconds => {
+      const { coverage, windowStart, windowEnd } = document.querySelector('#instrument-cvd-value').dataset;
+      return coverage === 'complete' && Number(windowEnd) - Number(windowStart) === seconds * 1000;
+    }, seconds);
+    await waitCvdWindow(3600);
+    await page.locator('#instrument-timeframes [data-minutes="15"]').click();
+    await waitChart(15);
+    await waitCvdWindow(900);
+    assert.equal(await period.inputValue(), 'auto');
+    await page.locator('#instrument-timeframes [data-minutes="60"]').click();
+    await waitChart(60);
+    await waitCvdWindow(3600);
     const oi = page.locator('#instrument-metrics li').filter({ hasText: /^OI/ });
     assert.match(await oi.innerText(), /неприменимо к споту/);
     await page.locator('#instrument-type').selectOption('perp');
