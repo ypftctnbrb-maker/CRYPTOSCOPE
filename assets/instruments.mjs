@@ -966,6 +966,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const step = adapter.priceStep;
   let prices, rawBars = [], priceSource, priceTime, priceState = 'история';
   let renderedRows = [], loadingOlder = false, exhausted = false, nextHistoryAt = 0;
+  let olderRetryCursor;
   let transport, historyError, generation = 0, reconnecting = false;
   let missedLive = 0;
   const liveEvents = new Map();
@@ -1001,8 +1002,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         !wantsHistory(chart.timeScale().getVisibleLogicalRange())) return;
     olderTimer = setTimeout(() => {
       olderTimer = null;
-      void loadOlder();
-    }, Math.max(0, nextHistoryAt - Date.now()));
+      if (Date.now() < nextHistoryAt) queueOlder();
+      else void loadOlder();
+    }, Math.min(2147483647, Math.max(0, nextHistoryAt - Date.now())));
   }
 
   async function loadOlder() {
@@ -1011,7 +1013,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     loadingOlder = true;
     const start = rawBars[0].time;
     const epoch = generation;
-    let advanced = false;
+    let advanced = false, retryLimited = false;
     try {
       const older = normalizeHistory(await adapter.getOlderCandles(start, controller.signal, minutes), minutes);
       if (!active() || epoch !== generation || rawBars[0]?.time !== start) return;
@@ -1031,11 +1033,15 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     } catch (error) {
       if (!active() || epoch !== generation) return;
       nextHistoryAt = Math.max(Date.now() + 5000, error.retryAt ?? 0);
+      if (error.status === 429 && olderRetryCursor !== start) {
+        olderRetryCursor = start;
+        retryLimited = true;
+      }
       historyError = 'старые свечи временно недоступны';
       paintPrice(false);
     } finally {
       loadingOlder = false;
-      if (advanced || epoch !== generation) queueOlder();
+      if (advanced || retryLimited || epoch !== generation) queueOlder();
     }
   }
   function paintPrice(fit, live = false) {
