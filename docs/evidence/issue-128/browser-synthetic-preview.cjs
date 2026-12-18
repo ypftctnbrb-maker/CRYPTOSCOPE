@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
 const origin = 'https://cryptoscope-demo.test';
 const now = Date.UTC(2026, 11, 13, 12, 0, 33);
 const windows = [300, 900, 1800, 3600, 14400, 21600, 86400, 604800];
+const demoLogos = { BTC: 'bitcoin', ETH: 'ethereum' };
 const productionKeys = {
   'cryptoscope-theme-v1': 'green',
   'cryptoscope-instrument-favorites-v1': '["ETH"]',
@@ -75,7 +76,16 @@ async function verifyPage(browser, worker, width) {
     const period = page.locator('#instrument-cvd-period');
     const seen = [];
     for (const [asset, tradeValue] of [['BTC', 1000], ['ETH', -200]]) {
-      await assets.filter({ has: page.getByText(asset, { exact: true }) }).click();
+      const card = assets.filter({ has: page.getByText(asset, { exact: true }) });
+      await card.click();
+      await page.waitForFunction(({ asset, id }) => {
+        const cardImage = document.querySelector('[data-market-key="' + asset + '"] img');
+        const sphere = document.querySelector('#instrument-sphere-logo');
+        const emblem = sphere.querySelector('.sphere-emblem img');
+        return sphere.dataset.logo === id && cardImage?.naturalWidth > 0 && emblem?.naturalWidth > 0 &&
+          new URL(cardImage.src).pathname === '/assets/market-logos/' + id + '.svg' &&
+          new URL(emblem.src).pathname === '/assets/market-logos/' + id + '-emblem.svg';
+      }, { asset, id: demoLogos[asset] }, { timeout: 5000 });
       await waitChart(5);
       for (const seconds of windows) {
         await period.selectOption(String(seconds));
@@ -131,7 +141,7 @@ async function verifyPage(browser, worker, width) {
     assert.deepEqual(policyErrors, []);
     console.log(JSON.stringify({ width, version: browser.version(), source: 'synthetic', windows: seen,
       spotOiAbsent: true, perpZeroOi: true, perpCvdIndependent: true, externalRequests: 0, sockets: 0,
-      productionStorageUntouched: true }));
+      productionStorageUntouched: true, logos: demoLogos }));
   } finally {
     await context.close();
   }
@@ -145,6 +155,14 @@ async function main() {
     assert.equal(response.status, 404, path);
     assert.equal(response.headers.get('cache-control'), 'no-store', path);
   }
+  const index = await (await worker.fetch(new Request(origin + '/assets/market-logo-index.json'))).json();
+  assert.deepEqual(Object.keys(index).sort(), Object.values(demoLogos).sort(), 'Demo must contain only BTC and ETH logos');
+  for (const id of Object.values(demoLogos)) assert.equal(index[id].license, 'CC0-1.0');
+  const manifest = await (await worker.fetch(new Request(origin + '/preview-sha256.txt'))).text();
+  const publishedLogos = manifest.split('\n').flatMap(line => line.match(/  \.\/assets\/market-logos\/(.+)$/)?.[1] ?? []);
+  assert.deepEqual(publishedLogos.sort(), Object.values(demoLogos).flatMap(id => [id + '.svg', id + '-emblem.svg']).sort());
+  const unrelatedLogo = await worker.fetch(new Request(origin + '/assets/market-logos/solana.svg'));
+  assert.equal(unrelatedLogo.status, 404);
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium',
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {

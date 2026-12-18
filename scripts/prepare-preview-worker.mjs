@@ -28,9 +28,23 @@ if (noMarketData) {
   writeFileSync(join(dir, 'assets/reviewed-spot-logo-assets.json'), '{}\n');
 }
 if (demo) {
-  rmSync(join(dir, 'assets/market-logos'), { recursive: true });
+  const index = JSON.parse(file('assets/market-logo-index.json'));
+  const demoLogos = Object.fromEntries(['bitcoin', 'ethereum'].map(id => {
+    const entry = index[id];
+    if (entry?.license !== 'CC0-1.0' || entry.source !== 'cryptocurrency-icons' ||
+        entry.file !== id + '.svg' || entry.emblem !== id + '-emblem.svg') {
+      throw Error('No approved demo artwork for ' + id);
+    }
+    return [id, entry];
+  }));
+  const logoDir = join(dir, 'assets/market-logos');
+  const allowedFiles = new Set(Object.values(demoLogos).flatMap(({ file, emblem }) => [file, emblem]));
+  for (const name of allowedFiles) file('assets/market-logos/' + name);
+  for (const name of readdirSync(logoDir)) {
+    if (!allowedFiles.has(name)) rmSync(join(logoDir, name), { recursive: true });
+  }
   rmSync(join(dir, 'assets/graphics-logo-index.json'));
-  writeFileSync(join(dir, 'assets/market-logo-index.json'), '{}\n');
+  writeFileSync(join(dir, 'assets/market-logo-index.json'), JSON.stringify(demoLogos) + '\n');
 }
 const paths = readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())

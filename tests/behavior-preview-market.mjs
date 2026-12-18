@@ -201,6 +201,14 @@ test('both isolated builds narrow HTML CSP and deny Binance archive and live rou
     for (const file of ['preview-demo.mjs', 'venue-catalogue.json', 'market-cap-snapshot.json', 'graphics-logo-index.json']) {
       writeFileSync(join(directory, 'assets', file), '{}');
     }
+    if (profile === '--demo') {
+      writeFileSync(join(directory, 'assets', 'market-logo-index.json'),
+        readFileSync(new URL('../assets/market-logo-index.json', import.meta.url)));
+      for (const file of ['bitcoin.svg', 'bitcoin-emblem.svg', 'ethereum.svg', 'ethereum-emblem.svg']) {
+        writeFileSync(join(directory, 'assets', 'market-logos', file),
+          readFileSync(new URL('../assets/market-logos/' + file, import.meta.url)));
+      }
+    }
     execFileSync(process.execPath, ['scripts/prepare-preview-worker.mjs', directory, output, profile], { stdio: 'inherit' });
     const { default: worker } = await import(output);
     for (const path of ['/', '/instruments.html', '/graphics.html']) {
