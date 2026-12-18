@@ -121,7 +121,8 @@ else void loadFearGreed();
 mountThemeButton(element('theme'), storagePrefix);
 
 const stage = element('sphere');
-const showLogo = createLogoEngine(element('sphere-logo'), element('logo-status'));
+const sphereLogo = element('sphere-logo');
+const showLogo = createLogoEngine(sphereLogo, element('logo-status'));
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
@@ -677,8 +678,10 @@ function hasActiveMarket(asset, market) {
 
 function choose(asset, refreshTrades = true) {
   liveValues.select(asset);
-  if (selectedAsset?.key !== asset.key) {
-    void showLogo(resolveLogo({ canonicalId: asset.canonicalId }), asset.ticker);
+  const changedAsset = selectedAsset?.key !== asset.key;
+  if (changedAsset || sphereLogo.dataset.logoState === 'unavailable') {
+    const logo = resolveLogo({ canonicalId: asset.canonicalId });
+    if (changedAsset || logo?.emblem) void showLogo(logo, asset.ticker);
   }
   selectedAsset = asset;
   selectedKey = asset.key;

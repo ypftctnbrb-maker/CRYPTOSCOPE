@@ -21,6 +21,7 @@ async function verifyPage(browser, worker, width) {
   const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: width === 390 });
   try {
     const external = [], sockets = [], requests = [], errors = [], policyErrors = [];
+    let failedEmblem = false;
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(now));
     await page.addInitScript(seed => {
@@ -44,6 +45,10 @@ async function verifyPage(browser, worker, width) {
         return route.abort();
       }
       requests.push(url.pathname);
+      if (!failedEmblem && url.pathname === '/assets/market-logos/bitcoin-emblem.svg') {
+        failedEmblem = true;
+        return route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' } });
+      }
       const response = await worker.fetch(new Request(url));
       await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers),
         body: Buffer.from(await response.arrayBuffer()) });
@@ -68,6 +73,10 @@ async function verifyPage(browser, worker, width) {
       assert.equal(await chart.getAttribute('data-gaps'), '0');
     };
     await waitChart(5);
+    const fallback = page.locator('#instrument-sphere-logo[data-logo-state="unavailable"]');
+    await fallback.waitFor({ timeout: 5000 });
+    assert.equal(await fallback.innerText(), 'BTC');
+    assert.equal(failedEmblem, true);
     assert.equal(await page.locator('#instrument-live-price').getAttribute('data-source'), 'Синтетические данные');
     assert.equal(await page.locator('#instrument-live-cap').getAttribute('data-asset'), 'BTC');
     assert.match(await page.locator('#instrument-chart-status').innerText(), /Синтетические данные/);
@@ -141,7 +150,7 @@ async function verifyPage(browser, worker, width) {
     assert.deepEqual(policyErrors, []);
     console.log(JSON.stringify({ width, version: browser.version(), source: 'synthetic', windows: seen,
       spotOiAbsent: true, perpZeroOi: true, perpCvdIndependent: true, externalRequests: 0, sockets: 0,
-      productionStorageUntouched: true, logos: demoLogos }));
+      productionStorageUntouched: true, logos: demoLogos, emblemRecoveredOnReselect: true }));
   } finally {
     await context.close();
   }
