@@ -153,6 +153,12 @@ export function createTradeWindowHistory(source, unit, limit = 4096) {
     const cutoff = now - tradeWindowAge;
     for (const row of observation.trades) {
       if (!Number.isSafeInteger(row.time) || row.time < cutoff || row.time > now + 30000) continue;
+      const evictedTime = evictedTrades.get(row.id);
+      if (evictedTime !== undefined && evictedTime >= cutoff && evictedTime !== row.time) {
+        conflicts.add(evictedTime);
+        conflicts.add(row.time);
+        continue;
+      }
       const previous = trades.get(row.id);
       if (!previous) trades.set(row.id, row);
       else if (!sameTrade(previous, row)) {

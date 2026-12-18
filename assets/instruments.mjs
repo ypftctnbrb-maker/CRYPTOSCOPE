@@ -7,7 +7,7 @@ import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=125fccfe923e'
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';
 import { bitfinexAdapter } from './bitfinex-market.mjs?v=0ae61e56885c';
 import { mexcAdapter } from './mexc-market.mjs?v=0a553505c987';
-import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=96e89ca91a79';
+import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=ea8f72f02856';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
   candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=e7b328c33122';

@@ -117,6 +117,22 @@ test('a capped eviction ledger never recertifies the forgotten prefix, even acro
   assert.ok(resumed.checkpoint().trades.length <= 8 && resumed.checkpoint().evictedTrades.length <= 8);
 });
 
+test('a reused evicted ID with a different timestamp cannot certify a CVD window', () => {
+  const history = historyModule.createTradeWindowHistory(source, 'BTC', 2);
+  history.append({ source, unit: 'BTC', coverage: range(0, 1000),
+    trades: [trade('evicted', at + 100), trade('b', at + 200), trade('c', at + 300)] }, at + 1000);
+  const restored = historyModule.createTradeWindowHistory(source, 'BTC', 2);
+  restored.restore(structuredClone(history.checkpoint()), at + 1000);
+  for (const cache of [history, restored]) {
+    cache.append({ source, unit: 'BTC', trades: [trade('evicted', at + 400)] }, at + 1001);
+    const start = at + 350, end = at + 500;
+    const snapshot = cache.read(start, end);
+    assert.deepEqual(snapshot.tradeConflictTimes, [at + 400]);
+    assert.deepEqual(snapshot.trades, []);
+    assert.equal(windowCvd([{ market, snapshot }], 'spot', start, end).status, 'unavailable');
+  }
+});
+
 test('overflowing conflict evidence leaves previously observed ranges unverified', () => {
   const now = at + 1000;
   const history = historyModule.createTradeWindowHistory(source, 'BTC', 2);
