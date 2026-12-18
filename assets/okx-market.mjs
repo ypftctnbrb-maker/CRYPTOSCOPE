@@ -108,11 +108,12 @@ export function okxAdapter(instrument, getJson = publicJson, { batchQuotes = fal
     async getFunding(signal) {
       if (spot) return { source, value: null, timestamp: null };
       const rows = await query('public/funding-rate-history', { limit: '2' }, signal);
-      const [row, previous] = rows.filter(row => row && (!row.instId || row.instId === instId))
-        .sort((left, right) => Number(right.fundingTime) - Number(left.fundingTime));
-      const timestamp = positive(row?.fundingTime);
-      return { source, value: finite(row?.realizedRate), timestamp, unit: 'ratio', fundingKind: 'settled',
-        intervalMs: settledFundingInterval(timestamp, positive(previous?.fundingTime)) };
+      const [latest, previous] = rows.filter(row => row && (!row.instId || row.instId === instId))
+        .map(row => ({ timestamp: finite(row.fundingTime), value: finite(row.realizedRate) }))
+        .filter(({ timestamp }) => Number.isSafeInteger(timestamp) && timestamp > 0)
+        .sort((left, right) => right.timestamp - left.timestamp);
+      return { source, value: latest?.value ?? null, timestamp: latest?.timestamp ?? null, unit: 'ratio', fundingKind: 'settled',
+        intervalMs: settledFundingInterval(latest?.timestamp, previous?.timestamp) };
     },
     streamCandles(onCandle, onDisconnect, minutes = 5) {
       const { channelInterval } = candlePlan('okx', instrument.type, minutes);

@@ -26,7 +26,7 @@ async function main() {
       await page.clock.install({ time: new Date(now) });
       await page.routeWebSocket('**/*', () => {});
       let oiReads = 0, fundingReads = 0, contextReads = 0;
-      let blocked = false;
+      let blocked = false, malformedFundingTime = false;
       await page.route('**/*', async route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {
@@ -43,7 +43,9 @@ async function main() {
           } else if (url.pathname.endsWith('/funding/history')) {
             fundingReads++;
             if (blocked) return route.fulfill({ status: 429, headers: { 'Retry-After': '240', 'Access-Control-Expose-Headers': 'Retry-After' } });
-            list = [{ symbol, fundingRate: '-0.0001', fundingRateTimestamp: String(now - hour) },
+            list = malformedFundingTime ? [{ symbol, fundingRate: '0.1' },
+              { symbol, fundingRate: '0', fundingRateTimestamp: String(now - hour + 1000) }] :
+              [{ symbol, fundingRate: '-0.0001', fundingRateTimestamp: String(now - hour) },
               { symbol, fundingRate: '0.0002', fundingRateTimestamp: String(now - 9 * hour) }];
           }
           return route.fulfill({ json: { retCode: 0, time: now, result: { list } } });
@@ -76,6 +78,11 @@ async function main() {
       const [oi, funding] = await Promise.all([read('oi', 'bybit', 'healthy'), read('funding', 'bybit', 'healthy')]);
       assert.deepEqual([oi.value, oi.unit, funding.value, funding.derivative.intervalMs], [0, 'BTC', -0.01, 8 * hour]);
       assert.match(await rows.nth(2).innerText(), /расчётная.*8 ч/);
+      malformedFundingTime = true;
+      await page.clock.fastForward(61000);
+      await rows.nth(2).getByText(/период неизвестен/).waitFor({ timeout: 8000 });
+      const recovered = await read('funding', 'bybit', 'healthy');
+      assert.deepEqual([recovered.value, recovered.asOf, recovered.derivative.intervalMs], [0, now - hour + 1000, null]);
       blocked = true;
       await page.clock.fastForward(61000);
       const limited = await read('funding', 'bybit', 'rate_limited');

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import * as normalize from '../assets/market-flow-normalization.mjs';
 import { bybitAdapter } from '../assets/bybit-market.mjs';
 import { hyperliquidAdapter } from '../assets/hyperliquid-market.mjs';
+import { okxAdapter } from '../assets/okx-market.mjs';
 import { createMarketSourceController } from '../assets/market-source-controller.mjs';
 
 const now = Date.UTC(2026, 11, 10, 10);
@@ -28,6 +29,27 @@ test('linear and inverse Bybit OI retain native units and settled funding carrie
   const result = normalize.marketDerivativeObservation(spec, actual, adapter.source, now);
   assert.deepEqual([result.value, result.unit, result.asOf, result.derivative.intervalMs],
     [-0.01, '%', now - hour, 8 * hour]);
+});
+
+test('malformed settlement times do not hide a valid zero funding rate', async () => {
+  const timestamp = now - hour;
+  const okx = { ...linear, venue: 'okx', id: 'BTC-USDT-SWAP' };
+  const cases = [
+    [linear, bybitAdapter, async () => ({ retCode: 0, result: { list: [
+      { symbol: linear.id, fundingRate: '0.1' },
+      { symbol: linear.id, fundingRate: '0', fundingRateTimestamp: String(timestamp) },
+    ] } })],
+    [okx, okxAdapter, async () => ({ code: '0', data: [
+      { instId: okx.id, realizedRate: '0.1', fundingTime: 'unavailable' },
+      { instId: okx.id, realizedRate: '0', fundingTime: String(timestamp) },
+    ] })],
+  ];
+  for (const [market, makeAdapter, load] of cases) {
+    const adapter = makeAdapter(market, load);
+    const native = await adapter.getFunding();
+    const result = normalize.marketDerivativeObservation(normalize.derivativeSpec(market, 'funding', now), native, adapter.source, now);
+    assert.deepEqual([result.value, result.asOf, result.derivative.intervalMs], [0, timestamp, null], market.venue);
+  }
 });
 
 test('Hyperliquid retries failed shared context and labels its hourly estimate as received', async () => {

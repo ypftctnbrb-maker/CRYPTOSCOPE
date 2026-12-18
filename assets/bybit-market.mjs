@@ -80,11 +80,12 @@ export function bybitAdapter(instrument, getJson = publicJson, { batchQuotes = f
     async getFunding(signal) {
       if (category === 'spot') return { source, value: null, timestamp: null };
       const { rows } = await query('funding/history', { limit: '2' }, signal);
-      const [row, previous] = rows.filter(row => row && (!row.symbol || row.symbol === symbol))
-        .sort((left, right) => Number(right.fundingRateTimestamp) - Number(left.fundingRateTimestamp));
-      const timestamp = number(row?.fundingRateTimestamp);
-      return { source, value: number(row?.fundingRate), timestamp, unit: 'ratio', fundingKind: 'settled',
-        intervalMs: settledFundingInterval(timestamp, number(previous?.fundingRateTimestamp)) };
+      const [latest, previous] = rows.filter(row => row && (!row.symbol || row.symbol === symbol))
+        .map(row => ({ timestamp: number(row.fundingRateTimestamp), value: number(row.fundingRate) }))
+        .filter(({ timestamp }) => Number.isSafeInteger(timestamp) && timestamp > 0)
+        .sort((left, right) => right.timestamp - left.timestamp);
+      return { source, value: latest?.value ?? null, timestamp: latest?.timestamp ?? null, unit: 'ratio', fundingKind: 'settled',
+        intervalMs: settledFundingInterval(latest?.timestamp, previous?.timestamp) };
     },
     ...(category !== 'spot' && {
       async getLongShort(signal) {
