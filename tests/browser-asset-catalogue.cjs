@@ -35,7 +35,6 @@ async function main() {
       const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile,
         reducedMotion: 'no-preference' });
       const requests = [], errors = [], remoteImages = [];
-      let olderCandles = 0;
       let releaseCandles;
       const initialCandles = new Promise(resolve => { releaseCandles = resolve; });
       page.on('request', request => {
@@ -71,7 +70,6 @@ async function main() {
         const tradeTime = id === 'NMR-USDT' ? now : minute;
         const widthMs = (url.searchParams.get('bar') === '15m' ? 15 : 5) * 60000;
         if (url.pathname.endsWith('/history-candles')) {
-          olderCandles++;
           const before = Number(url.searchParams.get('after'));
           return route.fulfill({ json: { code: '0', data: Array.from({ length: 20 }, (_, i) =>
             [String(before - (i + 1) * widthMs), '60500', '61200', '60400', '61000', '7']) } });
@@ -237,11 +235,14 @@ async function main() {
         await chart.scrollIntoViewIfNeeded();
         const bounds = await chart.boundingBox();
         await page.mouse.move(bounds.x + bounds.width * .35, bounds.y + 80);
-        await page.waitForTimeout(600);
+        const olderCandles = page.waitForRequest(request => {
+          const url = new URL(request.url());
+          return url.pathname === '/api/v5/market/history-candles' && url.searchParams.get('instId') === 'BTC-USDT';
+        });
+        // The fixture freezes Date.now(); cross the chart's pagination cooldown explicitly.
+        await page.clock.setFixedTime(new Date(now + 1000));
         await page.mouse.wheel(-3500, 0);
-        await page.waitForFunction(() => document.querySelector('#instrument-chart canvas') !== null);
-        for (let i = 0; !olderCandles && i < 15; i++) await new Promise(resolve => setTimeout(resolve, 100));
-        assert.ok(olderCandles > 0, 'scrolling left requests older candles');
+        await olderCandles;
       }
       await page.getByRole('button', { name: '15м', exact: true }).click();
       await page.waitForFunction(() => document.querySelector('#instrument-chart').dataset.interval === '15' &&
