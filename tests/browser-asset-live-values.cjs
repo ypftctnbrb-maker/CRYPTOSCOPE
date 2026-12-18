@@ -39,6 +39,7 @@ async function main() {
       let cap = 1.8e12;
       let offline = false;
       let rateLimit = false;
+      let bitcoinPair = 'BTCUSDT';
       let holdSol;
       page.on('pageerror', error => faults.push(error.message));
       page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
@@ -67,7 +68,10 @@ async function main() {
           const recent = Math.floor(timestamp / step) * step;
           list = Array.from({ length: 120 }, (_, i) => [String(recent - i * step), '51000', '53000', '50000', '51900', '1']);
         } else if (url.pathname.endsWith('/instruments-info') && url.searchParams.get('category') === 'spot') {
-          list = ['BTC', 'ETH', 'SOL'].map(baseCoin => ({ symbol: baseCoin + 'USDT', baseCoin, quoteCoin: 'USDT', status: 'Trading' }));
+          list = ['BTC', 'ETH', 'SOL'].map(baseCoin => {
+            const symbol = baseCoin === 'BTC' ? bitcoinPair : baseCoin + 'USDT';
+            return { symbol, baseCoin, quoteCoin: symbol.slice(baseCoin.length), status: 'Trading' };
+          });
         }
         await route.fulfill({ json: { retCode: 0, result: { list }, time: timestamp } }).catch(error => {
           if (symbol !== 'SOLUSDT') throw error;
@@ -264,6 +268,19 @@ async function main() {
       }, snapshotSource, { timeout: 8000 });
       assert.equal(await chartBeforeRefresh.evaluate(canvas => canvas === document.querySelector('#instrument-chart canvas')), true);
       await chartBeforeRefresh.dispose();
+      bitcoinPair = 'BTCUSDC';
+      await page.locator('#instrument-refresh').click();
+      await page.waitForFunction(() => !document.querySelector('#instrument-refresh').disabled);
+      const requestsAfterRefresh = requests.length;
+      await page.clock.fastForward(2500);
+      await page.waitForFunction(() => {
+        const chart = document.querySelector('#instrument-chart');
+        return chart.dataset.source === 'Bybit spot · BTCUSDC' && Number(chart.dataset.count) > 0 &&
+          document.querySelector('#instrument-live-price').dataset.pair === 'BTCUSDC';
+      }, null, { timeout: 6000 });
+      assert.equal(await page.locator('[data-market-key="BTC"][aria-pressed="true"]').count(), 1);
+      await page.clock.fastForward(13000);
+      assert.ok(!requests.slice(requestsAfterRefresh).some(request => request.symbol === 'BTCUSDT'));
       assert.deepEqual(faults, []);
       assert.ok(consoleErrors.every(error => /429|503|net::ERR_ABORTED/.test(error)), JSON.stringify(consoleErrors));
       console.log(JSON.stringify({ width, steps, before, after, layout, pageErrors: faults, consoleErrors, requests, axis, chartStatus, themeSwitches: 3, periods: [15, 5], assetSwitches: 2 }));

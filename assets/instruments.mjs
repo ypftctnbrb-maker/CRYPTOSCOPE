@@ -11,7 +11,7 @@ import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openT
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
   candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=e7b328c33122';
-import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=e727810350a3';
+import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=69e7ff7e4e82';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=8a3b91586af5';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=255abd85d99c';
@@ -670,10 +670,15 @@ const liveValues = demo ? {
   },
 });
 
+function hasActiveMarket(asset, market) {
+  return asset.markets.some(candidate => candidate.active === true && candidate.venue === market.venue &&
+    candidate.type === market.type && candidate.id === market.id);
+}
+
 function choose(asset, refreshTrades = true) {
   liveValues.select(asset);
   if (selectedAsset?.key !== asset.key) {
-    void showLogo(resolveLogo({ canonicalId: asset.canonicalId }), asset.markets[0].base);
+    void showLogo(resolveLogo({ canonicalId: asset.canonicalId }), asset.ticker);
   }
   selectedAsset = asset;
   selectedKey = asset.key;
@@ -696,7 +701,20 @@ async function refresh() {
       offset = 0;
       render();
     });
-    const candidates = searchAssets(catalogue, '', { limit: Infinity, excluded: excludedAssets }).assets
+    const { assets } = searchAssets(catalogue, '', { limit: Infinity, excluded: excludedAssets, caps: marketCaps });
+    if (selectedAsset) {
+      const previous = selectedAsset;
+      selectedAsset = assets.find(asset => asset.key === previous.key) ?? { ...previous, markets: [], marketTypes: [] };
+      if (!document.hidden && previous.markets.some(market => market.active === true && !hasActiveMarket(selectedAsset, market))) {
+        liveValues.stop();
+        if (!selection || !hasActiveMarket(selectedAsset, selection.market)) choose(selectedAsset);
+        else {
+          liveValues.select(selectedAsset);
+          startCvd(selectedAsset, element('type').value || 'spot');
+        }
+      }
+    }
+    const candidates = assets
       .filter(asset => asset.verified && rankAssetSources(asset, 'spot').length)
       .sort((a, b) => a.canonicalId.localeCompare(b.canonicalId));
     const batch = candidates.slice(valuationOffset, valuationOffset + 50);
@@ -859,8 +877,10 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const active = () => !controller.signal.aborted;
   selection = { market, stop: () => controller.abort() };
   const tryFallback = () => {
-    if (!active() || !alternatives.length) return false;
-    open(alternatives[0], alternatives.slice(1), true);
+    if (!active()) return false;
+    const [next, ...remaining] = alternatives.filter(market => hasActiveMarket(selectedAsset, market));
+    if (!next) return false;
+    open(next, remaining, true);
     return true;
   };
   let instrument = market;

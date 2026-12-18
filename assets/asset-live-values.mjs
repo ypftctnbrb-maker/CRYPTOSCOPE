@@ -136,6 +136,12 @@ export function createAssetValues({ loadQuote, render, loadCap = rest(), loadCap
     const canonicalId = asset.verified && geckoId.test(asset.canonicalId ?? '') ? asset.canonicalId : null;
     const id = valuationId(canonicalId);
     const markets = liveSpotMarkets(asset);
+    if (state.quote && !asset.markets.some(market => market.active === true && market.type === 'spot' &&
+        market.venue === state.quote.venue && market.id === state.quote.pair)) {
+      delete state.quote;
+      delete state.venue;
+      delete state.quoteReceivedAt;
+    }
     cache.delete(asset.key);
     cache.set(asset.key, state);
     if (cache.size > 64) cache.delete(cache.keys().next().value);
@@ -175,7 +181,7 @@ export function createAssetValues({ loadQuote, render, loadCap = rest(), loadCap
           const value = finite(quote?.price), at = finite(quote?.timestamp);
           if (!(value > 0) || !validMarketTimestamp(at, receivedAt) || receivedAt - at > quoteTtl) continue;
           if (state.quote && at < state.quote.at) continue;
-          state.quote = { value, at, unit: marketCurrency(market), source: quote.source, pair: market.id };
+          state.quote = { value, at, unit: marketCurrency(market), source: quote.source, venue: market.venue, pair: market.id };
           state.venue = market.venue;
           state.quoteReceivedAt = receivedAt;
           updated = true;
