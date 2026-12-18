@@ -96,6 +96,7 @@ async function verifyPage(browser, worker, width) {
 
     const cvd = page.locator('#instrument-cvd-value');
     const period = page.locator('#instrument-cvd-period');
+    const originalCanvas = await chart.locator('canvas').first().elementHandle();
     const seen = [];
     for (const [asset, tradeValue] of [['BTC', 1000], ['ETH', -200]]) {
       const card = assets.filter({ has: page.getByText(asset, { exact: true }) });
@@ -109,6 +110,11 @@ async function verifyPage(browser, worker, width) {
           new URL(emblem.src).pathname === '/assets/market-logos/' + id + '-emblem.svg';
       }, { asset, id: demoLogos[asset] }, { timeout: 5000 });
       await waitChart(5);
+      if (asset === 'BTC') {
+        assert.equal(await originalCanvas.evaluate(canvas => canvas.isConnected), true,
+          'Reselecting the active card must preserve the mounted chart while its emblem recovers');
+        await originalCanvas.dispose();
+      }
       for (const seconds of windows) {
         await period.selectOption(String(seconds));
         const expected = new Intl.NumberFormat('ru-RU', { signDisplay: 'always', maximumSignificantDigits: 7 })

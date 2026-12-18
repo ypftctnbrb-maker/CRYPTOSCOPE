@@ -227,7 +227,7 @@ function render() {
       ' · ' + timestamp(asset.marketCap.at) : 'Капитализация USD';
     info.append(text('strong', asset.ticker), description, marketCap, quote);
     button.append(logo, info);
-    button.addEventListener('click', () => choose(asset));
+    button.addEventListener('click', () => selectCatalogueAsset(asset));
     const row = document.createElement('li');
     row.append(button);
     return row;
@@ -686,13 +686,28 @@ function hasActiveMarket(asset, market) {
     candidate.type === market.type && candidate.id === market.id);
 }
 
-function choose(asset, refreshTrades = true) {
-  liveValues.select(asset);
+function updateSelectedLogo(asset) {
   const changedAsset = selectedAsset?.key !== asset.key;
   if (changedAsset || sphereLogo.dataset.logoState === 'unavailable') {
     const logo = resolveLogo({ canonicalId: asset.canonicalId });
     if (changedAsset || logo?.emblem) void showLogo(logo, asset.ticker);
   }
+}
+
+function selectCatalogueAsset(asset) {
+  const chartHost = element('chart');
+  if (asset.key === selectedKey && !document.hidden && !chartHost.hidden &&
+      Number(chartHost.dataset.count) > 0 && selection && hasActiveMarket(asset, selection.market)) {
+    updateSelectedLogo(asset);
+    liveValues.select(asset);
+    return;
+  }
+  choose(asset);
+}
+
+function choose(asset, refreshTrades = true) {
+  liveValues.select(asset);
+  updateSelectedLogo(asset);
   selectedAsset = asset;
   selectedKey = asset.key;
   const type = element('type').value || 'spot';
