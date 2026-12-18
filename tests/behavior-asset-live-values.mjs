@@ -63,6 +63,35 @@ test('an older spot quote does not prevent a newer quote from a fallback venue',
   }
 });
 
+test('reselecting an asset adopts a newer catalogue cap and keeps live provenance on a timestamp tie', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now });
+  const bitcoin = { key: 'BTC', canonicalId: 'bitcoin', verified: true, markets: [] };
+  const withCap = (usd, at) => ({ ...bitcoin, marketCap: { usd, at: new Date(at).toISOString() } });
+  let state;
+  const values = createAssetValues({
+    loadCap: async () => ({ bitcoin: geckoRow(42, 100, now - 1000) }),
+    render: next => { state = next; },
+  });
+  const reselect = asset => {
+    values.select({ key: 'ETH', markets: [] });
+    values.select(asset);
+  };
+  try {
+    values.select(bitcoin);
+    t.mock.timers.tick(450);
+    await Promise.resolve();
+    assert.equal(state.cap.source, 'CoinGecko');
+    reselect(withCap(90, now - 1000));
+    assert.deepEqual([state.cap.value, state.cap.source], [100, 'CoinGecko']);
+    reselect(withCap(110, now));
+    assert.deepEqual([state.cap.value, state.cap.at, state.cap.source], [110, now, 'CoinGecko · snapshot']);
+    reselect(withCap(95, now - 2000));
+    assert.equal(state.cap.value, 110);
+  } finally {
+    values.stop();
+  }
+});
+
 test('use a matching stable ID and source timestamp, leaving invalid cap absent', () => {
   const data = { pepe: geckoRow(0.000003, 1.2e9, now), bitcoin: geckoRow(51000, 1e12, now),
     tether: geckoRow(0.98, 1e11, now - 1000), 'usd-coin': geckoRow(1, 1e11, now + 31000),

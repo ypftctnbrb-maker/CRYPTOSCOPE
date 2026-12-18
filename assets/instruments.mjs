@@ -11,7 +11,7 @@ import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openT
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
   candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=e7b328c33122';
-import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=cb34de504fdd';
+import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=2851f6a1e22e';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=8a3b91586af5';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=255abd85d99c';

@@ -134,7 +134,9 @@ export function createAssetValues({ loadQuote, render, loadCap = rest(), loadCap
     cache.set(asset.key, state);
     if (cache.size > 64) cache.delete(cache.keys().next().value);
     const saved = sample(asset.marketCap?.usd, Date.parse(asset.marketCap?.at), Date.now());
-    if (saved) state.cap ??= { ...saved, source: 'CoinGecko · snapshot' };
+    if (saved && (!state.cap || saved.at > state.cap.at)) {
+      state.cap = { ...saved, source: 'CoinGecko · snapshot' };
+    }
     current = { key: asset.key, controller };
     let quoteTimer, capTimer, statusTimer, checkingQuote = Boolean(markets.length), checkingCap = Boolean(id);
 
