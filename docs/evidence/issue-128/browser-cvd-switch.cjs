@@ -162,7 +162,7 @@ async function main() {
         await page.locator('#instrument-timeframes [data-minutes="5"]').click();
         await page.locator('#instrument-timeframes [data-minutes="15"]').click();
         await page.locator('#instrument-theme').click();
-        assert.equal(await period.inputValue(), '900');
+        assert.equal(await period.inputValue(), '1800');
       }
       const after = await measure();
       await page.goto('about:blank');

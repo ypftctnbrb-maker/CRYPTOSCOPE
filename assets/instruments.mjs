@@ -249,6 +249,7 @@ function renderQuotes() {
 }
 
 const cvdPeriod = element('cvd-period');
+let manualCvdPeriod = false;
 const cvdPrimary = element('cvd-primary');
 const cvdAdditional = element('cvd-additional');
 const cvdSeries = new Map();
@@ -610,6 +611,7 @@ function startCvd(asset, type) {
   else void connecting.then(() => { if (!feeds.length) publish(Date.now()); });
 }
 cvdPeriod.addEventListener('change', () => {
+  manualCvdPeriod = true;
   if (selectedAsset && !document.hidden) startCvd(selectedAsset, element('type').value || 'spot');
 });
 
@@ -1386,7 +1388,7 @@ element('timeframes').addEventListener('click', event => {
   if (selectedAsset) {
     choose(selectedAsset, false);
     const period = String(timeframe * 60);
-    if (cvdPeriod.value !== period && [...cvdPeriod.options].some(option => option.value === period)) {
+    if (!manualCvdPeriod && cvdPeriod.value !== period && [...cvdPeriod.options].some(option => option.value === period)) {
       cvdPeriod.value = period;
       startCvd(selectedAsset, element('type').value || 'spot');
     }

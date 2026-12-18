@@ -131,6 +131,10 @@ async function verifyPage(browser, worker, width) {
     }
     await page.locator('#instrument-timeframes [data-minutes="60"]').click();
     await waitChart(60);
+    assert.equal(await period.inputValue(), '604800', 'A manual CVD window must survive a candle interval change');
+    assert.equal(Number(await cvd.getAttribute('data-window-end')) - Number(await cvd.getAttribute('data-window-start')),
+      604800000);
+    await period.selectOption('3600');
     const oi = page.locator('#instrument-metrics li').filter({ hasText: /^OI/ });
     assert.match(await oi.innerText(), /неприменимо к споту/);
     await page.locator('#instrument-type').selectOption('perp');
