@@ -785,12 +785,13 @@ function watchMarketContext(market, adapter, signal) {
     clearLiquidation('ожидание события');
     stop = adapter.streamLiquidations(async rows => {
       if (signal.aborted || generation !== connection) return;
-      const spec = contextSpec(market, 'liquidation', market.base, Date.now());
-      const sample = liquidationObservation(spec, rows, market.quote, lastTime);
+      const observedWindow = contextSpec(market, 'liquidation', market.base, Date.now());
+      const sample = liquidationObservation(observedWindow, rows, market.quote, lastTime);
       if (!sample) return;
       lastTime = sample.asOf;
       retry = 0;
       try {
+        const spec = contextSpec(market, 'liquidation', market.base, sample.asOf);
         const record = await marketSources.fetch({ spec, signal, load: () => Promise.resolve(sample) });
         if (signal.aborted || generation !== connection || lastTime !== sample.asOf || !record.value) return;
         liquidation.dataset.sourceDiagnostic = JSON.stringify(record);

@@ -63,6 +63,15 @@ async function verify(browser, width, catalogue) {
       return route.fulfill({ json: { retCode: 0, time: now, result: { list } } });
     });
     await page.goto(origin + '/instruments.html');
+    if (!live) await page.evaluate(() => {
+      window.fixtureSockets = [];
+      window.WebSocket = class extends WebSocket {
+        constructor(...args) {
+          super(...args);
+          window.fixtureSockets.push(this);
+        }
+      };
+    });
     const asset = key => page.locator('[data-market-key="' + key + '"]');
     const ui = id => page.locator('#instrument-' + id);
     const waitText = (id, match) => page.waitForFunction(({ id, match }) =>
@@ -112,6 +121,19 @@ async function verify(browser, width, catalogue) {
     await send('BTCUSDT', [event('BTCUSDT', 'Buy', now - 3, '9'), event('BTCUSDT', 'Sell', now - 2, '0.002')]);
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await ui('liquidation').getAttribute('data-source-diagnostic'), btc);
+    await page.evaluate(events => {
+      const socket = window.fixtureSockets.find(socket => socket.url.endsWith('/v5/public/linear'));
+      const originalNow = Date.now;
+      const observedAt = originalNow();
+      Date.now = () => observedAt;
+      try {
+        for (const event of events) socket.dispatchEvent(new MessageEvent('message', {
+          data: JSON.stringify({ topic: 'allLiquidation.BTCUSDT', data: [event] }),
+        }));
+      } finally { Date.now = originalNow; }
+    }, [event('BTCUSDT', 'Sell', now - 1, '0.003'), event('BTCUSDT', 'Buy', now, '0.004')]);
+    await waitText('liquidation', 'Лонг · 0,004 BTC');
+    assert.equal(JSON.parse(await ui('liquidation').getAttribute('data-source-diagnostic')).asOf, now);
     await activate(asset('ETH'));
     await waitText('long-short', '0% / 100%');
     assert.equal(await ui('liquidation').innerText(), '—');
