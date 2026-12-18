@@ -1,7 +1,7 @@
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=0d43526e5598';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=1394591bc2f4';
 import { bybitAdapter } from './bybit-market.mjs?v=ed5fb5b8ee8c';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=125fccfe923e';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';

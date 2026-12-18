@@ -24,10 +24,12 @@ export function reconcileScopes(previous, received, retrievedAt) {
     for (const market of [...(prior?.markets ?? []), ...(prior?.unknownMarkets ?? [])]) {
       markets.set(identity(market), { ...market, stale: true, observedAt: market.observedAt ?? prior.retrievedAt });
     }
+    const { inactiveMarkets = [], ...snapshot } = next;
+    for (const market of inactiveMarkets) markets.delete(identity(market));
     for (const market of [...(next.markets ?? []), ...(next.unknownMarkets ?? [])]) {
       markets.set(identity(market), { ...market, observedAt: retrievedAt });
     }
-    scopes.set(next.scope, { ...next, markets: [...markets.values()], unknownMarkets: [],
+    scopes.set(next.scope, { ...snapshot, markets: [...markets.values()], unknownMarkets: [],
       retrievedAt: prior?.retrievedAt ?? retrievedAt, attemptedAt: retrievedAt });
   }
   return [...scopes.values()];
