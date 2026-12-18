@@ -1149,19 +1149,23 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     delay = Math.min(delay * 2, 30000);
   }
 
-  async function backfill(fresh) {
+  async function backfill(fresh, current) {
     const previous = rawBars.at(-1)?.time;
-    if (previous == null || transport !== 'rest') return fresh;
+    if (previous == null || transport !== 'rest') return { rows: fresh };
     // Read only the missing span from this same market. Sparse or bounded
     // exchange history can still leave gaps, which remain explicit in the chart.
     for (let batch = 0; batch < 4 && fresh[0].time > nextBar(previous); batch++) {
       const before = fresh[0].time;
-      const older = await adapter.getOlderCandles(before, controller.signal, minutes);
-      if (!active()) return fresh;
-      fresh = mergeCandleHistory(older.filter(row => row.time < before), fresh, minutes);
+      try {
+        const older = await adapter.getOlderCandles(before, controller.signal, minutes);
+        if (!current()) break;
+        fresh = mergeCandleHistory(older.filter(row => row.time < before), fresh, minutes);
+      } catch (error) {
+        return { rows: fresh, error };
+      }
       if (fresh[0].time === before) break;
     }
-    return fresh;
+    return { rows: fresh };
   }
 
   function mountChart() {
@@ -1214,13 +1218,13 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         if (initialCandleCache.size > 64) initialCandleCache.delete(initialCandleCache.keys().next().value);
       }
       historyError = null;
-      try {
-        fresh = await backfill(fresh);
-      } catch (error) {
-        if (error.retryAt) nextHistoryAt = error.retryAt;
+      const recovered = await backfill(fresh, current);
+      if (!current()) return;
+      fresh = recovered.rows;
+      if (recovered.error) {
+        if (recovered.error.retryAt) nextHistoryAt = recovered.error.retryAt;
         historyError = 'часть истории при переподключении недоступна';
       }
-      if (!current()) return;
       const firstLoad = !chart || !rawBars.length;
       const previous = rawBars.at(-1);
       const now = Date.now();
