@@ -15,6 +15,7 @@ async function main() {
   for (const scopes of Object.values(catalogue)) for (const scope of scopes) {
     for (const m of scope.markets) m.active =
       (m.venue === 'bybit' && m.type === 'spot' && ['BTCUSDT', 'ETHUSDT'].includes(m.id)) ||
+      (m.venue === 'bitfinex' && m.type === 'spot' && m.id === 'BTCUSD') ||
       (m.venue === 'hyperliquid' && m.type === 'perp' && ['BTC', 'ETH'].includes(m.id));
   }
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
@@ -24,7 +25,7 @@ async function main() {
       const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: width === 390 });
       await page.clock.setFixedTime(new Date(now));
       await page.routeWebSocket('**/*', () => {});
-      let bybitReads = 0;
+      let bybitReads = 0, bitfinexReads = 0;
       await page.route('**/*', async route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {
@@ -48,6 +49,10 @@ async function main() {
             const list = Array.from({ length: 3 }, (_, i) => [String(begin - i * 300000), '10', '12', '9', '11', '2']);
             return route.fulfill({ json: { retCode: 0, time: now, result: { list } } });
           }
+        }
+        if (url.hostname === 'api-pub.bitfinex.com' && url.pathname === '/v2/trades/tBTCUSD/hist') {
+          bitfinexReads++;
+          return route.fulfill({ json: [[1, now - 500, '1', '21'], [2, now - 500, '1', '22']] });
         }
         if (url.hostname === 'api.hyperliquid.xyz') {
           const { type, coin, req } = route.request().postDataJSON();
@@ -85,6 +90,7 @@ async function main() {
       await check('bybit', 'BTCUSDT', 'spot', 'BTC', 1000);
       await page.waitForFunction(() => document.querySelector('#instrument-live-price').dataset.state === 'fresh');
       assert.match(await page.locator('#instrument-live-price').innerText(), /11.*USDT/);
+      assert.ok(bitfinexReads > 0, 'the ambiguous USD sample was requested before using the spot ticker');
       assert.equal(bybitReads, 1);
       await page.locator('[data-market-key="ETH"]').click();
       await check('bybit', 'ETHUSDT', 'spot', 'ETH', 1000);

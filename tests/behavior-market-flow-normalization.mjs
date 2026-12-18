@@ -22,6 +22,18 @@ test('native recent samples keep spot/perp and units separate without claiming c
   }
 });
 
+test('simultaneous trades with different prices cannot supply an arbitrary last price', () => {
+  const spec = marketFlowSpec(bybit, 'recent_trades', now, 'BTC');
+  const at = now - 1000;
+  const observe = trades => recentTradeObservation(spec, { source: 'Bybit', unit: 'BTC', trades }, 'Bybit');
+  const tied = [trade('a', at), trade('b', at, { price: 4 })];
+  for (const trades of [tied, [...tied].reverse()]) {
+    assert.deepEqual(observe(trades).value, { count: 2, observedStart: at, observedEnd: at, lastPrice: null });
+  }
+  assert.equal(observe([...tied, trade('c', at + 1, { price: 5 })]).value.lastPrice, 5);
+  assert.equal(observe([trade('a', at), trade('b', at)]).value.lastPrice, 3);
+});
+
 test('trade conflicts, unverified units and future data cannot produce an observation', () => {
   const spec = marketFlowSpec(bybit, 'recent_trades', now, 'BTC');
   const snapshot = { source: 'Bybit', unit: 'BTC', trades: [trade('a', now - 1000), trade('a', now - 1000, { quantity: 2 })] };

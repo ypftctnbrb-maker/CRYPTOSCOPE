@@ -26,7 +26,7 @@ export function recentTradeObservation(spec, snapshot, expectedSource) {
   const inWindow = time => time >= spec.windowStart && time < spec.windowEnd;
   if (snapshot.tradeConflictTimes?.some(inWindow)) throw invalid();
   const trades = new Map();
-  let first = Infinity, last;
+  let first = Infinity, lastTime = -Infinity, lastPrice = null;
   for (const row of snapshot.trades) {
     if (!row || !Number.isSafeInteger(row.time) || !row.id || !['Buy', 'Sell'].includes(row.side) ||
         !Number.isFinite(row.quantity) || row.quantity <= 0 || !Number.isFinite(row.price) || row.price <= 0) throw invalid();
@@ -35,11 +35,17 @@ export function recentTradeObservation(spec, snapshot, expectedSource) {
     if (previous && !sameTrade(previous, row)) throw invalid();
     trades.set(row.id, row);
     first = Math.min(first, row.time);
-    if (!last || row.time > last.time) last = row;
+    if (row.time > lastTime) {
+      lastTime = row.time;
+      lastPrice = row.price;
+    } else if (row.time === lastTime && row.price !== lastPrice) {
+      // Without a venue ordering key, this sample cannot identify the last execution price.
+      lastPrice = null;
+    }
   }
-  if (!last) throw empty();
-  return { asOf: last.time, resolution: 1, coverageIntervals: [], unit: spec.unit,
-    value: { count: trades.size, observedStart: first, observedEnd: last.time, lastPrice: last.price } };
+  if (!trades.size) throw empty();
+  return { asOf: lastTime, resolution: 1, coverageIntervals: [], unit: spec.unit,
+    value: { count: trades.size, observedStart: first, observedEnd: lastTime, lastPrice } };
 }
 
 export function derivativeSpec(market, metric, end) {
