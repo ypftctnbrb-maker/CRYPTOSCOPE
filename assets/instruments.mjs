@@ -177,17 +177,23 @@ const capFormat = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2,
 });
 
+function catalogueTabFilter() {
+  if (category === 'favorites') return favorites;
+  if (category === 'promising') return new Set();
+  if (category === 'gainers' || category === 'losers') {
+    return new Set([...quotes].filter(([, quote]) =>
+      category === 'gainers' ? quote.percent > 0 : quote.percent < 0).map(([key]) => key));
+  }
+}
+
 function render() {
   const ranking = category === 'gainers' || category === 'losers';
-  const only = category === 'favorites' ? favorites : category === 'promising' ? new Set()
-    : ranking ? new Set([...quotes].filter(([, quote]) => category === 'gainers' ? quote.percent > 0 : quote.percent < 0).map(([key]) => key))
-      : undefined;
   if (category === 'all') element('category-note').replaceChildren(...qualifiedNote);
   else element('category-note').textContent = category === 'promising'
     ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
     : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.' : '';
   const { total, assets, hiddenUnverified } = searchAssets(catalogue, element('search').value, {
-    offset, limit: pageSize, only, ...catalogueOptions(),
+    offset, limit: pageSize, only: catalogueTabFilter(), ...catalogueOptions(),
   });
   element('count').title = 'Без подтверждённого ID: ' + hiddenUnverified + ' инструментов';
   element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
@@ -1372,7 +1378,9 @@ element('search').addEventListener('input', () => {
   offset = 0;
   const query = element('search').value.trim().toLowerCase();
   if (query) {
-    const exact = searchAssets(catalogue, query, { limit: Infinity, ...catalogueOptions() }).assets.filter(asset =>
+    const exact = searchAssets(catalogue, query, {
+      limit: Infinity, only: catalogueTabFilter(), ...catalogueOptions(),
+    }).assets.filter(asset =>
       asset.ticker.toLowerCase() === query ||
       (asset.verified && asset.name.toLowerCase().split(' · ').includes(query)));
     const match = exact.find(asset => asset.verified) ?? (exact.length === 1 ? exact[0] : null);

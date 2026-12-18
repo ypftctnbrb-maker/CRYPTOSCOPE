@@ -141,6 +141,17 @@ async function verifyPage(browser, worker, width) {
     assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-demo-v1:cryptoscope-instrument-favorites-v1')), '["ETH"]');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(
       'cryptoscope-demo-v1:cryptoscope-indicators-v2:["ETH",60]')).ema.enabled), true);
+    const search = page.locator('#instrument-search');
+    const selectedPrice = page.locator('#instrument-live-price');
+    await page.locator('#instrument-favorites').click();
+    await search.fill('BTC');
+    assert.equal(await assets.count(), 0);
+    assert.equal(await selectedPrice.getAttribute('data-asset'), 'ETH', 'Search must leave the chart on ETH when BTC is filtered out');
+    await search.clear();
+    await page.locator('#instrument-all').click();
+    await search.fill('BTC');
+    assert.equal(await assets.count(), 1);
+    assert.equal(await selectedPrice.getAttribute('data-asset'), 'BTC');
     assert.deepEqual(await page.evaluate(() => window.marketDatabaseOpens), []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(requests.filter(path => forbiddenPaths.includes(path) || path.startsWith('/market-data/')), []);
@@ -150,7 +161,7 @@ async function verifyPage(browser, worker, width) {
     assert.deepEqual(policyErrors, []);
     console.log(JSON.stringify({ width, version: browser.version(), source: 'synthetic', windows: seen,
       spotOiAbsent: true, perpZeroOi: true, perpCvdIndependent: true, externalRequests: 0, sockets: 0,
-      productionStorageUntouched: true, logos: demoLogos, emblemRecoveredOnReselect: true }));
+      productionStorageUntouched: true, logos: demoLogos, emblemRecoveredOnReselect: true, scopedSearch: true }));
   } finally {
     await context.close();
   }
