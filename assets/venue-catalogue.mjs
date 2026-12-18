@@ -89,6 +89,13 @@ function verifiedMarket(market, demo) {
   return keys[venue]?.includes(id) ?? false;
 }
 
+export function isCatalogueValuation(value, now) {
+  const observedAt = Date.parse(value?.at);
+  return Number.isFinite(value?.usd) && value.usd > 0 &&
+    Number.isFinite(value.priceUsd) && value.priceUsd > 0 &&
+    observedAt > 0 && observedAt <= now + 30000;
+}
+
 export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false } = {}) {
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
@@ -106,8 +113,7 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
     if (valuedAt !== undefined || minCapUsd !== undefined) {
       if (!canonicalId) { hiddenUnverified++; continue; }
       if (!marketCap || minCapUsd !== undefined && marketCap.usd < minCapUsd) continue;
-      if (valuedAt !== undefined && (!Number.isFinite(marketCap.priceUsd) || marketCap.priceUsd <= 0 ||
-          Date.parse(marketCap.at) > valuedAt + 30000)) continue;
+      if (valuedAt !== undefined && !isCatalogueValuation(marketCap, valuedAt)) continue;
     }
     if (only && !only.has(key)) continue;
     if (!groups.has(key)) groups.set(key, {

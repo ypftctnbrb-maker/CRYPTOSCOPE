@@ -1,5 +1,5 @@
 import { finite, rest, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
-import { rankAssetSources } from './venue-catalogue.mjs';
+import { isCatalogueValuation, rankAssetSources } from './venue-catalogue.mjs';
 import { valuationId } from './asset-valuation-ids.mjs';
 
 const geckoHost = 'https://api.coingecko.com/api/v3/simple/price';
@@ -52,6 +52,13 @@ export async function loadCatalogueValuations(assets, signal, load = catalogueVa
 }
 
 const catalogueValuationRequest = rest();
+
+export function mergeCatalogueValuations(stored, observed, now = Date.now()) {
+  for (const [id, value] of Object.entries(observed)) {
+    const previous = stored[id];
+    if (!isCatalogueValuation(previous, now) || Date.parse(value.at) >= Date.parse(previous.at)) stored[id] = value;
+  }
+}
 
 function newest(previous, next) {
   return next && (!previous || next.at >= previous.at) ? next : previous;

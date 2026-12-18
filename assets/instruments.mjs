@@ -11,7 +11,7 @@ import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openT
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
   candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=e7b328c33122';
-import { createAssetValues, loadCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=69e7ff7e4e82';
+import { createAssetValues, loadCatalogueValuations, mergeCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7f20e61ee78f';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=8a3b91586af5';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=255abd85d99c';
@@ -721,9 +721,7 @@ async function refresh() {
     if (batch.length) {
       try {
         const observed = await loadCatalogueValuations(batch, AbortSignal.timeout(10000));
-        for (const [id, value] of Object.entries(observed)) {
-          if (!(Date.parse(marketCaps[id]?.at) > Date.parse(value.at))) marketCaps[id] = value;
-        }
+        mergeCatalogueValuations(marketCaps, observed);
         if (selectedAsset?.canonicalId && Object.hasOwn(observed, selectedAsset.canonicalId)) {
           selectedAsset = { ...selectedAsset, marketCap: marketCaps[selectedAsset.canonicalId] };
           if (!document.hidden) liveValues.select(selectedAsset);

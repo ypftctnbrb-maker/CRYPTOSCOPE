@@ -40,3 +40,19 @@ test('catalogue refresh checks source aliases, both fields and provider date', a
   });
   assert.deepEqual(result, { 'xrp-xrp': { usd: 19, priceUsd: 1.13, at: new Date(time * 1000).toISOString() } });
 });
+
+test('invalid stored USD observations cannot block a valid catalogue refresh', async () => {
+  const { mergeCatalogueValuations } = await import('../assets/asset-live-values.mjs');
+  const fresh = { usd: 400, priceUsd: 20, at };
+  const newer = { ...fresh, usd: 500, at: new Date(now + 5000).toISOString() };
+  const stored = {
+    bitcoin: { ...newer, at: new Date(now + 3600000).toISOString() },
+    ethereum: { ...newer, priceUsd: 0 },
+    solana: newer,
+  };
+  mergeCatalogueValuations(stored, { bitcoin: fresh, ethereum: fresh, solana: fresh }, now);
+  assert.deepEqual(search('', stored).assets.map(asset => [asset.key, asset.marketCap]), [
+    ['BTC', fresh], ['ETH', fresh],
+  ]);
+  assert.equal(stored.solana, newer);
+});
