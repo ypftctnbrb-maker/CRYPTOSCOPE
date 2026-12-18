@@ -128,8 +128,10 @@ async function review(browser, width, reviewEnabled, statusCode = null) {
     assert.equal(calls.some(symbol => symbol !== 'BTCUSDT' && symbol !== 'ETHUSDT'), false);
     await page.reload();
     await choose('BTC');
-    const period = Number(await option.inputValue()) / 60;
-    await wait(4 * period + 7, 'complete');
+    assert.equal(await option.inputValue(), 'auto');
+    await wait(4 * 5 + 7, 'complete');
+    assert.equal(Number(await value(usdt, 'value').getAttribute('data-window-end')) -
+      Number(await value(usdt, 'value').getAttribute('data-window-start')), 300000);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     assert.equal(overflow, false);
     return { width, grid, weekCallsDuringEightSelections: requestCount, assetSwitch: true, reload: true, overflow };
