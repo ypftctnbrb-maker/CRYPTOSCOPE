@@ -204,12 +204,16 @@ function render() {
     button.type = 'button';
     button.dataset.marketKey = asset.key;
     button.setAttribute('aria-pressed', String(asset.key === selectedKey));
-    const logo = asset.logo ? document.createElement('img') : text('span', '◈');
+    const logoFallback = text('span', '◈');
+    logoFallback.className = 'asset-logo';
+    logoFallback.setAttribute('aria-hidden', 'true');
+    const logo = asset.logo ? document.createElement('img') : logoFallback;
     if (asset.logo) {
-      logo.src = './assets/market-logos/' + asset.logo;
+      logo.className = 'asset-logo';
       logo.alt = '';
-    } else logo.setAttribute('aria-hidden', 'true');
-    logo.className = 'asset-logo';
+      logo.addEventListener('error', () => logo.replaceWith(logoFallback), { once: true });
+      logo.src = './assets/market-logos/' + asset.logo;
+    }
     const description = text('span', asset.name);
     description.textContent += ' · ' + asset.marketTypes.map(marketLabel).join(' / ');
     if (!asset.verified) description.textContent += ' · ' + asset.markets[0].id;

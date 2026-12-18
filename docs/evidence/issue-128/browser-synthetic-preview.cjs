@@ -22,6 +22,7 @@ async function verifyPage(browser, worker, width) {
   try {
     const external = [], sockets = [], requests = [], errors = [], policyErrors = [];
     let failedEmblem = false;
+    let failedCardLogo = false;
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(now));
     await page.addInitScript(seed => {
@@ -47,6 +48,10 @@ async function verifyPage(browser, worker, width) {
       requests.push(url.pathname);
       if (!failedEmblem && url.pathname === '/assets/market-logos/bitcoin-emblem.svg') {
         failedEmblem = true;
+        return route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' } });
+      }
+      if (!failedCardLogo && url.pathname === '/assets/market-logos/ethereum.svg') {
+        failedCardLogo = true;
         return route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' } });
       }
       const response = await worker.fetch(new Request(url));
@@ -77,6 +82,14 @@ async function verifyPage(browser, worker, width) {
     await fallback.waitFor({ timeout: 5000 });
     assert.equal(await fallback.innerText(), 'BTC');
     assert.equal(failedEmblem, true);
+    const ethCard = assets.filter({ has: page.getByText('ETH', { exact: true }) });
+    const cardFallback = ethCard.locator('span.asset-logo[aria-hidden="true"]');
+    await cardFallback.waitFor({ timeout: 5000 });
+    assert.equal(await cardFallback.innerText(), '◈');
+    assert.equal(failedCardLogo, true);
+    const search = page.locator('#instrument-search');
+    await search.fill('BTC');
+    await search.clear();
     assert.equal(await page.locator('#instrument-live-price').getAttribute('data-source'), 'Синтетические данные');
     assert.equal(await page.locator('#instrument-live-cap').getAttribute('data-asset'), 'BTC');
     assert.match(await page.locator('#instrument-chart-status').innerText(), /Синтетические данные/);
@@ -141,7 +154,6 @@ async function verifyPage(browser, worker, width) {
     assert.equal(await page.evaluate(() => localStorage.getItem('cryptoscope-demo-v1:cryptoscope-instrument-favorites-v1')), '["ETH"]');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(
       'cryptoscope-demo-v1:cryptoscope-indicators-v2:["ETH",60]')).ema.enabled), true);
-    const search = page.locator('#instrument-search');
     const selectedPrice = page.locator('#instrument-live-price');
     await page.locator('#instrument-favorites').click();
     await search.fill('BTC');
@@ -161,7 +173,8 @@ async function verifyPage(browser, worker, width) {
     assert.deepEqual(policyErrors, []);
     console.log(JSON.stringify({ width, version: browser.version(), source: 'synthetic', windows: seen,
       spotOiAbsent: true, perpZeroOi: true, perpCvdIndependent: true, externalRequests: 0, sockets: 0,
-      productionStorageUntouched: true, logos: demoLogos, emblemRecoveredOnReselect: true, scopedSearch: true }));
+      productionStorageUntouched: true, logos: demoLogos, emblemRecoveredOnReselect: true, scopedSearch: true,
+      cardLogoFallback: true }));
   } finally {
     await context.close();
   }
