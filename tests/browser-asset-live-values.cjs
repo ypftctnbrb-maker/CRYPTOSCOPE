@@ -66,6 +66,8 @@ async function main() {
           const step = minutes * 60000;
           const recent = Math.floor(timestamp / step) * step;
           list = Array.from({ length: 120 }, (_, i) => [String(recent - i * step), '51000', '53000', '50000', '51900', '1']);
+        } else if (url.pathname.endsWith('/instruments-info') && url.searchParams.get('category') === 'spot') {
+          list = ['BTC', 'ETH', 'SOL'].map(baseCoin => ({ symbol: baseCoin + 'USDT', baseCoin, quoteCoin: 'USDT', status: 'Trading' }));
         }
         await route.fulfill({ json: { retCode: 0, result: { list }, time: timestamp } }).catch(error => {
           if (symbol !== 'SOLUSDT') throw error;
@@ -81,7 +83,8 @@ async function main() {
           'Retry-After': '180', 'Access-Control-Expose-Headers': 'Retry-After',
         } });
         const row = (usd, size) => ({ usd, usd_market_cap: size, last_updated_at: Math.floor(timestamp / 1000) });
-        return route.fulfill({ json: { bitcoin: row(52000, cap), ethereum: row(1600, 150000000000),
+        const catalogueBatch = ids.includes('bitcoin') && !ids.includes('tether');
+        return route.fulfill({ json: { bitcoin: row(52000, catalogueBatch ? 2.1e12 : cap), ethereum: row(1600, 150000000000),
           solana: row(140, 10000000000), tether: row(0.975, 1.2e11), 'usd-coin': row(0.999, 1.2e11) } });
       });
       await page.addInitScript(() => {
@@ -246,6 +249,18 @@ async function main() {
       } else await page.locator('#instrument-search').clear();
       await page.locator('[data-market-key="BTC"]').click();
       await page.waitForFunction(() => document.querySelector('#instrument-live-price').dataset.pair === 'BTCUSDT');
+      const snapshotSource = 'CoinGecko · snapshot';
+      await page.evaluate(() => { window.chartBeforeRefresh = document.querySelector('#instrument-chart canvas'); });
+      await page.clock.fastForward(1500);
+      await page.getByText('Источники и покрытие', { exact: true }).click();
+      await page.locator('#instrument-refresh').click();
+      await page.waitForFunction(source => {
+        const panel = document.querySelector('#instrument-live-cap');
+        return !document.querySelector('#instrument-refresh').disabled && panel.dataset.source === source &&
+          /2,1\s*трлн USD/.test(panel.textContent);
+      }, snapshotSource, { timeout: 8000 });
+      assert.equal(await page.evaluate(() => !!window.chartBeforeRefresh &&
+        window.chartBeforeRefresh === document.querySelector('#instrument-chart canvas')), true);
       assert.deepEqual(faults, []);
       assert.ok(consoleErrors.every(error => /429|503|net::ERR_ABORTED/.test(error)), JSON.stringify(consoleErrors));
       console.log(JSON.stringify({ width, steps, before, after, layout, pageErrors: faults, consoleErrors, requests, axis, chartStatus, themeSwitches: 3, periods: [15, 5], assetSwitches: 2 }));

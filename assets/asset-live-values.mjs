@@ -122,22 +122,24 @@ export function createAssetValues({ loadQuote, render, loadCap = rest(), loadCap
   }
 
   function select(asset) {
-    if (current?.key === asset.key) return;
+    const state = cache.get(asset.key) ?? {};
+    const saved = sample(asset.marketCap?.usd, Date.parse(asset.marketCap?.at), Date.now());
+    const hasNewSnapshot = saved && (!state.cap || saved.at > state.cap.at);
+    if (hasNewSnapshot) state.cap = { ...saved, source: 'CoinGecko · snapshot' };
+    if (current?.key === asset.key) {
+      if (hasNewSnapshot) current.paint();
+      return;
+    }
     stop();
     const controller = new AbortController();
     const { signal } = controller;
     const canonicalId = asset.verified && geckoId.test(asset.canonicalId ?? '') ? asset.canonicalId : null;
     const id = valuationId(canonicalId);
     const markets = liveSpotMarkets(asset);
-    const state = cache.get(asset.key) ?? {};
     cache.delete(asset.key);
     cache.set(asset.key, state);
     if (cache.size > 64) cache.delete(cache.keys().next().value);
-    const saved = sample(asset.marketCap?.usd, Date.parse(asset.marketCap?.at), Date.now());
-    if (saved && (!state.cap || saved.at > state.cap.at)) {
-      state.cap = { ...saved, source: 'CoinGecko · snapshot' };
-    }
-    current = { key: asset.key, controller };
+    current = { key: asset.key, controller, paint };
     let quoteTimer, capTimer, statusTimer, checkingQuote = Boolean(markets.length), checkingCap = Boolean(id);
 
     function paint() {

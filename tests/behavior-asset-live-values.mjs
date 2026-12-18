@@ -87,6 +87,10 @@ test('reselecting an asset adopts a newer catalogue cap and keeps live provenanc
     assert.deepEqual([state.cap.value, state.cap.at, state.cap.source], [110, now, 'CoinGecko · snapshot']);
     reselect(withCap(95, now - 2000));
     assert.equal(state.cap.value, 110);
+    values.select(withCap(120, now + 1000));
+    assert.deepEqual([state.cap.value, state.cap.at, state.cap.source], [120, now + 1000, 'CoinGecko · snapshot']);
+    values.select(withCap(119, now));
+    assert.equal(state.cap.value, 120);
   } finally {
     values.stop();
   }
