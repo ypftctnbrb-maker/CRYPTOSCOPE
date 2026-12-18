@@ -30,6 +30,39 @@ for (const offset of [900, 1000, 1001, 1500, -60_001]) {
   });
 }
 
+test('an older spot quote does not prevent a newer quote from a fallback venue', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now });
+  const markets = [
+    { venue: 'okx', id: 'BTC-USD', type: 'spot', quote: 'USD', active: true },
+    { venue: 'bitfinex', id: 'BTCUSD', type: 'spot', quote: 'USD', active: true },
+  ];
+  const calls = [];
+  let state;
+  const values = createAssetValues({
+    loadQuote: async market => {
+      calls.push(market.venue);
+      if (market === markets[0]) return calls.length === 1
+        ? { source: 'OKX spot', price: 42, timestamp: now }
+        : { source: 'OKX spot', price: 39, timestamp: now - 1000 };
+      return { source: 'Bitfinex spot', price: 44, timestamp: Date.now() };
+    },
+    render: next => { state = next; },
+  });
+  try {
+    values.select({ key: 'BTC', markets });
+    t.mock.timers.tick(350);
+    await Promise.resolve();
+    assert.equal(state.quote.value, 42);
+    t.mock.timers.tick(12000);
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.deepEqual(calls, ['okx', 'okx', 'bitfinex']);
+    assert.deepEqual([state.quote.value, state.quote.source, state.quote.pair], [44, 'Bitfinex spot', 'BTCUSD']);
+  } finally {
+    values.stop();
+  }
+});
+
 test('use a matching stable ID and source timestamp, leaving invalid cap absent', () => {
   const data = { pepe: geckoRow(0.000003, 1.2e9, now), bitcoin: geckoRow(51000, 1e12, now),
     tether: geckoRow(0.98, 1e11, now - 1000), 'usd-coin': geckoRow(1, 1e11, now + 31000),

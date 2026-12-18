@@ -170,7 +170,8 @@ export function createAssetValues({ loadQuote, render, loadCap = rest(), loadCap
           const receivedAt = Date.now();
           const value = finite(quote?.price), at = finite(quote?.timestamp);
           if (!(value > 0) || !validMarketTimestamp(at, receivedAt) || receivedAt - at > quoteTtl) continue;
-          state.quote = newest(state.quote, { value, at, unit: marketCurrency(market), source: quote.source, pair: market.id });
+          if (state.quote && at < state.quote.at) continue;
+          state.quote = { value, at, unit: marketCurrency(market), source: quote.source, pair: market.id };
           state.venue = market.venue;
           state.quoteReceivedAt = receivedAt;
           updated = true;
