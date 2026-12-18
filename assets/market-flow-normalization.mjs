@@ -132,7 +132,7 @@ export function liquidationObservation(spec, rows, quote, after = -1) {
 }
 
 function sentimentRow(row) {
-  if (!/^\d{1,3}$/.test(row?.value ?? '') || !/^\d{10}$/.test(row?.timestamp ?? '')) return null;
+  if (!/^\d{1,3}$/.test(row.value ?? '')) return null;
   const score = Number(row.value);
   const classification = score <= 25 ? 'Extreme Fear' : score <= 46 ? 'Fear' : score <= 54 ? 'Neutral'
     : score <= 75 ? 'Greed' : 'Extreme Greed';
@@ -142,8 +142,9 @@ function sentimentRow(row) {
 
 export function sentimentObservation(spec, payload) {
   if (payload?.metadata?.error || !Array.isArray(payload?.data) || !payload.data.length) throw invalid();
-  const currentTime = Math.max(...payload.data.map(row => Number(row?.timestamp) * 1000));
-  const rows = payload.data.map(sentimentRow).filter(Boolean).sort((a, b) => b.time - a.time);
+  const timed = payload.data.filter(row => /^\d{10}$/.test(row?.timestamp ?? ''));
+  const currentTime = Math.max(...timed.map(row => Number(row.timestamp) * 1000));
+  const rows = timed.map(sentimentRow).filter(Boolean).sort((a, b) => b.time - a.time);
   const [current] = rows;
   if (!current || current.time !== currentTime || current.time > spec.windowEnd ||
       rows.some(row => row.time === current.time && row.score !== current.score)) throw invalid();

@@ -53,7 +53,9 @@ test('F&G validates daily BTC score, rejects incorrect classification and distin
   const previous = row(5, daily - 86400000, 'Extreme Fear');
   assert.deepEqual(context.sentimentObservation(spec, { data: [previous, current] }).value,
     { score: 5, classification: 'Extreme Fear', delta: 0 });
+  assert.deepEqual(context.sentimentObservation(spec, { data: [{ ...previous, timestamp: 'unknown' }, current] }).value,
+    { score: 5, classification: 'Extreme Fear', delta: null });
   assert.equal(context.sentimentObservation(spec, { data: [current, row(4, daily - 172800000, 'Extreme Fear')] }).value.delta, null);
-  assert.throws(() => context.sentimentObservation(spec, { data: [row(76, daily, 'Greed')] }));
+  assert.throws(() => context.sentimentObservation(spec, { data: [previous, row(76, daily, 'Greed')] }));
   assert.throws(() => context.sentimentObservation(spec, { data: [row(5, daily + 86400000, 'Extreme Fear')] }));
 });
