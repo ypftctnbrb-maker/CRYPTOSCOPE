@@ -133,6 +133,32 @@ test('a reused evicted ID with a different timestamp cannot certify a CVD window
   }
 });
 
+test('a revised quantity for an evicted execution cannot restore coverage', () => {
+  const end = at + 1000;
+  const rows = Array.from({ length: 9 }, (_, i) => trade(String(i), at + 100 + i * 100));
+  const history = historyModule.createTradeWindowHistory(source, 'BTC', 8);
+  history.append({ source, unit: 'BTC', trades: rows, coverage: range(0, 1000) }, end);
+  const saved = structuredClone(history.checkpoint());
+  const restored = historyModule.createTradeWindowHistory(source, 'BTC', 8);
+  restored.restore(saved, end);
+  const changed = { ...rows[0], quantity: 2 };
+  for (const cache of [history, restored]) {
+    cache.append({ source, unit: 'BTC', trades: [changed, ...rows.slice(1)],
+      coverage: range(100, 1000), authoritativeCoverage: true }, end);
+    const result = cache.read(at + 100, end);
+    assert.deepEqual(result.tradeConflictTimes, [at + 100]);
+    assert.equal(result.coverage, undefined);
+    assert.equal(windowCvd([{ market, snapshot: result }], 'spot', at + 100, end).value, null);
+  }
+  const legacy = historyModule.createTradeWindowHistory(source, 'BTC', 8);
+  saved.evictedTrades = saved.evictedTrades.map(([id, row]) => [id, row.time]);
+  legacy.restore(saved, end);
+  legacy.append({ source, unit: 'BTC', trades: rows, coverage: range(100, 1000), authoritativeCoverage: true }, end);
+  assert.equal(legacy.read(at + 100, end).coverage, undefined);
+  assert.deepEqual(legacy.read(at + 300, end).trades, rows.slice(2));
+  assert.deepEqual(legacy.read(at + 300, end).coverage, range(201, 1000));
+});
+
 test('overflowing conflict evidence leaves previously observed ranges unverified', () => {
   const now = at + 1000;
   const history = historyModule.createTradeWindowHistory(source, 'BTC', 2);
