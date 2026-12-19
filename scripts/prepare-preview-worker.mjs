@@ -54,7 +54,11 @@ for (const name of ['index.html', 'instruments.html']) {
   const mode = demo ? '<body data-no-market-data data-synthetic-demo' :
     noMarketData ? '<body data-no-market-data' : '<body data-candle-history-relay';
   let html = file(name).toString('utf8').replace(/<body(?=[\s>])/, mode);
-  if (demo) html = html.replace('Тестовая сборка ·', 'Демо · Синтетические данные BTC и ETH ·');
+  if (demo) {
+    html = html.replace('Тестовая сборка ·', 'Демо · Синтетические данные BTC и ETH ·')
+      .replace(/(<p id="instrument-category-note"[^>]*>)[\s\S]*?(<\/p>)/,
+        '$1Синтетические цены и капитализация BTC и ETH$2');
+  }
   writeFileSync(join(dir, name), html);
 }
 if (noMarketData) {

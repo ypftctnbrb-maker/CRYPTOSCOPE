@@ -85,6 +85,9 @@ async function verifyPage(browser, worker, width) {
     assert.deepEqual(await assets.evaluateAll(nodes => nodes.map(node => node.dataset.marketKey)), ['BTC', 'ETH']);
     assert.equal(response.headers()['content-security-policy'], "connect-src 'self'");
     assert.match(await page.locator('aside[aria-label="Тестовая сборка"]').innerText(), /Синтетические данные BTC и ETH/);
+    const catalogueNote = page.locator('#instrument-category-note');
+    assert.match(await catalogueNote.innerText(), /Синтетические цены и капитализация BTC и ETH/);
+    assert.equal(await catalogueNote.locator('a').count(), 0);
     assert.ok(await page.locator('#instrument-refresh').isDisabled());
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
 
@@ -231,6 +234,7 @@ async function verifyPage(browser, worker, width) {
     assert.equal(await selectedPrice.getAttribute('data-asset'), 'ETH', 'Search must leave the chart on ETH when BTC is filtered out');
     await search.clear();
     await page.locator('#instrument-all').click();
+    assert.match(await catalogueNote.innerText(), /Синтетические цены и капитализация BTC и ETH/);
     await search.fill('BTC');
     assert.equal(await assets.count(), 1);
     assert.equal(await selectedPrice.getAttribute('data-asset'), 'BTC');
@@ -284,6 +288,10 @@ async function main() {
     assert.equal(response.headers.get('cache-control'), 'no-store', path);
   }
   const index = await (await worker.fetch(new Request(origin + '/assets/market-logo-index.json'))).json();
+  for (const path of ['/', '/instruments.html']) {
+    const html = await (await worker.fetch(new Request(origin + path))).text();
+    assert.match(html, /<p id="instrument-category-note"[^>]*>Синтетические цены и капитализация BTC и ETH<\/p>/);
+  }
   assert.deepEqual(Object.keys(index).sort(), Object.values(demoLogos).sort(), 'Demo must contain only BTC and ETH logos');
   for (const id of Object.values(demoLogos)) assert.equal(index[id].license, 'CC0-1.0');
   const manifest = await (await worker.fetch(new Request(origin + '/preview-sha256.txt'))).text();
