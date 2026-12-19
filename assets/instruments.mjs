@@ -1028,11 +1028,12 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   let hoveredTime;
 
   const displayPrice = value => marketNumber.format(value);
-  function renderOhlc() {
+  function renderCandleDetails() {
     const row = hoveredTime === undefined ? renderedRows.at(-1) : renderedRows.find(candle => candle.time === hoveredTime);
     element('ohlc').textContent = row
       ? ['O', 'H', 'L', 'C'].map((label, i) => label + ' ' + displayPrice(row[['open', 'high', 'low', 'close'][i]])).join(' · ')
       : 'O — · H — · L — · C —';
+    element('volume').textContent = show(row?.volume, priceSource);
   }
   function continuousBars(end, needed) {
     if (end < 0) return 0;
@@ -1137,7 +1138,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       disputedCandles.size && 'спорные ревизии свечей: ' + disputedCandles.size,
       timestamp(priceTime), 'объём: ' + show(priceSource)].filter(Boolean).join(' · ')
       : 'нет подтверждённой истории для этого интервала' + (historyError ? ' · ' + historyError : ''));
-    renderOhlc();
+    renderCandleDetails();
     const native = rawBars.at(-1);
     if (native) {
       const old = hasCurrent && rawBars.find(bar => bar.time === native.time - 86400);
@@ -1150,7 +1151,6 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         source: adapter.source, type: market.type, time: priceTime });
       renderQuotes();
     }
-    element('volume').textContent = show(last?.volume, priceSource);
     const change = candleChangePercent(last);
     element('summary').textContent = change === null ? 'Нет непрерывной выборки для этого интервала.'
       : 'Изменение внутри свечи: ' + displayPrice(change) + '% · ' + sourceLabel + ' · ' + timestamp(priceTime);
@@ -1214,7 +1214,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     prices = chart.addSeries(library.CandlestickSeries, { ...candleStyle, priceFormat, lastValueVisible: true });
     chart.subscribeCrosshairMove(event => {
       hoveredTime = event.point ? event.time ?? null : undefined;
-      renderOhlc();
+      renderCandleDetails();
     });
     chart.timeScale().subscribeVisibleLogicalRangeChange(queueOlder);
     chartTools = mountChartTools({ controls: element('chart-tools'), toolbar: element('indicator-toolbar'),
