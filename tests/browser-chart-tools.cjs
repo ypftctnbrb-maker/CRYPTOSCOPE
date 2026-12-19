@@ -136,6 +136,8 @@ async function main() {
         const { left, top } = el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(left + 7, top + 7));
       }), true, 'legend remains above the canvas');
+      await page.mouse.move(0, 0);
+      await legend('adx').filter({ hasText: /^ADX [0-9]/ }).waitFor();
       assert.match(await legend('adx').first().innerText(), /^ADX [0-9]/);
       assert.match(await legend('adx').nth(1).innerText(), /^\+DI [0-9]/);
       assert.match(await legend('adx').nth(2).innerText(), /^−DI [0-9]/);
