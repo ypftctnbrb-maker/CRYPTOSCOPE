@@ -1034,6 +1034,11 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       ? ['O', 'H', 'L', 'C'].map((label, i) => label + ' ' + displayPrice(row[['open', 'high', 'low', 'close'][i]])).join(' · ')
       : 'O — · H — · L — · C —';
     element('volume').textContent = show(row?.volume, priceSource);
+    const change = candleChangePercent(row);
+    const observedAt = hoveredTime === undefined ? priceTime : row?.time * 1000;
+    element('summary').textContent = change === null
+      ? (hoveredTime === undefined ? 'Нет непрерывной выборки для этого интервала.' : 'Нет данных для выбранной свечи.')
+      : 'Изменение внутри свечи: ' + displayPrice(change) + '% · ' + sourceLabel + ' · ' + timestamp(observedAt);
   }
   function continuousBars(end, needed) {
     if (end < 0) return 0;
@@ -1151,9 +1156,6 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         source: adapter.source, type: market.type, time: priceTime });
       renderQuotes();
     }
-    const change = candleChangePercent(last);
-    element('summary').textContent = change === null ? 'Нет непрерывной выборки для этого интервала.'
-      : 'Изменение внутри свечи: ' + displayPrice(change) + '% · ' + sourceLabel + ' · ' + timestamp(priceTime);
     if (market.base === 'BTC' && last) {
       element('btc').textContent = displayPrice(last.close) + (market.quote ? ' ' + market.quote : '');
       element('btc-source').textContent = sourceLabel + ' · ' + priceState + ' · ' + timestamp(priceTime);
