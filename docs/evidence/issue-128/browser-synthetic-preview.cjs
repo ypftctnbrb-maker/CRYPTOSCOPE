@@ -88,6 +88,8 @@ async function verifyPage(browser, worker, width) {
     const catalogueNote = page.locator('#instrument-category-note');
     assert.match(await catalogueNote.innerText(), /Синтетические цены и капитализация BTC и ETH/);
     assert.equal(await catalogueNote.locator('a').count(), 0);
+    assert.equal(await page.locator('#instrument-fear-greed-status').innerText(), 'Индекс отсутствует в демо');
+    assert.equal(await page.locator('#fear-and-greed .sentiment-source a').count(), 0);
     assert.ok(await page.locator('#instrument-refresh').isDisabled());
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
 
@@ -291,6 +293,8 @@ async function main() {
   for (const path of ['/', '/instruments.html']) {
     const html = await (await worker.fetch(new Request(origin + path))).text();
     assert.match(html, /<p id="instrument-category-note"[^>]*>Синтетические цены и капитализация BTC и ETH<\/p>/);
+    assert.match(html, /<span id="instrument-fear-greed-status">Индекс отсутствует в демо<\/span>/);
+    assert.match(html, /<small class="sentiment-source">Синтетический профиль<\/small>/);
   }
   assert.deepEqual(Object.keys(index).sort(), Object.values(demoLogos).sort(), 'Demo must contain only BTC and ETH logos');
   for (const id of Object.values(demoLogos)) assert.equal(index[id].license, 'CC0-1.0');

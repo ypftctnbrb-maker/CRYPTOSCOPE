@@ -57,7 +57,11 @@ for (const name of ['index.html', 'instruments.html']) {
   if (demo) {
     html = html.replace('Тестовая сборка ·', 'Демо · Синтетические данные BTC и ETH ·')
       .replace(/(<p id="instrument-category-note"[^>]*>)[\s\S]*?(<\/p>)/,
-        '$1Синтетические цены и капитализация BTC и ETH$2');
+        '$1Синтетические цены и капитализация BTC и ETH$2')
+      .replace(/(<span id="instrument-fear-greed-status">)[^<]*(<\/span>)/,
+        '$1Индекс отсутствует в демо$2')
+      .replace(/(<small class="sentiment-source">)[\s\S]*?(<\/small>)/,
+        '$1Синтетический профиль$2');
   }
   writeFileSync(join(dir, name), html);
 }
