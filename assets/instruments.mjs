@@ -148,10 +148,13 @@ const initialCandleTtl = 20000;
 let catalogue = {}, offset = 0, selection, selectedKey, selectedAsset, timeframe = 5;
 let category = 'all';
 const favoritesKey = storagePrefix + 'cryptoscope-instrument-favorites-v1';
+function readFavorites() {
+  const saved = JSON.parse(localStorage.getItem(favoritesKey));
+  return new Set(Array.isArray(saved) ? saved.filter(value => typeof value === 'string') : []);
+}
 let favorites = new Set();
 try {
-  const saved = JSON.parse(localStorage.getItem(favoritesKey));
-  if (Array.isArray(saved)) favorites = new Set(saved.filter(value => typeof value === 'string'));
+  favorites = readFavorites();
 } catch { /* Favorites are session-only when storage is unavailable. */ }
 
 const quotes = new Map();
@@ -1367,13 +1370,24 @@ function updateFavorite() {
   button.setAttribute('aria-label', saved ? 'Убрать из избранного' : 'Добавить в избранное');
   button.textContent = saved ? '★' : '☆';
 }
+function renderFavorites() {
+  updateFavorite();
+  if (category === 'favorites') { offset = 0; render(); }
+}
 element('favorite').addEventListener('click', () => {
   if (!selectedKey) return;
   if (favorites.has(selectedKey)) favorites.delete(selectedKey);
   else favorites.add(selectedKey);
   try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites])); } catch { /* Session-only favorites. */ }
-  updateFavorite();
-  if (category === 'favorites') { offset = 0; render(); }
+  renderFavorites();
+});
+window.addEventListener('storage', event => {
+  if (event.key !== favoritesKey && event.key !== null) return;
+  try {
+    if (event.storageArea !== localStorage) return;
+    favorites = readFavorites();
+  } catch { return; }
+  renderFavorites();
 });
 const categories = ['all', 'favorites', 'promising', 'gainers', 'losers'];
 for (const name of categories) element(name).addEventListener('click', () => {

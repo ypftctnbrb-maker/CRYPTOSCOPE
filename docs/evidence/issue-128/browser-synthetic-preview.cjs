@@ -234,6 +234,22 @@ async function verifyPage(browser, worker, width) {
     await search.fill('BTC');
     assert.equal(await assets.count(), 1);
     assert.equal(await selectedPrice.getAttribute('data-asset'), 'BTC');
+    await search.clear();
+    await page.locator('#instrument-favorites').click();
+    const peer = await context.newPage();
+    try {
+      await peer.route(origin + '/favorites-peer', route => route.fulfill({ contentType: 'text/html', body: '<title>Favorites fixture</title>' }));
+      await peer.goto(origin + '/favorites-peer');
+      await peer.evaluate(() => localStorage.setItem('cryptoscope-demo-v1:cryptoscope-instrument-favorites-v1', '["BTC"]'));
+      await assets.filter({ has: page.getByText('BTC', { exact: true }) }).waitFor({ timeout: 4000 });
+      assert.equal(await assets.count(), 1);
+      assert.equal(await page.locator('#instrument-favorite').getAttribute('aria-pressed'), 'true');
+      await peer.evaluate(() => localStorage.removeItem('cryptoscope-demo-v1:cryptoscope-instrument-favorites-v1'));
+      await assets.first().waitFor({ state: 'detached', timeout: 4000 });
+      assert.equal(await page.locator('#instrument-favorite').getAttribute('aria-pressed'), 'false');
+    } finally {
+      await peer.close();
+    }
     assert.deepEqual(await page.evaluate(() => window.marketDatabaseOpens), []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(requests.filter(path => forbiddenPaths.includes(path) || path.startsWith('/market-data/')), []);
