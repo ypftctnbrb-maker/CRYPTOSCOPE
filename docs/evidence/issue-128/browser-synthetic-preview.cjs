@@ -249,8 +249,12 @@ async function verifyPage(browser, worker, width) {
       await page.locator('#instrument-results [data-market-key="ETH"]').waitFor({ timeout: 4000 });
       assert.equal(await page.evaluate(() => document.activeElement.dataset.marketKey), 'BTC',
         'An updated catalogue must keep focus on a card still in the results');
+      await peer.evaluate(() => localStorage.setItem('cryptoscope-demo-v1:cryptoscope-instrument-favorites-v1', '["ETH"]'));
+      await page.locator('#instrument-results [data-market-key="BTC"]').waitFor({ state: 'detached', timeout: 4000 });
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.marketKey), 'ETH');
       await peer.evaluate(() => localStorage.removeItem('cryptoscope-demo-v1:cryptoscope-instrument-favorites-v1'));
       await assets.first().waitFor({ state: 'detached', timeout: 4000 });
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'instrument-favorites');
       assert.equal(await page.locator('#instrument-favorite').getAttribute('aria-pressed'), 'false');
     } finally {
       await peer.close();

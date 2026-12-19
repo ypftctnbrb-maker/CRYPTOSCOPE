@@ -211,7 +211,9 @@ function render() {
   element('prev').disabled = offset === 0;
   element('next').disabled = offset + pageSize >= total;
   const list = element('results');
-  const focusedKey = list.contains(document.activeElement) ? document.activeElement.dataset.marketKey : undefined;
+  const active = document.activeElement;
+  const focusedKey = list.contains(active) ? active.dataset.marketKey : undefined;
+  const focusedIndex = focusedKey === undefined ? -1 : Array.from(list.children).indexOf(active.parentElement);
   let focusedCard;
   list.replaceChildren(...assets.map(asset => {
     const button = text('button', '');
@@ -247,7 +249,10 @@ function render() {
     row.append(button);
     return row;
   }));
-  focusedCard?.focus({ preventScroll: true });
+  if (focusedIndex >= 0) {
+    const neighbor = list.children[Math.min(focusedIndex, list.children.length - 1)]?.firstElementChild;
+    (focusedCard ?? neighbor ?? element(category)).focus({ preventScroll: true });
+  }
   renderQuotes();
   element('coverage').replaceChildren(...Object.keys(demo ? catalogue : venueNames).flatMap((venue, index) => (catalogue[venue] ?? []).map(scope =>
     text('li', [demo?.source ?? 'Источник ' + (index + 1),
