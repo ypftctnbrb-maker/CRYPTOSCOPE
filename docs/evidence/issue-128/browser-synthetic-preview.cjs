@@ -34,6 +34,23 @@ async function verifyPage(browser, worker, width) {
         return open(...args);
       };
     }, productionKeys);
+    await page.addInitScript(() => {
+      let library;
+      Object.defineProperty(window, 'LightweightCharts', {
+        get: () => library,
+        set: value => {
+          library = { ...value, createChart(host, options) {
+            const chart = value.createChart(host, options);
+            const subscribe = chart.subscribeCrosshairMove.bind(chart);
+            chart.subscribeCrosshairMove = listener => {
+              window.priceCrosshairFixture ??= listener;
+              subscribe(listener);
+            };
+            return chart;
+          } };
+        },
+      });
+    });
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => {
       if (/content security policy/i.test(message.text())) policyErrors.push(message.text());
@@ -78,6 +95,13 @@ async function verifyPage(browser, worker, width) {
       assert.equal(await chart.getAttribute('data-gaps'), '0');
     };
     await waitChart(5);
+    const ohlc = page.locator('#instrument-ohlc');
+    const latestOhlc = await ohlc.innerText();
+    assert.notEqual(latestOhlc, 'O — · H — · L — · C —');
+    await page.evaluate(() => window.priceCrosshairFixture({ point: { x: 20, y: 20 }, seriesData: new Map() }));
+    assert.equal(await ohlc.innerText(), 'O — · H — · L — · C —', 'An empty chart area must not display the latest candle');
+    await page.evaluate(() => window.priceCrosshairFixture({ seriesData: new Map() }));
+    assert.equal(await ohlc.innerText(), latestOhlc);
     const fallback = page.locator('#instrument-sphere-logo[data-logo-state="unavailable"]');
     await fallback.waitFor({ timeout: 5000 });
     assert.equal(await fallback.innerText(), 'BTC');

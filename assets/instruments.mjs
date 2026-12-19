@@ -1025,10 +1025,11 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   let missedLive = 0;
   const liveEvents = new Map();
   const disputedCandles = new Set();
-  let hovered;
+  let hoveredTime;
 
   const displayPrice = value => marketNumber.format(value);
-  function renderOhlc(row) {
+  function renderOhlc() {
+    const row = hoveredTime === undefined ? renderedRows.at(-1) : renderedRows.find(candle => candle.time === hoveredTime);
     element('ohlc').textContent = row
       ? ['O', 'H', 'L', 'C'].map((label, i) => label + ' ' + displayPrice(row[['open', 'high', 'low', 'close'][i]])).join(' · ')
       : 'O — · H — · L — · C —';
@@ -1136,7 +1137,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       disputedCandles.size && 'спорные ревизии свечей: ' + disputedCandles.size,
       timestamp(priceTime), 'объём: ' + show(priceSource)].filter(Boolean).join(' · ')
       : 'нет подтверждённой истории для этого интервала' + (historyError ? ' · ' + historyError : ''));
-    renderOhlc(hovered?.time === last?.time ? last : hovered ?? last);
+    renderOhlc();
     const native = rawBars.at(-1);
     if (native) {
       const old = hasCurrent && rawBars.find(bar => bar.time === native.time - 86400);
@@ -1212,8 +1213,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     const priceFormat = chartPriceFormat(step);
     prices = chart.addSeries(library.CandlestickSeries, { ...candleStyle, priceFormat, lastValueVisible: true });
     chart.subscribeCrosshairMove(event => {
-      hovered = event.seriesData.get(prices);
-      renderOhlc(hovered ?? renderedRows.at(-1));
+      hoveredTime = event.point ? event.time ?? null : undefined;
+      renderOhlc();
     });
     chart.timeScale().subscribeVisibleLogicalRangeChange(queueOlder);
     chartTools = mountChartTools({ controls: element('chart-tools'), toolbar: element('indicator-toolbar'),
