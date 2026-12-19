@@ -180,12 +180,15 @@ const capFormat = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2,
 });
 
+function matchesCatalogueRanking(quote) {
+  return category === 'gainers' && quote?.percent > 0 || category === 'losers' && quote?.percent < 0;
+}
+
 function catalogueTabFilter() {
   if (category === 'favorites') return favorites;
   if (category === 'promising') return new Set();
   if (category === 'gainers' || category === 'losers') {
-    return new Set([...quotes].filter(([, quote]) =>
-      category === 'gainers' ? quote.percent > 0 : quote.percent < 0).map(([key]) => key));
+    return new Set([...quotes].filter(([, quote]) => matchesCatalogueRanking(quote)).map(([key]) => key));
   }
 }
 
@@ -195,9 +198,14 @@ function render() {
   else element('category-note').textContent = category === 'promising'
     ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
     : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.' : '';
-  const { total, assets, hiddenUnverified } = searchAssets(catalogue, element('search').value, {
-    offset, limit: pageSize, only: catalogueTabFilter(), ...catalogueOptions(),
-  });
+  const query = element('search').value;
+  const options = { limit: pageSize, only: catalogueTabFilter(), ...catalogueOptions() };
+  let results = searchAssets(catalogue, query, { ...options, offset });
+  if (offset > 0 && offset >= results.total) {
+    offset = Math.max(0, Math.ceil(results.total / pageSize) - 1) * pageSize;
+    results = searchAssets(catalogue, query, { ...options, offset });
+  }
+  const { total, assets, hiddenUnverified } = results;
   element('count').title = 'Без подтверждённого ID: ' + hiddenUnverified + ' инструментов';
   element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
   element('prev').disabled = offset === 0;
@@ -249,6 +257,14 @@ function renderQuotes() {
       ? quote.price + ' · 24ч ' + quote.change + ' · ' + marketLabel(quote.type) + ' · ' + timestamp(quote.time)
       : button.querySelector('.asset-quote').dataset.snapshot + ' · 24ч —';
   }
+}
+
+function updateCatalogueQuote(key, quote) {
+  const ranked = matchesCatalogueRanking(quotes.get(key));
+  if (quote) quotes.set(key, quote);
+  else quotes.delete(key);
+  if (ranked !== matchesCatalogueRanking(quote)) render();
+  else renderQuotes();
 }
 
 const cvdPeriod = element('cvd-period');
@@ -871,8 +887,7 @@ function watchMarketContext(market, adapter, signal) {
 
 async function open(market, alternatives = [], fallback = false, unavailable = false) {
   stopSelection();
-  quotes.delete(selectedKey);
-  renderQuotes();
+  updateCatalogueQuote(selectedKey);
   element('source').textContent = fallback ? 'Смена источника' : 'Автоматический выбор источника';
   updateFavorite();
   element('ohlc').textContent = 'O — · H — · L — · C —';
@@ -1154,10 +1169,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       const recentQuote = validMarketTimestamp(dayQuote?.timestamp, receivedAt) &&
         receivedAt - dayQuote.timestamp <= 900000 ? dayQuote : null;
       const day = recentQuote?.change ?? (old?.close > 0 ? (native.close / old.close - 1) * 100 : null);
-      if (hasCurrent && priceState !== 'переподключение') quotes.set(selectedKey, { price: displayPrice(native.close) + ' ' + (market.quote ?? ''),
+      if (hasCurrent && priceState !== 'переподключение') updateCatalogueQuote(selectedKey, { price: displayPrice(native.close) + ' ' + (market.quote ?? ''),
         percent: day, change: day === null ? '—' : displayPrice(day) + '%' + (recentQuote ? '' : ' ≈'),
         source: adapter.source, type: market.type, time: priceTime });
-      renderQuotes();
     }
     if (market.base === 'BTC' && last) {
       element('btc').textContent = displayPrice(last.close) + (market.quote ? ' ' + market.quote : '');
@@ -1175,8 +1189,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     closeSocket?.();
     closeSocket = null;
     priceState = 'переподключение';
-    quotes.delete(selectedKey);
-    renderQuotes();
+    updateCatalogueQuote(selectedKey);
     if (chart) paintPrice(false);
     else status('история недоступна · переподключение');
     const wait = Math.min(2147483647, Math.max(delay, retryAt - Date.now()));

@@ -131,9 +131,20 @@ async function main() {
       await firstCandlesRequest;
       const chartFrame = page.locator('#instrument-chart');
       const awaitingCandles = await chartFrame.evaluate(node => node.clientHeight);
+      const verifyRankingUpdate = width === 390 || width === 1920;
+      const btcRanked = page.locator('#instrument-results [data-market-key="BTC"]');
+      if (verifyRankingUpdate) {
+        await page.locator('#instrument-gainers').click();
+        assert.equal(await btcRanked.count(), 0);
+      }
       releaseCandles();
       assert.ok(awaitingCandles >= 224, 'reserve the price chart while waiting for candles');
       await chartFrame.locator('canvas').first().waitFor();
+      if (verifyRankingUpdate) {
+        await btcRanked.waitFor({ timeout: 5000 });
+        assert.match(await btcRanked.locator('.asset-quote').innerText(), /24ч [\d,]+%/);
+        await page.locator('#instrument-all').click();
+      }
       assert.equal(await chartFrame.evaluate(node => node.clientHeight), awaitingCandles);
       const sentiment = page.locator('#fear-and-greed');
       assert.equal(await sentiment.count(), 1, 'ring and value belong to the same sentiment card');
