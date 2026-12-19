@@ -210,10 +210,14 @@ function render() {
   element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
   element('prev').disabled = offset === 0;
   element('next').disabled = offset + pageSize >= total;
-  element('results').replaceChildren(...assets.map(asset => {
+  const list = element('results');
+  const focusedKey = list.contains(document.activeElement) ? document.activeElement.dataset.marketKey : undefined;
+  let focusedCard;
+  list.replaceChildren(...assets.map(asset => {
     const button = text('button', '');
     button.type = 'button';
     button.dataset.marketKey = asset.key;
+    if (asset.key === focusedKey) focusedCard = button;
     button.setAttribute('aria-pressed', String(asset.key === selectedKey));
     const logoFallback = text('span', '◈');
     logoFallback.className = 'asset-logo';
@@ -243,6 +247,7 @@ function render() {
     row.append(button);
     return row;
   }));
+  focusedCard?.focus({ preventScroll: true });
   renderQuotes();
   element('coverage').replaceChildren(...Object.keys(demo ? catalogue : venueNames).flatMap((venue, index) => (catalogue[venue] ?? []).map(scope =>
     text('li', [demo?.source ?? 'Источник ' + (index + 1),
