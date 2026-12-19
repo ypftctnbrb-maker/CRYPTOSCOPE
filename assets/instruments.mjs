@@ -194,10 +194,13 @@ function catalogueTabFilter() {
 
 function render() {
   const ranking = category === 'gainers' || category === 'losers';
-  if (category === 'all') element('category-note').replaceChildren(...qualifiedNote);
-  else element('category-note').textContent = category === 'promising'
-    ? 'Экспериментальная оценка недоступна: нет проверенного покрытия.'
-    : ranking ? 'Только просмотренные рынки с доступным изменением за 24ч.' : '';
+  const note = element('category-note');
+  if (category === 'all') note.replaceChildren(...qualifiedNote);
+  else if (category === 'promising') note.textContent = 'Экспериментальная оценка недоступна: нет проверенного покрытия.';
+  else if (ranking) note.textContent = demo
+    ? 'Изменение за 24 часа отсутствует в демо.'
+    : 'Только просмотренные рынки с доступным изменением за 24ч.';
+  else note.textContent = '';
   const query = element('search').value;
   const options = { limit: pageSize, only: catalogueTabFilter(), ...catalogueOptions() };
   let results = searchAssets(catalogue, query, { ...options, offset });

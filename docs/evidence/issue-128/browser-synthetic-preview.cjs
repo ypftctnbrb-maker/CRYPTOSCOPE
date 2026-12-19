@@ -265,6 +265,11 @@ async function verifyPage(browser, worker, width) {
     } finally {
       await peer.close();
     }
+    for (const tab of ['gainers', 'losers']) {
+      await page.locator('#instrument-' + tab).click();
+      assert.equal(await assets.count(), 0);
+      assert.equal(await catalogueNote.innerText(), 'Изменение за 24 часа отсутствует в демо.');
+    }
     assert.deepEqual(await page.evaluate(() => window.marketDatabaseOpens), []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(requests.filter(path => forbiddenPaths.includes(path) || path.startsWith('/market-data/')), []);
