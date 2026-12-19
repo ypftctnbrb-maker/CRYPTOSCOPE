@@ -920,7 +920,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     time.removeAttribute('title');
     delete value.dataset.sourceDiagnostic;
   }
-  resetMarketContext(market.type === 'perp' ? 'Источник не подтверждён' : 'Неприменимо к споту');
+  const missingMarketContext = demo ? 'Данные отсутствуют в демо.' : 'Источник не подтверждён';
+  resetMarketContext(market.type === 'perp' ? missingMarketContext : 'Неприменимо к споту');
   const host = element('chart');
   const statusLabel = element('chart-status');
   statusLabel.removeAttribute('title');

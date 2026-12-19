@@ -218,7 +218,15 @@ async function verifyPage(browser, worker, width) {
     });
     const funding = page.locator('#instrument-metrics li').filter({ hasText: /^Funding/ });
     await funding.getByText(/0 %/).waitFor();
-    assert.match(await page.locator('#instrument-liquidation').innerText(), /^—$/);
+    for (const metric of ['long-short', 'liquidation']) {
+      assert.equal(await page.locator('#instrument-' + metric).innerText(), '—');
+      assert.equal(await page.locator('#instrument-' + metric + '-source').innerText(), 'Данные отсутствуют в демо.');
+    }
+    assert.equal(await page.locator('#instrument-liquidation-summary').innerText(), '—');
+    await page.locator('#instrument-type').selectOption('spot');
+    for (const metric of ['long-short', 'liquidation']) {
+      assert.equal(await page.locator('#instrument-' + metric + '-source').innerText(), 'Неприменимо к споту');
+    }
     assert.equal(await page.locator('#instrument-live-price').getAttribute('data-asset'), 'ETH');
     assert.equal(await page.locator('#instrument-favorite').getAttribute('aria-pressed'), 'false');
     await page.locator('#instrument-favorite').click();
