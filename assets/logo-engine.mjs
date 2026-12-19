@@ -29,10 +29,10 @@ export function createLogoEngine(host, status, load = loadLogo) {
     host.removeAttribute('data-logo-state');
     status.textContent = '';
     if (!ticker) return;
+    host.textContent = ticker;
 
     const unavailable = () => {
       host.dataset.logoState = 'unavailable';
-      host.textContent = ticker;
       status.textContent = 'Логотип недоступен · ' + ticker;
     };
     if (!entry?.license || !/^[a-z0-9-]+-emblem\.svg$/.test(entry.emblem ?? '')) { unavailable(); return; }
@@ -46,7 +46,7 @@ export function createLogoEngine(host, status, load = loadLogo) {
       emblem.style.setProperty('--coin-emblem', 'url("' + logoUrl(entry.emblem) + '")');
       emblem.append(image);
       host.dataset.logo = entry.id;
-      host.append(emblem);
+      host.replaceChildren(emblem);
     } catch {
       if (selection === version) unavailable();
     }

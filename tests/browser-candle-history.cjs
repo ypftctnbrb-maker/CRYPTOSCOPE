@@ -62,6 +62,7 @@ async function main() {
         };
       });
       let phase = 'normal';
+      let backfillPages = 0;
       let restoreHistory;
       const suspended = new Promise(resolve => { restoreHistory = resolve; });
       await page.route('https://api.bybit.com/**', async route => {
@@ -78,6 +79,10 @@ async function main() {
           phase = 'rate-wait';
           return route.fulfill({ status: 429, headers: { 'Retry-After': '180', 'Access-Control-Expose-Headers': 'Retry-After' } });
         }
+        if (phase === 'older-rate' && minutes === 60 && before) {
+          phase = 'older-rate-wait';
+          return route.fulfill({ status: 429, headers: { 'Retry-After': '45', 'Access-Control-Expose-Headers': 'Retry-After' } });
+        }
         const pending = gates.get(interval);
         if (pending) await pending;
         if (phase === 'reconnect-wait') {
@@ -86,7 +91,11 @@ async function main() {
         }
         let start = before ? shift(before + 1, minutes, -1) : bucket(minutes);
         let length = before ? 10 : 90;
-        if (phase === 'backfill') length = before ? 3 : 2;
+        if (phase === 'backfill') {
+          if (before && (before < bucket(minutes) - 4 * period || ++backfillPages > 1))
+            return route.fulfill({ status: 503 });
+          length = before ? 1 : 2;
+        }
         const close = symbol.startsWith('ETH') ? '210' : '110';
         const open = symbol.startsWith('ETH') ? '200' : '100';
         if (phase === 'normal' && width === 1920 && !before && minutes === 5 && symbol.startsWith('BTC')) start -= 4 * period;
@@ -120,16 +129,18 @@ async function main() {
       assert.equal(await chart.getAttribute('data-count'), '89');
       assert.equal(await chart.getAttribute('data-gaps'), '1');
       if (width === 1920) {
-        // Same-source reconnect must fetch the missing historical span via its cursor.
+        // A failed second page must not discard the first recovered candle.
         await waitFor(() => sockets.has('kline.5.BTCUSDT'));
         phase = 'reconnect-wait';
         await sockets.get('kline.5.BTCUSDT').close();
         await page.clock.fastForward(2000);
         await waitFor(() => requests.filter(request => request.interval === '5' && !request.before).length >= 2);
         restoreHistory();
-        await hasHistory(5, 93);
-        assert.ok(requests.some(request => request.phase === 'backfill' && request.before));
-        assert.equal(await chart.getAttribute('data-gaps'), '1');
+        await hasHistory(5, 92);
+        assert.equal(backfillPages, 2);
+        assert.equal(await chart.getAttribute('data-count'), '92');
+        assert.equal(await chart.getAttribute('data-gaps'), '2');
+        assert.match(await status.innerText(), /часть истории при переподключении недоступна|старые свечи временно недоступны/);
         assert.equal(await chart.getAttribute('data-source'), 'Bybit spot · BTCUSDT');
         phase = 'normal';
 
@@ -139,9 +150,19 @@ async function main() {
         await page.clock.fastForward(700);
         const bounds = await chart.boundingBox();
         await page.mouse.move(bounds.x + bounds.width * 0.35, bounds.y + 80);
+        phase = 'older-rate';
         await page.mouse.wheel(-4500, 0);
+        await waitFor(() => phase === 'older-rate-wait');
+        await status.getByText(/старые свечи временно недоступны/).waitFor();
+        const limited = requests.find(request => request.phase === 'older-rate');
+        const samePage = request => request.interval === '60' && request.before === limited.before && request.time >= limited.time;
+        await page.clock.fastForward(40000);
+        assert.equal(requests.filter(samePage).length, 1);
+        await page.clock.fastForward(7000);
+        await waitFor(() => requests.filter(samePage).length === 2);
+        const older = requests.filter(samePage);
+        assert.ok(older[1].time - older[0].time >= 45000);
         await hasHistory(60, 99);
-        assert.ok(requests.some(request => request.interval === '60' && request.before));
 
         // 429 grace period applies to the reconnect. No second API call before the header expires.
         phase = 'rate';
@@ -169,11 +190,16 @@ async function main() {
       assert.equal(await chart.getAttribute('data-gaps'), '1');
       assert.ok(requests.some(request => request.interval === 'M' && request.symbol === 'BTCUSDT'));
       await waitFor(() => sockets.has('kline.M.BTCUSDT'));
-      sockets.get('kline.M.BTCUSDT').send(JSON.stringify({ topic: 'kline.M.BTCUSDT', data: [{
-        start: bucket(43200), timestamp: now + 183000, open: '100', high: '280', low: '90', close: '270', volume: '11',
-      }] }));
+      const monthlySocket = sockets.get('kline.M.BTCUSDT');
+      const observedAt = await page.evaluate(() => Date.now());
+      const sendMonthly = (timestamp, close) => monthlySocket.send(JSON.stringify({
+        topic: 'kline.M.BTCUSDT',
+        data: [{ start: bucket(43200), timestamp, open: '100', high: '280', low: '90', close, volume: '11' }],
+      }));
+      sendMonthly(observedAt + 60000, '271');
+      sendMonthly(observedAt, '270');
       await status.getByText(/LIVE/).waitFor();
-      assert.match(await page.locator('#instrument-ohlc').innerText(), /C 270/);
+      await page.locator('#instrument-ohlc').getByText(/C 270/).waitFor({ timeout: 5000 });
       if (process.env.EVIDENCE) {
         await chart.screenshot({ path: path.join(process.env.EVIDENCE, 'monthly-' + width + '.png') });
       }
@@ -207,7 +233,7 @@ async function main() {
       await waitFor(() => sockets.has('kline.W.ETHUSDT'));
       const socket = sockets.get('kline.W.ETHUSDT');
       socket.send(JSON.stringify({ topic: 'kline.W.ETHUSDT', data: [{
-        start: bucket(10080), timestamp: now + 183000, open: '200', high: '280', low: '190', close: '270', volume: '11',
+        start: bucket(10080), timestamp: await page.evaluate(() => Date.now()), open: '200', high: '280', low: '190', close: '270', volume: '11',
       }] }));
       await status.getByText(/LIVE/).waitFor();
       assert.match(await page.locator('#instrument-ohlc').innerText(), /C 270/);

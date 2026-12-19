@@ -11,15 +11,17 @@ const host = {
   dataset: {}, children: [],
   ownerDocument: { createElement: () => ({ style: { setProperty: (key, value) => styles.set(key, value) },
     append(image) { this.image = image; } }) },
-  replaceChildren() { this.children = []; this.textContent = ''; },
-  append(emblem) { this.children.push(emblem); },
+  replaceChildren(...children) { this.children = children; this.textContent = ''; },
   removeAttribute() { delete this.dataset.logoState; },
 };
 const status={textContent:''};
 const pending=new Map();
 const show=createLogoEngine(host,status,entry=>new Promise((resolve,reject)=>pending.set(entry.id,{resolve,reject})));
 const first=show(resolveLogo({canonicalId:'xrp-xrp'}),'XRP');
+assert.equal(host.textContent, 'XRP');
+assert.equal(status.textContent, '');
 const second=show(resolveLogo({canonicalId:'atom-cosmos'}),'ATOM');
+assert.equal(host.textContent, 'ATOM');
 pending.get('atom-cosmos').resolve({cloneNode:()=>({})});
 await second;
 pending.get('xrp-xrp').resolve({cloneNode:()=>({})});
@@ -27,8 +29,11 @@ await first;
 assert.equal(host.dataset.logo,'atom-cosmos');
 assert.equal(host.children.length,1);
 assert.equal(host.children[0].className, 'sphere-emblem');
+assert.equal(host.textContent, '');
 assert.match(styles.get('--coin-emblem') ?? '', /atom-cosmos-emblem\.svg/);
 const third=show(resolveLogo({canonicalId:'dgb-digibyte'}),'DGB');
+assert.equal(host.textContent, 'DGB');
+assert.equal(status.textContent, '');
 pending.get('dgb-digibyte').reject(new Error());
 await third;
 assert.equal(host.dataset.logo,'');

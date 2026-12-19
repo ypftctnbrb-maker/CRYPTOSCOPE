@@ -1,11 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { candleBucket, candlePlan, chartTimeframes, mergeCandleHistory, normalizeHistory, priceHistory } from '../assets/candle-history.mjs';
+import * as candleHistory from '../assets/candle-history.mjs';
+import { candleBucket, candlePlan, chartTimeframes, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory } from '../assets/candle-history.mjs';
+import { candle, snapshot } from '../assets/public-market.mjs';
+import { indicatorHistory, indicatorInput } from '../assets/technical-indicators.mjs';
 import { bybitAdapter } from '../assets/bybit-market.mjs';
 import { okxAdapter } from '../assets/okx-market.mjs';
 import { bitfinexAdapter } from '../assets/bitfinex-market.mjs';
 import { hyperliquidAdapter } from '../assets/hyperliquid-market.mjs';
 import { mexcAdapter } from '../assets/mexc-market.mjs';
+import { chartPriceFormat, formatUtc } from '../assets/instrument-charts.mjs';
 
 const monday = Date.parse('2026-11-30T00:00:00Z') / 1000;
 const row = (time, volume = 10) => ({ time, open: 10, high: 13, low: 9, close: 12, volume });
@@ -14,7 +18,7 @@ test('validation, timestamp deduplication, coverage gaps, and sorting', () => {
   const gap = monday + 600;
   const now = gap + 10;
   assert.deepEqual(normalizeHistory([
-    row(gap), row(monday), row(monday, 20), row(monday + 1), row(gap + 300),
+    row(gap), row(monday, 20), row(monday, 20), row(monday + 1), row(gap + 300),
     { ...row(monday + 300), high: 11 }, { ...row(gap), volume: null }, { ...row(gap), low: 20 },
   ], 5, now), [row(monday, 20), row(gap)]);
   assert.deepEqual(mergeCandleHistory([row(monday), row(gap)], [row(gap, 9)], 5, now),
@@ -95,7 +99,7 @@ test('calendar months use their real UTC boundaries for aggregation and paginati
   const now = march + 86400;
   const plan = candlePlan('hyperliquid', 'spot', monthFrame);
   assert.equal(plan.minutes, 1440);
-  const monthly = priceHistory([...days, { ...days[1], volume: 10 }], plan, now);
+  const monthly = priceHistory([...days, { ...days[1], volume: 10, closed: true }], plan, now);
   assert.deepEqual(monthly, [
     { ...row(february, 415), partial: false },
     { ...row(march, 59), partial: true },
@@ -127,4 +131,84 @@ test('native and derived bars preserve explicit finalization and reject invalid 
   assert.deepEqual(priceHistory(hours, rollup, after), [{ ...row(monday, 60), partial: true }]);
   hours[5].closed = true;
   assert.deepEqual(priceHistory(hours, rollup, after), [{ ...row(monday, 60), partial: false }]);
+});
+
+test('only recent nonfuture candle observations can renew the live watchdog', () => {
+  const now = 1796478000000;
+  for (const value of [null, 0, NaN, now - 120001, now + 30001]) {
+    assert.equal(freshCandleEvent(value, now), false);
+  }
+  for (const value of [now - 120000, now, now + 30000]) {
+    assert.equal(freshCandleEvent(value, now), true);
+  }
+});
+
+test('a provisional reconnect overlap cannot overwrite a finalized bar', () => {
+  const first = { ...row(monday, 1), closed: true };
+  const current = { ...row(monday + 300), closed: false };
+  assert.deepEqual(mergeCandleHistory([first], [
+    { ...row(monday, 99), closed: false }, current,
+  ], 5, monday + 301), [first, current]);
+  const corrected = { ...first, volume: 2 };
+  assert.deepEqual(mergeCandleHistory([first], [corrected], 5, monday + 301), [corrected]);
+});
+
+test('closed conflicts in one response leave the same gap in either order', () => {
+  const left = { ...row(monday), closed: true };
+  const right = { ...left, high: 20, close: 20 };
+  const before = row(monday - 300), after = row(monday + 300);
+  for (const batch of [[before, left, right, after], [after, right, left, before]]) {
+    const disputes = [];
+    assert.deepEqual(normalizeHistory(batch, 5, monday + 600, time => disputes.push(time)), [before, after]);
+    assert.deepEqual(disputes, [monday]);
+    assert.deepEqual(mergeCandleHistory([left], batch, 5, monday + 600), [before, left, after]);
+    assert.deepEqual(normalizeHistory(snapshot('fixture', 'BTC', batch, 'candles').candles, 5, monday + 600), [before, after]);
+    const series = indicatorInput(priceHistory(batch, { minutes: 5, requested: 5 }, monday + 600), 5)('sma', [[2]]);
+    assert.deepEqual(series[0].points, [{ time: before.time }, { time: after.time }]);
+  }
+  assert.equal(candle(monday * 1000, 10, 11, 9, 12, 0), null);
+});
+
+test('authoritative REST revises a closed bar and late WS cannot roll it back', () => {
+  const known = { ...row(monday), closed: true };
+  const revised = { ...known, volume: 44 };
+  const now = monday + 600;
+  const ws = candleHistory.acceptCandleUpdate;
+  assert.deepEqual(mergeCandleHistory([known], [revised], 5, now), [revised]);
+  assert.deepEqual(mergeCandleHistory([known], [revised], 5, now, 3000, false), [known]);
+  assert.equal(ws(revised, known, 100, 90), false);
+  assert.equal(ws({ ...known, closed: false }, revised, 100, 100), true);
+  assert.equal(ws({ ...known, closed: false }, revised, 99, 100), false);
+  assert.equal(ws({ ...known, closed: false }, { ...revised, closed: false }, 100, 100), false);
+  assert.equal(ws(row(monday), revised, 100, undefined, now), false);
+});
+
+test('indicator warm-up reports the maximum native and aggregate history budget', () => {
+  const cap = candleHistory.candleHistoryCapacity;
+  assert.equal(cap(candlePlan('okx', 'spot', 360)), 3000);
+  assert.equal(cap(candlePlan('mexc', 'spot', 360)), 501);
+  assert.equal(cap(candlePlan('hyperliquid', 'spot', 10080)), 429);
+  assert.equal(cap(candlePlan('hyperliquid', 'spot', 43200)), 108);
+  assert.equal(indicatorHistory('adx', [500]), 7902);
+  assert.equal(indicatorHistory('rsi', [500]), 3952);
+  assert.equal(indicatorHistory('macd', [499, 500, 500]), 4453);
+});
+
+
+test('chart labels retain native precision and render signed prices, zero and missing distinctly', () => {
+  const tiny = chartPriceFormat(1e-8);
+  assert.equal(tiny.minMove, 1e-8);
+  assert.equal(tiny.formatter(0.00000301), '0,00000301');
+  assert.equal(tiny.formatter(0.00000302), '0,00000302');
+  assert.equal(tiny.formatter(-0), '0,00000000');
+  assert.equal(tiny.formatter(null), '—');
+  assert.equal(chartPriceFormat(0.25).formatter(-12345.25).replace(/\s/g, ' '), '-12 345,25');
+  assert.equal(chartPriceFormat(null).formatter(0.00000301), '0,00000301');
+});
+
+test('one UTC formatter handles exchange timestamps, midnight, epoch and invalid values', () => {
+  assert.equal(formatUtc('2026-12-11T02:00:00+02:00'), '11.12.2026, 00:00:00 UTC');
+  assert.equal(formatUtc(0), '01.01.1970, 00:00:00 UTC');
+  assert.equal(formatUtc(null), 'время неизвестно');
+  assert.equal(formatUtc(8.64e15 + 1), 'время неизвестно');
 });

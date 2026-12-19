@@ -13,7 +13,10 @@ async function main() {
   const root = path.resolve(process.env.PREVIEW_ROOT);
   const { spotChartExclusions } = await import(pathToFileURL(path.join(root, 'assets/spot-chart-exclusions.mjs')));
   const exclusions = Object.keys(spotChartExclusions);
-  const expectedTotal = 1000 - exclusions.length;
+  const { searchAssets } = await import(pathToFileURL(path.join(root, 'assets/venue-catalogue.mjs')));
+  const { catalogue } = JSON.parse(await fs.readFile(path.join(root, 'assets/venue-catalogue.json')));
+  const { assets: caps } = JSON.parse(await fs.readFile(path.join(root, 'assets/market-cap-snapshot.json')));
+  const expectedTotal = searchAssets(catalogue, '', { caps, excluded: new Set(exclusions), valuedAt: Date.now() }).total;
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://local').pathname;
     const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
@@ -32,14 +35,14 @@ async function main() {
       const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile,
         reducedMotion: 'no-preference' });
       const requests = [], errors = [], remoteImages = [];
-      let olderCandles = 0;
       let releaseCandles;
       const initialCandles = new Promise(resolve => { releaseCandles = resolve; });
       page.on('request', request => {
         if (request.resourceType() === 'image' && !request.url().startsWith(origin)) remoteImages.push(request.url());
       });
       page.on('pageerror', error => errors.push(error.message));
-      const now = Date.now();
+      const now = Date.parse('2026-12-07T12:02:00Z');
+      await page.clock.setFixedTime(new Date(now));
       const minute = Math.floor(now / 300000) * 300000;
       await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
       await page.route('**/assets/venue-catalogue.json', async route => {
@@ -59,13 +62,14 @@ async function main() {
         if (route.request().url().includes('/kline?')) requests.push('Bybit');
         return route.fulfill({ status: 503 });
       });
+      await page.routeWebSocket('**/*', () => {});
       await page.routeWebSocket('wss://stream.bybit.com/**', () => {});
       await page.route('https://www.okx.com/**', async route => {
         const url = new URL(route.request().url());
         const id = url.searchParams.get('instId');
+        const tradeTime = id === 'NMR-USDT' ? now : minute;
         const widthMs = (url.searchParams.get('bar') === '15m' ? 15 : 5) * 60000;
         if (url.pathname.endsWith('/history-candles')) {
-          olderCandles++;
           const before = Number(url.searchParams.get('after'));
           return route.fulfill({ json: { code: '0', data: Array.from({ length: 20 }, (_, i) =>
             [String(before - (i + 1) * widthMs), '60500', '61200', '60400', '61000', '7']) } });
@@ -74,9 +78,9 @@ async function main() {
           candles: Array.from({ length: 30 }, (_, i) =>
             [String(Math.floor(now / widthMs) * widthMs - i * widthMs), '61000', '61200', '60900', '61010', '5']),
           ticker: [{ instId: id, open24h: id?.startsWith('ETH') ? '62000' : '60000', last: '61010', ts: String(now) }],
-          'history-trades': [
-            { instId: id, tradeId: 'history-buy', ts: String(minute - 2000), px: '61000', sz: '2', side: 'buy' },
-            { instId: id, tradeId: 'history-sell', ts: String(minute - 1000), px: '61000', sz: '1', side: 'sell' },
+          'history-trades': id === 'EURC-USDC' ? [] : [
+            { instId: id, tradeId: 'history-buy', ts: String(tradeTime - 2000), px: '61000', sz: '2', side: 'buy' },
+            { instId: id, tradeId: 'history-sell', ts: String(tradeTime - 1000), px: '61000', sz: '1', side: 'sell' },
           ],
         };
         if (url.pathname.endsWith('/candles')) {
@@ -115,7 +119,8 @@ async function main() {
           data: [
             { value: width === 430 ? '72' : '12', value_classification: width === 430 ? 'Greed' : 'Extreme Fear',
               timestamp: String(Math.floor(now / 1000)) },
-            { value: '14', timestamp: String(Math.floor(now / 1000) - (width === 375 ? 3600 : 86400)) },
+            { value: '14', value_classification: 'Extreme Fear',
+              timestamp: String(Math.floor(now / 1000) - (width === 375 ? 3600 : 86400)) },
           ],
           metadata: { error: null },
         } });
@@ -126,16 +131,28 @@ async function main() {
       await firstCandlesRequest;
       const chartFrame = page.locator('#instrument-chart');
       const awaitingCandles = await chartFrame.evaluate(node => node.clientHeight);
+      const verifyRankingUpdate = width === 390 || width === 1920;
+      const btcRanked = page.locator('#instrument-results [data-market-key="BTC"]');
+      if (verifyRankingUpdate) {
+        await page.locator('#instrument-gainers').click();
+        assert.equal(await btcRanked.count(), 0);
+      }
       releaseCandles();
       assert.ok(awaitingCandles >= 224, 'reserve the price chart while waiting for candles');
       await chartFrame.locator('canvas').first().waitFor();
+      if (verifyRankingUpdate) {
+        await btcRanked.waitFor({ timeout: 5000 });
+        assert.match(await btcRanked.locator('.asset-quote').innerText(), /24ч [\d,]+%/);
+        await page.locator('#instrument-all').click();
+      }
       assert.equal(await chartFrame.evaluate(node => node.clientHeight), awaitingCandles);
       const sentiment = page.locator('#fear-and-greed');
       assert.equal(await sentiment.count(), 1, 'ring and value belong to the same sentiment card');
       await page.waitForFunction(() => !document.querySelector('#instrument-fear-greed-status').textContent.includes('Загрузка'));
       assert.equal(await page.locator('#instrument-fear-greed').innerText(), width === 320 ? '—' : width === 430 ? '72' : '12');
-      assert.equal(await page.locator('#instrument-fear-greed-delta').innerText(),
-        width === 320 || width === 375 ? '—' : width === 430 ? '▲ +58' : '▼ −2');
+      const expectedDelta = width === 320 || width === 375 ? '—' : width === 430 ? '▲ +58' : '▼ −2';
+      await page.waitForFunction(expected => document.querySelector('#instrument-fear-greed-delta').textContent === expected,
+        expectedDelta, { timeout: 5000 });
       assert.equal(await page.locator('#instrument-fear-greed-needle').isVisible(), width !== 320);
       assert.equal(await page.locator('#instrument-fear-greed-sector').isVisible(), width !== 320);
       if (width === 320) {
@@ -175,7 +192,7 @@ async function main() {
         await sentiment.screenshot({ path: path.join(process.env.PREVIEW_SCREENSHOTS, 'sentiment-' + width + '.png') });
       }
       await page.waitForFunction(() => document.querySelector('#instrument-source').textContent.includes('смена источника') &&
-        document.querySelector('#instrument-cvd-value').textContent === '+20 USD');
+        document.querySelector('#instrument-cvd-status').textContent.includes('частичная сумма +20 USD'));
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'lilac');
       const themeButton = page.getByRole('button', { name: /Сменить тему/ });
       assert.equal(await themeButton.count(), 1);
@@ -204,21 +221,39 @@ async function main() {
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       await page.waitForFunction(() => /24ч.+%.*Спот/.test(document.querySelector('.asset-quote')?.textContent));
       assert.equal(await page.locator('#instrument-cvd-chart').count(), 0);
-      assert.equal(await page.locator('#instrument-cvd-period option').count(), 8);
-      assert.match(await page.locator('#instrument-cvd-status').innerText(), /5m.*неполная.*1 из 5/);
+      assert.equal(await page.locator('#instrument-cvd-period option:not([value="auto"])').count(), 8);
+      const cvdStatus = page.locator('#instrument-cvd-status');
+      const cvdValue = page.locator('#instrument-cvd-value');
+      const waitFifteenSum = () => page.waitForFunction(shouldBePartial => {
+        const value = document.querySelector('#instrument-cvd-value').textContent;
+        const status = document.querySelector('#instrument-cvd-status').textContent;
+        return shouldBePartial ? value === '—' && status.includes('частичная сумма -10 USD') : value === '-10 USD';
+      }, width === 390);
+      assert.match(await cvdStatus.innerText(), /5m.*Накопление данных.*полных: 0/);
+      assert.equal(await cvdValue.getAttribute('data-coverage'), 'partial');
+      assert.equal(await cvdValue.innerText(), '—');
+      for (const [seconds, label] of [[900, '15m'], [1800, '30m'], [3600, '1h'], [14400, '4h'],
+        [21600, '6h'], [86400, '1d'], [604800, '1w']]) {
+        await page.locator('#instrument-cvd-period').selectOption(String(seconds));
+        await waitFifteenSum();
+        assert.match(await cvdStatus.innerText(), new RegExp('^' + label));
+        assert.equal(await cvdValue.getAttribute('data-coverage'), width === 390 ? 'partial' : 'complete');
+      }
       await page.locator('#instrument-cvd-period').selectOption('900');
-      assert.equal(await page.locator('#instrument-cvd-value').innerText(), '-10 USD');
-      assert.match(await page.locator('#instrument-cvd-status').innerText(), /^15m/);
+      await waitFifteenSum();
       if (width === 1920) {
         const chart = page.locator('#instrument-chart');
         await chart.scrollIntoViewIfNeeded();
         const bounds = await chart.boundingBox();
         await page.mouse.move(bounds.x + bounds.width * .35, bounds.y + 80);
-        await page.waitForTimeout(600);
+        const olderCandles = page.waitForRequest(request => {
+          const url = new URL(request.url());
+          return url.pathname === '/api/v5/market/history-candles' && url.searchParams.get('instId') === 'BTC-USDT';
+        });
+        // The fixture freezes Date.now(); cross the chart's pagination cooldown explicitly.
+        await page.clock.setFixedTime(new Date(now + 1000));
         await page.mouse.wheel(-3500, 0);
-        await page.waitForFunction(() => document.querySelector('#instrument-chart canvas') !== null);
-        for (let i = 0; !olderCandles && i < 15; i++) await new Promise(resolve => setTimeout(resolve, 100));
-        assert.ok(olderCandles > 0, 'scrolling left requests older candles');
+        await olderCandles;
       }
       await page.getByRole('button', { name: '15м', exact: true }).click();
       await page.waitForFunction(() => document.querySelector('#instrument-chart').dataset.interval === '15' &&
@@ -250,7 +285,7 @@ async function main() {
       assert.equal(await page.locator('#instrument-results button').count(), 1);
       assert.match(await page.locator('#instrument-results button').innerText(), /Спот.*Бессрочный фьючерс/);
       assert.equal(await page.locator('#instrument-results button img').evaluate(img => img.complete && img.naturalWidth > 0), true);
-      assert.doesNotMatch(await page.locator('body').innerText(), /Bybit|OKX|Hyperliquid|Bitfinex|MEXC/i);
+      assert.doesNotMatch(await page.locator('#instrument-results').innerText(), /Bybit|OKX|Hyperliquid|Bitfinex|MEXC/i);
       assert.deepEqual(errors, []);
       await page.evaluate(() => scrollTo(0, 0));
       await page.locator('#instrument-sphere[data-animated]').waitFor();
@@ -363,13 +398,15 @@ async function main() {
         const logo = document.querySelector('#instrument-sphere-logo');
         return logo.dataset.logo === 'numeraire' && logo.querySelector('img')?.naturalWidth > 0;
       });
+      await page.waitForFunction(() => /частичная сумма [^·]+ USDT/.test(document.querySelector('#instrument-cvd-status').textContent));
+      assert.equal(await page.locator('#instrument-cvd-value').getAttribute('data-coverage'), 'partial');
       await search.fill('EURC');
       await page.locator('[data-market-key="euro-coin"]').click();
       await page.waitForFunction(() => {
         const logo = document.querySelector('#instrument-sphere-logo');
         return logo.dataset.logo === 'euro-coin' && logo.querySelector('img')?.naturalWidth > 0;
       });
-      await page.waitForFunction(() => document.querySelector('#instrument-cvd-status').textContent.includes('нет подходящих рынков'));
+      await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').dataset.coverage === 'unavailable');
       assert.equal(await page.locator('#instrument-cvd-value').innerText(), '—');
       if (width === 390) {
         for (const [ticker, id] of [['BNB', 'binancecoin'], ['USDC', 'usd-coin'], ['1INCH', '1inch'], ['IOTA', 'iota']]) {

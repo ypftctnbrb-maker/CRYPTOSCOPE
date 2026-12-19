@@ -1,0 +1,16 @@
+--- a/.github/workflows/checks.yml
++++ b/.github/workflows/checks.yml
+@@ -22,4 +22,5 @@
+       - run: node --test tests/behavior-market-retry.cjs
+       - run: node --test tests/behavior-market-partial.cjs
++      - run: node --test tests/behavior-market-transport.mjs tests/behavior-preview-market.mjs tests/behavior-asset-live-values.mjs tests/behavior-candle-history.mjs
+       - run: node --test tests/behavior-research.cjs
+       - run: node --test tests/f1-research-stale-catalogue.cjs tests/f6-research-empty-market-data.cjs
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -53,4 +53,5 @@
+           node --test tests/behavior-market-retry.cjs
+           node --test tests/behavior-market-partial.cjs
++          node --test tests/behavior-market-transport.mjs tests/behavior-preview-market.mjs tests/behavior-asset-live-values.mjs tests/behavior-candle-history.mjs
+           node --test tests/behavior-research.cjs
+           node --test tests/f1-research-stale-catalogue.cjs tests/f6-research-empty-market-data.cjs

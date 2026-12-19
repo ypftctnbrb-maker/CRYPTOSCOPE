@@ -1,0 +1,108 @@
+{
+  "testedSha": "55389e3c442f2cdf00edefacc4c5e63f6aa75a71",
+  "nodeTests": 111,
+  "decimalWindows": 8,
+  "browser": [
+    {
+      "width": 320,
+      "eightCvdPeriods": true,
+      "quoteCapUpdates": 5,
+      "quoteCapGeometryUnchanged": true,
+      "quoteCapLayoutShift": 0
+    },
+    {
+      "width": 375,
+      "eightCvdPeriods": true,
+      "quoteCapUpdates": 5,
+      "quoteCapGeometryUnchanged": true,
+      "quoteCapLayoutShift": 0
+    },
+    {
+      "width": 390,
+      "eightCvdPeriods": true,
+      "quoteCapUpdates": 12,
+      "quoteCapGeometryUnchanged": true,
+      "quoteCapLayoutShift": 0
+    },
+    {
+      "width": 430,
+      "eightCvdPeriods": true,
+      "quoteCapUpdates": 5,
+      "quoteCapGeometryUnchanged": true,
+      "quoteCapLayoutShift": 0
+    },
+    {
+      "width": 1920,
+      "eightCvdPeriods": true,
+      "quoteCapUpdates": 5,
+      "quoteCapGeometryUnchanged": true,
+      "quoteCapLayoutShift": 0
+    }
+  ],
+  "closedBrowser": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "staleCatalogueIgnored": true,
+      "worker404": 5,
+      "workerCacheReads": 0,
+      "marketRequests": 0,
+      "sockets": 0
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "staleCatalogueIgnored": true,
+      "worker404": 5,
+      "workerCacheReads": 0,
+      "marketRequests": 0,
+      "sockets": 0
+    }
+  ],
+  "workerBytes": [
+    {
+      "exactSha": "55389e3c442f2cdf00edefacc4c5e63f6aa75a71",
+      "objects": 936,
+      "mismatches": 0
+    },
+    {
+      "exactSha": "55389e3c442f2cdf00edefacc4c5e63f6aa75a71",
+      "objects": 934,
+      "mismatches": 0
+    }
+  ],
+  "capturedCatalogue": {
+    "provenance": "Packaged catalogue and recorded valuation snapshot; no market requests",
+    "snapshotVerifiedAt": "2026-12-02T20:44:23.000Z",
+    "cataloguedAssets": 994,
+    "nativeUsdMarketCandidates": {
+      "spot": {
+        "bybit": 1,
+        "hyperliquid": 0,
+        "okx": 1,
+        "bitfinex": 34,
+        "mexc": 0
+      },
+      "perp": {
+        "bybit": 0,
+        "hyperliquid": 0,
+        "okx": 0,
+        "bitfinex": 0,
+        "mexc": 0
+      }
+    },
+    "periodsMinutes": [
+      5,
+      15,
+      30,
+      60,
+      240,
+      360,
+      1440,
+      10080
+    ],
+    "measuredLiveCoverage": null
+  }
+}

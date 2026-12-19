@@ -136,6 +136,8 @@ async function main() {
         const { left, top } = el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(left + 7, top + 7));
       }), true, 'legend remains above the canvas');
+      await page.mouse.move(0, 0);
+      await legend('adx').filter({ hasText: /^ADX [0-9]/ }).waitFor();
       assert.match(await legend('adx').first().innerText(), /^ADX [0-9]/);
       assert.match(await legend('adx').nth(1).innerText(), /^\+DI [0-9]/);
       assert.match(await legend('adx').nth(2).innerText(), /^−DI [0-9]/);
@@ -168,7 +170,10 @@ async function main() {
       const ma33 = legend('sma').filter({ hasText: /MA 33/ });
       await ma33.waitFor();
       assert.equal(await ma33.evaluate(el => el.style.getPropertyValue('--reading-color')), '#abcdef');
-      assert.equal(await page.evaluate(() => chartAudit.chart.panes()[0].getSeries().find(track => track.options().color === '#abcdef').options().lineWidth), 3);
+      await page.waitForFunction(() => chartAudit.chart.panes()[0].getSeries().some(track => {
+        const { color, lineWidth } = track.options();
+        return color === '#abcdef' && lineWidth === 3;
+      }));
       await settings('ema').locator('summary').click();
       const showEma = settings('ema').locator('[data-average-row="14"] [data-average-setting=enabled]');
       await showEma.uncheck();
@@ -245,9 +250,10 @@ async function main() {
       const liveMessage = (timestamp, close) => JSON.stringify({ topic: 'kline.M.BTCUSDT', data: [{
         start: month, timestamp, open: '999', high: '1250', low: '990', close, volume: '23',
       }] });
-      socket.send(liveMessage(now + 100000, '1120'));
-      socket.send(liveMessage(now + 100000, '1120'));
-      socket.send(liveMessage(now + 99900, '1100'));
+      const eventTime = await page.evaluate(() => Date.now());
+      socket.send(liveMessage(eventTime, '1120'));
+      socket.send(liveMessage(eventTime, '1120'));
+      socket.send(liveMessage(eventTime - 100, '1100'));
       await page.waitForFunction(previous => document.querySelector('#instrument-chart [data-indicator="rsi"]').innerText !== previous, beforeLive);
       assert.deepEqual(await range(), beforeRange);
       assert.deepEqual(await page.evaluate(() => ({

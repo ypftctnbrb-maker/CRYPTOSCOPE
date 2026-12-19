@@ -1,6 +1,14 @@
 // A sentinel for the calendar interval. Its length is determined in UTC.
 export const monthFrame = 43200;
 const daySeconds = 86400;
+export const candleLiveTimeoutMs = 120000;
+export const rawCandleLimit = 3000;
+const candleClockToleranceMs = 30000;
+
+export function freshCandleEvent(eventTime, now = Date.now()) {
+  return Number.isFinite(eventTime) && eventTime > 0 &&
+    eventTime >= now - candleLiveTimeoutMs && eventTime <= now + candleClockToleranceMs;
+}
 
 // Exchange interval spellings shared by history, pagination and the current stream.
 // Three-day bars use UTC day candles to keep their anchor consistent.
@@ -20,6 +28,7 @@ export const chartTimeframes = [5, 15, 30, 60, 240, 360, 1440, 10080, monthFrame
 
 export function candlePlan(venue, type, requested) {
   if (![...chartTimeframes, 120, 720, 4320].includes(requested)) return null;
+  if (venue === 'demo') return { requested, minutes: requested, interval: String(requested) };
   if (venue === 'bitfinex' && type === 'spot' && requested === 240) {
     return { requested, minutes: requested, interval: '4h', channelInterval: '4h' };
   }
@@ -60,11 +69,53 @@ export function validCandle(row) {
     row.high >= Math.max(row.open, row.close) && row.low <= Math.min(row.open, row.close);
 }
 
-export function normalizeHistory(rows, minutes, now = Math.floor(Date.now() / 1000)) {
+export function candleChangePercent(row) {
+  if (!validCandle(row)) return null;
+  const value = (row.close - row.open) / row.open * 100;
+  return Number.isFinite(value) ? value : null;
+}
+
+const candleValues = ['open', 'high', 'low', 'close', 'volume'];
+const sameCandle = (left, right) => candleValues.every(key => left[key] === right[key]);
+const finality = (row, current) => row.closed === true ? 2 : row.closed !== false && row.time < current ? 1 : 0;
+
+export function acceptCandleUpdate(existing, row, eventTime, previousEvent, current = row.time) {
+  if (previousEvent != null && eventTime < previousEvent) return false;
+  if (!existing) return true;
+  if (existing.closed === true || previousEvent == null && finality(existing, current)) {
+    return row.closed === true && sameCandle(existing, row) && eventTime !== previousEvent;
+  }
+  // Reject conflicting frames with the same revision, except when the venue explicitly closes the bar.
+  return eventTime !== previousEvent || row.closed === true;
+}
+
+export function candleHistoryCapacity({ minutes, requested }) {
+  if (minutes === requested) return rawCandleLimit;
+  const shortest = requested === monthFrame ? 28 * 1440 : requested;
+  // A final, in-progress aggregate can occupy fewer native bars.
+  return Math.floor(rawCandleLimit / (shortest / minutes)) + 1;
+}
+
+export function normalizeHistory(rows, minutes, now = Math.floor(Date.now() / 1000), onConflict) {
   const current = candleBucket(now, minutes);
-  return [...new Map(rows.filter(row => validCandle(row) && row.time <= current &&
-    row.time === candleBucket(row.time, minutes)).map(row => [row.time, row])).values()]
-    .sort((a, b) => a.time - b.time);
+  const byTime = new Map();
+  for (const row of rows) {
+    if (!validCandle(row) || row.time > current || row.time !== candleBucket(row.time, minutes)) continue;
+    const previous = byTime.get(row.time);
+    const priority = finality(row, current);
+    if (!previous || priority > previous.priority || priority === 0 && previous.priority === 0) {
+      byTime.set(row.time, { row, priority, conflict: false });
+    } else if (priority === previous.priority && !sameCandle(previous.row, row)) {
+      // No revision order is available within a snapshot. Mark a gap rather than choose a value.
+      previous.conflict = true;
+    }
+  }
+  const verified = [];
+  for (const { row, conflict } of byTime.values()) {
+    if (conflict) onConflict?.(row.time);
+    else verified.push(row);
+  }
+  return verified.sort((a, b) => a.time - b.time);
 }
 
 export function priceHistory(rows, plan, now = Math.floor(Date.now() / 1000)) {
@@ -78,7 +129,7 @@ export function priceHistory(rows, plan, now = Math.floor(Date.now() / 1000)) {
   const result = [];
   let bucket, last, contiguous;
   function append() {
-    if (!bucket || !contiguous) return;
+    if (!validCandle(bucket) || !contiguous) return;
     const closed = last + step === shiftCandle(bucket.time, requested) && bucket.time < current;
     const live = bucket.time === current && last === candleBucket(now, minutes);
     if (closed || live) result.push({ ...bucket, partial: live || bucket.partial });
@@ -104,6 +155,20 @@ export function priceHistory(rows, plan, now = Math.floor(Date.now() / 1000)) {
   return result;
 }
 
-export function mergeCandleHistory(earlier, newer, minutes, now, limit = 3000) {
-  return normalizeHistory([...earlier, ...newer], minutes, now).slice(-limit);
+export function mergeCandleHistory(earlier, newer, minutes, now = Math.floor(Date.now() / 1000),
+  limit = rawCandleLimit, authoritative = true) {
+  const current = candleBucket(now, minutes);
+  const merged = new Map(normalizeHistory(earlier, minutes, now).map(row => [row.time, row]));
+  for (const row of normalizeHistory(newer, minutes, now)) {
+    const previous = merged.get(row.time);
+    if (!previous) {
+      merged.set(row.time, row);
+      continue;
+    }
+    const priorRank = finality(previous, current);
+    const nextRank = finality(row, current);
+    // Only an ordered REST refresh may revise established final history.
+    if ((!priorRank || authoritative) && nextRank >= priorRank) merged.set(row.time, row);
+  }
+  return [...merged.values()].sort((a, b) => a.time - b.time).slice(-limit);
 }

@@ -24,10 +24,12 @@ export function reconcileScopes(previous, received, retrievedAt) {
     for (const market of [...(prior?.markets ?? []), ...(prior?.unknownMarkets ?? [])]) {
       markets.set(identity(market), { ...market, stale: true, observedAt: market.observedAt ?? prior.retrievedAt });
     }
+    const { inactiveMarkets = [], ...snapshot } = next;
+    for (const market of inactiveMarkets) markets.delete(identity(market));
     for (const market of [...(next.markets ?? []), ...(next.unknownMarkets ?? [])]) {
       markets.set(identity(market), { ...market, observedAt: retrievedAt });
     }
-    scopes.set(next.scope, { ...next, markets: [...markets.values()], unknownMarkets: [],
+    scopes.set(next.scope, { ...snapshot, markets: [...markets.values()], unknownMarkets: [],
       retrievedAt: prior?.retrievedAt ?? retrievedAt, attemptedAt: retrievedAt });
   }
   return [...scopes.values()];
@@ -73,9 +75,10 @@ const verifiedAssets = {
   ETH: ['Ethereum · Эфириум', 'ethereum'],
   SOL: ['Solana · Солана', 'solana'],
 };
-function verifiedMarket(market) {
+function verifiedMarket(market, demo) {
   const { venue, id, base, type } = market;
   if (!Object.hasOwn(verifiedAssets, base) || !['spot', 'perp'].includes(type)) return false;
+  if (demo) return venue === 'demo' && ['BTC', 'ETH'].includes(base) && id === base + 'USD';
   const keys = {
     bybit: type === 'spot' ? [base + 'USDT', base + 'USDC'] : [base + 'USDT'],
     okx: type === 'spot' ? [base + '-USDT', base + '-USDC'] : [base + '-USDT-SWAP'],
@@ -86,12 +89,19 @@ function verifiedMarket(market) {
   return keys[venue]?.includes(id) ?? false;
 }
 
-export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd } = {}) {
+export function isCatalogueValuation(value, now) {
+  const observedAt = Date.parse(value?.at);
+  return Number.isFinite(value?.usd) && value.usd > 0 &&
+    Number.isFinite(value.priceUsd) && value.priceUsd > 0 &&
+    observedAt > 0 && observedAt <= now + 30000;
+}
+
+export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false } = {}) {
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
   let hiddenUnverified = 0;
   for (const market of markets) {
-    const native = verifiedMarket(market) ? verifiedAssets[market.base] : null;
+    const native = verifiedMarket(market, demo) ? verifiedAssets[market.base] : null;
     const entry = resolveLogo({ market, nativeLogo: native?.[1],
       network: market.network, contract: market.contract });
     const canonicalId = entry?.id ?? null;
@@ -100,9 +110,10 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
     const key = nativeKey ?? canonicalId ?? identity(market);
     const cap = canonicalId && Object.hasOwn(caps, canonicalId) ? caps[canonicalId] : null;
     const marketCap = Number.isFinite(cap?.usd) && cap.usd > 0 && Number.isFinite(Date.parse(cap.at)) ? cap : null;
-    if (minCapUsd !== undefined) {
+    if (valuedAt !== undefined || minCapUsd !== undefined) {
       if (!canonicalId) { hiddenUnverified++; continue; }
-      if (!marketCap || marketCap.usd < minCapUsd) continue;
+      if (!marketCap || minCapUsd !== undefined && marketCap.usd < minCapUsd) continue;
+      if (valuedAt !== undefined && !isCatalogueValuation(marketCap, valuedAt)) continue;
     }
     if (only && !only.has(key)) continue;
     if (!groups.has(key)) groups.set(key, {
@@ -117,7 +128,8 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
   const terms = query.toLowerCase().trim().split(/\s+/);
   const assets = [...groups.values()].filter(asset => {
     const haystack = [asset.ticker, asset.name, ...asset.markets.map(m => m.id)].join(' ').toLowerCase();
-    return terms.every(term => haystack.includes(term));
+    return (valuedAt === undefined || asset.markets.some(market => market.type === 'spot' && market.active === true)) &&
+      terms.every(term => haystack.includes(term));
   }).sort((a, b) => (b.marketCap?.usd ?? -1) - (a.marketCap?.usd ?? -1) ||
     (a.canonicalId ?? a.key).localeCompare(b.canonicalId ?? b.key));
   return { hiddenUnverified, total: assets.length, assets: assets.slice(offset, offset + limit) };

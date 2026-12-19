@@ -1,0 +1,602 @@
+{
+  "verifiedCommit": "3e65f288a4bfa1b6fcfd263b27784b103fdc6f34",
+  "verifiedTree": "de308c8e9acccad974db4828eac3777529ab6cc1",
+  "artifactChecksumsVerified": 938,
+  "node": {
+    "passed": 32,
+    "exit": 0
+  },
+  "math": {
+    "synthetic": {
+      "setup": {
+        "talib": "0.6.8",
+        "numpy": "2.5.5",
+        "rtol": 1e-08,
+        "atol": 1e-10
+      },
+      "frames": [
+        {
+          "frame": 5,
+          "rows": 1400,
+          "inputSha256": "aa8fa4dd5f6c30e787a46cbbfdb9c7f1044e747a037af972357867b3688cc1cb"
+        },
+        {
+          "frame": 5,
+          "rows": 1400,
+          "inputSha256": "2a9253af8701c23af992723d48e20cc2479a444461e7c3b8234c4463fe1478a8"
+        },
+        {
+          "frame": 5,
+          "rows": 1400,
+          "inputSha256": "f7b367cf5d02344e5792c8f62a23a011140ede12c97204c116e02d1bbdb4766d"
+        },
+        {
+          "frame": 5,
+          "rows": 1400,
+          "inputSha256": "cd98b02f0dd7982cd8421c3aed428136210fbca34340061a2a9df151ae013c01"
+        }
+      ],
+      "comparisons": 333996,
+      "warmup": 58004,
+      "groupStatuses": {
+        "PASS": 131,
+        "UNAVAILABLE": 1
+      },
+      "exit": 0
+    },
+    "bybit": {
+      "setup": {
+        "talib": "0.6.8",
+        "numpy": "2.5.5",
+        "rtol": 1e-08,
+        "atol": 1e-10
+      },
+      "frames": [
+        {
+          "frame": 10080,
+          "rows": 283,
+          "inputSha256": "94d50b1c0773d0729ca5688e319215767a7c1874a8bbe5e6039fe2da3c994315"
+        },
+        {
+          "frame": 1440,
+          "rows": 960,
+          "inputSha256": "f90ba16cf9027d8859859e2f525a8463c770df093e65af04c83565743469fda5"
+        },
+        {
+          "frame": 15,
+          "rows": 960,
+          "inputSha256": "8243341315626ae2e7374c20ea2b536da712c07599a6a9abef584b2be0120af4"
+        },
+        {
+          "frame": 240,
+          "rows": 960,
+          "inputSha256": "7a9f4c715a952085774b221850db8a1cf5660963d9bf88bb43250a241125ded6"
+        },
+        {
+          "frame": 30,
+          "rows": 960,
+          "inputSha256": "72614778a3a9d1745512693ef977657c51f484d536ab92c3a1e938e00b8cea2a"
+        },
+        {
+          "frame": 360,
+          "rows": 960,
+          "inputSha256": "55276d29f5604f8029d3d49bed772ca43341b5f7a2d61c714a219f9ce7d2ff8a"
+        },
+        {
+          "frame": 43200,
+          "rows": 66,
+          "inputSha256": "d2ce4dd0e081bc95eaea4f708d340b3970006c62ba36516e11eb33c497391936"
+        },
+        {
+          "frame": 5,
+          "rows": 960,
+          "inputSha256": "f833967aa55f78c4dc615335f562e479c6799e83bdaa7919e839f02c8176a961"
+        },
+        {
+          "frame": 60,
+          "rows": 960,
+          "inputSha256": "c1740282a8f35865fa68db5c8802629f6740729444b553e229828ca0b8032082"
+        }
+      ],
+      "comparisons": 403213,
+      "warmup": 91617,
+      "groupStatuses": {
+        "PASS": 272,
+        "UNAVAILABLE": 25
+      },
+      "exit": 0
+    },
+    "fresh": {
+      "setup": {
+        "talib": "0.6.8",
+        "numpy": "2.5.5",
+        "rtol": 1e-08,
+        "atol": 1e-10
+      },
+      "frames": [
+        {
+          "frame": 5,
+          "rows": 960,
+          "inputSha256": "70023a16b09de7bd444e852cb8098bf6e0c0d2c3d54e0d88672adfa3357f3795"
+        }
+      ],
+      "comparisons": 55275,
+      "warmup": 11925,
+      "groupStatuses": {
+        "PASS": 32,
+        "UNAVAILABLE": 1
+      },
+      "exit": 0
+    }
+  },
+  "browser": {
+    "controlsOnFixtures": [
+      {
+        "engine": "chromium",
+        "width": 390,
+        "browser": "156.0.8078.79",
+        "before": {
+          "top": 792.046875,
+          "bottom": 836.046875,
+          "screen": 844
+        },
+        "after": {
+          "top": 792.046875,
+          "bottom": 836.046875,
+          "screen": 844
+        },
+        "scales": [
+          {
+            "pane": "atr",
+            "distinct": 19,
+            "nonzero": 20,
+            "sample": "1,727e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-2,665e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-1,846e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-8,185e-10"
+          }
+        ],
+        "errors": []
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "browser": "156.0.8078.79",
+        "before": {
+          "top": 1028.234375,
+          "bottom": 1072.234375,
+          "screen": 1080
+        },
+        "after": {
+          "top": 1028.234375,
+          "bottom": 1072.234375,
+          "screen": 1080
+        },
+        "scales": [
+          {
+            "pane": "atr",
+            "distinct": 19,
+            "nonzero": 20,
+            "sample": "1,727e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-2,663e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-1,843e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 19,
+            "nonzero": 20,
+            "sample": "-8,195e-10"
+          }
+        ],
+        "errors": []
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "browser": "26.5",
+        "before": {
+          "top": 792.390625,
+          "bottom": 836.390625,
+          "screen": 844
+        },
+        "after": {
+          "top": 770.203125,
+          "bottom": 814.203125,
+          "screen": 844
+        },
+        "scales": [
+          {
+            "pane": "atr",
+            "distinct": 19,
+            "nonzero": 20,
+            "sample": "1,727e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-2,665e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-1,846e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-8,185e-10"
+          }
+        ],
+        "errors": []
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "browser": "26.5",
+        "before": {
+          "top": 1028.609375,
+          "bottom": 1072.609375,
+          "screen": 1080
+        },
+        "after": {
+          "top": 1028.609375,
+          "bottom": 1072.609375,
+          "screen": 1080
+        },
+        "scales": [
+          {
+            "pane": "atr",
+            "distinct": 19,
+            "nonzero": 20,
+            "sample": "1,727e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-2,663e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 20,
+            "nonzero": 20,
+            "sample": "-1,843e-9"
+          },
+          {
+            "pane": "macd",
+            "distinct": 19,
+            "nonzero": 20,
+            "sample": "-8,195e-10"
+          }
+        ],
+        "errors": []
+      }
+    ],
+    "historyReplay": [
+      {
+        "width": 320,
+        "partialOnLoad": true,
+        "count": 960,
+        "measuredInitialMA200": "MA 200 1 650,25",
+        "measuredInitialEMA200": "EMA 200 1 650,25",
+        "expectedInitialMA200": "MA 200 1 650,25",
+        "expectedInitialEMA200": "EMA 200 1 650,25",
+        "priorFinal": 1715,
+        "finalAfterReconnect": 1715,
+        "expectedPriorFinal": 1715,
+        "replayClose": 1720,
+        "expectedReplayClose": 1720,
+        "priorRequests": 7,
+        "audit": {
+          "mounts": 1,
+          "removes": 0
+        },
+        "errors": [],
+        "assetFailures": [],
+        "sha": "CRYPTOSCOPE PREVIEW · Тестовая сборка · 3e65f288a4bf"
+      },
+      {
+        "width": 375,
+        "partialOnLoad": true,
+        "count": 960,
+        "measuredInitialMA200": "MA 200 1 650,25",
+        "measuredInitialEMA200": "EMA 200 1 650,25",
+        "expectedInitialMA200": "MA 200 1 650,25",
+        "expectedInitialEMA200": "EMA 200 1 650,25",
+        "priorFinal": 1715,
+        "finalAfterReconnect": 1715,
+        "expectedPriorFinal": 1715,
+        "replayClose": 1720,
+        "expectedReplayClose": 1720,
+        "priorRequests": 7,
+        "audit": {
+          "mounts": 1,
+          "removes": 0
+        },
+        "errors": [],
+        "assetFailures": [],
+        "sha": "CRYPTOSCOPE PREVIEW · Тестовая сборка · 3e65f288a4bf"
+      },
+      {
+        "width": 390,
+        "partialOnLoad": true,
+        "count": 960,
+        "measuredInitialMA200": "MA 200 1 650,25",
+        "measuredInitialEMA200": "EMA 200 1 650,25",
+        "expectedInitialMA200": "MA 200 1 650,25",
+        "expectedInitialEMA200": "EMA 200 1 650,25",
+        "priorFinal": 1715,
+        "finalAfterReconnect": 1715,
+        "expectedPriorFinal": 1715,
+        "replayClose": 1720,
+        "expectedReplayClose": 1720,
+        "priorRequests": 7,
+        "audit": {
+          "mounts": 1,
+          "removes": 0
+        },
+        "errors": [],
+        "assetFailures": [],
+        "sha": "CRYPTOSCOPE PREVIEW · Тестовая сборка · 3e65f288a4bf"
+      },
+      {
+        "width": 430,
+        "partialOnLoad": true,
+        "count": 960,
+        "measuredInitialMA200": "MA 200 1 650,25",
+        "measuredInitialEMA200": "EMA 200 1 650,25",
+        "expectedInitialMA200": "MA 200 1 650,25",
+        "expectedInitialEMA200": "EMA 200 1 650,25",
+        "priorFinal": 1715,
+        "finalAfterReconnect": 1715,
+        "expectedPriorFinal": 1715,
+        "replayClose": 1720,
+        "expectedReplayClose": 1720,
+        "priorRequests": 7,
+        "audit": {
+          "mounts": 1,
+          "removes": 0
+        },
+        "errors": [],
+        "assetFailures": [],
+        "sha": "CRYPTOSCOPE PREVIEW · Тестовая сборка · 3e65f288a4bf"
+      },
+      {
+        "width": 1920,
+        "partialOnLoad": true,
+        "count": 960,
+        "measuredInitialMA200": "MA 200 1 650,25",
+        "measuredInitialEMA200": "EMA 200 1 650,25",
+        "expectedInitialMA200": "MA 200 1 650,25",
+        "expectedInitialEMA200": "EMA 200 1 650,25",
+        "priorFinal": 1715,
+        "finalAfterReconnect": 1715,
+        "expectedPriorFinal": 1715,
+        "replayClose": 1720,
+        "expectedReplayClose": 1720,
+        "priorRequests": 8,
+        "audit": {
+          "mounts": 1,
+          "removes": 0
+        },
+        "errors": [],
+        "assetFailures": [],
+        "sha": "CRYPTOSCOPE PREVIEW · Тестовая сборка · 3e65f288a4bf"
+      }
+    ],
+    "storedCaptureReplay": [
+      {
+        "width": 390,
+        "source": {
+          "venue": "bybit",
+          "id": "BTCUSDT",
+          "observedAt": "2026-12-05T10:49:48.880Z",
+          "source": "Bybit spot · BTCUSDT"
+        },
+        "candles": 960,
+        "tracks": 30,
+        "absoluteError": {
+          "latest": 3.2741809263825417e-10,
+          "hover": 4.94765117764473e-10,
+          "revised": 4.43833414465189e-10
+        },
+        "errors": [],
+        "assetFailures": []
+      },
+      {
+        "width": 1920,
+        "source": {
+          "venue": "bybit",
+          "id": "BTCUSDT",
+          "observedAt": "2026-12-05T10:49:48.880Z",
+          "source": "Bybit spot · BTCUSDT"
+        },
+        "candles": 960,
+        "tracks": 30,
+        "absoluteError": {
+          "latest": 3.2741809263825417e-10,
+          "hover": 4.94765117764473e-10,
+          "revised": 4.43833414465189e-10
+        },
+        "errors": [],
+        "assetFailures": []
+      }
+    ],
+    "freshCaptureReplay": [
+      {
+        "width": 390,
+        "source": {
+          "venue": "bybit",
+          "id": "BTCUSDT",
+          "observedAt": "2026-12-10T16:25:57.633Z",
+          "source": "Bybit spot · BTCUSDT"
+        },
+        "candles": 960,
+        "tracks": 30,
+        "absoluteError": {
+          "latest": 3.637978807091713e-11,
+          "hover": 3.637978807091713e-11,
+          "revised": 3.637978807091713e-11
+        },
+        "errors": [],
+        "assetFailures": []
+      },
+      {
+        "width": 1920,
+        "source": {
+          "venue": "bybit",
+          "id": "BTCUSDT",
+          "observedAt": "2026-12-10T16:25:57.633Z",
+          "source": "Bybit spot · BTCUSDT"
+        },
+        "candles": 960,
+        "tracks": 30,
+        "absoluteError": {
+          "latest": 3.637978807091713e-11,
+          "hover": 3.637978807091713e-11,
+          "revised": 3.637978807091713e-11
+        },
+        "errors": [],
+        "assetFailures": []
+      }
+    ]
+  },
+  "freshHttpsCapture": {
+    "venue": "bybit",
+    "id": "BTCUSDT",
+    "frame": 5,
+    "native": 5,
+    "interval": "5",
+    "units": [
+      "USDT",
+      "BTC"
+    ],
+    "observedAt": "2026-12-10T16:25:57.633Z",
+    "source": "Bybit spot · BTCUSDT",
+    "sourceTimestamp": 1796919958018,
+    "rawCount": 960,
+    "rows": 960,
+    "closed": 959,
+    "first": 1796632200,
+    "last": 1796919900,
+    "sha256": "70023a16b09de7bd444e852cb8098bf6e0c0d2c3d54e0d88672adfa3357f3795",
+    "requests": [
+      {
+        "url": "https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=5&limit=120",
+        "start": "2026-12-10T16:25:57.636Z",
+        "http": 200,
+        "serverDate": "Thu, 10 Dec 2026 16:25:58 GMT",
+        "cors": "https://cryptoscope-preview-99.wr76j56yrh.chatgpt.site",
+        "sha256": "9fc31aab3fc1a768e497250993729b0c8953205630b7f4a16a88cad5041d1670",
+        "receivedAt": "2026-12-10T16:25:58.148Z",
+        "api": 0
+      },
+      {
+        "url": "https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=5&limit=120&end=1796884199999",
+        "start": "2026-12-10T16:25:58.286Z",
+        "http": 200,
+        "serverDate": "Thu, 10 Dec 2026 16:25:58 GMT",
+        "cors": "https://cryptoscope-preview-99.wr76j56yrh.chatgpt.site",
+        "sha256": "30c5bd99996e21c852433625a2fa074fbe684c9529c3405cca9c823dd42c31f3",
+        "receivedAt": "2026-12-10T16:25:58.690Z",
+        "api": 0
+      },
+      {
+        "url": "https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=5&limit=120&end=1796848199999",
+        "start": "2026-12-10T16:25:58.937Z",
+        "http": 200,
+        "serverDate": "Thu, 10 Dec 2026 16:25:59 GMT",
+        "cors": "https://cryptoscope-preview-99.wr76j56yrh.chatgpt.site",
+        "sha256": "2eea207a764ebe1bfe3ddde550da2235ff69e19037d503e694e16bef60348903",
+        "receivedAt": "2026-12-10T16:25:59.334Z",
+        "api": 0
+      },
+      {
+        "url": "https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=5&limit=120&end=1796812199999",
+        "start": "2026-12-10T16:25:59.587Z",
+        "http": 200,
+        "serverDate": "Thu, 10 Dec 2026 16:25:59 GMT",
+        "cors": "https://cryptoscope-preview-99.wr76j56yrh.chatgpt.site",
+        "sha256": "d92aabafdf804027c2c3275e76ab407c186a4a8a0786da51744135229f455587",
+        "receivedAt": "2026-12-10T16:26:00.007Z",
+        "api": 0
+      },
+      {
+        "url": "https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=5&limit=120&end=1796776199999",
+        "start": "2026-12-10T16:26:00.238Z",
+        "http": 200,
+        "serverDate": "Thu, 10 Dec 2026 16:26:00 GMT",
+        "cors": "https://cryptoscope-preview-99.wr76j56yrh.chatgpt.site",
+        "sha256": "6599b25f96a3d3b02e1f42eb0e78904e3114425d57d30d04b5de99641af17c7c",
+        "receivedAt": "2026-12-10T16:26:00.784Z",
+        "api": 0
+      },
+      {
+        "url": "https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=5&limit=120&end=1796740199999",
+        "start": "2026-12-10T16:26:00.888Z",
+        "http": 200,
+        "serverDate": "Thu, 10 Dec 2026 16:26:01 GMT",
+        "cors": "https://cryptoscope-preview-99.wr76j56yrh.chatgpt.site",
+        "sha256": "817c12033fbf5aee8b07b57f2b184a60c9fb57d27f3545d64fe85e21af3e23bf",
+        "receivedAt": "2026-12-10T16:26:01.247Z",
+        "api": 0
+      },
+      {
+        "url": "https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=5&limit=120&end=1796704199999",
+        "start": "2026-12-10T16:26:01.538Z",
+        "http": 200,
+        "serverDate": "Thu, 10 Dec 2026 16:26:01 GMT",
+        "cors": "https://cryptoscope-preview-99.wr76j56yrh.chatgpt.site",
+        "sha256": "1f740a983c2d4f979ab0e496d63c8f9be93dce8b495c01899073644604cd850f",
+        "receivedAt": "2026-12-10T16:26:02.046Z",
+        "api": 0
+      },
+      {
+        "url": "https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=5&limit=120&end=1796668199999",
+        "start": "2026-12-10T16:26:02.189Z",
+        "http": 200,
+        "serverDate": "Thu, 10 Dec 2026 16:26:02 GMT",
+        "cors": "https://cryptoscope-preview-99.wr76j56yrh.chatgpt.site",
+        "sha256": "0faecaa95e6fc6a0f3aee5b975c13c37622d1e0c81f0e46671d36a2deee94ab3",
+        "receivedAt": "2026-12-10T16:26:02.534Z",
+        "api": 0
+      }
+    ]
+  },
+  "sma100RoundingTie": {
+    "exact": "47982.295",
+    "taLib": "47982.29499999997",
+    "native": "47982.295",
+    "absoluteError": 2.9103830456733704e-11,
+    "oldBrowserAssertionExit": 1,
+    "decimalOracleBrowserExit": 0
+  }
+}

@@ -1,4 +1,4 @@
-import { indicatorDefinitions, indicatorHistory, indicatorInput, validateIndicator } from './technical-indicators.mjs?v=ab854d8ed487';
+import { indicatorDefinitions, indicatorHistory, indicatorInput, validateIndicator } from './technical-indicators.mjs?v=ea98dbda1edd';
 
 const colors = ['#c49bef', '#83a995', '#e3b97e', '#b7777b'];
 const averagePeriods = [7, 14, 28, 50, 100, 200];
@@ -93,13 +93,13 @@ function reservePaneHeight(host, count) {
   return height;
 }
 
-export function prepareChartTools({ host, assetKey, timeframe }) {
+export function prepareChartTools({ host, assetKey, timeframe, storagePrefix = '' }) {
   const scope = JSON.stringify([assetKey, timeframe]);
-  const settingKey = 'cryptoscope-indicators-v2:' + scope;
-  const settings = loadSettings(stored(settingKey), stored('cryptoscope-indicators-v1:' + scope));
+  const settingKey = storagePrefix + 'cryptoscope-indicators-v2:' + scope;
+  const settings = loadSettings(stored(settingKey), stored(storagePrefix + 'cryptoscope-indicators-v1:' + scope));
   const lower = new Set(Object.keys(settings).filter(id => settings[id].enabled && !overlays.has(id)).map(paneKey));
   reservePaneHeight(host, lower.size);
-  return { settings, settingKey };
+  return { settings, settingKey, storagePrefix };
 }
 
 export function mountChartTools({ controls, toolbar, host, chart, prices, assetKey, source, timeframe, preferences, onHistoryChange }) {
@@ -111,9 +111,9 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   const remove = controls.querySelector('[data-remove-drawing]');
   const reset = controls.querySelector('[data-reset-drawings]');
   const status = controls.querySelector('[data-tool-status]');
-  const { settings, settingKey } = preferences;
+  const { settings, settingKey, storagePrefix } = preferences;
   // Every adapter's source includes its venue, market type, and native symbol.
-  const drawingKey = 'cryptoscope-drawings-v1:' + JSON.stringify([assetKey, timeframe, source]);
+  const drawingKey = storagePrefix + 'cryptoscope-drawings-v1:' + JSON.stringify([assetKey, timeframe, source]);
   const buttons = new Map();
   const panes = new Map();
   const groups = new Map();
@@ -301,10 +301,11 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   }
 
   function renderLegends() {
+    const showLatest = crosshair === undefined;
     const index = crosshair == null ? null : chart.timeScale().timeToIndex(crosshair);
     for (const [id, group] of groups) {
       for (const track of group.values()) {
-        const point = crosshair == null ? track.last : index == null ? null : track.series.dataByIndex(index);
+        const point = showLatest ? track.last : index == null ? null : track.series.dataByIndex(index);
         const value = point?.value;
         const text = track.label + ' ' + (Number.isFinite(value) ? format.format(value) : '—');
         if (track.readout.textContent !== text) track.readout.textContent = text;
@@ -313,7 +314,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
         } else track.readout.title = 'Недостаточно непрерывной истории';
       }
       const legend = panes.get(paneKey(id))?.legend;
-      if (legend) legend.dataset.time = crosshair ?? bars.at(-1)?.time ?? '';
+      if (legend) legend.dataset.time = (showLatest ? bars.at(-1)?.time : crosshair) ?? '';
     }
   }
 
@@ -388,7 +389,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   }
 
   function moveCrosshair(event) {
-    crosshair = event.time ?? null;
+    crosshair = event.point ? event.time ?? null : undefined;
     renderLegends();
   }
   function paintDrawings(selected = drawingList.selectedIndex) {
