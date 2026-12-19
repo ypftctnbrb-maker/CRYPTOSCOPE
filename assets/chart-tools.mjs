@@ -301,10 +301,11 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   }
 
   function renderLegends() {
+    const showLatest = crosshair === undefined;
     const index = crosshair == null ? null : chart.timeScale().timeToIndex(crosshair);
     for (const [id, group] of groups) {
       for (const track of group.values()) {
-        const point = crosshair == null ? track.last : index == null ? null : track.series.dataByIndex(index);
+        const point = showLatest ? track.last : index == null ? null : track.series.dataByIndex(index);
         const value = point?.value;
         const text = track.label + ' ' + (Number.isFinite(value) ? format.format(value) : '—');
         if (track.readout.textContent !== text) track.readout.textContent = text;
@@ -313,7 +314,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
         } else track.readout.title = 'Недостаточно непрерывной истории';
       }
       const legend = panes.get(paneKey(id))?.legend;
-      if (legend) legend.dataset.time = crosshair ?? bars.at(-1)?.time ?? '';
+      if (legend) legend.dataset.time = (showLatest ? bars.at(-1)?.time : crosshair) ?? '';
     }
   }
 
@@ -388,7 +389,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   }
 
   function moveCrosshair(event) {
-    crosshair = event.time ?? null;
+    crosshair = event.point ? event.time ?? null : undefined;
     renderLegends();
   }
   function paintDrawings(selected = drawingList.selectedIndex) {

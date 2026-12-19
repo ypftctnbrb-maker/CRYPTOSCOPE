@@ -42,8 +42,10 @@ async function verifyPage(browser, worker, width) {
           library = { ...value, createChart(host, options) {
             const chart = value.createChart(host, options);
             const subscribe = chart.subscribeCrosshairMove.bind(chart);
+            const listeners = [];
+            window.priceCrosshairFixture ??= event => listeners.forEach(listener => listener(event));
             chart.subscribeCrosshairMove = listener => {
-              window.priceCrosshairFixture ??= listener;
+              listeners.push(listener);
               subscribe(listener);
             };
             return chart;
@@ -98,6 +100,10 @@ async function verifyPage(browser, worker, width) {
     const ohlc = page.locator('#instrument-ohlc');
     const volume = page.locator('#instrument-volume');
     const summary = page.locator('#instrument-summary');
+    const trendLegend = chart.locator('[data-pane="price"]');
+    const movingAverage = trendLegend.locator('[data-indicator="sma"]').first();
+    await page.waitForFunction(() => /MA 50 \d/.test(document.querySelector('#instrument-chart [data-indicator="sma"]')?.textContent));
+    const latestAverage = await movingAverage.innerText();
     const latestOhlc = await ohlc.innerText();
     const latestVolume = await volume.innerText();
     const latestSummary = await summary.innerText();
@@ -112,10 +118,13 @@ async function verifyPage(browser, worker, width) {
     assert.equal(await ohlc.innerText(), 'O — · H — · L — · C —', 'An empty chart area must not display the latest candle');
     assert.equal(await volume.innerText(), '—');
     assert.equal(await summary.innerText(), 'Нет данных для выбранной свечи.');
+    assert.equal(await movingAverage.innerText(), 'MA 50 —', 'An empty chart area must not display the latest MA');
+    assert.equal(await trendLegend.getAttribute('data-time'), '');
     await page.evaluate(() => window.priceCrosshairFixture({ seriesData: new Map() }));
     assert.equal(await ohlc.innerText(), latestOhlc);
     assert.equal(await volume.innerText(), latestVolume);
     assert.equal(await summary.innerText(), latestSummary);
+    assert.equal(await movingAverage.innerText(), latestAverage);
     const fallback = page.locator('#instrument-sphere-logo[data-logo-state="unavailable"]');
     await fallback.waitFor({ timeout: 5000 });
     assert.equal(await fallback.innerText(), 'BTC');
