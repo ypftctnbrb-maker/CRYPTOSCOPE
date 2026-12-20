@@ -317,9 +317,27 @@ async function verifyPage(browser, worker, width) {
     assert.equal(await ohlc.innerText(), 'O — · H — · L — · C —');
     assert.equal(await volume.innerText(), '—');
     assert.equal(await selectedPrice.getAttribute('data-asset'), 'BTC');
+    const cvdStatus = page.locator('#instrument-cvd-status');
+    const flowSource = page.locator('#instrument-trade-flow-source');
+    const noTrades = 'Нет источников сделок для выбранного рынка';
+    for (const [value, label] of [['auto', '1h'], ['900', '15m']]) {
+      await period.selectOption(value);
+      await page.waitForFunction(({ label }) => {
+        const status = document.querySelector('#instrument-cvd-status');
+        const { candidateSources } = document.querySelector('#instrument-cvd-value').dataset;
+        return candidateSources === '0' && status.textContent.startsWith(label + ' · ');
+      }, { label });
+      assert.match(await cvdStatus.innerText(), new RegExp(noTrades));
+      assert.doesNotMatch(await cvdStatus.innerText(), /0 из 0 источников|сделок: 0/);
+      assert.equal(await flowSource.innerText(), noTrades);
+      assert.equal(await cvd.innerText(), '—');
+      assert.equal(await page.locator('#instrument-trade-flow').innerText(), '—');
+    }
+    await period.selectOption('auto');
     await type.selectOption('spot');
     await waitChart(60);
     await waitCvdWindow(3600);
+    assert.match(await flowSource.innerText(), /Дельта сделок/);
     const restoredCanvas = await canvas.elementHandle();
     await event('pageshow', true);
     assert.equal(await restoredCanvas.evaluate(node => node.isConnected), true);

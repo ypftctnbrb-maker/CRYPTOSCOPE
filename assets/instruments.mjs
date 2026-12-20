@@ -314,6 +314,7 @@ const cvdCheckpoints = !noMarketData && location.hostname === 'cryptoscope.test'
   document.body.hasAttribute('data-cvd-fixtures') && globalThis.indexedDB
   ? openTradeCheckpoints(globalThis.indexedDB) : null;
 let cvdController, cvdSample;
+const cvdNoMarkets = 'Нет источников сделок для выбранного рынка';
 
 function renderCvdSeries(panel, sample) {
   const valueField = panel.querySelector('[data-cvd-value]');
@@ -366,7 +367,7 @@ function renderCvdSeries(panel, sample) {
   const label = market => (demo?.source ?? venueNames[market.venue] ?? 'Binance') + ' ' + market.id;
   const confirmedLabels = markets.filter(market => sourceCoverage.some(item => item.venue === market.venue && item.complete))
     .map(label);
-  let coverage = 'Нет данных';
+  let coverage = candidates ? 'Нет данных' : cvdNoMarkets;
   if (confirmed) coverage = 'Окно подтверждено · учтены ' + confirmedLabels.join(', ');
   else if (status === 'partial') coverage = 'Накопление данных' +
     (value === null ? '' : ' · частичная сумма ' + amount);
@@ -374,7 +375,7 @@ function renderCvdSeries(panel, sample) {
   if (status === 'partial' && buy !== null && sell !== null && value !== null)
     coverage += ' · частичные покупки ' + money(buy) + ' · частичные продажи ' + money(sell);
   statusField.textContent = [period, marketLabel(type), quote, coverage,
-    venues + ' из ' + candidates + ' источников · полных: ' + complete, 'сделок: ' + trades,
+    ...(candidates ? [venues + ' из ' + candidates + ' источников · полных: ' + complete, 'сделок: ' + trades] : []),
     ...(status === 'partial' ? ['подтверждено до ' + durationLabel(bestCoverage) + ' из ' + durationLabel(end - start)] : []),
     ...(minuteAligned ? ['закрытые минуты UTC'] : []),
     timestamp(start) + ' — ' + timestamp(end)].filter(Boolean).join(' · ');
@@ -413,7 +414,7 @@ function renderCvd() {
   element('trade-flow-source').textContent = flow
     ? ['Дельта сделок', flow.period, marketLabel(flow.type), flow.sources.join(', '),
       flow.complete + '/' + flow.candidates, timestamp(flow.end)].join(' · ')
-    : 'Ожидание подтверждённого окна';
+    : first?.markets.length === 0 ? cvdNoMarkets : 'Ожидание подтверждённого окна';
 }
 
 function stopCvd() {
