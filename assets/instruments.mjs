@@ -1481,17 +1481,19 @@ element('prev').addEventListener('click', () => changeCataloguePage(-pageSize, '
 element('next').addEventListener('click', () => changeCataloguePage(pageSize, 'next', 'prev'));
 element('refresh').addEventListener('click', refresh);
 document.addEventListener('visibilitychange', () => {
-  if (!selection) return;
+  if (!selectedAsset) return;
   if (document.hidden) {
-    const { market } = selection;
+    const market = selection?.market;
     stopSelection();
     stopCvd();
     liveValues.stop();
     renderCvd();
-    cvdStatus.textContent = 'Обновление приостановлено';
-    selection = { market, stop() {} };
-    element('chart-status').textContent = 'Обновление приостановлено';
-  } else if (selectedAsset) choose(selectedAsset);
+    const paused = 'Обновление приостановлено';
+    cvdStatus.textContent = paused;
+    element('trade-flow-source').textContent = paused;
+    element('chart-status').textContent = paused;
+    if (market) selection = { market, stop() {} };
+  } else choose(selectedAsset);
 });
 window.addEventListener('pagehide', () => { stopSelection(); stopCvd(); liveValues.stop(); });
 window.addEventListener('pageshow', event => {

@@ -341,6 +341,20 @@ async function verifyPage(browser, worker, width) {
       assert.equal(await cvd.innerText(), '—');
       assert.equal(await page.locator('#instrument-trade-flow').innerText(), '—');
     }
+    const setTabHidden = hidden => page.evaluate(hidden => {
+      if (hidden) Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+      else delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+    await setTabHidden(true);
+    assert.equal(await cvdStatus.innerText(), 'Обновление приостановлено');
+    assert.equal(await flowSource.innerText(), 'Обновление приостановлено');
+    assert.equal(await cvdRecord.getAttribute('data-source-diagnostics'), null);
+    await setTabHidden(false);
+    await page.waitForFunction(noTrades =>
+      document.querySelector('#instrument-cvd-status').textContent.includes(noTrades), noTrades);
+    assert.equal(await flowSource.innerText(), noTrades);
+    assert.equal(await chart.isHidden(), true);
     await period.selectOption('auto');
     await type.selectOption('spot');
     await waitChart(60);
