@@ -209,8 +209,13 @@ function render() {
     results = searchAssets(catalogue, query, { ...options, offset });
   }
   const { total, assets, hiddenUnverified } = results;
-  element('count').title = 'Без подтверждённого ID: ' + hiddenUnverified + ' инструментов';
-  element('count').textContent = 'Активов: ' + total + (total ? ' · ' + (offset + 1) + '–' + Math.min(total, offset + pageSize) : '');
+  let countDetail = '';
+  if (total) countDetail = (offset + 1) + '–' + Math.min(total, offset + pageSize);
+  else if (category === 'favorites' && !favorites.size) countDetail = 'В избранном пока нет монет.';
+  else if (query.trim() && (category === 'all' || category === 'favorites')) countDetail = 'По запросу ничего не найдено.';
+  const count = element('count');
+  count.title = 'Без подтверждённого ID: ' + hiddenUnverified + ' инструментов';
+  count.textContent = 'Активов: ' + total + (countDetail ? ' · ' + countDetail : '');
   element('prev').disabled = offset === 0;
   element('next').disabled = offset + pageSize >= total;
   const list = element('results');

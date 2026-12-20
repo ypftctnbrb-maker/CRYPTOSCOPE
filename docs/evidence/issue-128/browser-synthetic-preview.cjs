@@ -238,9 +238,19 @@ async function verifyPage(browser, worker, width) {
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(
       'cryptoscope-demo-v1:cryptoscope-indicators-v2:["ETH",60]')).ema.enabled), true);
     const selectedPrice = page.locator('#instrument-live-price');
+    const count = page.locator('#instrument-count');
+    await search.fill('ZZZNOTLISTED');
+    assert.equal(await assets.count(), 0);
+    assert.equal(await count.innerText(), 'Активов: 0 · По запросу ничего не найдено.');
+    assert.equal(await selectedPrice.getAttribute('data-asset'), 'ETH');
+    assert.ok(await page.locator('#instrument-prev').isDisabled());
+    assert.ok(await page.locator('#instrument-next').isDisabled());
+    await search.clear();
+    assert.equal(await assets.count(), 2);
     await page.locator('#instrument-favorites').click();
     await search.fill('BTC');
     assert.equal(await assets.count(), 0);
+    assert.equal(await count.innerText(), 'Активов: 0 · По запросу ничего не найдено.');
     assert.equal(await selectedPrice.getAttribute('data-asset'), 'ETH', 'Search must leave the chart on ETH when BTC is filtered out');
     await search.clear();
     await page.locator('#instrument-all').click();
@@ -268,6 +278,7 @@ async function verifyPage(browser, worker, width) {
       assert.equal(await page.evaluate(() => document.activeElement.dataset.marketKey), 'ETH');
       await peer.evaluate(() => localStorage.removeItem('cryptoscope-demo-v1:cryptoscope-instrument-favorites-v1'));
       await assets.first().waitFor({ state: 'detached', timeout: 4000 });
+      assert.equal(await count.innerText(), 'Активов: 0 · В избранном пока нет монет.');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'instrument-favorites');
       assert.equal(await page.locator('#instrument-favorite').getAttribute('aria-pressed'), 'false');
     } finally {
