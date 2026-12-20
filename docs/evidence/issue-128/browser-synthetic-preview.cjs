@@ -205,6 +205,14 @@ async function verifyPage(browser, worker, width) {
     await waitChart(15);
     await waitCvdWindow(900);
     assert.equal(await period.inputValue(), 'auto');
+    for (const [minutes, seconds] of [[120, 3600], [720, 21600], [4320, 86400], [43200, 604800], [120, 3600]]) {
+      await page.locator('#instrument-timeframes [data-minutes="' + minutes + '"]').click();
+      await waitChart(minutes);
+      await waitCvdWindow(seconds).catch(error => {
+        throw new Error('Auto CVD must select ' + seconds + ' seconds for a ' + minutes + ' minute candle', { cause: error });
+      });
+    }
+    assert.equal(await period.inputValue(), 'auto');
     await page.locator('#instrument-timeframes [data-minutes="60"]').click();
     await waitChart(60);
     await waitCvdWindow(3600);
