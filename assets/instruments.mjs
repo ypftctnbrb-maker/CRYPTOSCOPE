@@ -685,7 +685,9 @@ function writeLiveField(name, sample, checking, assetKey) {
   const formatter = number < 0.0001 ? liveSmall : name === 'cap' || number >= 1e7 ? liveCompact : liveNumber;
   const next = sample ? (sample.approximate ? '≈ ' : '') + formatter.format(number) + ' ' + (sample.unit ?? 'USD') : '—';
   const iso = sample ? new Date(sample.at).toISOString() : '';
-  const statusLabel = sample?.stale ? 'Устарело' : sample ? iso.slice(11, 19) + ' UTC' : checking ? 'Загрузка' : 'Нет данных';
+  const observedAt = sample ? timestamp(sample.at) : '';
+  const statusLabel = sample?.stale ? 'Устарело · ' + observedAt
+    : sample ? iso.slice(11, 19) + ' UTC' : checking ? 'Загрузка' : 'Нет данных';
   const label = sample?.transport === 'synthetic' ? sample.source + ' · ' + statusLabel : statusLabel;
   if (text.nodeValue !== next) text.nodeValue = next;
   if (statusText.nodeValue !== label) statusText.nodeValue = label;
@@ -695,8 +697,7 @@ function writeLiveField(name, sample, checking, assetKey) {
   for (const [field, data] of Object.entries(metadata)) {
     if (value.dataset[field] !== data) value.dataset[field] = data;
   }
-  const title = sample ? timestamp(sample.at) : '';
-  if (status.title !== title) status.title = title;
+  if (status.title !== observedAt) status.title = observedAt;
   if (value.title !== next) value.title = next;
 }
 

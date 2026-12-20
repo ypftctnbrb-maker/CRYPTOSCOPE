@@ -188,7 +188,7 @@ body:has(.instrument-page) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.asset-live-values dd > [data-transport="synthetic"] + small {
+.asset-live-values dd > :is([data-transport="synthetic"], [data-state="stale"]) + small {
   white-space: normal;
   overflow-wrap: anywhere;
 }

@@ -92,6 +92,14 @@ async function main() {
       await check('bybit', 'BTCUSDT', 'spot', 'BTC', 1000);
       await page.waitForFunction(() => document.querySelector('#instrument-live-price').dataset.state === 'fresh');
       assert.match(await page.locator('#instrument-live-price').innerText(), /11.*USDT/);
+      const cap = page.locator('#instrument-live-cap');
+      const capStatus = page.locator('#instrument-live-cap-status');
+      assert.equal(await cap.getAttribute('data-state'), 'stale');
+      const observed = await capStatus.getAttribute('title');
+      assert.match(observed, /\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}:\d{2} UTC/);
+      assert.equal(await capStatus.innerText(), 'Устарело · ' + observed,
+        'Stale capitalization must visibly show its observation time');
+      assert.ok(await capStatus.evaluate(node => node.scrollWidth <= node.clientWidth));
       assert.ok(bitfinexReads > 0, 'the ambiguous USD sample was requested before using the spot ticker');
       assert.equal(bybitReads, 1);
       await page.locator('[data-market-key="ETH"]').click();
