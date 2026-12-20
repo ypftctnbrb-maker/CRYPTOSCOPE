@@ -342,7 +342,7 @@ function renderCvdSeries(panel, sample) {
     delete valueField.dataset.trades;
     delete valueField.dataset.completeSources;
     delete valueField.dataset.candidateSources;
-    return;
+    return { flow: null, partial: false };
   }
   const { type, quote, sources, markets, start, end, period, minuteAligned } = sample;
   const candidates = markets.length;
@@ -393,12 +393,13 @@ function renderCvdSeries(panel, sample) {
   }).join(' · ');
   Object.assign(valueField.dataset, { coverage: status, windowStart: start, windowEnd: end, trades,
     completeSources: complete, candidateSources: candidates });
-  if (confirmed) return { amount, period, type, end, sources: confirmedLabels, complete, candidates };
+  const flow = confirmed ? { amount, period, type, end, sources: confirmedLabels, complete, candidates } : null;
+  return { flow, partial: status === 'partial' };
 }
 
 function renderCvd() {
   const [first, ...rest] = cvdSample ?? [];
-  let flow = renderCvdSeries(cvdPrimary, first);
+  let { flow, partial } = renderCvdSeries(cvdPrimary, first);
   const quotes = new Set(rest.map(sample => sample.quote));
   for (const [quote, panel] of cvdSeries) {
     if (!quotes.has(quote)) {
@@ -415,12 +416,14 @@ function renderCvd() {
       cvdAdditional.append(panel);
     }
     const other = renderCvdSeries(cvdSeries.get(sample.quote), sample);
-    flow ??= other;
+    flow ??= other.flow;
+    partial ||= other.partial;
   }
   element('trade-flow').textContent = flow?.amount ?? '—';
   element('trade-flow-source').textContent = flow
     ? ['Дельта сделок', flow.period, marketLabel(flow.type), flow.sources.join(', '),
       flow.complete + '/' + flow.candidates, timestamp(flow.end)].join(' · ')
+    : partial ? 'Окно CVD покрыто частично'
     : first?.markets.length === 0 ? cvdNoMarkets : 'Ожидание подтверждённого окна';
 }
 

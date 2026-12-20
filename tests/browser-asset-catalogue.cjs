@@ -232,12 +232,24 @@ async function main() {
       assert.match(await cvdStatus.innerText(), /5m.*Накопление данных.*полных: 0/);
       assert.equal(await cvdValue.getAttribute('data-coverage'), 'partial');
       assert.equal(await cvdValue.innerText(), '—');
+      const tradeFlow = page.locator('#instrument-trade-flow');
+      const tradeFlowSource = page.locator('#instrument-trade-flow-source');
+      assert.equal(await tradeFlow.innerText(), '—');
+      assert.equal(await tradeFlowSource.innerText(), 'Окно CVD покрыто частично',
+        'The trade flow must identify partial CVD coverage');
       for (const [seconds, label] of [[900, '15m'], [1800, '30m'], [3600, '1h'], [14400, '4h'],
         [21600, '6h'], [86400, '1d'], [604800, '1w']]) {
         await page.locator('#instrument-cvd-period').selectOption(String(seconds));
         await waitFifteenSum();
         assert.match(await cvdStatus.innerText(), new RegExp('^' + label));
         assert.equal(await cvdValue.getAttribute('data-coverage'), width === 390 ? 'partial' : 'complete');
+        if (width === 390) {
+          assert.equal(await tradeFlow.innerText(), '—');
+          assert.equal(await tradeFlowSource.innerText(), 'Окно CVD покрыто частично');
+        } else {
+          assert.equal(await tradeFlow.innerText(), '-10 USD');
+          assert.match(await tradeFlowSource.innerText(), /Дельта сделок/);
+        }
       }
       await page.locator('#instrument-cvd-period').selectOption('900');
       await waitFifteenSum();
