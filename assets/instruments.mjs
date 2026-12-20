@@ -350,7 +350,7 @@ function renderCvdSeries(panel, sample) {
   }
   const { type, quote, sources, markets, start, end, period, minuteAligned } = sample;
   const candidates = markets.length;
-  const { value, buy, sell, buyShare, sellShare, venues, complete, status, trades, sourceCoverage } =
+  const { value, buy, sell, buyShare, venues, complete, status, trades, sourceCoverage } =
     windowCvd(sources, type, start, end, { candidates, quote, details: true, flows: true, progressive: true });
   const money = (number, signed = false) => number === null ? '—' : number.toLocaleString('ru-RU', {
     ...(signed && { signDisplay: 'always' }), maximumSignificantDigits: 7,
@@ -368,7 +368,9 @@ function renderCvdSeries(panel, sample) {
       shares.textContent = 'Доли объёма не определены · нет объёма сделок';
     } else {
       const percent = fraction => fraction.toLocaleString('ru-RU', { style: 'percent', maximumFractionDigits: 1 });
-      shares.textContent = 'Доли объёма · покупки ' + percent(buyShare) + ' · продажи ' + percent(sellShare);
+      const buyTenthsOfPercent = Math.round(buyShare * 1000);
+      shares.textContent = 'Доли объёма · покупки ' + percent(buyTenthsOfPercent / 1000) +
+        ' · продажи ' + percent((1000 - buyTenthsOfPercent) / 1000);
       bar.style.setProperty('--cvd-buy-share', (buyShare * 100) + '%');
       bar.hidden = false;
     }

@@ -18,6 +18,7 @@ async function verify(browser, width) {
   const bybitGate = new Promise(resolve => { resumeBybit = resolve; });
   let backfillAvailable = false;
   let off = false;
+  let fractionalShares = false;
   let boundedCalls = 0;
   await page.clock.setFixedTime(new Date(now));
   await page.addInitScript(() => {
@@ -55,7 +56,8 @@ async function verify(browser, width) {
         const end = Number(url.searchParams.get('end'));
         if (!start) return route.fulfill({ json: [] });
         boundedCalls++;
-        if (url.pathname.includes('ETH')) return route.fulfill({ json: [] });
+        if (url.pathname.includes('ETH')) return route.fulfill({ json: fractionalShares
+          ? [[4001, now - 1000, 667, 1], [4002, now - 2000, -1333, 1]] : [] });
         if (now - start > 30 * minute && !backfillAvailable) {
           return route.fulfill({ json: Array.from({ length: 500 }, () => [2001, now - 1, 3, 1]) });
         }
@@ -116,6 +118,13 @@ async function verify(browser, width) {
     assert.equal(await shares.isVisible(), true, 'Verified zero volume must explain why there are no shares');
     assert.equal(await shares.innerText(), 'Доли объёма не определены · нет объёма сделок');
     assert.equal(await shareBar.isHidden(), true);
+    fractionalShares = true;
+    await page.reload();
+    await page.locator('[data-market-key="ETH"]').click();
+    await expect('complete', '-666 USD');
+    assert.match(await shares.innerText(), /покупки 33,4\s*%.*продажи 66,6\s*%/,
+      'Displayed CVD shares must total 100 percent');
+    assert.match(await shareBar.evaluate(node => node.style.getPropertyValue('--cvd-buy-share')), /^33\.35/);
     off = true;
     await page.reload();
     await page.locator('[data-market-key="ETH"]').click();
