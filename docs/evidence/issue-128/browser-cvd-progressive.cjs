@@ -111,10 +111,13 @@ async function verify(browser, width) {
       await expect('confirmed', '+5 USD');
     }
     await page.locator('[data-market-key="ETH"]').click();
-    await expect('complete', '+0 USD');
+    await expect('complete', '0 USD').catch(error => {
+      throw new Error('Verified zero CVD must display without a direction sign', { cause: error });
+    });
+    assert.equal(await field.getAttribute('data-direction'), null);
     assert.match(await note.innerText(), /Окно подтверждено · учтены/);
     assert.doesNotMatch(await note.innerText(), /по части источников/);
-    assert.equal(await flow.innerText(), '+0 USD');
+    assert.equal(await flow.innerText(), '0 USD');
     assert.equal(await shares.isVisible(), true, 'Verified zero volume must explain why there are no shares');
     assert.equal(await shares.innerText(), 'Доли объёма не определены · нет объёма сделок');
     assert.equal(await shareBar.isHidden(), true);

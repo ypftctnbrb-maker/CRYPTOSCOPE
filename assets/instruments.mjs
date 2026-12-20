@@ -353,7 +353,7 @@ function renderCvdSeries(panel, sample) {
   const { value, buy, sell, buyShare, venues, complete, status, trades, sourceCoverage } =
     windowCvd(sources, type, start, end, { candidates, quote, details: true, flows: true, progressive: true });
   const money = (number, signed = false) => number === null ? '—' : number.toLocaleString('ru-RU', {
-    ...(signed && { signDisplay: 'always' }), maximumSignificantDigits: 7,
+    ...(signed && { signDisplay: 'exceptZero' }), maximumSignificantDigits: 7,
     ...(number !== 0 && Math.abs(number) < 0.01 && { notation: 'scientific' }),
   }) + ' ' + quote;
   const amount = money(value, true);

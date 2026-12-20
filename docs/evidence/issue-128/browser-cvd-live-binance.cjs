@@ -84,7 +84,7 @@ async function main() {
           const sample = samples[asset + 'USDT'].reference[period];
           const buy = Number(sample[0]).toLocaleString('ru-RU', { maximumSignificantDigits: 7 }) + ' USDT';
           const sell = Number(sample[1]).toLocaleString('ru-RU', { maximumSignificantDigits: 7 }) + ' USDT';
-          const delta = Number(sample[2]).toLocaleString('ru-RU', { maximumSignificantDigits: 7, signDisplay: 'always' }) + ' USDT';
+          const delta = Number(sample[2]).toLocaleString('ru-RU', { maximumSignificantDigits: 7, signDisplay: 'exceptZero' }) + ' USDT';
           await page.waitForFunction(({ delta, period, end, trades }) => {
             const field = document.querySelector('#instrument-cvd-additional [data-cvd-value]');
             return field?.dataset.windowStart === String(end - period * 60_000) && field.dataset.windowEnd === String(end) &&
