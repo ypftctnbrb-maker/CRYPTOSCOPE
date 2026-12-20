@@ -676,7 +676,8 @@ function writeLiveField(name, sample, checking, assetKey) {
   const formatter = number < 0.0001 ? liveSmall : name === 'cap' || number >= 1e7 ? liveCompact : liveNumber;
   const next = sample ? (sample.approximate ? '≈ ' : '') + formatter.format(number) + ' ' + (sample.unit ?? 'USD') : '—';
   const iso = sample ? new Date(sample.at).toISOString() : '';
-  const label = sample?.stale ? 'Устарело' : sample ? iso.slice(11, 19) + ' UTC' : checking ? 'Загрузка' : 'Нет данных';
+  const statusLabel = sample?.stale ? 'Устарело' : sample ? iso.slice(11, 19) + ' UTC' : checking ? 'Загрузка' : 'Нет данных';
+  const label = sample?.transport === 'synthetic' ? sample.source + ' · ' + statusLabel : statusLabel;
   if (text.nodeValue !== next) text.nodeValue = next;
   if (statusText.nodeValue !== label) statusText.nodeValue = label;
   const metadata = { asset: assetKey, source: sample?.source ?? '', pair: sample?.pair ?? '',

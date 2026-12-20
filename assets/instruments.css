@@ -188,6 +188,10 @@ body:has(.instrument-page) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.asset-live-values dd > [data-transport="synthetic"] + small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 #instrument-source { color: #c6b8d2; margin-block: 0 10px; }
 #instrument-chart {
   position: relative;

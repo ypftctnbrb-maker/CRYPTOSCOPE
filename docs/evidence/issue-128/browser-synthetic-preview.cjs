@@ -170,6 +170,17 @@ async function verifyPage(browser, worker, width) {
           new URL(emblem.src).pathname === '/assets/market-logos/' + id + '-emblem.svg';
       }, { asset, id: demoLogos[asset] }, { timeout: 5000 });
       await waitChart(5);
+      for (const field of ['price', 'cap']) {
+        const value = page.locator('#instrument-live-' + field);
+        assert.equal(await value.getAttribute('data-asset'), asset);
+        assert.equal(await value.getAttribute('data-transport'), 'synthetic');
+        const sourceLabel = page.locator('#instrument-live-' + field + '-status');
+        assert.match(await sourceLabel.innerText(),
+          /^Синтетические данные · \d{2}:\d{2}:\d{2} UTC$/,
+          'Selected asset ' + field + ' must visibly identify synthetic data');
+        assert.equal(await sourceLabel.evaluate(node => node.scrollWidth <= node.clientWidth),
+          true, 'The source label must fit in its panel without horizontal clipping');
+      }
       if (asset === 'BTC') {
         assert.equal(await originalCanvas.evaluate(canvas => canvas.isConnected), true,
           'Reselecting the active card must preserve the mounted chart');
