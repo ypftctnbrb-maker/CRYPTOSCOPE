@@ -82,6 +82,8 @@ async function verify(browser, width) {
     assert.match(await page.locator('#instrument-trade-flow-source').innerText(), /Дельта сделок.*Bitfinex.*1\/2/);
     assert.equal(bybitRequested, true);
     assert.match(await note.innerText(), /учтены Bitfinex.*полных: 1/);
+    assert.match(await note.innerText(), /Окно подтверждено по части источников/,
+      'CVD must distinguish complete time coverage on only some sources');
     const shares = page.locator('#instrument-cvd-primary [data-cvd-shares]');
     const shareBar = page.locator('#instrument-cvd-primary [data-cvd-bar]');
     assert.match(await shares.innerText(), /покупки 60\s*%.*продажи 40\s*%/);
@@ -108,6 +110,8 @@ async function verify(browser, width) {
     }
     await page.locator('[data-market-key="ETH"]').click();
     await expect('complete', '+0 USD');
+    assert.match(await note.innerText(), /Окно подтверждено · учтены/);
+    assert.doesNotMatch(await note.innerText(), /по части источников/);
     assert.equal(await flow.innerText(), '+0 USD');
     assert.equal(await shares.isVisible(), true, 'Verified zero volume must explain why there are no shares');
     assert.equal(await shares.innerText(), 'Доли объёма не определены · нет объёма сделок');

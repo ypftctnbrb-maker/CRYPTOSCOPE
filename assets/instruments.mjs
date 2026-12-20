@@ -382,8 +382,10 @@ function renderCvdSeries(panel, sample) {
   const confirmedLabels = markets.filter(market => sourceCoverage.some(item => item.venue === market.venue && item.complete))
     .map(label);
   let coverage = candidates ? 'Нет данных' : cvdNoMarkets;
-  if (confirmed) coverage = 'Окно подтверждено · учтены ' + confirmedLabels.join(', ');
-  else if (status === 'partial') coverage = 'Накопление данных' +
+  if (confirmed) {
+    const scope = status === 'complete' ? 'Окно подтверждено' : 'Окно подтверждено по части источников';
+    coverage = scope + ' · учтены ' + confirmedLabels.join(', ');
+  } else if (status === 'partial') coverage = 'Накопление данных' +
     (value === null ? '' : ' · частичная сумма ' + amount);
   else if (!sources.length && candidates) coverage += ' · источники сделок недоступны';
   if (status === 'partial' && buy !== null && sell !== null && value !== null)
