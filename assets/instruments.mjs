@@ -1466,8 +1466,15 @@ element('search').addEventListener('input', () => {
   render();
 });
 element('type').addEventListener('input', () => { if (selectedAsset) choose(selectedAsset); });
-element('prev').addEventListener('click', () => { offset -= pageSize; render(); });
-element('next').addEventListener('click', () => { offset += pageSize; render(); });
+function changeCataloguePage(delta, current, opposite) {
+  const button = element(current);
+  const hadFocus = document.activeElement === button;
+  offset += delta;
+  render();
+  if (hadFocus && button.disabled) element(opposite).focus({ preventScroll: true });
+}
+element('prev').addEventListener('click', () => changeCataloguePage(-pageSize, 'prev', 'next'));
+element('next').addEventListener('click', () => changeCataloguePage(pageSize, 'next', 'prev'));
 element('refresh').addEventListener('click', refresh);
 document.addEventListener('visibilitychange', () => {
   if (!selection) return;

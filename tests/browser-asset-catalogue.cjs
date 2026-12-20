@@ -498,15 +498,20 @@ async function main() {
           const pageKeys = await rows.evaluateAll(items => items.map(item => item.dataset.marketKey));
           assert.equal(pageKeys.length, end - offset);
           pageKeys.forEach(key => keys.add(key));
-          if (end < expectedTotal) await next.click();
+          if (end < expectedTotal) await next.press('Enter');
         }
         assert.equal(keys.size, expectedTotal);
         for (const id of exclusions) assert.ok(!keys.has(id), id + ' must be absent from the catalogue');
         assert.equal(await next.isDisabled(), true);
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'instrument-prev',
+          'Keyboard focus must move to the Previous button on the last page');
         const last = await rows.last().evaluate(row => ({ key: row.dataset.marketKey, ticker: row.querySelector('strong').textContent }));
         await prev.click();
         const penultimate = (Math.ceil(expectedTotal / 50) - 2) * 50;
         assert.equal(await count.innerText(), 'Активов: ' + expectedTotal + ' · ' + (penultimate + 1) + '–' + (penultimate + 50));
+        while (await prev.isEnabled()) await prev.press('Enter');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'instrument-next',
+          'Keyboard focus must move to the Next button on the first page');
         await search.fill(last.ticker);
         assert.equal(await prev.isDisabled(), true);
         const result = page.locator('#instrument-results button[data-market-key=' + JSON.stringify(last.key) + ']');
