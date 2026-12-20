@@ -6,22 +6,26 @@ const hyperliquidUrl = 'https://api.hyperliquid.xyz/info';
 const mexcSpot = 'https://api.mexc.com';
 const mexcPerp = 'https://contract.mexc.com';
 
+export function hyperliquidSpotRows(universe, tokens, provenance) {
+  return universe.map(row => {
+    const [base, quote] = row.tokens.map(index => tokens.get(index));
+    return instrument('hyperliquid', 'spot', row.index === 0 ? row.name : '@' + row.index, {
+      base: base?.name ?? null, quote: quote?.name ?? null,
+      assetIds: [base?.tokenId ?? null, quote?.tokenId ?? null],
+      active: row.isDelisted === true ? false : true,
+      precision: { price: null, amount: base?.szDecimals ?? null, mode: 'decimal-places' },
+      provenance,
+    });
+  });
+}
+
 async function hyperliquid(json) {
   let tokens = new Map();
   const spot = await collect('spot', async () => {
     const body = { type: 'spotMeta' };
     const data = await json(hyperliquidUrl, body);
     tokens = new Map(data.tokens.map(token => [token.index, token]));
-    return { rows: data.universe.map(row => {
-      const [base, quote] = row.tokens.map(index => tokens.get(index));
-      return instrument('hyperliquid', 'spot', row.index === 0 ? row.name : '@' + row.index, {
-        base: base?.name ?? null, quote: quote?.name ?? null,
-        assetIds: [base?.tokenId ?? null, quote?.tokenId ?? null],
-        active: row.isDelisted === true ? false : true,
-        precision: { price: null, amount: base?.szDecimals ?? null, mode: 'decimal-places' },
-        provenance: { url: hyperliquidUrl, body },
-      });
-    }) };
+    return { rows: hyperliquidSpotRows(data.universe, tokens, { url: hyperliquidUrl, body }) };
   });
   const scopes = [spot];
   let dexes = [];

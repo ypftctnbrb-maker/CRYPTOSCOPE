@@ -46,7 +46,8 @@
     "tests/referral-reports.cjs",
     "tests/referral-table.cjs",
     "tests/smoke.cjs",
-    "tools/market-discovery/discovery.test.mjs"
+    "tools/market-discovery/discovery.test.mjs",
+    "tools/market-discovery/hyperliquid-native-spot.test.mjs"
   ],
   "python": [
     "tests/behavior-stage-logo-coverage.py"
