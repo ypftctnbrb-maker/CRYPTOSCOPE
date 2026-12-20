@@ -926,7 +926,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     delete value.dataset.sourceDiagnostic;
   }
   const missingMarketContext = demo ? 'Данные отсутствуют в демо.' : 'Источник не подтверждён';
-  resetMarketContext(market.type === 'perp' ? missingMarketContext : 'Неприменимо к споту');
+  const marketContext = market.type === 'futures' ? 'Данные недоступны для срочного рынка'
+    : market.type === 'perp' ? missingMarketContext : 'Неприменимо к споту';
+  resetMarketContext(marketContext);
   const host = element('chart');
   const statusLabel = element('chart-status');
   statusLabel.removeAttribute('title');
@@ -936,7 +938,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   }
   const sourceLabel = [demo?.source, marketLabel(market.type)].filter(Boolean).join(' · ');
   if (unavailable || market.type === 'futures' || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
-    element('chart-status').textContent = sourceLabel + ' · метрики выбранного типа рынка недоступны · каталог от ' + timestamp(market.observedAt);
+    element('source').textContent = 'Источник недоступен';
+    element('summary').textContent = 'Цена и объём выбранного типа рынка недоступны.';
+    statusLabel.textContent = sourceLabel + ' · метрики выбранного типа рынка недоступны · каталог от ' + timestamp(market.observedAt);
     return;
   }
   const controller = new AbortController();
