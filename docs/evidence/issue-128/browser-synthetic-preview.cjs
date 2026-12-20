@@ -289,6 +289,28 @@ async function verifyPage(browser, worker, width) {
       assert.equal(await assets.count(), 0);
       assert.equal(await catalogueNote.innerText(), 'Изменение за 24 часа отсутствует в демо.');
     }
+    await waitChart(60);
+    const canvas = chart.locator('canvas').first();
+    await canvas.waitFor();
+    const cvdRecord = page.locator('#instrument-cvd-primary');
+    const event = (type, persisted) => page.evaluate(({ type, persisted }) =>
+      window.dispatchEvent(new PageTransitionEvent(type, { persisted })), { type, persisted });
+    await event('pagehide', true);
+    assert.equal(await canvas.count(), 0);
+    assert.equal(await cvdRecord.getAttribute('data-source-diagnostics'), null);
+    await event('pageshow', false);
+    assert.equal(await canvas.count(), 0);
+    await event('pageshow', true);
+    await canvas.waitFor({ timeout: 4000 });
+    await waitChart(60);
+    await waitCvdWindow(3600);
+    await page.waitForFunction(() => Boolean(document.querySelector('#instrument-cvd-primary').dataset.sourceDiagnostics));
+    assert.equal(await selectedPrice.getAttribute('data-asset'), 'BTC');
+    assert.equal(await page.locator('#instrument-type').inputValue(), 'spot');
+    const restoredCanvas = await canvas.elementHandle();
+    await event('pageshow', true);
+    assert.equal(await restoredCanvas.evaluate(node => node.isConnected), true);
+    await restoredCanvas.dispose();
     assert.deepEqual(await page.evaluate(() => window.marketDatabaseOpens), []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(requests.filter(path => forbiddenPaths.includes(path) || path.startsWith('/market-data/')), []);

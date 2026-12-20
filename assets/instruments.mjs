@@ -1478,6 +1478,9 @@ document.addEventListener('visibilitychange', () => {
   } else if (selectedAsset) choose(selectedAsset);
 });
 window.addEventListener('pagehide', () => { stopSelection(); stopCvd(); liveValues.stop(); });
+window.addEventListener('pageshow', event => {
+  if (event.persisted && selectedAsset && !selection) choose(selectedAsset);
+});
 
 if (demo) {
   catalogue = demo.catalogue;
