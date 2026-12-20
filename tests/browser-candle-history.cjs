@@ -200,6 +200,10 @@ async function main() {
       sendMonthly(observedAt, '270');
       await status.getByText(/LIVE/).waitFor();
       await page.locator('#instrument-ohlc').getByText(/C 270/).waitFor({ timeout: 5000 });
+      assert.match(await page.locator('#instrument-summary').innerText(), /01\.12\.2026, 00:00:00 UTC$/,
+        'The monthly summary must show the candle opening time after a live update');
+      assert.match(await status.innerText(), /04\.12\.2026, 11:/,
+        'The chart status must keep the observation time');
       if (process.env.EVIDENCE) {
         await chart.screenshot({ path: path.join(process.env.EVIDENCE, 'monthly-' + width + '.png') });
       }

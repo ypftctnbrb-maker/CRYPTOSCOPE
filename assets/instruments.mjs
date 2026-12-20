@@ -1081,10 +1081,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       : 'O — · H — · L — · C —';
     element('volume').textContent = show(row?.volume, priceSource);
     const change = candleChangePercent(row);
-    const observedAt = hoveredTime === undefined ? priceTime : row?.time * 1000;
     element('summary').textContent = change === null
       ? (hoveredTime === undefined ? 'Нет непрерывной выборки для этого интервала.' : 'Нет данных для выбранной свечи.')
-      : 'Изменение внутри свечи: ' + displayPrice(change) + '% · ' + sourceLabel + ' · ' + timestamp(observedAt);
+      : 'Изменение внутри свечи: ' + displayPrice(change) + '% · ' + sourceLabel + ' · начало свечи ' + timestamp(row.time * 1000);
   }
   function continuousBars(end, needed) {
     if (end < 0) return 0;
