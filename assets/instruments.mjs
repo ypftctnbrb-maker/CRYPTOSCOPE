@@ -959,6 +959,10 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   if (unavailable || market.type === 'futures' || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
     element('source').textContent = 'Источник недоступен';
     element('summary').textContent = 'Цена и объём выбранного типа рынка недоступны.';
+    if (market.type === 'futures') {
+      metricRows[1].value.textContent = ' · — · данные недоступны';
+      metricRows[2].value.textContent = ' · — · только для бессрочных фьючерсов';
+    }
     statusLabel.textContent = sourceLabel + ' · метрики выбранного типа рынка недоступны · каталог от ' + timestamp(market.observedAt);
     return;
   }

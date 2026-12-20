@@ -346,6 +346,10 @@ async function verifyPage(browser, worker, width) {
     assert.match(await page.locator('#instrument-source').innerText(), /Источник недоступен/);
     assert.equal(await page.locator('#instrument-long-short-source').innerText(), 'Данные недоступны для срочного рынка');
     assert.equal(await page.locator('#instrument-liquidation-source').innerText(), 'Данные недоступны для срочного рынка');
+    assert.match(await oi.innerText(), /— · данные недоступны/, 'Futures OI must explain missing data');
+    assert.match(await funding.innerText(), /— · только для бессрочных фьючерсов/);
+    assert.equal(await oi.locator('[data-source-diagnostic]').count(), 0);
+    assert.equal(await funding.locator('[data-source-diagnostic]').count(), 0);
     assert.equal(await ohlc.innerText(), 'O — · H — · L — · C —');
     assert.equal(await volume.innerText(), '—');
     assert.equal(await selectedPrice.getAttribute('data-asset'), 'BTC');
@@ -384,6 +388,8 @@ async function verifyPage(browser, worker, width) {
     await waitChart(60);
     await waitCvdWindow(3600);
     assert.match(await flowSource.innerText(), /Дельта сделок/);
+    assert.match(await oi.innerText(), /неприменимо к споту/);
+    assert.match(await funding.innerText(), /неприменимо к споту/);
     const restoredCanvas = await canvas.elementHandle();
     await event('pageshow', true);
     assert.equal(await restoredCanvas.evaluate(node => node.isConnected), true);
