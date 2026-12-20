@@ -82,6 +82,10 @@ async function verify(browser, width) {
     assert.match(await page.locator('#instrument-trade-flow-source').innerText(), /Дельта сделок.*Bitfinex.*1\/2/);
     assert.equal(bybitRequested, true);
     assert.match(await note.innerText(), /учтены Bitfinex.*полных: 1/);
+    const shares = page.locator('#instrument-cvd-primary [data-cvd-shares]');
+    const shareBar = page.locator('#instrument-cvd-primary [data-cvd-bar]');
+    assert.match(await shares.innerText(), /покупки 60\s*%.*продажи 40\s*%/);
+    assert.equal(await shareBar.isVisible(), true);
     resumeBybit();
     for (const [duration, buy, sell, delta] of [[5, 3, 2, 1], [15, 11, 2, 9], [30, 11, 6, 5]]) {
       await go(duration);
@@ -105,10 +109,15 @@ async function verify(browser, width) {
     await page.locator('[data-market-key="ETH"]').click();
     await expect('complete', '+0 USD');
     assert.equal(await flow.innerText(), '+0 USD');
+    assert.equal(await shares.isVisible(), true, 'Verified zero volume must explain why there are no shares');
+    assert.equal(await shares.innerText(), 'Доли объёма не определены · нет объёма сделок');
+    assert.equal(await shareBar.isHidden(), true);
     off = true;
     await page.reload();
     await page.locator('[data-market-key="ETH"]').click();
     await expect('unavailable', '—');
+    assert.equal(await shares.isHidden(), true);
+    assert.equal(await shareBar.isHidden(), true);
     assert.match(await note.innerText(), /Нет данных/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     return { width, resultBeforeSlowFeed: true, confirmedMinutes: [5, 15, 30, 60, 240, 360, 1440, 10080],

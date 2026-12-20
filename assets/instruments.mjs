@@ -363,11 +363,14 @@ function renderCvdSeries(panel, sample) {
     buyField.textContent = money(buy);
     sellField.textContent = money(sell);
     if (value !== 0) valueField.dataset.direction = value > 0 ? 'buy' : 'sell';
-    if (buyShare !== null) {
+    shares.hidden = false;
+    if (buyShare === null) {
+      shares.textContent = 'Доли объёма не определены · нет объёма сделок';
+    } else {
       const percent = fraction => fraction.toLocaleString('ru-RU', { style: 'percent', maximumFractionDigits: 1 });
       shares.textContent = 'Доли объёма · покупки ' + percent(buyShare) + ' · продажи ' + percent(sellShare);
       bar.style.setProperty('--cvd-buy-share', (buyShare * 100) + '%');
-      shares.hidden = bar.hidden = false;
+      bar.hidden = false;
     }
   }
   const durationLabel = ms => {
