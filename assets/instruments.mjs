@@ -232,13 +232,14 @@ function render() {
     const logoFallback = text('span', '◈');
     logoFallback.className = 'asset-logo';
     logoFallback.setAttribute('aria-hidden', 'true');
-    const logo = asset.logo ? document.createElement('img') : logoFallback;
-    if (asset.logo) {
+    const loadCardLogo = () => {
+      const logo = document.createElement('img');
       logo.className = 'asset-logo';
       logo.alt = '';
       logo.addEventListener('error', () => logo.replaceWith(logoFallback), { once: true });
       logo.src = './assets/market-logos/' + asset.logo;
-    }
+      return logo;
+    };
     const description = text('span', asset.name);
     description.textContent += ' · ' + asset.marketTypes.map(marketLabel).join(' / ');
     if (!asset.verified) description.textContent += ' · ' + asset.markets[0].id;
@@ -251,8 +252,11 @@ function render() {
     marketCap.title = asset.marketCap ? 'Капитализация USD · ' + (demo?.source ?? 'CoinGecko') +
       ' · ' + timestamp(asset.marketCap.at) : 'Капитализация USD';
     info.append(text('strong', asset.ticker), description, marketCap, quote);
-    button.append(logo, info);
-    button.addEventListener('click', () => selectCatalogueAsset(asset));
+    button.append(asset.logo ? loadCardLogo() : logoFallback, info);
+    button.addEventListener('click', () => {
+      if (asset.logo && logoFallback.parentElement === button) logoFallback.replaceWith(loadCardLogo());
+      selectCatalogueAsset(asset);
+    });
     const row = document.createElement('li');
     row.append(button);
     return row;

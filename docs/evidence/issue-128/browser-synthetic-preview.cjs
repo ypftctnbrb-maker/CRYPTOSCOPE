@@ -139,6 +139,14 @@ async function verifyPage(browser, worker, width) {
     await cardFallback.waitFor({ timeout: 5000 });
     assert.equal(await cardFallback.innerText(), '◈');
     assert.equal(failedCardLogo, true);
+    await ethCard.click();
+    await page.waitForFunction(() => {
+      const image = document.querySelector('[data-market-key="ETH"] img.asset-logo');
+      return image?.naturalWidth > 0 && new URL(image.src).pathname === '/assets/market-logos/ethereum.svg';
+    }, null, { timeout: 4000 }).catch(error => {
+      throw new Error('The local ETH card logo must recover after selecting the card', { cause: error });
+    });
+    assert.equal(await ethCard.getAttribute('aria-pressed'), 'true');
     const search = page.locator('#instrument-search');
     await search.fill('BTC');
     await search.clear();
@@ -164,7 +172,7 @@ async function verifyPage(browser, worker, width) {
       await waitChart(5);
       if (asset === 'BTC') {
         assert.equal(await originalCanvas.evaluate(canvas => canvas.isConnected), true,
-          'Reselecting the active card must preserve the mounted chart while its emblem recovers');
+          'Reselecting the active card must preserve the mounted chart');
         await originalCanvas.dispose();
       }
       for (const seconds of windows) {
