@@ -205,7 +205,9 @@ async function verifyPage(browser, worker, width) {
     assert.equal(await period.inputValue(), '604800', 'A manual CVD window must survive a candle interval change');
     assert.equal(Number(await cvd.getAttribute('data-window-end')) - Number(await cvd.getAttribute('data-window-start')),
       604800000);
-    assert.equal(await period.locator('option[value="auto"]').count(), 1, 'The CVD selector must offer a return to automatic mode');
+    const automaticOption = period.locator('option[value="auto"]');
+    assert.equal(await automaticOption.textContent(), 'Авто · 1h',
+      'The automatic option must announce its effective window even while a manual option is selected');
     await period.selectOption('auto');
     const waitCvdWindow = seconds => page.waitForFunction(seconds => {
       const { coverage, windowStart, windowEnd } = document.querySelector('#instrument-cvd-value').dataset;
@@ -216,8 +218,11 @@ async function verifyPage(browser, worker, width) {
     await waitChart(15);
     await waitCvdWindow(900);
     assert.equal(await period.inputValue(), 'auto');
-    for (const [minutes, seconds] of [[120, 3600], [720, 21600], [4320, 86400], [43200, 604800], [120, 3600]]) {
+    const automaticWindows = [[120, 3600, '1h'], [720, 21600, '6h'], [4320, 86400, '1d'],
+      [43200, 604800, '1w'], [120, 3600, '1h']];
+    for (const [minutes, seconds, label] of automaticWindows) {
       await page.locator('#instrument-timeframes [data-minutes="' + minutes + '"]').click();
+      assert.equal(await automaticOption.textContent(), 'Авто · ' + label);
       await waitChart(minutes);
       await waitCvdWindow(seconds).catch(error => {
         throw new Error('Auto CVD must select ' + seconds + ' seconds for a ' + minutes + ' minute candle', { cause: error });

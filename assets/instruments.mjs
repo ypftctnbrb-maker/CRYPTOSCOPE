@@ -292,9 +292,13 @@ function updateCatalogueQuote(key, quote) {
 const cvdPeriod = element('cvd-period');
 const cvdWindows = Array.from(cvdPeriod.options).filter(option => option.value !== 'auto')
   .sort((a, b) => Number(b.value) - Number(a.value));
-const effectiveCvdWindow = () => cvdPeriod.value === 'auto'
-  ? cvdWindows.find(option => Number(option.value) <= timeframe * 60)
-  : cvdPeriod.selectedOptions[0];
+const cvdAutomaticOption = cvdPeriod.querySelector('option[value="auto"]');
+const automaticCvdWindow = () => cvdWindows.find(option => Number(option.value) <= timeframe * 60);
+const effectiveCvdWindow = () => cvdPeriod.value === 'auto' ? automaticCvdWindow() : cvdPeriod.selectedOptions[0];
+function updateCvdAutomaticLabel() {
+  cvdAutomaticOption.textContent = 'Авто · ' + automaticCvdWindow().textContent;
+}
+updateCvdAutomaticLabel();
 const cvdPrimary = element('cvd-primary');
 const cvdAdditional = element('cvd-additional');
 const cvdSeries = new Map();
@@ -1451,6 +1455,7 @@ element('timeframes').addEventListener('click', event => {
   if (!target || target.getAttribute('aria-pressed') === 'true') return;
   const previousWindow = effectiveCvdWindow();
   timeframe = Number(target.dataset.minutes);
+  updateCvdAutomaticLabel();
   for (const button of element('timeframes').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button === target));
   }
