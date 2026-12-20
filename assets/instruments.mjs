@@ -424,7 +424,8 @@ function renderCvd() {
     ? ['Дельта сделок', flow.period, marketLabel(flow.type), flow.sources.join(', '),
       flow.complete + '/' + flow.candidates, timestamp(flow.end)].join(' · ')
     : partial ? 'Окно CVD покрыто частично'
-    : first?.markets.length === 0 ? cvdNoMarkets : 'Ожидание подтверждённого окна';
+    : first?.markets.length === 0 ? cvdNoMarkets
+    : first?.pending === false ? 'Нет данных CVD для выбранного окна' : 'Ожидание подтверждённого окна';
 }
 
 function stopCvd() {
@@ -534,7 +535,8 @@ function startCvd(asset, type) {
         if (!record || ['healthy', 'partial'].includes(record.status))
           sources.push({ market: binanceMarket, snapshot: binanceSnapshot });
       }
-      return { type, quote, start, end: windowEnd, period, markets: [...markets.values()], sources, minuteAligned };
+      return { type, quote, start, end: windowEnd, period, markets: [...markets.values()], sources, minuteAligned,
+        pending: refreshing };
     });
 
     renderCvd();

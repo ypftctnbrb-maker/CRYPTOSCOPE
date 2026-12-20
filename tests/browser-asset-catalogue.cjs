@@ -37,6 +37,8 @@ async function main() {
       const requests = [], errors = [], remoteImages = [];
       let releaseCandles;
       const initialCandles = new Promise(resolve => { releaseCandles = resolve; });
+      let releaseEurcTrades;
+      const eurcTrades = new Promise(resolve => { releaseEurcTrades = resolve; });
       page.on('request', request => {
         if (request.resourceType() === 'image' && !request.url().startsWith(origin)) remoteImages.push(request.url());
       });
@@ -87,6 +89,7 @@ async function main() {
           requests.push('OKX');
           await initialCandles;
         }
+        if (id === 'EURC-USDC' && url.pathname.endsWith('/history-trades')) await eurcTrades;
         return route.fulfill({ json: { code: '0', data: rows[url.pathname.split('/').at(-1)] ?? [] } });
       });
       await page.routeWebSocket('wss://ws.okx.com/**', () => {});
@@ -412,6 +415,10 @@ async function main() {
       });
       await page.waitForFunction(() => /частичная сумма [^·]+ USDT/.test(document.querySelector('#instrument-cvd-status').textContent));
       assert.equal(await page.locator('#instrument-cvd-value').getAttribute('data-coverage'), 'partial');
+      const eurcRequest = page.waitForRequest(request => {
+        const url = new URL(request.url());
+        return url.pathname.endsWith('/history-trades') && url.searchParams.get('instId') === 'EURC-USDC';
+      });
       await search.fill('EURC');
       await page.locator('[data-market-key="euro-coin"]').click();
       await page.waitForFunction(() => {
@@ -420,6 +427,13 @@ async function main() {
       });
       await page.waitForFunction(() => document.querySelector('#instrument-cvd-value').dataset.coverage === 'unavailable');
       assert.equal(await page.locator('#instrument-cvd-value').innerText(), '—');
+      await eurcRequest;
+      assert.equal(await tradeFlowSource.innerText(), 'Ожидание подтверждённого окна');
+      releaseEurcTrades();
+      await tradeFlowSource.getByText('Нет данных CVD для выбранного окна', { exact: true }).waitFor({ timeout: 4000 })
+        .catch(error => { throw new Error('The trade summary must leave loading after unavailable CVD', { cause: error }); });
+      assert.ok(Number(await cvdValue.getAttribute('data-candidate-sources')) > 0);
+      assert.equal(await tradeFlow.innerText(), '—');
       if (width === 390) {
         for (const [ticker, id] of [['BNB', 'binancecoin'], ['USDC', 'usd-coin'], ['1INCH', '1inch'], ['IOTA', 'iota']]) {
           await search.fill(ticker);
