@@ -86,6 +86,8 @@ async function main() {
         assert.equal(result.value.observedEnd - result.value.observedStart, span);
         assert.deepEqual(result.coverageIntervals, []);
         assert.match(await page.locator('#instrument-metrics span').first().innerText(), /2 · выборка/);
+        assert.match(await page.locator('#instrument-metrics .metric-time').first().innerText(),
+          /07:59:58 UTC — .*07:59:59 UTC/, 'Recent trades must visibly show the observed time range');
       };
       await check('bybit', 'BTCUSDT', 'spot', 'BTC', 1000);
       await page.waitForFunction(() => document.querySelector('#instrument-live-price').dataset.state === 'fresh');

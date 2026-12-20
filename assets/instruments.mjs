@@ -1026,8 +1026,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
         return;
       }
       value.textContent = ' · ' + sample.count + ' · выборка · ' + sourceLabel;
-      time.textContent = timestamp(result.asOf);
-      time.title = timestamp(sample.observedStart) + ' — ' + timestamp(sample.observedEnd);
+      const end = timestamp(sample.observedEnd);
+      time.textContent = sample.observedStart === sample.observedEnd
+        ? end : timestamp(sample.observedStart) + ' — ' + end;
     }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
   }
 
