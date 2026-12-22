@@ -5,14 +5,15 @@ import { gzipSync } from 'node:zlib';
 import { rankAssetSources, searchAssets } from '../assets/venue-catalogue.mjs';
 import { spotChartExclusions } from '../assets/spot-chart-exclusions.mjs';
 import { valuationId } from '../assets/asset-valuation-ids.mjs';
-import { marketSnapshotPaths, isolatedConnectPolicy } from './preview-market-worker.mjs';
+import { marketSnapshotPaths, isolatedConnectPolicy, ownerCvdConnectPolicy } from './preview-market-worker.mjs';
 
 const [directory, output, profile, ...extra] = process.argv.slice(2);
-if (!directory || !output || (profile && !['--no-market-data', '--demo'].includes(profile)) || extra.length) {
-  throw Error('Usage: prepare-preview-worker.mjs <static files directory> <worker output file> [--no-market-data|--demo]');
+if (!directory || !output || (profile && !['--no-market-data', '--demo', '--owner-cvd'].includes(profile)) || extra.length) {
+  throw Error('Usage: prepare-preview-worker.mjs <static files directory> <worker output file> [--no-market-data|--demo|--owner-cvd]');
 }
 const demo = profile === '--demo';
-const noMarketData = demo || profile === '--no-market-data';
+const ownerCvd = profile === '--owner-cvd';
+const noMarketData = demo || ownerCvd || profile === '--no-market-data';
 const dir = resolve(directory);
 const file = name => readFileSync(join(dir, name));
 const sha = data => createHash('sha256').update(data).digest('hex');
@@ -27,9 +28,9 @@ if (noMarketData) {
   }
   writeFileSync(join(dir, 'assets/reviewed-spot-logo-assets.json'), '{}\n');
 }
-if (demo) {
+if (demo || ownerCvd) {
   const index = JSON.parse(file('assets/market-logo-index.json'));
-  const demoLogos = Object.fromEntries(['bitcoin', 'ethereum'].map(id => {
+  const demoLogos = Object.fromEntries((ownerCvd ? ['bitcoin', 'ethereum', 'solana'] : ['bitcoin', 'ethereum']).map(id => {
     const entry = index[id];
     if (entry?.license !== 'CC0-1.0' || entry.source !== 'cryptocurrency-icons' ||
         entry.file !== id + '.svg' || entry.emblem !== id + '-emblem.svg') {
@@ -52,8 +53,13 @@ const paths = readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(name => !name.startsWith('server/') && (name === '.nojekyll' || !name.startsWith('.'))).sort();
 for (const name of ['index.html', 'instruments.html']) {
   const mode = demo ? '<body data-no-market-data data-synthetic-demo' :
+    ownerCvd ? '<body data-no-market-data data-owner-cvd' :
     noMarketData ? '<body data-no-market-data' : '<body data-candle-history-relay';
   let html = file(name).toString('utf8').replace(/<body(?=[\s>])/, mode);
+  if (ownerCvd) {
+    html = html.replace('Тестовая сборка ·', 'CVD · Реальные сделки ·')
+      .replace(/(<p id="instrument-category-note"[^>]*>)[\s\S]*?(<\/p>)/, '$1Реальные сделки · 1 из 6 источников включён · остальные метрики не активны$2');
+  }
   if (demo) {
     html = html.replace('Тестовая сборка ·', 'Демо · Синтетические данные BTC и ETH ·')
       .replace(/(<p id="instrument-category-note"[^>]*>)[\s\S]*?(<\/p>)/,
@@ -67,7 +73,7 @@ for (const name of ['index.html', 'instruments.html']) {
 }
 if (noMarketData) {
   for (const name of paths.filter(path => extname(path).toLowerCase() === '.html')) {
-    const html = file(name).toString('utf8').replace(/connect-src [^;"]+/g, isolatedConnectPolicy);
+    const html = file(name).toString('utf8').replace(/connect-src [^;"]+/g, ownerCvd ? ownerCvdConnectPolicy : isolatedConnectPolicy);
     writeFileSync(join(dir, name), html);
   }
 }
@@ -103,5 +109,5 @@ const markets = allowedMarkets();
 const runtime = readFileSync(new URL('./preview-market-worker.mjs', import.meta.url), 'utf8');
 mkdirSync(resolve(output, '..'), { recursive: true });
 writeFileSync(output, runtime + '\nexport default createPreviewWorker(' + JSON.stringify(payload) + ', ' +
-  JSON.stringify(markets) + ', undefined, ' + JSON.stringify({ noMarketData }) + ');\n');
+  JSON.stringify(markets) + ', undefined, ' + JSON.stringify({ noMarketData, ...(ownerCvd && { ownerCvd }) }) + ');\n');
 console.log(JSON.stringify({ files: paths.length, markets: Object.fromEntries(Object.entries(markets).map(([venue, ids]) => [venue, ids.length])) }));

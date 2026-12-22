@@ -19,12 +19,14 @@ import { createMarketSourceController } from './market-source-controller.mjs?v=e
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=b2fd1a325809';
 import { windowCvd } from './numeric-cvd.mjs?v=38c38f5c4a48';
+import { hyperliquidNativeCvdCatalogue } from './venue-discovery-sources.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
+const ownerCvd = noMarketData && document.body.hasAttribute('data-owner-cvd');
 const demo = noMarketData && document.body.hasAttribute('data-synthetic-demo')
   ? await import('./preview-demo.mjs') : null;
-const storagePrefix = demo ? 'cryptoscope-demo-v1:' : '';
+const storagePrefix = demo ? 'cryptoscope-demo-v1:' : ownerCvd ? 'cryptoscope-owner-cvd-v1:' : '';
 const element = id => document.getElementById('instrument-' + id);
 const sentimentLabels = {
   'Extreme Fear': ['extreme-fear', 'Крайний страх', 'M9 16q3-4 6 0', 25.5],
@@ -138,7 +140,7 @@ if ('IntersectionObserver' in window) {
 }
 const storageKey = 'cryptoscope-venue-catalogue-v1';
 const pageSize = 50;
-const adapters = demo ? { demo: demo.demoAdapter } : { bybit: bybitAdapter, okx: okxAdapter, hyperliquid: hyperliquidAdapter,
+const adapters = demo ? { demo: demo.demoAdapter } : ownerCvd ? { hyperliquid: hyperliquidAdapter } : { bybit: bybitAdapter, okx: okxAdapter, hyperliquid: hyperliquidAdapter,
   bitfinex: bitfinexAdapter, mexc: mexcAdapter };
 const historyRelay = document.body.hasAttribute('data-candle-history-relay');
 const marketAdapter = market => adapters[market.venue](market, undefined, { candleRelay: historyRelay, batchQuotes: historyRelay });
@@ -169,8 +171,9 @@ const marketNumber = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 
 const show = (value, unit = '') => value == null ? '—'
   : (typeof value === 'number' ? marketNumber.format(value) : value) + (unit ? ' ' + unit : '');
 
-const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, valuedAt: Date.now(), demo: Boolean(demo) });
+const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? {} : { valuedAt: Date.now() }), demo: Boolean(demo) });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
+if (ownerCvd) element('category-note').textContent = 'Реальные нативные сделки · 1 подключённый источник из 6 · капитализация не используется в режиме CVD';
 const qualifiedNote = Array.from(element('category-note').childNodes);
 const metricRows = Array.from(element('metrics').children, row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
@@ -247,7 +250,7 @@ function render() {
     info.className = 'asset-info';
     const quote = text('small', '');
     quote.className = 'asset-quote';
-    quote.dataset.snapshot = liveNumber.format(asset.marketCap.priceUsd) + ' USD · ' + timestamp(Date.parse(asset.marketCap.at));
+    quote.dataset.snapshot = asset.marketCap ? liveNumber.format(asset.marketCap.priceUsd) + ' USD · ' + timestamp(Date.parse(asset.marketCap.at)) : '—';
     const marketCap = text('small', asset.marketCap ? capFormat.format(asset.marketCap.usd) : 'Нет данных');
     marketCap.title = asset.marketCap ? 'Капитализация USD · ' + (demo?.source ?? 'CoinGecko') +
       ' · ' + timestamp(asset.marketCap.at) : 'Капитализация USD';
@@ -358,6 +361,11 @@ function renderCvdSeries(panel, sample) {
   }) + ' ' + quote;
   const amount = money(value, true);
   const confirmed = status === 'complete' || status === 'confirmed';
+  if (ownerCvd && status === 'partial' && value !== null && trades > 0) {
+    valueField.textContent = amount + ' (частично)';
+    buyField.textContent = money(buy);
+    sellField.textContent = money(sell);
+  }
   if (confirmed) {
     valueField.textContent = amount;
     buyField.textContent = money(buy);
@@ -387,7 +395,7 @@ function renderCvdSeries(panel, sample) {
   if (confirmed) {
     const scope = status === 'complete' ? 'Окно подтверждено' : 'Окно подтверждено по части источников';
     coverage = scope + ' · учтены ' + confirmedLabels.join(', ');
-  } else if (status === 'partial') coverage = 'Накопление данных' +
+  } else if (status === 'partial') coverage = (ownerCvd ? 'Неполное окно · только полученные сделки' : 'Накопление данных') +
     (value === null ? '' : ' · частичная сумма ' + amount);
   else if (!sources.length && candidates) coverage += ' · источники сделок недоступны';
   if (status === 'partial' && buy !== null && sell !== null && value !== null)
@@ -456,7 +464,7 @@ function startCvd(asset, type) {
   const period = windowOption.textContent;
   const ranked = rankAssetSources(asset, type).filter(market =>
     /^[A-Z0-9]{2,12}$/.test(market.quote ?? '') && Object.hasOwn(adapters, market.venue) &&
-    (demo || type === 'spot' || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
+    (demo || type === 'spot' || ownerCvd && market.venue === 'hyperliquid' && market.linear === true || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
   const primaryQuote = ranked.find(market => market.quote === 'USD')?.quote ?? ranked[0]?.quote;
   const binanceMarket = binanceCvdEnabled ? binanceCvdMarket(asset, type) : null;
   const groups = new Map();
@@ -565,7 +573,7 @@ function startCvd(asset, type) {
       return { source, observations: [{ source, market: type, instrument: asset.key, metric: 'cvd', unit: null,
         windowStart: end - duration, windowEnd: end, asOf: null, receivedAt: null, resolution: null,
         coverageIntervals: [], value: null, lastSuccessfulAt: null, retryAt: null,
-        status: 'unsupported', error: { code: source === 'binance' && !binanceCvdEnabled ? 'data_rights_gate' : 'no_market' } }] };
+        status: 'unsupported', error: { code: ownerCvd && source !== 'hyperliquid' || source === 'binance' && !binanceCvdEnabled ? 'data_rights_gate' : 'no_market' } }] };
     }));
   }
 
@@ -656,7 +664,7 @@ function startCvd(asset, type) {
       checkpoint.save();
       liveTimer ??= setTimeout(() => {
         liveTimer = undefined;
-        if (!refreshing && lastRefreshAt) publish(lastRefreshAt);
+        if (!refreshing && lastRefreshAt) publish(ownerCvd ? Date.now() : lastRefreshAt);
       }, 1000);
     }, scheduleRepair, globalThis, () => {
       feed.streamStatus = 'stale';
@@ -674,7 +682,7 @@ function startCvd(asset, type) {
   else void connecting.then(() => { if (!feeds.length) publish(Date.now()); });
 }
 cvdPeriod.addEventListener('change', () => {
-  if (selectedAsset && !document.hidden) startCvd(selectedAsset, element('type').value || 'spot');
+  if (selectedAsset && !document.hidden) startCvd(selectedAsset, selectedMarketType(selectedAsset));
 });
 
 const liveNumber = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 7 });
@@ -708,7 +716,13 @@ function writeLiveField(name, sample, checking, assetKey) {
   if (value.title !== next) value.title = next;
 }
 
-const liveValues = demo ? {
+const liveValues = ownerCvd ? {
+  select(asset) {
+    writeLiveField('price', null, false, asset.key);
+    writeLiveField('cap', null, false, asset.key);
+  },
+  stop() {},
+} : demo ? {
   select(asset) {
     const { key, quote, cap } = demo.demoValues(asset);
     writeLiveField('price', quote, false, key);
@@ -771,17 +785,21 @@ function selectCatalogueAsset(asset) {
   choose(asset);
 }
 
+function selectedMarketType(asset) {
+  return element('type').value || (ownerCvd && !asset.markets.some(market => market.type === 'spot') ? 'perp' : 'spot');
+}
+
 function choose(asset, refreshTrades = true) {
   liveValues.select(asset);
   updateSelectedLogo(asset);
   selectedAsset = asset;
   selectedKey = asset.key;
-  const type = element('type').value || 'spot';
+  const type = selectedMarketType(asset);
   const browserFallback = market => Number(market.venue === 'bitfinex') + 2 * Number(market.venue === 'mexc');
   const ranked = rankAssetSources(asset, type).sort((a, b) => browserFallback(a) - browserFallback(b));
   const [market, ...alternatives] = ranked;
   if (refreshTrades) startCvd(asset, type);
-  open(market ?? { ...asset.markets[0], type }, alternatives, false, !market);
+  open(market ?? { ...asset.markets[0], type }, alternatives, false, ownerCvd || !market);
 }
 
 let valuationOffset = 0;
@@ -964,8 +982,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   }
   const sourceLabel = [demo?.source, marketLabel(market.type)].filter(Boolean).join(' · ');
   if (unavailable || market.type === 'futures' || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
-    element('source').textContent = 'Источник недоступен';
-    element('summary').textContent = 'Цена и объём выбранного типа рынка недоступны.';
+    element('source').textContent = ownerCvd ? 'Реальный режим CVD · только сделки' : 'Источник недоступен';
+    element('summary').textContent = ownerCvd ? 'Остальные метрики не включены в текущем режиме.' : 'Цена и объём выбранного типа рынка недоступны.';
     if (market.type === 'futures') {
       metricRows[1].value.textContent = ' · — · данные недоступны';
       metricRows[2].value.textContent = ' · — · только для бессрочных фьючерсов';
@@ -1474,7 +1492,7 @@ element('timeframes').addEventListener('click', event => {
   if (selectedAsset) {
     choose(selectedAsset, false);
     if (effectiveCvdWindow() !== previousWindow) {
-      startCvd(selectedAsset, element('type').value || 'spot');
+      startCvd(selectedAsset, selectedMarketType(selectedAsset));
     }
   }
 });
@@ -1524,7 +1542,18 @@ window.addEventListener('pageshow', event => {
   if (event.persisted && selectedAsset && !selection) choose(selectedAsset);
 });
 
-if (demo) {
+if (ownerCvd) {
+  element('refresh').disabled = true;
+  element('status').textContent = 'Получение нативных рынков для CVD';
+  try {
+    const json = rest();
+    catalogue = await hyperliquidNativeCvdCatalogue((url, body) => json(url, undefined, body));
+    const count = catalogue.hyperliquid.reduce((total, scope) => total + scope.markets.length, 0);
+    element('status').textContent = count ? 'Реальные сделки · активен 1 источник · ' + count + ' рынков' : 'Данные CVD недоступны';
+  } catch {
+    element('status').textContent = 'Данные CVD недоступны';
+  }
+} else if (demo) {
   catalogue = demo.catalogue;
   marketCaps = demo.valuations;
   element('refresh').disabled = true;
@@ -1556,6 +1585,8 @@ if (demo) {
 }
 render();
 if (document.body.hasAttribute('data-default-market')) {
-  const initial = searchAssets(catalogue, 'bitcoin', catalogueOptions()).assets.find(asset => asset.key === 'BTC');
+  const initial = ownerCvd
+    ? searchAssets(catalogue, 'HYPE', { ...catalogueOptions(), limit: Infinity }).assets.find(asset => asset.markets.some(market => market.type === 'spot' && market.id === '@107'))
+    : searchAssets(catalogue, 'bitcoin', catalogueOptions()).assets.find(asset => asset.key === 'BTC');
   if (initial) choose(initial);
 }

@@ -8,6 +8,7 @@ const valuationPath = '/market-data/valuation';
 const valuationFx = ['bitcoin', 'ethereum', 'tether', 'usd-coin'];
 const maxResponseBytes = 256000;
 export const isolatedConnectPolicy = "connect-src 'self'";
+export const ownerCvdConnectPolicy = "connect-src 'self' https://api.hyperliquid.xyz wss://api.hyperliquid.xyz";
 export const marketSnapshotPaths = ['/assets/venue-catalogue.json', '/assets/market-cap-snapshot.json'];
 
 function candleRequest(url, venue, pairs, now) {
@@ -90,7 +91,8 @@ const marketResponse = (body, venue, ttl) => new Response(body, {
   headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + ttl, 'x-market-source': venue },
 });
 
-export function createPreviewWorker(files, pairs, load, { noMarketData = false } = {}) {
+export function createPreviewWorker(files, pairs, load, { noMarketData = false, ownerCvd = false } = {}) {
+  if (ownerCvd && !noMarketData) throw Error('Owner CVD profile must isolate market relay');
   const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue, new Set(pairs[venue])]));
   const valuations = new Map(pairs.coingecko);
   const limits = Object.fromEntries(Object.entries({ mexc: 180, bitfinex: 2200, coingecko: 4000 })
@@ -198,7 +200,7 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false }
         'x-content-type-options': 'nosniff' };
       if (noMarketData) {
         headers['cache-control'] = 'no-store';
-        if (mime.startsWith('text/html')) headers['content-security-policy'] = isolatedConnectPolicy;
+        if (mime.startsWith('text/html')) headers['content-security-policy'] = ownerCvd ? ownerCvdConnectPolicy : isolatedConnectPolicy;
       }
       if (!noMarketData && request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
       if (request.method === 'HEAD') return new Response(null, { headers });
