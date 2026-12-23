@@ -110,7 +110,8 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
     if (canonicalId && excluded?.has(canonicalId)) continue;
     const nativeKey = Object.keys(verifiedAssets).find(base => verifiedAssets[base][1] === canonicalId);
     const key = nativeKey ?? canonicalId ?? identity(market);
-    const cap = canonicalId && Object.hasOwn(caps, canonicalId) ? caps[canonicalId] : null;
+    const capKey = owner ? key : canonicalId;
+    const cap = capKey && Object.hasOwn(caps, capKey) ? caps[capKey] : null;
     const marketCap = Number.isFinite(cap?.usd) && cap.usd > 0 && Number.isFinite(Date.parse(cap.at)) ? cap : null;
     if (valuedAt !== undefined || minCapUsd !== undefined) {
       if (!canonicalId) { hiddenUnverified++; continue; }

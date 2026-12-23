@@ -210,3 +210,39 @@ test('owner catalogue restores spot cards and local artwork without joining mark
   assert.equal(resolveGraphicLogo('DOGE').emblem,'dogecoin-emblem.svg');
   assert.equal(resolveGraphicLogo('NOT-A-KNOWN-TICKER'),null);
 });
+
+test('owner capitalization orders every page by real USD cap, unknown last, without ticker joins',async()=>{
+  const {ownerValuationIds,loadOwnerCapitalizations}=await import('../assets/owner-capitalization.mjs');
+  const spot=(venue,id,base,quote='USDT',assetIds)=>({venue,id,base,quote,active:true,type:'spot',...(assetIds&&{assetIds})});
+  const scope=markets=>[{scope:'spot',markets,retrievedAt:new Date(now).toISOString()}];
+  const cat={binance:scope([spot('binance','DOGEUSDT','DOGE'),spot('binance','BTCUSDT','BTC'),spot('binance','AAAUSDT','AAA')]),
+    aster:scope([spot('aster','DOGEUSDT','DOGE'),spot('aster','ETHUSDT','ETH')]),
+    hyperliquid:scope([spot('hyperliquid','@1234','DOGE','USDC',['new','quote'])])};
+  const ids={binance:{DOGEUSDT:{base:'DOGE',quote:'USDT',coinId:'dogecoin'}},
+    aster:{DOGEUSDT:{base:'DOGE',quote:'USDT',coinId:'unrelated-doge'}},
+    hyperliquid:{'@1234':{base:'DOGE',quote:'USDC',coinId:'dogecoin',assetIds:['old','quote']}}};
+  const assets=searchAssets(cat,'',{owner:true,limit:Infinity}).assets;
+  const keys=ownerValuationIds(assets,ids);
+  assert.equal(keys.size,4);
+  const values={bitcoin:1000,ethereum:500,dogecoin:100,'unrelated-doge':10};
+  const caps=await loadOwnerCapitalizations(assets,undefined,async batch=>Object.fromEntries(batch.map(({canonicalId:k})=>[k,{usd:values[k],priceUsd:1,at:new Date(now).toISOString()}])),ids);
+  const sorted=searchAssets(cat,'',{owner:true,caps,limit:Infinity}).assets;
+  assert.deepEqual(sorted.map(a=>a.marketCap?.usd??null),[1000,500,100,10,null,null]);
+  assert.deepEqual(searchAssets(cat,'',{owner:true,caps,offset:2,limit:2}).assets.map(a=>a.marketCap.usd),[100,10]);
+  assert.equal(sorted.filter(a=>a.ticker==='DOGE').length,3);
+  assert.ok(sorted.filter(a=>a.ticker==='DOGE').every(a=>a.markets.length===1&&!a.canonicalId));
+  assert.match(ownerCvdConnectPolicy,/https:\/\/api\.coingecko\.com/);
+});
+
+test('owner capitalization batches once per ID and stops on rate limiting',async()=>{
+  const {loadOwnerCapitalizations}=await import('../assets/owner-capitalization.mjs');
+  const assets=Array.from({length:420},(_,i)=>({key:'asset-'+i,canonicalId:'coin-'+i,markets:[]}));
+  const calls=[];
+  const result=await loadOwnerCapitalizations(assets,undefined,async batch=>{
+    calls.push(batch.length);
+    if(calls.length===2) throw Object.assign(Error('limited'),{status:429});
+    return Object.fromEntries(batch.map(({canonicalId:k})=>[k,{usd:1,priceUsd:1,at:new Date(now).toISOString()}]));
+  });
+  assert.deepEqual(calls,[200,200]);
+  assert.equal(Object.keys(result).length,200);
+});

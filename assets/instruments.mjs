@@ -1,7 +1,7 @@
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=c71460602670';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=ec381ffe40c8';
 import { bybitAdapter } from './bybit-market.mjs?v=14aabd8e2b63';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=daa09e99d00d';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';
@@ -21,6 +21,7 @@ import { contextSpec, derivativeSpec, liquidationObservation, longShortObservati
 import { windowCvd, windowCvdMatrix, cvdTimeframes, cvdDayMs, cvdWeekMs } from './numeric-cvd.mjs?v=69f236729466';
 import { hyperliquidNativeCvdCatalogue } from './venue-discovery-sources.mjs';
 import { createOwnerPriceFeed, binanceSpotQuote, loadBinanceSpotPrices, asterQuote, loadAsterPrices } from './owner-native-prices.mjs';
+import { loadOwnerCapitalizations } from './owner-capitalization.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -181,7 +182,8 @@ const show = (value, unit = '') => value == null ? '—'
 
 const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? { owner: true } : { valuedAt: Date.now() }), demo: Boolean(demo) });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
-if (ownerCvd) element('category-note').textContent = 'Реальные котировки, свечи и CVD · активные спотовые монеты';
+let ownerCapChecking = false;
+if (ownerCvd) element('category-note').textContent = 'По капитализации ↓ · CoinGecko · без данных в конце';
 const qualifiedNote = Array.from(element('category-note').childNodes);
 const metricRows = Array.from(element('metrics').children, row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
@@ -206,7 +208,12 @@ function catalogueTabFilter() {
 function render() {
   const ranking = category === 'gainers' || category === 'losers';
   const note = element('category-note');
-  if (category === 'all') note.replaceChildren(...qualifiedNote);
+  if (category === 'all') {
+    if (ownerCvd) note.textContent = ownerCapChecking
+      ? 'Капитализация · CoinGecko · обновление'
+      : 'По капитализации ↓ · CoinGecko · без данных в конце';
+    else note.replaceChildren(...qualifiedNote);
+  }
   else if (category === 'promising') note.textContent = 'Экспериментальная оценка недоступна: нет проверенного покрытия.';
   else if (ranking) note.textContent = demo
     ? 'Изменение за 24 часа отсутствует в демо.'
@@ -262,9 +269,10 @@ function render() {
     const quote = text('small', '');
     quote.className = 'asset-quote';
     quote.dataset.snapshot = asset.marketCap ? liveNumber.format(asset.marketCap.priceUsd) + ' USD · ' + timestamp(Date.parse(asset.marketCap.at)) : '—';
-    const marketCap = text('small', asset.marketCap ? capFormat.format(asset.marketCap.usd) : 'Нет данных');
+    const capStale = ownerCvd && asset.marketCap && Date.now() - Date.parse(asset.marketCap.at) > 300000;
+    const marketCap = text('small', asset.marketCap ? capFormat.format(asset.marketCap.usd) + (capStale ? ' · уст.' : '') : 'Нет данных');
     marketCap.title = asset.marketCap ? 'Капитализация USD · ' + (demo?.source ?? 'CoinGecko') +
-      ' · ' + timestamp(asset.marketCap.at) : 'Капитализация USD';
+      ' · ' + timestamp(Date.parse(asset.marketCap.at)) : 'Капитализация USD';
     info.append(text('strong', asset.ticker), description, marketCap, quote);
     button.append(asset.logo ? loadCardLogo() : logoFallback, info);
     button.addEventListener('click', () => {
@@ -912,10 +920,37 @@ function startOwnerPrices() {
 }
 function stopOwnerPrices() { ownerPrices?.stop(); ownerBinancePrices?.stop(); for (const feed of Object.values(ownerAsterPrices)) feed.stop(); }
 
+function paintOwnerCap(asset) {
+  const cap = marketCaps[asset.key];
+  const at = Date.parse(cap?.at);
+  const sample = cap && Number.isFinite(at) ? { value: cap.usd, at, unit: 'USD',
+    source: 'CoinGecko', transport: 'rest', stale: Date.now() - at > 300000 } : null;
+  writeLiveField('cap', sample, ownerCapChecking, asset.key);
+}
+let lastOwnerCapAttempt = 0;
+async function refreshOwnerCapitalization() {
+  if (ownerCapChecking || document.hidden || !Object.keys(catalogue).length) return;
+  lastOwnerCapAttempt = Date.now();
+  ownerCapChecking = true;
+  render();
+  if (selectedAsset) paintOwnerCap(selectedAsset);
+  try {
+    const { assets } = searchAssets(catalogue, '', { ...catalogueOptions(), limit: Infinity });
+    const observed = await loadOwnerCapitalizations(assets, AbortSignal.timeout(60000));
+    mergeCatalogueValuations(marketCaps, observed);
+    if (selectedAsset) {
+      selectedAsset = { ...selectedAsset, marketCap: marketCaps[selectedAsset.key] ?? null };
+    }
+  } finally {
+    ownerCapChecking = false;
+    render();
+    if (selectedAsset) paintOwnerCap(selectedAsset);
+  }
+}
 const liveValues = ownerCvd ? {
   select(asset) {
     paintOwnerPrice(asset);
-    writeLiveField('cap', null, false, asset.key);
+    paintOwnerCap(asset);
   },
   stop() {},
 } : demo ? {
@@ -1730,7 +1765,13 @@ element('prev').addEventListener('click', () => changeCataloguePage(-pageSize, '
 element('next').addEventListener('click', () => changeCataloguePage(pageSize, 'next', 'prev'));
 element('refresh').addEventListener('click', () => ownerCvd ? loadOwnerCatalogue() : refresh());
 document.addEventListener('visibilitychange', () => {
-  if (ownerCvd) { if (document.hidden) stopOwnerPrices(); else startOwnerPrices(); }
+  if (ownerCvd) {
+    if (document.hidden) stopOwnerPrices();
+    else {
+      startOwnerPrices();
+      if (Date.now() - lastOwnerCapAttempt >= 300000) void refreshOwnerCapitalization();
+    }
+  }
   if (!selectedAsset) return;
   if (document.hidden) {
     const market = selection?.market;
@@ -1778,10 +1819,12 @@ async function loadOwnerCatalogue() {
     }
   } finally {
     element('refresh').disabled = false;
+    if (Date.now() - lastOwnerCapAttempt >= 300000) void refreshOwnerCapitalization();
   }
 }
 if (ownerCvd) {
   await loadOwnerCatalogue();
+  setInterval(() => { if (!document.hidden) void refreshOwnerCapitalization(); }, 300000);
 } else if (demo) {
   catalogue = demo.catalogue;
   marketCaps = demo.valuations;
