@@ -579,5 +579,153 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   .cvd-matrix-table thead th { font-size: .78rem; }
 }
 
-.cvd-source-flows { margin: .5rem 0; padding-left: 1.1rem; font-size: .875rem; overflow-wrap: anywhere; }
-.cvd-source-flows li { margin: .25rem 0; }
+
+/* Private terminal: preserve the theme while keeping the selected emblem
+   visible from its first painted frame and adding static relief. */
+[data-owner-cvd] #instrument-sphere-logo {
+  width: clamp(90px, 13.4vw, 176px);
+}
+[data-owner-cvd] #instrument-sphere-logo:is([data-logo-state="loading"],[data-logo-state="unavailable"]) {
+  font-size: clamp(.85rem, 3vw, 1.15rem);
+  text-align: center;
+  text-shadow: 0 0 .45em var(--accent-strong);
+}
+[data-owner-cvd] .sphere-emblem {
+  isolation: isolate;
+  animation: none;
+  filter: drop-shadow(.14rem .26rem .25rem rgb(0 0 0 / .65))
+          drop-shadow(0 0 .55rem var(--accent-strong));
+}
+@supports (mask-image: url("")) {
+  [data-owner-cvd] .sphere-emblem::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--accent-strong) 35%, #08090c);
+    mask: var(--coin-emblem) center / contain no-repeat;
+    transform: translate(.13rem, .18rem);
+  }
+  [data-owner-cvd] .sphere-emblem::after {
+    background:
+      radial-gradient(ellipse at 29% 16%, rgb(255 255 255 / .65), transparent 49%),
+      radial-gradient(circle, rgb(255 255 255 / .25) 0 .6px, transparent .85px) 0 0 / 4px 4px,
+      repeating-linear-gradient(0deg, rgb(12 9 23 / .15) 0 1px, transparent 1px 5px),
+      linear-gradient(140deg, var(--workspace-ink), var(--accent) 42%, var(--accent-strong) 70%, var(--accent-surface));
+    opacity: .88;
+  }
+}
+[data-owner-cvd] #instrument-logo-status:not(:empty) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-owner-cvd] .asset-info { flex: 1 1 auto; min-inline-size: 0; }
+[data-owner-cvd] .asset-heading {
+  display: grid;
+  min-inline-size: 0;
+  color: var(--workspace-ink);
+}
+[data-owner-cvd] .asset-ticker { font-size: .9rem; }
+[data-owner-cvd] .asset-name {
+  font-size: .78rem;
+  color: var(--workspace-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-owner-cvd] .asset-name:empty { display: none; }
+[data-owner-cvd] .asset-monogram {
+  display: inline-grid;
+  place-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: .61rem;
+  font-weight: 650;
+  border-radius: 50%;
+  border: 1px solid var(--workspace-border);
+}
+[data-owner-cvd] .asset-cap { font-variant-numeric: tabular-nums; }
+[data-owner-cvd] .asset-quote[data-state="stale"] { color: var(--workspace-muted); }
+
+@media (max-width: 720px) {
+  :root:has(body[data-owner-cvd]) { scroll-padding-top: calc(max(12px, env(safe-area-inset-top, 0px)) + 8px); }
+  body[data-owner-cvd] {
+    --owner-safe-top: max(12px, env(safe-area-inset-top, 0px));
+    padding-top: var(--owner-safe-top);
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  /* The embedded iOS viewer can overlay its status bar on the page even
+     when WebKit reports a zero inset. Keep that strip clear while scrolling. */
+  @supports (-webkit-touch-callout: none) {
+    body[data-owner-cvd] { --owner-safe-top: max(44px, env(safe-area-inset-top, 0px)); }
+    :root:has(body[data-owner-cvd]) { scroll-padding-top: calc(max(44px, env(safe-area-inset-top, 0px)) + 8px); }
+  }
+  body[data-owner-cvd]::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    block-size: var(--owner-safe-top);
+    background: var(--workspace-bg);
+    z-index: 20;
+    pointer-events: none;
+  }
+  [data-owner-cvd] .instrument-page { padding: 10px; }
+  [data-owner-cvd] .market-hero { margin-bottom: 10px; }
+  [data-owner-cvd] .market-hero-copy p { display: none; }
+  [data-owner-cvd] .instrument-sphere { height: clamp(150px, 23svh, 190px); }
+  [data-owner-cvd] .instrument-catalogue .catalogue-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    margin-bottom: .35rem;
+    padding-bottom: .2rem;
+    gap: .3rem;
+  }
+  [data-owner-cvd] .catalogue-tabs button { flex: 0 0 auto; padding-inline: .5rem; font-size: .8rem; }
+  [data-owner-cvd] #instrument-category-note,
+  [data-owner-cvd] #instrument-count { margin-block: .35rem; }
+  [data-owner-cvd] .catalogue-search-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  [data-owner-cvd] .instrument-catalogue details { margin-top: .35rem; font-size: .8rem; }
+  [data-owner-cvd] .instrument-results {
+    max-height: clamp(280px, 42svh, 390px);
+    margin-block: .35rem;
+    gap: 4px;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+  }
+  [data-owner-cvd] .instrument-results button {
+    min-block-size: 54px;
+    padding: .3rem .5rem;
+    gap: .45rem;
+  }
+  [data-owner-cvd] .asset-logo { width: 1.6rem; height: 1.6rem; }
+  [data-owner-cvd] .asset-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 47%);
+    grid-template-rows: auto auto;
+    grid-template-areas: "heading quote" "heading cap";
+    align-items: center;
+    column-gap: .35rem;
+    line-height: 1.28;
+  }
+  [data-owner-cvd] .asset-heading { grid-area: heading; }
+  [data-owner-cvd] .asset-quote { grid-area: quote; }
+  [data-owner-cvd] .asset-cap { grid-area: cap; }
+  [data-owner-cvd] :is(.asset-quote,.asset-cap) {
+    min-inline-size: 0;
+    text-align: end;
+    font-size: .78rem;
+    overflow-wrap: anywhere;
+  }
+}

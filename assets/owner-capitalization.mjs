@@ -1,5 +1,5 @@
 import { loadCatalogueValuations } from './asset-live-values.mjs';
-import { valuationId } from './asset-valuation-ids.mjs';
+import { valuationId, ownerMarketValuationId } from './asset-valuation-ids.mjs';
 import registry from './owner-cap-identities.json' with { type: 'json' };
 
 // Capitalization is display metadata only: it never changes the native
@@ -7,14 +7,7 @@ import registry from './owner-cap-identities.json' with { type: 'json' };
 export function ownerValuationIds(assets, identities = registry.markets) {
   return new Map(assets.flatMap(asset => {
     if (asset.canonicalId) return [[asset.key, valuationId(asset.canonicalId)]];
-    const matches = new Set(asset.markets.flatMap(m => {
-      if (m.type !== 'spot' || m.active !== true) return [];
-      const record = Object.hasOwn(identities, m.venue) && Object.hasOwn(identities[m.venue], m.id)
-        ? identities[m.venue][m.id] : null;
-      if (!record || record.base !== m.base || record.quote !== m.quote ||
-          JSON.stringify(record.assetIds ?? null) !== JSON.stringify(m.assetIds ?? null)) return [];
-      return /^[a-z0-9][a-z0-9-]{0,127}$/.test(record.coinId) ? [record.coinId] : [];
-    }));
+    const matches = new Set(asset.markets.map(m => ownerMarketValuationId(m, identities)).filter(Boolean));
     return matches.size === 1 ? [[asset.key, [...matches][0]]] : [];
   }));
 }

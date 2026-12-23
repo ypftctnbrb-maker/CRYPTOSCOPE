@@ -1,3 +1,4 @@
+import { ownerMarketName } from './asset-valuation-ids.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { request } from './venue-discovery.mjs';
 import { venues } from './venue-discovery-sources.mjs';
@@ -120,9 +121,10 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
     }
     if (only && !only.has(key)) continue;
     const graphic = owner && !entry?.file ? resolveGraphicLogo(market.base) : null;
+    const ownerName = owner ? ownerMarketName(market, canonicalId) : null;
     if (!groups.has(key)) groups.set(key, {
       key, canonicalId, ticker: market.base || market.id, verified: Boolean(entry),
-      name: native?.[0] ?? entry?.name ?? (entry ? entry.ticker : 'Название не подтверждено'),
+      name: native?.[0] ?? entry?.name ?? ownerName ?? (entry?.ticker ?? (owner ? market.base || market.id : 'Название не подтверждено')),
       logo: entry?.file ?? graphic?.file ?? null, ...(owner && { graphicLogo: Boolean(graphic), graphicId: graphic?.id ?? null }), marketCap, markets: [], marketTypes: [],
     });
     const asset = groups.get(key);

@@ -246,3 +246,21 @@ test('owner capitalization batches once per ID and stops on rate limiting',async
   assert.deepEqual(calls,[200,200]);
   assert.equal(Object.keys(result).length,200);
 });
+
+test('owner display names follow exact valuation identity, not a ticker-only guess', async () => {
+  const { ownerMarketName } = await import('../assets/asset-valuation-ids.mjs');
+  const ada = { venue:'binance', id:'ADAUSDT', base:'ADA', quote:'USDT', type:'spot', active:true };
+  assert.equal(ownerMarketName(ada,null),'Cardano');
+  assert.equal(ownerMarketName({...ada,id:'ADAOTHER'},null),null);
+  const scope=markets=>[{scope:'spot',markets,retrievedAt:new Date(now).toISOString()}];
+  const cat={binance:scope([ada]),aster:scope([{...ada,venue:'aster',id:'ADAUSDT'}])};
+  const cards=searchAssets(cat,'',{owner:true,limit:Infinity}).assets;
+  assert.equal(cards.length,2);
+  assert.equal(cards.find(card=>card.markets[0].venue==='binance').name,'Cardano');
+  assert.equal(cards.find(card=>card.markets[0].venue==='aster').name,'ADA');
+  assert.equal(searchAssets(cat,'Cardano',{owner:true}).total,1);
+  assert.ok(cards.every(card=>card.canonicalId===null&&card.verified===false));
+  const hl={venue:'hyperliquid',id:'@123',base:'ADA',quote:'USDC',type:'spot',active:true,assetIds:['new-id','usdc']};
+  const identities={hyperliquid:{'@123':{base:'ADA',quote:'USDC',coinId:'cardano',assetIds:['old-id','usdc']}}};
+  assert.equal(ownerMarketName(hl,null,identities,{cardano:'Cardano'}),null);
+});

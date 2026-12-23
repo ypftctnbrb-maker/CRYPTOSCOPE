@@ -1,7 +1,7 @@
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=ec381ffe40c8';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=1b8ba150066b';
 import { bybitAdapter } from './bybit-market.mjs?v=14aabd8e2b63';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=daa09e99d00d';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';
@@ -183,7 +183,11 @@ const show = (value, unit = '') => value == null ? '—'
 const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? { owner: true } : { valuedAt: Date.now() }), demo: Boolean(demo) });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
 let ownerCapChecking = false;
-if (ownerCvd) element('category-note').textContent = 'По капитализации ↓ · CoinGecko · без данных в конце';
+if (ownerCvd) {
+  element('category-note').textContent = 'Капитализация ↓ · CoinGecko';
+  element('category-note').title = 'Активы без подтверждённой капитализации в конце списка';
+  element('coverage').before(element('status'));
+}
 const qualifiedNote = Array.from(element('category-note').childNodes);
 const metricRows = Array.from(element('metrics').children, row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
@@ -211,7 +215,7 @@ function render() {
   if (category === 'all') {
     if (ownerCvd) note.textContent = ownerCapChecking
       ? 'Капитализация · CoinGecko · обновление'
-      : 'По капитализации ↓ · CoinGecko · без данных в конце';
+      : 'Капитализация ↓ · CoinGecko';
     else note.replaceChildren(...qualifiedNote);
   }
   else if (category === 'promising') note.textContent = 'Экспериментальная оценка недоступна: нет проверенного покрытия.';
@@ -250,7 +254,7 @@ function render() {
     if (asset.key === focusedKey) focusedCard = button;
     button.setAttribute('aria-pressed', String(asset.key === selectedKey));
     const logoFallback = text('span', ownerCvd ? asset.ticker.slice(0, 3) : '◈');
-    logoFallback.className = 'asset-logo';
+    logoFallback.className = 'asset-logo asset-monogram';
     logoFallback.setAttribute('aria-hidden', 'true');
     const loadCardLogo = () => {
       const logo = document.createElement('img');
@@ -262,8 +266,13 @@ function render() {
       return logo;
     };
     const description = text('span', asset.name);
-    description.textContent += ' · ' + asset.marketTypes.map(marketLabel).join(' / ');
-    if (!asset.verified) description.textContent += ' · ' + asset.markets[0].id;
+    if (ownerCvd) {
+      description.className = 'asset-name';
+      description.textContent = asset.name.toUpperCase() === asset.ticker.toUpperCase() ? '' : asset.name.split(' · ')[0];
+    } else {
+      description.textContent += ' · ' + asset.marketTypes.map(marketLabel).join(' / ');
+      if (!asset.verified) description.textContent += ' · ' + asset.markets[0].id;
+    }
     const info = text('span', '');
     info.className = 'asset-info';
     const quote = text('small', '');
@@ -271,9 +280,17 @@ function render() {
     quote.dataset.snapshot = asset.marketCap ? liveNumber.format(asset.marketCap.priceUsd) + ' USD · ' + timestamp(Date.parse(asset.marketCap.at)) : '—';
     const capStale = ownerCvd && asset.marketCap && Date.now() - Date.parse(asset.marketCap.at) > 300000;
     const marketCap = text('small', asset.marketCap ? capFormat.format(asset.marketCap.usd) + (capStale ? ' · уст.' : '') : 'Нет данных');
+    marketCap.className = 'asset-cap';
     marketCap.title = asset.marketCap ? 'Капитализация USD · ' + (demo?.source ?? 'CoinGecko') +
       ' · ' + timestamp(Date.parse(asset.marketCap.at)) : 'Капитализация USD';
-    info.append(text('strong', asset.ticker), description, marketCap, quote);
+    const ticker = text('strong', asset.ticker);
+    ticker.className = 'asset-ticker';
+    if (ownerCvd) {
+      const title = text('span', '');
+      title.className = 'asset-heading';
+      title.append(ticker, description);
+      info.append(title, quote, marketCap);
+    } else info.append(ticker, description, marketCap, quote);
     button.append(asset.logo ? loadCardLogo() : logoFallback, info);
     button.addEventListener('click', () => {
       if (asset.logo && logoFallback.parentElement === button) logoFallback.replaceWith(loadCardLogo());
@@ -302,11 +319,13 @@ function renderQuotes() {
       const market = asset && ownerPriceMarket(asset);
       const feed = ownerPriceFeed(market);
       const sample = feed.quote(market);
-      const label = sample ? liveNumber.format(sample.value) + ' ' + sample.unit + ' · ' +
-        marketLabel(market.type) + ' · ' + (sample.stale ? 'Устарело · ' : 'Котировка · ') + timestamp(sample.at)
-        : feed.checking ? 'Загрузка котировки' : 'Нет котировки';
+      const label = sample ? liveNumber.format(sample.value) + ' ' + sample.unit + (sample.stale ? ' · уст.' : '')
+        : feed.checking ? 'Загрузка…' : 'Нет цены';
       if (field.textContent !== label) field.textContent = label;
-      field.title = sample ? sample.source + ' · получено ' + timestamp(sample.at) : '';
+      field.title = sample ? sample.source + ' · ' + marketLabel(market.type) + ' · получено ' + timestamp(sample.at) : '';
+      field.setAttribute('aria-label', label + (field.title ? ' · ' + field.title : ''));
+      field.dataset.at = sample ? new Date(sample.at).toISOString() : '';
+      field.dataset.source = sample?.source ?? '';
       field.dataset.state = sample?.stale ? 'stale' : sample ? 'fresh' : 'missing';
       continue;
     }
@@ -370,7 +389,6 @@ const cvdNoMarkets = 'Нет источников сделок для выбра
 function renderCvdSeries(panel, sample) {
   const valueField = panel.querySelector('[data-cvd-value]');
   const statusField = panel.querySelector('[data-cvd-status]');
-  const sourceFlows = panel.querySelector('[data-cvd-source-flows]');
   const buyField = panel.querySelector('[data-cvd-buy]');
   const sellField = panel.querySelector('[data-cvd-sell]');
   const shares = panel.querySelector('[data-cvd-shares]');
@@ -378,7 +396,6 @@ function renderCvdSeries(panel, sample) {
   valueField.textContent = buyField.textContent = sellField.textContent = '—';
   delete valueField.dataset.direction;
   shares.hidden = bar.hidden = true;
-  sourceFlows.hidden = true;
   if (!sample) {
     statusField.textContent = effectiveCvdWindow().textContent + ' · ожидание сделок';
     statusField.removeAttribute('title');
@@ -423,31 +440,23 @@ function renderCvdSeries(panel, sample) {
   };
   const bestCoverage = Math.max(0, ...sourceCoverage.map(item => item.coveredMs));
   const label = market => (demo?.source ?? venueNames[market.venue] ?? (market.venue === 'aster' ? 'Aster' : 'Binance')) + ' ' + market.id;
-  const confirmedLabels = markets.filter(market => sourceCoverage.some(item => item.venue === market.venue && item.complete))
-    .map(label);
-  if (ownerCvd && markets.length) {
-    sourceFlows.hidden = false;
-    const descriptions = markets.map(market => {
-      const result = sourceCoverage.find(item => item.venue === market.venue);
-      return label(market) + ' · ' + (result?.complete ?
-        ['Покупки ' + money(result.buy), 'продажи ' + money(result.sell), 'CVD ' + money(result.value, true),
-          'полное окно'].join(' · ') : result
-          ? 'Нет CVD за полный период · получено сделок: ' + result.trades : 'Нет данных');
-    });
-    if (sourceFlows.children.length !== descriptions.length ||
-        descriptions.some((description, i) => sourceFlows.children[i]?.textContent !== description))
-      sourceFlows.replaceChildren(...descriptions.map(description => text('li', description)));
-  }
+  const confirmedLabels = ownerCvd ? [] : markets.filter(market =>
+    sourceCoverage.some(item => item.venue === market.venue && item.complete)).map(label);
   let coverage = candidates ? 'Нет данных' : cvdNoMarkets;
   if (confirmed) {
     const scope = status === 'complete' ? 'Окно подтверждено' : 'Окно подтверждено по части источников';
-    coverage = scope + ' · учтены ' + confirmedLabels.join(', ');
+    coverage = ownerCvd ? (status === 'complete' ? 'Полный период' : 'Подтверждена часть источников') : scope + ' · учтены ' + confirmedLabels.join(', ');
   } else if (status === 'partial') coverage = ownerCvd ? 'Нет CVD за полный период · неполная история' :
     'Накопление данных' + (value === null ? '' : ' · частичная сумма ' + amount);
   else if (!sources.length && candidates) coverage += ' · источники сделок недоступны';
   if (!ownerCvd && status === 'partial' && buy !== null && sell !== null && value !== null)
     coverage += ' · частичные покупки ' + money(buy) + ' · частичные продажи ' + money(sell);
-  statusField.textContent = [period, marketLabel(type), quote, coverage,
+  if (ownerCvd) {
+    statusField.textContent = [period, marketLabel(type), quote, coverage,
+      confirmed ? timestamp(end) : null].filter(Boolean).join(' · ');
+    statusField.title = timestamp(start) + ' — ' + timestamp(end);
+  } else {
+    statusField.textContent = [period, marketLabel(type), quote, coverage,
     ...(candidates ? [venues + ' из ' + candidates + ' источников · полных: ' + complete, 'сделок: ' + trades] : []),
     ...(status === 'partial' ? ['подтверждено до ' + durationLabel(bestCoverage) + ' из ' + durationLabel(end - start)] : []),
     ...(minuteAligned ? ['закрытые минуты UTC'] : []),
@@ -457,6 +466,7 @@ function renderCvdSeries(panel, sample) {
     return label(market) + ' · ' + (result
       ? durationLabel(result.coveredMs) + ' из ' + durationLabel(end - start) + ' · сделок: ' + result.trades : 'нет данных');
   }).join(' · ');
+  }
   Object.assign(valueField.dataset, { coverage: status, windowStart: start, windowEnd: end, trades,
     completeSources: complete, candidateSources: candidates });
   const flow = confirmed ? { amount, period, type, end, sources: confirmedLabels, complete, candidates } : null;
@@ -511,11 +521,9 @@ function renderCvdMatrix() {
       tr.dataset.windowStart = sample.start ?? '';
       tr.dataset.windowEnd = sample.end ?? '';
       const state = !result ? 'Загрузка' : partial ? 'Нет полного окна' :
-        complete ? result.complete + '/' + markets.length + ' источн.' : 'Нет данных';
+        complete ? (result.status === 'complete' ? 'Полный период' : 'Часть источников') : 'Нет данных';
       coverage.textContent = state;
-      const details = result?.sourceCoverage.map(item => item.venue + ': ' +
-        (item.complete ? 'полное окно' : 'частичное окно') + ', сделок ' + item.trades) ?? [];
-      coverage.title = details.join(' · ');
+      coverage.title = complete ? 'Расчёт только по источникам с полным покрытием периода' : 'Нет подтверждённого полного периода';
       cells.forEach((cell, i) => {
         const value = values[i];
         const shown = value === null ? '—' : (i === 2 && value > 0 ? '+' : '') + (value !== 0 && Math.abs(value) < .001 ? value.toExponential(3) : matrixNumber.format(value));
@@ -557,8 +565,9 @@ function renderCvd() {
   }
   element('trade-flow').textContent = flow?.amount ?? '—';
   element('trade-flow-source').textContent = flow
-    ? ['Дельта сделок', flow.period, marketLabel(flow.type), flow.sources.join(', '),
-      flow.complete + '/' + flow.candidates, timestamp(flow.end)].join(' · ')
+    ? (ownerCvd ? ['Дельта сделок', flow.period, marketLabel(flow.type), timestamp(flow.end)]
+      : ['Дельта сделок', flow.period, marketLabel(flow.type), flow.sources.join(', '),
+        flow.complete + '/' + flow.candidates, timestamp(flow.end)]).join(' · ')
     : partial ? 'Окно CVD покрыто частично'
     : first?.markets.length === 0 ? cvdNoMarkets
     : first?.pending === false ? 'Нет данных CVD для выбранного окна' : 'Ожидание подтверждённого окна';
@@ -1196,7 +1205,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   }
   element('detail').hidden = false;
   element('detail').dataset.marketSelected = '';
-  element('title').textContent = selectedAsset.ticker + (selectedAsset.verified ? ' · ' + selectedAsset.name.split(' · ')[0] : '');
+  element('title').textContent = selectedAsset.ticker + ((selectedAsset.verified || ownerCvd) &&
+    selectedAsset.name.toUpperCase() !== selectedAsset.ticker.toUpperCase()
+    ? ' · ' + selectedAsset.name.split(' · ')[0] : '');
   for (const { value, time } of metricRows) {
     value.textContent = ' · —';
     time.textContent = '';
@@ -1747,7 +1758,7 @@ element('search').addEventListener('input', () => {
       limit: Infinity, only: catalogueTabFilter(), ...catalogueOptions(),
     }).assets.filter(asset =>
       asset.ticker.toLowerCase() === query ||
-      (asset.verified && asset.name.toLowerCase().split(' · ').includes(query)));
+      ((asset.verified || ownerCvd) && asset.name.toLowerCase().split(' · ').includes(query)));
     const match = exact.find(asset => asset.verified) ?? (exact.length === 1 ? exact[0] : null);
     if (match && match.key !== selectedKey) choose(match);
   }

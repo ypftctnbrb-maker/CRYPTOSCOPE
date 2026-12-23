@@ -30,6 +30,7 @@ export function createLogoEngine(host, status, load = loadLogo) {
     status.textContent = '';
     if (!ticker) return;
     host.textContent = ticker;
+    host.dataset.logoState = 'loading';
 
     const unavailable = () => {
       host.dataset.logoState = 'unavailable';
@@ -46,6 +47,7 @@ export function createLogoEngine(host, status, load = loadLogo) {
       emblem.style.setProperty('--coin-emblem', 'url("' + logoUrl(entry.emblem) + '")');
       emblem.append(image);
       host.dataset.logo = entry.id;
+      host.removeAttribute('data-logo-state');
       host.replaceChildren(emblem);
     } catch {
       if (selection === version) unavailable();

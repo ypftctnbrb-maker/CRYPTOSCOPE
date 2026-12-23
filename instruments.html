@@ -2,12 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.coingecko.com https://data-api.binance.vision https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=e8a043528c94">
+<link rel="stylesheet" href="./assets/instruments.css?v=0bc93e89d625">
 <script defer src="./assets/lightweight-charts-5.3.0.js?v=338a625ece52"></script>
-<script type="module" src="./assets/instruments.mjs?v=ffbe80f2d596"></script>
+<script type="module" src="./assets/instruments.mjs?v=3c409a78d3b0"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -38,7 +38,7 @@
 <button id="instrument-losers" aria-pressed="false" type="button">Падение</button></div>
 <p id="instrument-category-note" class="instrument-note">Спотовые активы с подтверждённой ценой и капитализацией в USD · <a href="https://www.coingecko.com/en/api" aria-label="Данные предоставлены CoinGecko">CoinGecko</a>.</p>
 <div class="instrument-controls">
-<label>Поиск <input id="instrument-search" type="search" placeholder="Тикер или название"></label>
+<label><span class="catalogue-search-label">Поиск</span> <input id="instrument-search" type="search" placeholder="Тикер или название" aria-label="Поиск монет"></label>
 </div>
 <p id="instrument-status" role="status">Загрузка сохранённых каталогов…</p>
 <details><summary>Источники и покрытие</summary><button id="instrument-refresh" type="button">Обновить каталоги</button><ul id="instrument-coverage"></ul></details>
@@ -117,7 +117,6 @@
           <p class="cvd-shares" data-cvd-shares hidden></p>
           <div class="cvd-share-bar" data-cvd-bar hidden aria-hidden="true"></div>
           <p id="instrument-cvd-status" data-cvd-status role="status">—</p>
-          <ul class="cvd-source-flows" data-cvd-source-flows hidden></ul>
         </div>
         <div id="instrument-cvd-additional"></div>
         <div id="instrument-cvd-matrix" hidden aria-label="CVD по всем таймфреймам"><p class="instrument-note">В итог входят только источники с полным окном. Если история неполная, вместо CVD — прочерк.</p></div>
