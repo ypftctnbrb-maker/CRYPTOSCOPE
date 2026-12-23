@@ -84,7 +84,7 @@ function tradeFlows(market, snapshot, start, end, quote) {
   return { buys, sells, trades: trades.size, coveredMs };
 }
 
-function evaluateCvd(sources, type, start, end, quote = 'USD', progressive = false) {
+function evaluateCvd(sources, type, start, end, quote = 'USD', progressive = false, sourceFlows = false) {
   const missing = { value: null, venues: 0, complete: 0, trades: 0, buy: null, sell: null, total: null, sourceCoverage: [] };
   if (!['spot', 'perp'].includes(type) || !Number.isFinite(start) || !Number.isFinite(end) || start >= end) return missing;
   const eligible = sources.filter(({ market }) => market.type === type && market.quote === quote);
@@ -101,6 +101,8 @@ function evaluateCvd(sources, type, start, end, quote = 'USD', progressive = fal
   if (!samples.size) return missing;
   const sourceCoverage = [...samples].map(([venue, sample]) => ({
     venue, complete: sample.coveredMs === end - start, coveredMs: sample.coveredMs, trades: sample.trades,
+    ...(sourceFlows && { buy: exactNumber(sample.buys), sell: exactNumber(sample.sells),
+      value: exactNumber(addDecimal(sample.buys, [-sample.sells[0], sample.sells[1]])) }),
   }));
   const complete = sourceCoverage.filter(item => item.complete).length;
   let buys = zero, sells = zero, trades = 0;
@@ -122,8 +124,8 @@ export function aggregateCvd(sources, type, start, end) {
   return { value, venues };
 }
 
-export function windowCvd(sources, type, start, end, { candidates = sources.length, quote = 'USD', details = false, flows = false, progressive = false } = {}) {
-  const { value, venues, complete, trades, buy, sell, total, sourceCoverage } = evaluateCvd(sources, type, start, end, quote, progressive);
+export function windowCvd(sources, type, start, end, { candidates = sources.length, quote = 'USD', details = false, flows = false, progressive = false, sourceFlows = false } = {}) {
+  const { value, venues, complete, trades, buy, sell, total, sourceCoverage } = evaluateCvd(sources, type, start, end, quote, progressive, sourceFlows);
   const full = complete > 0 && complete === candidates;
   const verified = full || progressive && complete > 0;
   const confirmed = !verified && value === 0 ? null : value;
@@ -134,4 +136,22 @@ export function windowCvd(sources, type, start, end, { candidates = sources.leng
     ...(flows && { buy, sell, total, buyShare: total > 0 ? buy / total : null,
       sellShare: total > 0 ? sell / total : null, sourceCoverage }),
   };
+}
+
+// One common closed-UTC-minute cutoff for every owner CVD window.
+// Short windows use the same day of minute buckets; the weekly window may
+// contain non-overlapping hourly buckets and minute edges. Never concatenate
+// those overlapping histories or combine different quote currencies/types.
+export const cvdTimeframes = Object.freeze([5, 15, 30, 60, 240, 360, 1440, 10080]);
+export const cvdDayMs = 1440 * minuteMs;
+export const cvdWeekMs = 10080 * minuteMs;
+export function windowCvdMatrix(sources, weeklySources, type, end, { quote, candidates } = {}) {
+  const cutoff = Math.floor(end / minuteMs) * minuteMs;
+  return cvdTimeframes.map(minutes => {
+    const start = cutoff - minutes * minuteMs;
+    const period = minutes < 60 ? minutes + 'm' : minutes < 1440 ? minutes / 60 + 'h' : minutes === 1440 ? '1d' : '1w';
+    const result = windowCvd(minutes === 10080 ? weeklySources : sources, type, start, cutoff,
+      { quote, candidates, details: true, flows: true, progressive: true, sourceFlows: true });
+    return { start, end: cutoff, minutes, period, result };
+  });
 }

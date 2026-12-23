@@ -116,3 +116,42 @@ test('Aster native USDT spot and linear crypto perp are separate; exact closed-m
   await assert.rejects(get('https://fapi.asterdex.com/fapi/v3/ticker/price'),/denied/);
   assert.equal(requests,1);
 });
+
+test('owner CVD matrix shares an aligned cutoff, exact source flows and distinct periods',async()=>{
+  const {windowCvdMatrix,cvdTimeframes}=await import('../assets/numeric-cvd.mjs');
+  const min=60000, end=now, oneDay=1440, oneWeek=10080;
+  const bins=(duration,resolution,buy,sell)=>Array.from({length:duration/resolution},(_,i)=>({
+    time:end-duration*min+i*resolution*min,buy,sell,count:2,...(resolution===60&&{resolution:60*min}),
+  }));
+  const binance={venue:'binance',base:'BTC',type:'spot',quote:'USDT'};
+  const aster={...binance,venue:'aster'};
+  const hyper={...binance,venue:'hyperliquid'};
+  const wrapped=(market,minutes)=>({market,snapshot:{unit:market.quote,minutes}});
+  const short=[wrapped(binance,bins(oneDay,1,'10.1','2.1')),wrapped(aster,bins(oneDay,1,'3.2','4.2'))];
+  const weekly=[wrapped(binance,bins(oneWeek,60,'606','126')),wrapped(aster,bins(oneWeek,60,'192','252'))];
+  const observed={market:hyper,snapshot:{unit:'USDT',trades:[{id:'a',time:end-1,quantity:100,side:'Sell'}]}};
+  const foreign=wrapped({...aster,quote:'USDC'},bins(oneDay,1,'999','0'));
+  const perp=wrapped({...aster,type:'perp'},bins(oneDay,1,'999','0'));
+  const matrix=windowCvdMatrix([...short,observed,foreign,perp],[...weekly,observed], 'spot',end+1234,{quote:'USDT',candidates:3});
+  assert.deepEqual(matrix.map(row=>row.minutes),cvdTimeframes);
+  for(const row of matrix){
+    assert.equal(row.end,end);
+    assert.equal(row.start,end-row.minutes*min);
+    const c=row.result;
+    assert.deepEqual([c.status,c.complete,c.value],['confirmed',2,7*row.minutes]);
+    assert.ok(Math.abs(c.buy - 13.3*row.minutes)<1e-8);
+    assert.ok(Math.abs(c.sell - 6.3*row.minutes)<1e-8);
+    // Hyperliquid's observed executions are processed and reported separately;
+    // they are not added as if a full interval had been received.
+    const partial=c.sourceCoverage.find(s=>s.venue==='hyperliquid');
+    assert.deepEqual([partial.complete,partial.value,partial.sell],[false,-100,100]);
+  }
+  const empty=windowCvdMatrix([],[],'spot',end,{quote:'USDT',candidates:2});
+  assert.ok(empty.every(row=>row.result.value===null&&row.result.status==='unavailable'));
+  const zero=windowCvdMatrix([wrapped(binance,bins(oneDay,1,'0','0'))],
+    [wrapped(binance,bins(oneWeek,60,'0','0'))],'spot',end,{quote:'USDT',candidates:1});
+  assert.ok(zero.every(row=>row.result.status==='complete'&&row.result.value===0));
+  const missingWeek=windowCvdMatrix(short,[],'spot',end,{quote:'USDT',candidates:2});
+  assert.ok(missingWeek.slice(0,7).every(row=>row.result.status==='complete'));
+  assert.equal(missingWeek[7].result.status,'unavailable');
+});

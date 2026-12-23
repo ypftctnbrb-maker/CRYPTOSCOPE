@@ -560,3 +560,24 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   background: linear-gradient(to right, var(--cvd-buy-color) var(--cvd-buy-share), var(--cvd-sell-color) var(--cvd-buy-share));
 }
 .cvd-series [data-cvd-status] { overflow-wrap: anywhere; }
+
+/* Compact owner-only CVD matrix, using the existing panel palette. */
+#instrument-cvd-matrix:not([hidden]) { margin-top: 1rem; min-width: 0; }
+.cvd-matrix-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: .7rem 0 1rem; font-variant-numeric: tabular-nums; }
+.cvd-matrix-table caption { text-align: left; padding: 0 0 .45rem; font-size: .875rem; overflow-wrap: anywhere; }
+.cvd-matrix-table th, .cvd-matrix-table td { text-align: right; padding: .5rem .3rem; border-bottom: 1px solid currentColor; border-bottom-color: color-mix(in srgb, currentColor 14%, transparent); overflow-wrap: anywhere; }
+.cvd-matrix-table th:first-child { text-align: left; width: 23%; }
+.cvd-matrix-table thead th { font-size: .82rem; font-weight: 500; }
+.cvd-matrix-table tbody th { font-size: .9rem; font-weight: 600; }
+.cvd-matrix-table tbody td { font-size: .9rem; }
+.cvd-matrix-table small { display: block; font-size: .75rem; font-weight: 400; opacity: .8; }
+.cvd-matrix-table tr[data-selected="true"] { background: color-mix(in srgb, currentColor 7%, transparent); }
+.cvd-matrix-table [data-direction="buy"] { color: #83a995; }
+.cvd-matrix-table [data-direction="sell"] { color: #b7777b; }
+@media (max-width: 560px) {
+  .cvd-matrix-table th, .cvd-matrix-table td { padding: .45rem .15rem; }
+  .cvd-matrix-table thead th { font-size: .78rem; }
+}
+
+.cvd-source-flows { margin: .5rem 0; padding-left: 1.1rem; font-size: .875rem; overflow-wrap: anywhere; }
+.cvd-source-flows li { margin: .25rem 0; }
