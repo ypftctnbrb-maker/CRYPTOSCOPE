@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nativeMidQuote, createOwnerPriceFeed } from '../assets/owner-native-prices.mjs';
+import { nativeMidQuote, createOwnerPriceFeed, binanceSpotQuote, loadBinanceSpotPrices } from '../assets/owner-native-prices.mjs';
 const now=Date.UTC(2026,11,23,0,0,0);
 const spot={venue:'hyperliquid',type:'spot',id:'@107',base:'HYPE',quote:'USDC',active:true};
 const perp={venue:'hyperliquid',type:'perp',id:'HYPE',base:'HYPE',quote:'USDC',active:true};
@@ -36,4 +36,16 @@ test('late quote from stopped feed cannot replace new active sample',async()=>{
   feed.start(); feed.stop(); feed.start(); await new Promise(setImmediate);
   finish({'@107':'99'}); await new Promise(setImmediate);
   assert.equal(feed.quote(spot).value,13); feed.stop();
+});
+
+test('Binance spot quote is distinct from Hyperliquid mid and rejects conflicting ticker rows',async()=>{
+  const market={venue:'binance',type:'spot',base:'BTC',quote:'USDT',id:'BTCUSDT',active:true};
+  const mids=await loadBinanceSpotPrices(async url=>{
+    assert.equal(url,'https://data-api.binance.vision/api/v3/ticker/price');
+    return [{symbol:'BTCUSDT',price:'23'},{symbol:'ETHUSDT',price:'10'},{symbol:'ETHUSDT',price:'11'}];
+  });
+  assert.equal(binanceSpotQuote({mids,at:now},market,now).value,23);
+  assert.equal(binanceSpotQuote({mids,at:now},{...market,type:'perp'},now),null);
+  assert.equal(binanceSpotQuote({mids,at:now},{...market,id:'ETHUSDT',base:'ETH'},now),null);
+  assert.equal(nativeMidQuote({mids,at:now},market,now),null);
 });

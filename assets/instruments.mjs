@@ -1,7 +1,7 @@
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=1394591bc2f4';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=92011eade2fe';
 import { bybitAdapter } from './bybit-market.mjs?v=14aabd8e2b63';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=daa09e99d00d';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';
@@ -14,17 +14,18 @@ import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, 
 import { createAssetValues, loadCatalogueValuations, mergeCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7f20e61ee78f';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f770212a8600';
-import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs } from './binance-cvd.mjs?v=255abd85d99c';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest } from './binance-cvd.mjs?v=529f7d6842f6';
 import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=b2fd1a325809';
 import { windowCvd } from './numeric-cvd.mjs?v=38c38f5c4a48';
 import { hyperliquidNativeCvdCatalogue } from './venue-discovery-sources.mjs';
-import { createOwnerPriceFeed } from './owner-native-prices.mjs';
+import { createOwnerPriceFeed, binanceSpotQuote, loadBinanceSpotPrices } from './owner-native-prices.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
 const ownerCvd = noMarketData && document.body.hasAttribute('data-owner-cvd');
+const ownerBinanceRequest = ownerCvd ? createBinanceOwnerRequest() : null;
 const demo = noMarketData && document.body.hasAttribute('data-synthetic-demo')
   ? await import('./preview-demo.mjs') : null;
 const storagePrefix = demo ? 'cryptoscope-demo-v1:' : ownerCvd ? 'cryptoscope-owner-cvd-v1:' : '';
@@ -175,7 +176,7 @@ const show = (value, unit = '') => value == null ? '—'
 
 const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? {} : { valuedAt: Date.now() }), demo: Boolean(demo) });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
-if (ownerCvd) element('category-note').textContent = 'Реальные нативные сделки · 1 подключённый источник из 6 · капитализация не используется в режиме CVD';
+if (ownerCvd) element('category-note').textContent = 'Реальные нативные сделки · до 2 источников из 6 · капитализация не используется в режиме CVD';
 const qualifiedNote = Array.from(element('category-note').childNodes);
 const metricRows = Array.from(element('metrics').children, row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
@@ -273,7 +274,7 @@ function render() {
     (focusedCard ?? neighbor ?? element(category)).focus({ preventScroll: true });
   }
   renderQuotes();
-  element('coverage').replaceChildren(...Object.keys(demo ? catalogue : venueNames).flatMap((venue, index) => (catalogue[venue] ?? []).map(scope =>
+  element('coverage').replaceChildren(...Object.keys(demo || ownerCvd ? catalogue : venueNames).flatMap((venue, index) => (catalogue[venue] ?? []).map(scope =>
     text('li', [demo?.source ?? 'Источник ' + (index + 1),
       scopeLabels[scope.scope] ?? marketLabel(scope.scope.split(':')[0]), statusLabels[scope.status], show(scope.count),
       timestamp(scope.retrievedAt), scope.attemptedAt && 'попытка ' + timestamp(scope.attemptedAt)].filter(Boolean).join(' · ')))));
@@ -285,10 +286,11 @@ function renderQuotes() {
     if (ownerCvd) {
       const asset = ownerCardAssets.get(button.dataset.marketKey);
       const market = asset && ownerPriceMarket(asset);
-      const sample = ownerPrices.quote(market);
+      const feed = ownerPriceFeed(market);
+      const sample = feed.quote(market);
       const label = sample ? liveNumber.format(sample.value) + ' ' + sample.unit + ' · ' +
         marketLabel(market.type) + ' · ' + (sample.stale ? 'Устарело · ' : 'Котировка · ') + timestamp(sample.at)
-        : ownerPrices.checking ? 'Загрузка котировки' : 'Нет котировки';
+        : feed.checking ? 'Загрузка котировки' : 'Нет котировки';
       if (field.textContent !== label) field.textContent = label;
       field.title = sample ? sample.source + ' · получено ' + timestamp(sample.at) : '';
       field.dataset.state = sample?.stale ? 'stale' : sample ? 'fresh' : 'missing';
@@ -323,7 +325,7 @@ const cvdPrimary = element('cvd-primary');
 const cvdAdditional = element('cvd-additional');
 const cvdSeries = new Map();
 const binanceReviewHost = ['localhost', '127.0.0.1', 'cryptoscope.test'].includes(location.hostname);
-const binanceCvdEnabled = !noMarketData && binanceReviewHost && document.body.hasAttribute('data-binance-cvd-review');
+const binanceCvdEnabled = ownerCvd || !noMarketData && binanceReviewHost && document.body.hasAttribute('data-binance-cvd-review');
 const binanceCvdFeeds = new Map();
 const cvdStatus = element('cvd-status');
 const cvdHistory = new Map();
@@ -483,7 +485,9 @@ function startCvd(asset, type) {
     /^[A-Z0-9]{2,12}$/.test(market.quote ?? '') && Object.hasOwn(adapters, market.venue) &&
     (demo || type === 'spot' || ownerCvd && market.venue === 'hyperliquid' && market.linear === true || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
   const primaryQuote = ranked.find(market => market.quote === 'USD')?.quote ?? ranked[0]?.quote;
-  const binanceMarket = binanceCvdEnabled ? binanceCvdMarket(asset, type) : null;
+  const binanceMarket = ownerCvd
+    ? type === 'spot' ? asset.markets.find(isBinanceOwnerSpot) : null
+    : binanceCvdEnabled ? binanceCvdMarket(asset, type) : null;
   const groups = new Map();
   const defaultQuote = primaryQuote ?? binanceMarket?.quote;
   groups.set(defaultQuote, new Map());
@@ -507,7 +511,8 @@ function startCvd(asset, type) {
         });
         return response.ok ? response.json() : null;
       } : undefined;
-      binanceCvdFeeds.set(binanceMarket.id, binanceCvdAdapter(binanceMarket, undefined, loadArchive));
+      binanceCvdFeeds.set(binanceMarket.id, binanceCvdAdapter(binanceMarket, ownerBinanceRequest ?? undefined, loadArchive));
+      if (binanceCvdFeeds.size > 12) binanceCvdFeeds.delete(binanceCvdFeeds.keys().next().value);
     }
     binance = binanceCvdFeeds.get(binanceMarket.id);
   }
@@ -590,7 +595,7 @@ function startCvd(asset, type) {
       return { source, observations: [{ source, market: type, instrument: asset.key, metric: 'cvd', unit: null,
         windowStart: end - duration, windowEnd: end, asOf: null, receivedAt: null, resolution: null,
         coverageIntervals: [], value: null, lastSuccessfulAt: null, retryAt: null,
-        status: 'unsupported', error: { code: ownerCvd && source !== 'hyperliquid' || source === 'binance' && !binanceCvdEnabled ? 'data_rights_gate' : 'no_market' } }] };
+        status: 'unsupported', error: { code: ownerCvd && !['hyperliquid', 'binance'].includes(source) || source === 'binance' && !binanceCvdEnabled ? 'data_rights_gate' : 'no_market' } }] };
     }));
   }
 
@@ -721,7 +726,7 @@ function writeLiveField(name, sample, checking, assetKey) {
   const statusLabel = sample?.stale ? 'Устарело · ' + observedAt
     : sample ? iso.slice(11, 19) + ' UTC' : checking ? 'Загрузка' : 'Нет данных';
   const label = sample?.transport === 'synthetic' ? sample.source + ' · ' + statusLabel
-    : sample?.transport === 'native-mid' && !sample.stale ? 'Котировка · ' + statusLabel : statusLabel;
+    : ['native-mid', 'native-ticker'].includes(sample?.transport) && !sample.stale ? 'Котировка · ' + statusLabel : statusLabel;
   if (text.nodeValue !== next) text.nodeValue = next;
   if (statusText.nodeValue !== label) statusText.nodeValue = label;
   const metadata = { asset: assetKey, source: sample?.source ?? '', pair: sample?.pair ?? '',
@@ -738,15 +743,25 @@ function ownerPriceMarket(asset) {
   return rankAssetSources(asset, selectedMarketType(asset))[0];
 }
 function paintOwnerPrice(asset) {
-  const sample = ownerPrices.quote(ownerPriceMarket(asset));
-  writeLiveField('price', sample, ownerPrices.checking, asset.key);
+  const market = ownerPriceMarket(asset);
+  const feed = ownerPriceFeed(market);
+  writeLiveField('price', feed.quote(market), feed.checking, asset.key);
 }
-const ownerPrices = ownerCvd ? createOwnerPriceFeed({
-  onChange() {
-    renderQuotes();
-    if (selectedAsset && !document.hidden) paintOwnerPrice(selectedAsset);
-  },
+function refreshOwnerPrices() {
+  renderQuotes();
+  if (selectedAsset && !document.hidden) paintOwnerPrice(selectedAsset);
+}
+const ownerPrices = ownerCvd ? createOwnerPriceFeed({ onChange: refreshOwnerPrices }) : null;
+const ownerBinancePrices = ownerCvd ? createOwnerPriceFeed({
+  onChange: refreshOwnerPrices, readQuote: binanceSpotQuote,
+  load: signal => loadBinanceSpotPrices(ownerBinanceRequest, signal),
 }) : null;
+const ownerPriceFeed = market => market?.venue === 'binance' ? ownerBinancePrices : ownerPrices;
+function startOwnerPrices() {
+  if (catalogue.hyperliquid?.some(scope => scope.markets.length)) ownerPrices.start();
+  if (catalogue.binance?.some(scope => scope.markets.length)) ownerBinancePrices.start();
+}
+function stopOwnerPrices() { ownerPrices?.stop(); ownerBinancePrices?.stop(); }
 
 const liveValues = ownerCvd ? {
   select(asset) {
@@ -1555,7 +1570,7 @@ element('prev').addEventListener('click', () => changeCataloguePage(-pageSize, '
 element('next').addEventListener('click', () => changeCataloguePage(pageSize, 'next', 'prev'));
 element('refresh').addEventListener('click', refresh);
 document.addEventListener('visibilitychange', () => {
-  if (ownerCvd) { if (document.hidden) ownerPrices.stop(); else ownerPrices.start(); }
+  if (ownerCvd) { if (document.hidden) stopOwnerPrices(); else startOwnerPrices(); }
   if (!selectedAsset) return;
   if (document.hidden) {
     const market = selection?.market;
@@ -1570,9 +1585,9 @@ document.addEventListener('visibilitychange', () => {
     if (market) selection = { market, stop() {} };
   } else choose(selectedAsset);
 });
-window.addEventListener('pagehide', () => { ownerPrices?.stop(); stopSelection(); stopCvd(); liveValues.stop(); });
+window.addEventListener('pagehide', () => { stopOwnerPrices(); stopSelection(); stopCvd(); liveValues.stop(); });
 window.addEventListener('pageshow', event => {
-  if (event.persisted && ownerCvd && !document.hidden) ownerPrices.start();
+  if (event.persisted && ownerCvd && !document.hidden) startOwnerPrices();
   if (event.persisted && selectedAsset && !selection) choose(selectedAsset);
 });
 
@@ -1581,9 +1596,15 @@ if (ownerCvd) {
   element('status').textContent = 'Получение нативных рынков для CVD';
   try {
     const json = rest();
-    catalogue = await hyperliquidNativeCvdCatalogue((url, body) => json(url, undefined, body));
-    const count = catalogue.hyperliquid.reduce((total, scope) => total + scope.markets.length, 0);
-    element('status').textContent = count ? 'Реальные сделки · активен 1 источник · ' + count + ' рынков' : 'Данные CVD недоступны';
+    const results = await Promise.allSettled([
+      hyperliquidNativeCvdCatalogue((url, body) => json(url, undefined, body)),
+      binanceOwnerCatalogue(ownerBinanceRequest),
+    ]);
+    catalogue = Object.assign({}, ...results.filter(result => result.status === 'fulfilled').map(result => result.value));
+    const counts = Object.values(catalogue).map(scopes => scopes.reduce((total, scope) => total + scope.markets.length, 0));
+    const count = counts.reduce((total, value) => total + value, 0);
+    element('status').textContent = count ? 'Реальные сделки · источников с каталогом: ' +
+      counts.filter(Boolean).length + ' из 6 · ' + count + ' рынков' : 'Данные CVD недоступны';
   } catch {
     element('status').textContent = 'Данные CVD недоступны';
   }
@@ -1618,10 +1639,11 @@ if (ownerCvd) {
   element('status').textContent = 'Сохранённые каталоги · проверьте время источника';
 }
 render();
-if (ownerCvd && !document.hidden) ownerPrices.start();
+if (ownerCvd && !document.hidden) startOwnerPrices();
 if (document.body.hasAttribute('data-default-market')) {
   const initial = ownerCvd
     ? searchAssets(catalogue, 'HYPE', { ...catalogueOptions(), limit: Infinity }).assets.find(asset => asset.markets.some(market => market.type === 'spot' && market.id === '@107'))
+      ?? searchAssets(catalogue, 'bitcoin', catalogueOptions()).assets.find(asset => asset.key === 'BTC')
     : searchAssets(catalogue, 'bitcoin', catalogueOptions()).assets.find(asset => asset.key === 'BTC');
   if (initial) choose(initial);
 }

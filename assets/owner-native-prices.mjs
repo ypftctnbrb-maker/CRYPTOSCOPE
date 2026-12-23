@@ -1,4 +1,5 @@
 import { finite, rest, validMarketTimestamp } from './public-market.mjs';
+import { isBinanceOwnerSpot } from './binance-cvd.mjs';
 
 const url = 'https://api.hyperliquid.xyz/info';
 const period = 12_000;
@@ -18,11 +19,34 @@ export function nativeMidQuote(snapshot, market, now = Date.now()) {
     unit: market.quote, source: 'Hyperliquid · allMids', pair: market.id, transport: 'native-mid' };
 }
 
+// Binance ticker/price returns the latest trade price, with no event timestamp.
+export function binanceSpotQuote(snapshot, market, now = Date.now()) {
+  if (!snapshot || !isBinanceOwnerSpot(market) || !validMarketTimestamp(snapshot.at, now) ||
+      !Object.hasOwn(snapshot.mids, market.id)) return null;
+  const value = finite(snapshot.mids[market.id]);
+  if (!(value > 0)) return null;
+  return { value, at: snapshot.at, stale: snapshot.failed === true || now - snapshot.at > maxAge,
+    unit: market.quote, source: 'Binance · ticker/price', pair: market.id, transport: 'native-ticker' };
+}
+export async function loadBinanceSpotPrices(get, signal) {
+  const rows = await get('https://data-api.binance.vision/api/v3/ticker/price', signal);
+  if (!Array.isArray(rows)) throw Error('Invalid Binance ticker response');
+  const values = Object.create(null);
+  const conflicts = new Set();
+  for (const row of rows) {
+    if (!/^[A-Z0-9]{2,20}USDT$/.test(row?.symbol ?? '') || !(finite(row?.price) > 0)) continue;
+    if (Object.hasOwn(values, row.symbol) && values[row.symbol] !== row.price) conflicts.add(row.symbol);
+    values[row.symbol] = row.price;
+  }
+  for (const id of conflicts) delete values[id];
+  return values;
+}
+
 // Market-wide single-flight polling: no request per card, no server relay,
 // no ticker aliasing, no persistent storage, and no polling in a hidden tab.
 export function createOwnerPriceFeed({
   onChange, load = signal => restJson(url, signal, { type: 'allMids' }),
-  now = Date.now, schedule = setTimeout, cancel = clearTimeout,
+  now = Date.now, schedule = setTimeout, cancel = clearTimeout, readQuote = nativeMidQuote,
 }) {
   let snapshot, controller, timer, checking = false, retryAt = 0, blocked = false;
   const notify = () => onChange?.();
@@ -66,6 +90,6 @@ export function createOwnerPriceFeed({
     void refresh(controller);
   }
   return { start, stop, get checking() { return checking; },
-    quote: market => nativeMidQuote(snapshot, market, now()) };
+    quote: market => readQuote(snapshot, market, now()) };
 }
 const restJson = rest();

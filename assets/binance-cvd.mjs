@@ -1,3 +1,4 @@
+import { collect, instrument } from './venue-discovery.mjs';
 import { rest, sharedSnapshot, snapshot, trade } from './public-market.mjs?v=74c8190b923c';
 
 const api = 'https://data-api.binance.vision/api/v3/';
@@ -14,6 +15,48 @@ export function binanceCvdMarket(asset, type) {
   const id = Object.hasOwn(reviewedSpotSymbols, asset.canonicalId) && reviewedSpotSymbols[asset.canonicalId];
   return type === 'spot' && asset.verified && id
     ? { id, type, venue: 'binance', quote: 'USDT', base: id.slice(0, -4) } : null;
+}
+
+// Direct public market-data endpoint, only used in the owner-private research
+// profile. Symbol identity comes from exchangeInfo, not a joined ticker.
+export function isBinanceOwnerSpot(market) {
+  return market?.venue === 'binance' && market.active === true && market.type === 'spot' &&
+    market.quote === 'USDT' && /^[A-Z0-9]{2,20}$/.test(market.base ?? '') &&
+    market.id === market.base + 'USDT';
+}
+
+export async function binanceOwnerCatalogue(get = request) {
+  const url = api + 'exchangeInfo?permissions=SPOT';
+  const scope = await collect('spot', async () => {
+    const data = await get(url);
+    if (!Array.isArray(data?.symbols)) throw Error('Invalid Binance exchangeInfo');
+    const rows = data.symbols.filter(row => row?.quoteAsset === 'USDT' &&
+      row.status === 'TRADING' && row.isSpotTradingAllowed === true &&
+      /^[A-Z0-9]{2,20}$/.test(row.baseAsset ?? '') && row.symbol === row.baseAsset + 'USDT')
+      .map(row => instrument('binance', 'spot', row.symbol, { base: row.baseAsset,
+        quote: row.quoteAsset, active: true, provenance: { url } }));
+    return { rows };
+  });
+  return { binance: [{ ...scope, retrievedAt: new Date().toISOString() }] };
+}
+
+// All owner-private Binance requests share this gate. A denial is terminal
+// for the page session; never switch hosts or use a server relay.
+export function createBinanceOwnerRequest(get = rest()) {
+  let denied;
+  return async (url, signal) => {
+    if (denied) throw denied;
+    const target = new URL(url);
+    if (target.origin !== 'https://data-api.binance.vision' ||
+        !['/api/v3/exchangeInfo', '/api/v3/ticker/price', '/api/v3/klines', '/api/v3/aggTrades'].includes(target.pathname))
+      throw Error('Unapproved Binance route');
+    try {
+      return await get(url, signal);
+    } catch (error) {
+      if ([403, 451].includes(error?.status)) denied = error;
+      throw error;
+    }
+  };
 }
 
 function subtract(total, buy) {

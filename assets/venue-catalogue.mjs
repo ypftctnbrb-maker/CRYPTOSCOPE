@@ -85,6 +85,7 @@ function verifiedMarket(market, demo) {
     bitfinex: type === 'spot' ? [base + 'USD', base + 'UST'] : [base + 'F0:USTF0'],
     hyperliquid: type === 'perp' ? [base] : [],
     mexc: [base + (type === 'spot' ? 'USDT' : '_USDT')],
+    binance: type === 'spot' && ['BTC', 'ETH'].includes(base) ? [base + 'USDT'] : [],
   };
   return keys[venue]?.includes(id) ?? false;
 }
@@ -136,7 +137,7 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
 }
 
 export function rankAssetSources(asset, type = '') {
-  const priority = { bybit: 0, okx: 1, bitfinex: 2, hyperliquid: 3, mexc: 4 };
+  const priority = { bybit: 0, okx: 1, bitfinex: 2, hyperliquid: 3, mexc: 4, binance: 5 };
   return asset.markets.filter(m => m.active === true && (!type || m.type === type)).sort((a, b) =>
     Number(Boolean(a.stale)) - Number(Boolean(b.stale)) ||
     Number(b.type === 'spot') - Number(a.type === 'spot') ||

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { hyperliquidNativeCvdCatalogue } from '../assets/venue-discovery-sources.mjs';
+import { binanceOwnerCatalogue, createBinanceOwnerRequest, isBinanceOwnerSpot, binanceCvdAdapter } from '../assets/binance-cvd.mjs';
+import { searchAssets } from '../assets/venue-catalogue.mjs';
 import { hyperliquidAdapter } from '../assets/hyperliquid-market.mjs';
 import { windowCvd } from '../assets/numeric-cvd.mjs';
 import { createPreviewWorker, ownerCvdConnectPolicy } from '../scripts/preview-market-worker.mjs';
@@ -41,9 +43,44 @@ test('owner CVD computes actual taker-side samples, without fabricating coverage
     assert.deepEqual([sample(15).status,sample(15).buy,sample(15).sell,sample(15).value,sample(15).trades],['partial',2.46,1,1.46,2]);
   }
 });
-test('owner private profile opens only direct native origin, never server market relay', async()=>{
+test('owner private profile opens only approved direct public origins, never server market relay', async()=>{
   const worker=createPreviewWorker({'index.html':['text/html',false,'PGgxPkNW RDwvaDE+'.replace(/ /g,''),'"test"']},{},()=>{throw Error('No relay allowed')},{noMarketData:true,ownerCvd:true});
   const html=await worker.fetch(new Request('https://example.test/'));
   assert.equal(html.headers.get('content-security-policy'),ownerCvdConnectPolicy);
+  assert.match(ownerCvdConnectPolicy,/https:\/\/data-api\.binance\.vision/);
+  assert.doesNotMatch(ownerCvdConnectPolicy,/api\.binance\.com|fapi\.binance|data\.binance\.vision|bybit|okx|mexc|bitfinex/);
   for(const path of ['/market-data/valuation?asset=bitcoin','/market-data/bitfinex/klines','/assets/venue-catalogue.json']) assert.equal((await worker.fetch(new Request('https://example.test'+path))).status,404);
+});
+
+test('owner Binance catalogue uses active native USDT spot IDs; no unreviewed ticker joins',async()=>{
+  const row=base=>({baseAsset:base,quoteAsset:'USDT',symbol:base+'USDT',status:'TRADING',isSpotTradingAllowed:true});
+  const result=await binanceOwnerCatalogue(async url=>{
+    assert.equal(url,'https://data-api.binance.vision/api/v3/exchangeInfo?permissions=SPOT');
+    return {symbols:[row('BTC'),row('ETH'),row('HYPE'),row('BTC'),
+      {...row('SOL'),status:'BREAK'},{...row('DOGE'),isSpotTradingAllowed:false},
+      {...row('BAD'),symbol:'WRONGUSDT'},{...row('USDC'),quoteAsset:'USD'}]};
+  });
+  const markets=result.binance[0].markets;
+  assert.deepEqual(markets.map(m=>m.id),['BTCUSDT','ETHUSDT','HYPEUSDT']);
+  assert.ok(markets.every(isBinanceOwnerSpot));
+  const hyper=await getCatalogue();
+  const assets=searchAssets({...hyper,...result},'',{limit:Infinity}).assets;
+  assert.equal(assets.find(a=>a.key==='BTC').markets.length,2);
+  assert.equal(assets.filter(a=>a.ticker==='HYPE').length,3); // unreviewed spot/perp IDs stay distinct
+  const market=markets[0], end=now, start=end-300000;
+  const adapter=binanceCvdAdapter(market,async url=>{
+    const params=new URL(url).searchParams;
+    assert.equal(params.get('symbol'),'BTCUSDT');
+    return Array.from({length:5},(_,i)=>[start+i*60000,1,1,1,1,'4',start+(i+1)*60000-1,'10',3,'2','6','0']);
+  },undefined,{now:()=>end});
+  const snapshot=await adapter.getMinutes(start,end);
+  const c=windowCvd([{market,snapshot}],'spot',start,end,{candidates:1,quote:'USDT',flows:true,details:true,progressive:true});
+  assert.deepEqual([c.status,c.buy,c.sell,c.value,c.trades],['complete',30,20,10,15]);
+});
+test('owner Binance only uses fixed public routes and does not retry denial',async()=>{
+  let count=0; const get=createBinanceOwnerRequest(async()=>{count++;throw Object.assign(Error('denied'),{status:451});});
+  await assert.rejects(get('https://api.binance.com/api/v3/klines'),/Unapproved/);
+  await assert.rejects(get('https://data-api.binance.vision/api/v3/klines'),/denied/);
+  await assert.rejects(get('https://data-api.binance.vision/api/v3/ticker/price'),/denied/);
+  assert.equal(count,1);
 });
