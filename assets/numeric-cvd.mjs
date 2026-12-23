@@ -150,8 +150,13 @@ export function windowCvdMatrix(sources, weeklySources, type, end, { quote, cand
   return cvdTimeframes.map(minutes => {
     const start = cutoff - minutes * minuteMs;
     const period = minutes < 60 ? minutes + 'm' : minutes < 1440 ? minutes / 60 + 'h' : minutes === 1440 ? '1d' : '1w';
-    const result = windowCvd(minutes === 10080 ? weeklySources : sources, type, start, cutoff,
+    const observed = windowCvd(minutes === 10080 ? weeklySources : sources, type, start, cutoff,
       { quote, candidates, details: true, flows: true, progressive: true, sourceFlows: true });
+    // Recent executions are observations, not proof of an entire timeframe.
+    // Keep them in source diagnostics, but never publish the same incomplete
+    // sample as a period total. Fully covered sources still contribute.
+    const result = observed.status === 'complete' || observed.status === 'confirmed' ? observed :
+      { ...observed, value: null, buy: null, sell: null, total: null, buyShare: null, sellShare: null };
     return { start, end: cutoff, minutes, period, result };
   });
 }

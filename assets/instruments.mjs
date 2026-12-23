@@ -18,7 +18,7 @@ import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpo
 import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=b2fd1a325809';
-import { windowCvd, windowCvdMatrix, cvdTimeframes, cvdDayMs, cvdWeekMs } from './numeric-cvd.mjs?v=7af02f3b8eb2';
+import { windowCvd, windowCvdMatrix, cvdTimeframes, cvdDayMs, cvdWeekMs } from './numeric-cvd.mjs?v=69f236729466';
 import { hyperliquidNativeCvdCatalogue } from './venue-discovery-sources.mjs';
 import { createOwnerPriceFeed, binanceSpotQuote, loadBinanceSpotPrices, asterQuote, loadAsterPrices } from './owner-native-prices.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
@@ -387,11 +387,6 @@ function renderCvdSeries(panel, sample) {
   }) + ' ' + quote;
   const amount = money(value, true);
   const confirmed = status === 'complete' || status === 'confirmed';
-  if (ownerCvd && status === 'partial' && value !== null && trades > 0) {
-    valueField.textContent = amount + ' (частично)';
-    buyField.textContent = money(buy);
-    sellField.textContent = money(sell);
-  }
   if (confirmed) {
     valueField.textContent = amount;
     buyField.textContent = money(buy);
@@ -421,9 +416,10 @@ function renderCvdSeries(panel, sample) {
     sourceFlows.hidden = false;
     const descriptions = markets.map(market => {
       const result = sourceCoverage.find(item => item.venue === market.venue);
-      return label(market) + ' · ' + (result && (result.complete || result.trades > 0) ?
+      return label(market) + ' · ' + (result?.complete ?
         ['Покупки ' + money(result.buy), 'продажи ' + money(result.sell), 'CVD ' + money(result.value, true),
-          result.complete ? 'полное окно' : 'частичные данные'].join(' · ') : 'Нет данных');
+          'полное окно'].join(' · ') : result
+          ? 'Нет CVD за полный период · получено сделок: ' + result.trades : 'Нет данных');
     });
     if (sourceFlows.children.length !== descriptions.length ||
         descriptions.some((description, i) => sourceFlows.children[i]?.textContent !== description))
@@ -433,10 +429,10 @@ function renderCvdSeries(panel, sample) {
   if (confirmed) {
     const scope = status === 'complete' ? 'Окно подтверждено' : 'Окно подтверждено по части источников';
     coverage = scope + ' · учтены ' + confirmedLabels.join(', ');
-  } else if (status === 'partial') coverage = (ownerCvd ? 'Неполное окно · только полученные сделки' : 'Накопление данных') +
-    (value === null ? '' : ' · частичная сумма ' + amount);
+  } else if (status === 'partial') coverage = ownerCvd ? 'Нет CVD за полный период · неполная история' :
+    'Накопление данных' + (value === null ? '' : ' · частичная сумма ' + amount);
   else if (!sources.length && candidates) coverage += ' · источники сделок недоступны';
-  if (status === 'partial' && buy !== null && sell !== null && value !== null)
+  if (!ownerCvd && status === 'partial' && buy !== null && sell !== null && value !== null)
     coverage += ' · частичные покупки ' + money(buy) + ' · частичные продажи ' + money(sell);
   statusField.textContent = [period, marketLabel(type), quote, coverage,
     ...(candidates ? [venues + ' из ' + candidates + ' источников · полных: ' + complete, 'сделок: ' + trades] : []),
@@ -495,13 +491,13 @@ function renderCvdMatrix() {
       const { tr, coverage, cells } = views[index];
       const result = sample.result;
       const complete = result?.status === 'complete' || result?.status === 'confirmed';
-      const partial = result?.status === 'partial' && result.value !== null && result.trades > 0;
-      const values = complete || partial ? [result.buy, result.sell, result.value] : [null, null, null];
+      const partial = result?.status === 'partial';
+      const values = complete ? [result.buy, result.sell, result.value] : [null, null, null];
       tr.dataset.selected = String(sample.minutes === selectedMinutes);
       tr.dataset.coverage = result?.status ?? 'loading';
       tr.dataset.windowStart = sample.start ?? '';
       tr.dataset.windowEnd = sample.end ?? '';
-      const state = !result ? 'Загрузка' : partial ? 'Частично' :
+      const state = !result ? 'Загрузка' : partial ? 'Нет полного окна' :
         complete ? result.complete + '/' + markets.length + ' источн.' : 'Нет данных';
       coverage.textContent = state;
       const details = result?.sourceCoverage.map(item => item.venue + ': ' +
@@ -511,7 +507,7 @@ function renderCvdMatrix() {
         const value = values[i];
         const shown = value === null ? '—' : (i === 2 && value > 0 ? '+' : '') + (value !== 0 && Math.abs(value) < .001 ? value.toExponential(3) : matrixNumber.format(value));
         if (cell.textContent !== shown) cell.textContent = shown;
-        cell.title = value === null ? '' : String(value) + ' ' + quote + (partial ? ' · частичные данные' : '');
+        cell.title = value === null ? '' : String(value) + ' ' + quote;
         if (i === 2 && value !== null && value !== 0) cell.dataset.direction = value > 0 ? 'buy' : 'sell';
         else delete cell.dataset.direction;
       });

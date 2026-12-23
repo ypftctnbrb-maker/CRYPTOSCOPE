@@ -155,3 +155,19 @@ test('owner CVD matrix shares an aligned cutoff, exact source flows and distinct
   assert.ok(missingWeek.slice(0,7).every(row=>row.result.status==='complete'));
   assert.equal(missingWeek[7].result.status,'unavailable');
 });
+
+test('owner CVD does not present the same incomplete recent trades as eight window totals',async()=>{
+  const {windowCvdMatrix}=await import('../assets/numeric-cvd.mjs');
+  const market={venue:'hyperliquid',id:'@107',base:'HYPE',quote:'USDC',type:'spot'};
+  const snapshot={unit:'USDC',trades:[
+    {id:'a',time:now-120000,quantity:125,side:'Buy'},
+    {id:'b',time:now-60000,quantity:25,side:'Sell'},
+  ]};
+  const source={market,snapshot};
+  const matrix=windowCvdMatrix([source],[source],'spot',now,{quote:'USDC',candidates:1});
+  assert.equal(matrix.length,8);
+  for(const {result} of matrix){
+    assert.deepEqual([result.status,result.value,result.buy,result.sell,result.complete],['partial',null,null,null,0]);
+    assert.deepEqual([result.sourceCoverage[0].value,result.sourceCoverage[0].trades],[100,2]);
+  }
+});
