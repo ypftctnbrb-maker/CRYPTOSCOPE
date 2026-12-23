@@ -1,5 +1,6 @@
+import { candlePlan, candleBucket, shiftCandle } from './candle-history.mjs';
 import { collect, instrument } from './venue-discovery.mjs';
-import { rest, sharedSnapshot, snapshot, trade } from './public-market.mjs?v=74c8190b923c';
+import { candle, rest, sharedSnapshot, snapshot, trade } from './public-market.mjs?v=74c8190b923c';
 
 const api = 'https://data-api.binance.vision/api/v3/';
 const request = rest();
@@ -106,6 +107,42 @@ export function createAsterOwnerRequest(get = rest()) {
 export function asterCvdAdapter(market, get = request, options) {
   if (!isAsterOwnerMarket(market)) throw new TypeError('Unsupported Aster CVD market');
   return minuteCvdAdapter(market, get, undefined, options, asterApi[market.type], 'Aster ' + market.type);
+}
+
+// Price history for the same approved native markets. This is OHLCV only:
+// candle volume is never substituted for aggressor-buy/sell CVD.
+export function ownerKlineAdapter(market, get = request, { now = Date.now } = {}) {
+  const binance = isBinanceOwnerSpot(market);
+  if (!binance && !isAsterOwnerMarket(market)) throw new TypeError('Unsupported native chart market');
+  const endpoint = binance ? api : asterApi[market.type];
+  const source = (binance ? 'Binance' : 'Aster') + ' ' + market.type + ' · ' + market.id;
+  const limit = 300;
+  async function history(signal, minutes, before) {
+    const plan = candlePlan(market.venue, market.type, minutes);
+    if (!plan || plan.minutes !== minutes) throw new RangeError('Unsupported native candle interval');
+    const endTime = before === undefined ? now() : before * 1000 - 1;
+    const last = candleBucket(Math.floor(endTime / 1000), minutes);
+    const startTime = Math.max(0, shiftCandle(last, minutes, 1 - limit) * 1000);
+    const rows = await get(endpoint + 'klines?' + new URLSearchParams({
+      symbol: market.id, interval: plan.interval, startTime, endTime, limit,
+    }), signal);
+    signal?.throwIfAborted();
+    if (!Array.isArray(rows) || rows.length > limit) throw new TypeError('Invalid native candle page');
+    const candles = rows.flatMap(row => {
+      if (!Array.isArray(row) || row.length < 7 ||
+          !Number.isSafeInteger(Number(row[0])) || !Number.isSafeInteger(Number(row[6]))) return [];
+      const open = Number(row[0]), close = Number(row[6]), time = open / 1000;
+      if (open < startTime || open > endTime || time !== candleBucket(time, minutes) ||
+          close !== shiftCandle(time, minutes) * 1000 - 1) return [];
+      const bar = candle(open, row[1], row[2], row[3], row[4], row[5]);
+      return bar ? [{ ...bar, closed: close < now() }] : [];
+    });
+    return { ...snapshot(source, market.base, candles, 'candles'), transport: 'rest' };
+  }
+  return { source, volumeUnit: market.base, pollCandles: true,
+    getCandles: (signal, minutes = 5) => history(signal, minutes),
+    getOlderCandles: async (before, signal, minutes = 5) => (await history(signal, minutes, before)).candles,
+  };
 }
 
 function subtract(total, buy) {

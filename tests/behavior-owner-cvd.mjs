@@ -171,3 +171,42 @@ test('owner CVD does not present the same incomplete recent trades as eight wind
     assert.deepEqual([result.sourceCoverage[0].value,result.sourceCoverage[0].trades],[100,2]);
   }
 });
+
+test('owner chart uses native OHLCV for Binance and Aster, without touching CVD or mixing markets',async()=>{
+  const {ownerKlineAdapter}=await import('../assets/binance-cvd.mjs');
+  const {candlePlan, candleBucket, shiftCandle, chartTimeframes,normalizeHistory}=await import('../assets/candle-history.mjs');
+  const spot={venue:'binance',type:'spot',base:'BTC',quote:'USDT',id:'BTCUSDT',active:true};
+  const markets=[spot,{...spot,venue:'aster'},{...spot,venue:'aster',type:'perp',linear:true,settle:'USDT'}];
+  for(const market of markets) {
+    for(const frame of chartTimeframes){
+      const plan=candlePlan(market.venue,market.type,frame);
+      assert.equal(plan.minutes,frame);
+      const chart=ownerKlineAdapter(market,async url=>{
+        const target=new URL(url), query=target.searchParams;
+        assert.equal(target.host,market.venue==='binance'?'data-api.binance.vision':market.type==='spot'?'sapi.asterdex.com':'fapi.asterdex.com');
+        assert.equal(query.get('symbol'),market.id); assert.equal(query.get('interval'),plan.interval);
+        const t=candleBucket(Math.floor(Number(query.get('endTime'))/1000),frame);
+        return [[t*1000,'10','13','9','12','2',shiftCandle(t,frame)*1000-1,'20',3,'1','10','0']];
+      },{now:()=>now});
+      const result=await chart.getCandles(undefined,frame);
+      assert.equal(result.unit,'BTC'); assert.equal(result.transport,'rest'); assert.equal(result.candles.length,1);
+      assert.deepEqual(result.candles.map(({open,high,low,close,volume})=>[open,high,low,close,volume]),[[10,13,9,12,2]]);
+      const before=result.candles[0].time;
+      assert.ok((await chart.getOlderCandles(before,undefined,frame)).every(c=>c.time<before));
+      assert.equal(normalizeHistory(result.candles,frame,now/1000).length,1);
+    }
+  }
+  assert.throws(()=>ownerKlineAdapter({...spot,active:false}),/Unsupported/);
+});
+
+test('owner catalogue restores spot cards and local artwork without joining markets by ticker',async()=>{
+  const {resolveGraphicLogo}=await import('../assets/logo-resolver.mjs');
+  const doge={venue:'binance',type:'spot',base:'DOGE',quote:'USDT',id:'DOGEUSDT',active:true};
+  const scope=markets=>[{scope:'spot',markets,retrievedAt:new Date(now).toISOString()}];
+  const cat={binance:scope([doge]),aster:scope([{...doge,venue:'aster'},{...doge,venue:'aster',base:'ETH',id:'ETHUSDT',type:'perp'}])};
+  const {assets,total}=searchAssets(cat,'',{owner:true,limit:Infinity});
+  assert.equal(total,2);
+  assert.ok(assets.every(a=>a.ticker==='DOGE'&&a.logo==='dogecoin.svg'&&a.graphicLogo&&!a.canonicalId&&a.markets.length===1));
+  assert.equal(resolveGraphicLogo('DOGE').emblem,'dogecoin-emblem.svg');
+  assert.equal(resolveGraphicLogo('NOT-A-KNOWN-TICKER'),null);
+});

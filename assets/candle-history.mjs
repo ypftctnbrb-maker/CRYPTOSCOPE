@@ -12,7 +12,10 @@ export function freshCandleEvent(eventTime, now = Date.now()) {
 
 // Exchange interval spellings shared by history, pagination and the current stream.
 // Three-day bars use UTC day candles to keep their anchor consistent.
+const nativeKlines = { 5: '5m', 15: '15m', 30: '30m', 60: '1h', 120: '2h', 240: '4h', 360: '6h', 720: '12h', 1440: '1d', 10080: '1w', [monthFrame]: '1M' };
 const intervals = {
+  binance: nativeKlines,
+  aster: nativeKlines,
   bybit: { 5: '5', 15: '15', 30: '30', 60: '60', 120: '120', 240: '240', 360: '360', 720: '720', 1440: 'D', 10080: 'W', [monthFrame]: 'M' },
   okx: { 5: '5m', 15: '15m', 30: '30m', 60: '1H', 120: '2H', 240: '4H', 360: '6Hutc', 720: '12Hutc', 1440: '1Dutc', 10080: '1Wutc', [monthFrame]: '1Mutc' },
   bitfinex: { 5: '5m', 15: '15m', 30: '30m', 60: '1h', 360: '6h', 720: '12h', 1440: '1D', 10080: '1W', [monthFrame]: '1M' },

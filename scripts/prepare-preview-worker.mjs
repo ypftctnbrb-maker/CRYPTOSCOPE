@@ -26,11 +26,23 @@ if (noMarketData) {
   for (const name of marketSnapshotPaths) {
     rmSync(join(dir, name.slice(1)));
   }
-  writeFileSync(join(dir, 'assets/reviewed-spot-logo-assets.json'), '{}\n');
+  if (ownerCvd) {
+    // Restore the existing licensed artwork. Keep only exact Hyperliquid
+    // identity reviews; removed venues are not active data sources.
+    const reviews = JSON.parse(file('assets/reviewed-spot-logo-assets.json'));
+    const nativeReviews = Object.fromEntries(Object.entries(reviews).flatMap(([ticker, entry]) => {
+      const markets = (entry.markets ?? []).filter(id => id.startsWith('hyperliquid:spot:'));
+      if (!markets.length) return [];
+      const pick = map => Object.fromEntries(markets.filter(id => map && Object.hasOwn(map,id)).map(id => [id,map[id]]));
+      return [[ticker, { id: entry.id, name: entry.name, markets,
+        marketAssetIds: pick(entry.marketAssetIds), evidence: pick(entry.evidence) }]];
+    }));
+    writeFileSync(join(dir, 'assets/reviewed-spot-logo-assets.json'), JSON.stringify(nativeReviews) + '\n');
+  } else writeFileSync(join(dir, 'assets/reviewed-spot-logo-assets.json'), '{}\n');
 }
-if (demo || ownerCvd) {
+if (demo) {
   const index = JSON.parse(file('assets/market-logo-index.json'));
-  const demoLogos = Object.fromEntries((ownerCvd ? ['bitcoin', 'ethereum', 'solana'] : ['bitcoin', 'ethereum']).map(id => {
+  const demoLogos = Object.fromEntries(['bitcoin', 'ethereum'].map(id => {
     const entry = index[id];
     if (entry?.license !== 'CC0-1.0' || entry.source !== 'cryptocurrency-icons' ||
         entry.file !== id + '.svg' || entry.emblem !== id + '-emblem.svg') {
@@ -58,7 +70,7 @@ for (const name of ['index.html', 'instruments.html']) {
   let html = file(name).toString('utf8').replace(/<body(?=[\s>])/, mode);
   if (ownerCvd) {
     html = html.replace('Тестовая сборка ·', 'CVD · Реальные сделки ·')
-      .replace(/(<p id="instrument-category-note"[^>]*>)[\s\S]*?(<\/p>)/, '$1Реальные сделки и котировки · остальные метрики не активны$2');
+      .replace(/(<p id="instrument-category-note"[^>]*>)[\s\S]*?(<\/p>)/, '$1Реальные котировки, свечи и CVD$2');
   }
   if (demo) {
     html = html.replace('Тестовая сборка ·', 'Демо · Синтетические данные BTC и ETH ·')

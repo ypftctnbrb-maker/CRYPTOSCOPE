@@ -1,7 +1,7 @@
 import { mountThemeButton } from './workspace-theme.mjs';
-import { resolveLogo } from './logo-resolver.mjs';
+import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=200b44af5bd5';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=c71460602670';
 import { bybitAdapter } from './bybit-market.mjs?v=14aabd8e2b63';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=daa09e99d00d';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';
@@ -10,11 +10,11 @@ import { mexcAdapter } from './mexc-market.mjs?v=0a553505c987';
 import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=b11531667f9d';
 import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
 import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
-  candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=e7b328c33122';
+  candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=5ec3483d5122';
 import { createAssetValues, loadCatalogueValuations, mergeCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7f20e61ee78f';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f770212a8600';
-import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter } from './binance-cvd.mjs?v=d823ec6e13dd';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter, ownerKlineAdapter } from './binance-cvd.mjs?v=4cdbe5eb3033';
 import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=b2fd1a325809';
@@ -146,7 +146,11 @@ const pageSize = 50;
 const adapters = demo ? { demo: demo.demoAdapter } : ownerCvd ? { hyperliquid: hyperliquidAdapter } : { bybit: bybitAdapter, okx: okxAdapter, hyperliquid: hyperliquidAdapter,
   bitfinex: bitfinexAdapter, mexc: mexcAdapter };
 const historyRelay = document.body.hasAttribute('data-candle-history-relay');
-const marketAdapter = market => adapters[market.venue](market, undefined, { candleRelay: historyRelay, batchQuotes: historyRelay });
+const nativeOwnerChart = market => ownerCvd && (isBinanceOwnerSpot(market) || isAsterOwnerMarket(market));
+const canChartMarket = market => nativeOwnerChart(market) || Object.hasOwn(adapters, market.venue);
+const marketAdapter = market => nativeOwnerChart(market)
+  ? ownerKlineAdapter(market, market.venue === 'binance' ? ownerBinanceRequest : ownerAsterRequest)
+  : adapters[market.venue](market, undefined, { candleRelay: historyRelay, batchQuotes: historyRelay });
 const valuationRelay = rest();
 const initialCandleCache = new Map();
 const initialCandleTtl = 20000;
@@ -175,9 +179,9 @@ const marketNumber = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 
 const show = (value, unit = '') => value == null ? '—'
   : (typeof value === 'number' ? marketNumber.format(value) : value) + (unit ? ' ' + unit : '');
 
-const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? {} : { valuedAt: Date.now() }), demo: Boolean(demo) });
+const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? { owner: true } : { valuedAt: Date.now() }), demo: Boolean(demo) });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
-if (ownerCvd) element('category-note').textContent = 'Реальные нативные сделки · капитализация не используется в режиме CVD';
+if (ownerCvd) element('category-note').textContent = 'Реальные котировки, свечи и CVD · активные спотовые монеты';
 const qualifiedNote = Array.from(element('category-note').childNodes);
 const metricRows = Array.from(element('metrics').children, row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
@@ -238,13 +242,14 @@ function render() {
     button.dataset.marketKey = asset.key;
     if (asset.key === focusedKey) focusedCard = button;
     button.setAttribute('aria-pressed', String(asset.key === selectedKey));
-    const logoFallback = text('span', '◈');
+    const logoFallback = text('span', ownerCvd ? asset.ticker.slice(0, 3) : '◈');
     logoFallback.className = 'asset-logo';
     logoFallback.setAttribute('aria-hidden', 'true');
     const loadCardLogo = () => {
       const logo = document.createElement('img');
       logo.className = 'asset-logo';
       logo.alt = '';
+      if (asset.graphicLogo) logo.title = 'Графическая иконка по тикеру · идентичность рынка не подтверждена';
       logo.addEventListener('error', () => logo.replaceWith(logoFallback), { once: true });
       logo.src = './assets/market-logos/' + asset.logo;
       return logo;
@@ -960,7 +965,10 @@ function hasActiveMarket(asset, market) {
 function updateSelectedLogo(asset) {
   const changedAsset = selectedAsset?.key !== asset.key;
   if (changedAsset || sphereLogo.dataset.logoState === 'unavailable') {
-    const logo = resolveLogo({ canonicalId: asset.canonicalId });
+    const exactLogo = resolveLogo({ canonicalId: asset.canonicalId });
+    const graphic = ownerCvd && !exactLogo?.emblem ? resolveGraphicLogo(asset.ticker) : null;
+    const logo = graphic ?? exactLogo;
+    sphereLogo.title = graphic ? 'Графическая иконка по тикеру · идентичность рынка не подтверждена' : '';
     if (changedAsset || logo?.emblem) void showLogo(logo, asset.ticker);
   }
 }
@@ -987,10 +995,10 @@ function choose(asset, refreshTrades = true) {
   selectedKey = asset.key;
   const type = selectedMarketType(asset);
   const browserFallback = market => Number(market.venue === 'bitfinex') + 2 * Number(market.venue === 'mexc');
-  const ranked = rankAssetSources(asset, type).sort((a, b) => browserFallback(a) - browserFallback(b));
+  const ranked = rankAssetSources(asset, type).filter(canChartMarket).sort((a, b) => browserFallback(a) - browserFallback(b));
   const [market, ...alternatives] = ranked;
   if (refreshTrades) startCvd(asset, type);
-  open(market ?? { ...asset.markets[0], type }, alternatives, false, ownerCvd || !market);
+  open(market ?? { ...asset.markets[0], type }, alternatives, false, !market);
 }
 
 let valuationOffset = 0;
@@ -1172,9 +1180,9 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     delete host.dataset[name];
   }
   const sourceLabel = [demo?.source, marketLabel(market.type)].filter(Boolean).join(' · ');
-  if (unavailable || market.type === 'futures' || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
-    element('source').textContent = ownerCvd ? 'Реальный режим CVD · сделки и котировки' : 'Источник недоступен';
-    element('summary').textContent = ownerCvd ? 'Котировка и CVD доступны отдельно; остальные метрики не включены.' : 'Цена и объём выбранного типа рынка недоступны.';
+  if (unavailable || market.type === 'futures' || !canChartMarket(market) || market.active !== true) {
+    element('source').textContent = ownerCvd ? 'График недоступен для этого рынка' : 'Источник недоступен';
+    element('summary').textContent = ownerCvd ? 'Котировка и CVD доступны отдельно; история свечей недоступна.' : 'Цена и объём выбранного типа рынка недоступны.';
     if (market.type === 'futures') {
       metricRows[1].value.textContent = ' · — · данные недоступны';
       metricRows[2].value.textContent = ' · — · только для бессрочных фьючерсов';
@@ -1208,7 +1216,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const nextBar = time => shiftCandle(time, minutes);
   const distance = (start, end) => candleDistance(start, end, requested);
   const adapter = marketAdapter(instrument);
-  watchMarketContext(instrument, adapter, controller.signal);
+  if (!ownerCvd) watchMarketContext(instrument, adapter, controller.signal);
   const historyKey = JSON.stringify([selectedKey, market.venue, market.type, market.id, minutes]);
   const preferences = prepareChartTools({ host, assetKey: selectedKey, timeframe: requested, storagePrefix });
   const buttonLabel = value => element('timeframes').querySelector('[data-minutes="' + value + '"]')?.textContent;
@@ -1236,7 +1244,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     chart?.remove();
   } };
 
-  {
+  if (!ownerCvd) {
     const { value, time } = metricRows[0];
     const spec = marketFlowSpec(market, 'recent_trades', Date.now(), adapter.volumeUnit);
     const acceptedUnit = [market.base, market.quote].filter(Boolean).includes(adapter.volumeUnit);
@@ -1259,7 +1267,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
   }
 
-  for (const [index, [load, metric]] of [[adapter.getOI, 'oi'], [adapter.getFunding, 'funding']].entries()) {
+  if (!ownerCvd) for (const [index, [load, metric]] of [[adapter.getOI, 'oi'], [adapter.getFunding, 'funding']].entries()) {
     const { value, time } = metricRows[index + 1];
     if (market.type !== 'perp') {
       value.textContent = ' · — · неприменимо к споту';
@@ -1574,6 +1582,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     } catch (error) {
       if (!current()) return;
       if (!rawBars.length && tryFallback()) return;
+      if (adapter.pollCandles && [403,451].includes(error.status)) { status('Доступ к свечам ограничен источником'); return; }
       if (error.retryAt) return retry(error.retryAt);
       reconnecting = true;
       historyError = error.code === 'disputed_candle_revision' ? 'спорная ревизия свечей' : 'REST-история недоступна';
@@ -1585,6 +1594,12 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     }
 
     if (demo) return;
+    if (adapter.pollCandles) {
+      // REST sources update their real OHLCV without pretending to have WS.
+      // Keep the mounted chart and viewport; no new adapter at each refresh.
+      timer = setTimeout(() => { if (current()) void connect(); }, 30_000);
+      return;
+    }
     const watch = () => {
       clearTimeout(timer);
       timer = setTimeout(() => { if (current()) retry(); }, candleLiveTimeoutMs);
@@ -1713,7 +1728,7 @@ function changeCataloguePage(delta, current, opposite) {
 }
 element('prev').addEventListener('click', () => changeCataloguePage(-pageSize, 'prev', 'next'));
 element('next').addEventListener('click', () => changeCataloguePage(pageSize, 'next', 'prev'));
-element('refresh').addEventListener('click', refresh);
+element('refresh').addEventListener('click', () => ownerCvd ? loadOwnerCatalogue() : refresh());
 document.addEventListener('visibilitychange', () => {
   if (ownerCvd) { if (document.hidden) stopOwnerPrices(); else startOwnerPrices(); }
   if (!selectedAsset) return;
@@ -1736,24 +1751,37 @@ window.addEventListener('pageshow', event => {
   if (event.persisted && selectedAsset && !selection) choose(selectedAsset);
 });
 
-if (ownerCvd) {
+async function loadOwnerCatalogue() {
   element('refresh').disabled = true;
-  element('status').textContent = 'Получение нативных рынков для CVD';
+  element('status').textContent = 'Получение активных рынков';
+  const json = rest();
   try {
-    const json = rest();
-    const results = await Promise.allSettled([
+    await Promise.allSettled([
       hyperliquidNativeCvdCatalogue((url, body) => json(url, undefined, body)),
       binanceOwnerCatalogue(ownerBinanceRequest),
       asterOwnerCatalogue(ownerAsterRequest),
-    ]);
-    catalogue = Object.assign({}, ...results.filter(result => result.status === 'fulfilled').map(result => result.value));
+    ].map(async task => {
+      const received = await task;
+      for (const [venue, scopes] of Object.entries(received)) {
+        catalogue[venue] = reconcileScopes(catalogue[venue] ?? [], scopes, new Date().toISOString());
+      }
+      render();
+      if (!document.hidden) startOwnerPrices();
+    }));
     const counts = Object.values(catalogue).map(scopes => scopes.reduce((total, scope) => total + scope.markets.length, 0));
     const count = counts.reduce((total, value) => total + value, 0);
-    element('status').textContent = count ? 'Реальные сделки · источников с каталогом: ' +
-      counts.filter(Boolean).length + ' · ' + count + ' рынков' : 'Данные CVD недоступны';
-  } catch {
-    element('status').textContent = 'Данные CVD недоступны';
+    element('status').textContent = count ? 'Активные рынки · источников с каталогом: ' +
+      counts.filter(Boolean).length + ' · ' + count + ' рынков' : 'Данные рынков недоступны';
+    if (selectedAsset) {
+      const updated = searchAssets(catalogue, '', { ...catalogueOptions(), limit: Infinity }).assets.find(asset => asset.key === selectedAsset.key);
+      if (updated && !document.hidden) choose(updated);
+    }
+  } finally {
+    element('refresh').disabled = false;
   }
+}
+if (ownerCvd) {
+  await loadOwnerCatalogue();
 } else if (demo) {
   catalogue = demo.catalogue;
   marketCaps = demo.valuations;
@@ -1790,6 +1818,7 @@ if (document.body.hasAttribute('data-default-market')) {
   const initial = ownerCvd
     ? searchAssets(catalogue, 'bitcoin', catalogueOptions()).assets.find(asset => asset.key === 'BTC')
       ?? searchAssets(catalogue, 'HYPE', { ...catalogueOptions(), limit: Infinity }).assets.find(asset => asset.markets.some(market => market.type === 'spot' && market.id === '@107'))
+      ?? searchAssets(catalogue, '', catalogueOptions()).assets[0]
     : searchAssets(catalogue, 'bitcoin', catalogueOptions()).assets.find(asset => asset.key === 'BTC');
-  if (initial) choose(initial);
+  if (initial && (!ownerCvd || !selectedAsset)) choose(initial);
 }

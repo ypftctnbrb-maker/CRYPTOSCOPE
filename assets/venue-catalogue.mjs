@@ -1,4 +1,4 @@
-import { resolveLogo } from './logo-resolver.mjs';
+import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { request } from './venue-discovery.mjs';
 import { venues } from './venue-discovery-sources.mjs';
 
@@ -98,7 +98,7 @@ export function isCatalogueValuation(value, now) {
     observedAt > 0 && observedAt <= now + 30000;
 }
 
-export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false } = {}) {
+export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false, owner = false } = {}) {
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
   let hiddenUnverified = 0;
@@ -118,10 +118,11 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
       if (valuedAt !== undefined && !isCatalogueValuation(marketCap, valuedAt)) continue;
     }
     if (only && !only.has(key)) continue;
+    const graphic = owner && !entry?.file ? resolveGraphicLogo(market.base) : null;
     if (!groups.has(key)) groups.set(key, {
       key, canonicalId, ticker: market.base || market.id, verified: Boolean(entry),
       name: native?.[0] ?? entry?.name ?? (entry ? entry.ticker : 'Название не подтверждено'),
-      logo: entry?.file ?? null, marketCap, markets: [], marketTypes: [],
+      logo: entry?.file ?? graphic?.file ?? null, ...(owner && { graphicLogo: Boolean(graphic), graphicId: graphic?.id ?? null }), marketCap, markets: [], marketTypes: [],
     });
     const asset = groups.get(key);
     asset.markets.push(market);
@@ -130,10 +131,10 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
   const terms = query.toLowerCase().trim().split(/\s+/);
   const assets = [...groups.values()].filter(asset => {
     const haystack = [asset.ticker, asset.name, ...asset.markets.map(m => m.id)].join(' ').toLowerCase();
-    return (valuedAt === undefined || asset.markets.some(market => market.type === 'spot' && market.active === true)) &&
+    return (!owner && valuedAt === undefined || asset.markets.some(market => market.type === 'spot' && market.active === true)) &&
       terms.every(term => haystack.includes(term));
   }).sort((a, b) => (b.marketCap?.usd ?? -1) - (a.marketCap?.usd ?? -1) ||
-    (a.canonicalId ?? a.key).localeCompare(b.canonicalId ?? b.key));
+    (owner ? a.ticker.localeCompare(b.ticker) : 0) || (a.canonicalId ?? a.key).localeCompare(b.canonicalId ?? b.key));
   return { hiddenUnverified, total: assets.length, assets: assets.slice(offset, offset + limit) };
 }
 
