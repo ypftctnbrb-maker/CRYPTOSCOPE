@@ -580,8 +580,8 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 }
 
 
-/* Private terminal: preserve the theme while keeping the selected emblem
-   visible from its first painted frame and adding static relief. */
+/* Private terminal: the emblem emerges from within the sphere and
+   keeps a translucent, embossed appearance when it reaches the centre. */
 [data-owner-cvd] #instrument-sphere-logo {
   width: clamp(90px, 13.4vw, 176px);
 }
@@ -592,9 +592,33 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 }
 [data-owner-cvd] .sphere-emblem {
   isolation: isolate;
-  animation: none;
-  filter: drop-shadow(.14rem .26rem .25rem rgb(0 0 0 / .65))
+  opacity: .8;
+  animation: owner-emblem-depth 1.65s cubic-bezier(.27, .58, .36, 1) both;
+  filter: blur(0px) drop-shadow(.14rem .26rem .25rem rgb(0 0 0 / .65))
           drop-shadow(0 0 .55rem var(--accent-strong));
+}
+@keyframes owner-emblem-depth {
+  0% {
+    opacity: .18;
+    transform: translateY(18%) scale(.58);
+    filter: blur(2.5px) drop-shadow(0 0 .1rem rgb(0 0 0 / .2))
+            drop-shadow(0 0 .3rem var(--accent-strong));
+  }
+  60% {
+    opacity: .62;
+    transform: translateY(4%) scale(.91);
+    filter: blur(.5px) drop-shadow(.08rem .14rem .2rem rgb(0 0 0 / .55))
+            drop-shadow(0 0 .5rem var(--accent-strong));
+  }
+  100% {
+    opacity: .8;
+    transform: translateY(0) scale(1);
+    filter: blur(0px) drop-shadow(.14rem .26rem .25rem rgb(0 0 0 / .65))
+            drop-shadow(0 0 .55rem var(--accent-strong));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-owner-cvd] .sphere-emblem { animation: none; }
 }
 @supports (mask-image: url("")) {
   [data-owner-cvd] .sphere-emblem::before {
@@ -681,7 +705,7 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   [data-owner-cvd] .instrument-catalogue .catalogue-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
-    scrollbar-width: thin;
+    scrollbar-width: none;
     margin-bottom: .35rem;
     padding-bottom: .2rem;
     gap: .3rem;
@@ -702,7 +726,13 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
     margin-block: .35rem;
     gap: 4px;
     overscroll-behavior-y: contain;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+  }
+  [data-owner-cvd] .instrument-catalogue .catalogue-tabs::-webkit-scrollbar,
+  [data-owner-cvd] .instrument-results::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
   [data-owner-cvd] .instrument-results button {
     min-block-size: 54px;
