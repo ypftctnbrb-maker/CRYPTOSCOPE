@@ -580,64 +580,9 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 }
 
 
-/* Private terminal: the emblem emerges from within the sphere and
-   keeps a translucent, embossed appearance when it reaches the centre. */
+/* Preserve the original emblem animation and treatment; enlarge only the mark. */
 [data-owner-cvd] #instrument-sphere-logo {
   width: clamp(90px, 13.4vw, 176px);
-}
-[data-owner-cvd] #instrument-sphere-logo:is([data-logo-state="loading"],[data-logo-state="unavailable"]) {
-  font-size: clamp(.85rem, 3vw, 1.15rem);
-  text-align: center;
-  text-shadow: 0 0 .45em var(--accent-strong);
-}
-[data-owner-cvd] .sphere-emblem {
-  isolation: isolate;
-  opacity: .8;
-  animation: owner-emblem-depth 1.65s cubic-bezier(.27, .58, .36, 1) both;
-  filter: blur(0px) drop-shadow(.14rem .26rem .25rem rgb(0 0 0 / .65))
-          drop-shadow(0 0 .55rem var(--accent-strong));
-}
-@keyframes owner-emblem-depth {
-  0% {
-    opacity: .18;
-    transform: translateY(18%) scale(.58);
-    filter: blur(2.5px) drop-shadow(0 0 .1rem rgb(0 0 0 / .2))
-            drop-shadow(0 0 .3rem var(--accent-strong));
-  }
-  60% {
-    opacity: .62;
-    transform: translateY(4%) scale(.91);
-    filter: blur(.5px) drop-shadow(.08rem .14rem .2rem rgb(0 0 0 / .55))
-            drop-shadow(0 0 .5rem var(--accent-strong));
-  }
-  100% {
-    opacity: .8;
-    transform: translateY(0) scale(1);
-    filter: blur(0px) drop-shadow(.14rem .26rem .25rem rgb(0 0 0 / .65))
-            drop-shadow(0 0 .55rem var(--accent-strong));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-owner-cvd] .sphere-emblem { animation: none; }
-}
-@supports (mask-image: url("")) {
-  [data-owner-cvd] .sphere-emblem::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: color-mix(in srgb, var(--accent-strong) 35%, #08090c);
-    mask: var(--coin-emblem) center / contain no-repeat;
-    transform: translate(.13rem, .18rem);
-  }
-  [data-owner-cvd] .sphere-emblem::after {
-    background:
-      radial-gradient(ellipse at 29% 16%, rgb(255 255 255 / .65), transparent 49%),
-      radial-gradient(circle, rgb(255 255 255 / .25) 0 .6px, transparent .85px) 0 0 / 4px 4px,
-      repeating-linear-gradient(0deg, rgb(12 9 23 / .15) 0 1px, transparent 1px 5px),
-      linear-gradient(140deg, var(--workspace-ink), var(--accent) 42%, var(--accent-strong) 70%, var(--accent-surface));
-    opacity: .88;
-  }
 }
 [data-owner-cvd] #instrument-logo-status:not(:empty) {
   position: absolute;
