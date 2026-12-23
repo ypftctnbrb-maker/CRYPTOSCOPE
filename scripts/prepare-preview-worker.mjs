@@ -58,7 +58,7 @@ for (const name of ['index.html', 'instruments.html']) {
   let html = file(name).toString('utf8').replace(/<body(?=[\s>])/, mode);
   if (ownerCvd) {
     html = html.replace('Тестовая сборка ·', 'CVD · Реальные сделки ·')
-      .replace(/(<p id="instrument-category-note"[^>]*>)[\s\S]*?(<\/p>)/, '$1Реальные сделки · 1 из 6 источников включён · остальные метрики не активны$2');
+      .replace(/(<p id="instrument-category-note"[^>]*>)[\s\S]*?(<\/p>)/, '$1Реальные сделки и котировки · 1 из 6 источников включён · остальные метрики не активны$2');
   }
   if (demo) {
     html = html.replace('Тестовая сборка ·', 'Демо · Синтетические данные BTC и ETH ·')

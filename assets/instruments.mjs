@@ -20,6 +20,7 @@ import { contextSpec, derivativeSpec, liquidationObservation, longShortObservati
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=b2fd1a325809';
 import { windowCvd } from './numeric-cvd.mjs?v=38c38f5c4a48';
 import { hyperliquidNativeCvdCatalogue } from './venue-discovery-sources.mjs';
+import { createOwnerPriceFeed } from './owner-native-prices.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -160,6 +161,7 @@ try {
 } catch { /* Favorites are session-only when storage is unavailable. */ }
 
 const quotes = new Map();
+const ownerCardAssets = new Map();
 const text = (tag, content) => Object.assign(document.createElement(tag), { textContent: content });
 const timestamp = formatUtc;
 const statusLabels = { complete: 'полный', partial: 'частичный', unavailable: 'недоступен' };
@@ -226,7 +228,9 @@ function render() {
   const focusedKey = list.contains(active) ? active.dataset.marketKey : undefined;
   const focusedIndex = focusedKey === undefined ? -1 : Array.from(list.children).indexOf(active.parentElement);
   let focusedCard;
+  ownerCardAssets.clear();
   list.replaceChildren(...assets.map(asset => {
+    if (ownerCvd) ownerCardAssets.set(asset.key, asset);
     const button = text('button', '');
     button.type = 'button';
     button.dataset.marketKey = asset.key;
@@ -277,8 +281,21 @@ function render() {
 
 function renderQuotes() {
   for (const button of element('results').querySelectorAll('button')) {
+    const field = button.querySelector('.asset-quote');
+    if (ownerCvd) {
+      const asset = ownerCardAssets.get(button.dataset.marketKey);
+      const market = asset && ownerPriceMarket(asset);
+      const sample = ownerPrices.quote(market);
+      const label = sample ? liveNumber.format(sample.value) + ' ' + sample.unit + ' · ' +
+        marketLabel(market.type) + ' · ' + (sample.stale ? 'Устарело · ' : 'Котировка · ') + timestamp(sample.at)
+        : ownerPrices.checking ? 'Загрузка котировки' : 'Нет котировки';
+      if (field.textContent !== label) field.textContent = label;
+      field.title = sample ? sample.source + ' · получено ' + timestamp(sample.at) : '';
+      field.dataset.state = sample?.stale ? 'stale' : sample ? 'fresh' : 'missing';
+      continue;
+    }
     const quote = quotes.get(button.dataset.marketKey);
-    button.querySelector('.asset-quote').textContent = quote
+    field.textContent = quote
       ? quote.price + ' · 24ч ' + quote.change + ' · ' + marketLabel(quote.type) + ' · ' + timestamp(quote.time)
       : button.querySelector('.asset-quote').dataset.snapshot + ' · 24ч —';
   }
@@ -703,7 +720,8 @@ function writeLiveField(name, sample, checking, assetKey) {
   const observedAt = sample ? timestamp(sample.at) : '';
   const statusLabel = sample?.stale ? 'Устарело · ' + observedAt
     : sample ? iso.slice(11, 19) + ' UTC' : checking ? 'Загрузка' : 'Нет данных';
-  const label = sample?.transport === 'synthetic' ? sample.source + ' · ' + statusLabel : statusLabel;
+  const label = sample?.transport === 'synthetic' ? sample.source + ' · ' + statusLabel
+    : sample?.transport === 'native-mid' && !sample.stale ? 'Котировка · ' + statusLabel : statusLabel;
   if (text.nodeValue !== next) text.nodeValue = next;
   if (statusText.nodeValue !== label) statusText.nodeValue = label;
   const metadata = { asset: assetKey, source: sample?.source ?? '', pair: sample?.pair ?? '',
@@ -716,9 +734,23 @@ function writeLiveField(name, sample, checking, assetKey) {
   if (value.title !== next) value.title = next;
 }
 
+function ownerPriceMarket(asset) {
+  return rankAssetSources(asset, selectedMarketType(asset))[0];
+}
+function paintOwnerPrice(asset) {
+  const sample = ownerPrices.quote(ownerPriceMarket(asset));
+  writeLiveField('price', sample, ownerPrices.checking, asset.key);
+}
+const ownerPrices = ownerCvd ? createOwnerPriceFeed({
+  onChange() {
+    renderQuotes();
+    if (selectedAsset && !document.hidden) paintOwnerPrice(selectedAsset);
+  },
+}) : null;
+
 const liveValues = ownerCvd ? {
   select(asset) {
-    writeLiveField('price', null, false, asset.key);
+    paintOwnerPrice(asset);
     writeLiveField('cap', null, false, asset.key);
   },
   stop() {},
@@ -982,8 +1014,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   }
   const sourceLabel = [demo?.source, marketLabel(market.type)].filter(Boolean).join(' · ');
   if (unavailable || market.type === 'futures' || !Object.hasOwn(adapters, market.venue) || market.active !== true) {
-    element('source').textContent = ownerCvd ? 'Реальный режим CVD · только сделки' : 'Источник недоступен';
-    element('summary').textContent = ownerCvd ? 'Остальные метрики не включены в текущем режиме.' : 'Цена и объём выбранного типа рынка недоступны.';
+    element('source').textContent = ownerCvd ? 'Реальный режим CVD · сделки и котировки' : 'Источник недоступен';
+    element('summary').textContent = ownerCvd ? 'Котировка и CVD доступны отдельно; остальные метрики не включены.' : 'Цена и объём выбранного типа рынка недоступны.';
     if (market.type === 'futures') {
       metricRows[1].value.textContent = ' · — · данные недоступны';
       metricRows[2].value.textContent = ' · — · только для бессрочных фьючерсов';
@@ -1511,7 +1543,7 @@ element('search').addEventListener('input', () => {
   }
   render();
 });
-element('type').addEventListener('input', () => { if (selectedAsset) choose(selectedAsset); });
+element('type').addEventListener('input', () => { if (selectedAsset) choose(selectedAsset); if (ownerCvd) renderQuotes(); });
 function changeCataloguePage(delta, current, opposite) {
   const button = element(current);
   const hadFocus = document.activeElement === button;
@@ -1523,6 +1555,7 @@ element('prev').addEventListener('click', () => changeCataloguePage(-pageSize, '
 element('next').addEventListener('click', () => changeCataloguePage(pageSize, 'next', 'prev'));
 element('refresh').addEventListener('click', refresh);
 document.addEventListener('visibilitychange', () => {
+  if (ownerCvd) { if (document.hidden) ownerPrices.stop(); else ownerPrices.start(); }
   if (!selectedAsset) return;
   if (document.hidden) {
     const market = selection?.market;
@@ -1537,8 +1570,9 @@ document.addEventListener('visibilitychange', () => {
     if (market) selection = { market, stop() {} };
   } else choose(selectedAsset);
 });
-window.addEventListener('pagehide', () => { stopSelection(); stopCvd(); liveValues.stop(); });
+window.addEventListener('pagehide', () => { ownerPrices?.stop(); stopSelection(); stopCvd(); liveValues.stop(); });
 window.addEventListener('pageshow', event => {
+  if (event.persisted && ownerCvd && !document.hidden) ownerPrices.start();
   if (event.persisted && selectedAsset && !selection) choose(selectedAsset);
 });
 
@@ -1584,6 +1618,7 @@ if (ownerCvd) {
   element('status').textContent = 'Сохранённые каталоги · проверьте время источника';
 }
 render();
+if (ownerCvd && !document.hidden) ownerPrices.start();
 if (document.body.hasAttribute('data-default-market')) {
   const initial = ownerCvd
     ? searchAssets(catalogue, 'HYPE', { ...catalogueOptions(), limit: Infinity }).assets.find(asset => asset.markets.some(market => market.type === 'spot' && market.id === '@107'))
