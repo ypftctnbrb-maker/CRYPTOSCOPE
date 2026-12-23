@@ -59,6 +59,55 @@ export function createBinanceOwnerRequest(get = rest()) {
   };
 }
 
+// Aster V3 public market data: spot and linear crypto perpetuals are
+// separate native markets. Never use private endpoints or relay requests.
+export const asterApi = { spot: 'https://sapi.asterdex.com/api/v3/', perp: 'https://fapi.asterdex.com/fapi/v3/' };
+export function isAsterOwnerMarket(market) {
+  return market?.venue === 'aster' && market.active === true &&
+    Object.hasOwn(asterApi, market.type) && market.quote === 'USDT' &&
+    /^[A-Z0-9]{2,20}$/.test(market.base ?? '') && market.id === market.base + 'USDT' &&
+    (market.type === 'spot' || market.linear === true && market.settle === 'USDT');
+}
+export async function asterOwnerCatalogue(get = request) {
+  const scopes = await Promise.all(Object.entries(asterApi).map(async ([type, endpoint]) => {
+    const url = endpoint + 'exchangeInfo';
+    const scope = await collect(type, async () => {
+      const data = await get(url);
+      if (!Array.isArray(data?.symbols)) throw Error('Invalid Aster exchangeInfo');
+      const rows = data.symbols.filter(row => row?.status === 'TRADING' && row.symbolType === 0 &&
+        row.quoteAsset === 'USDT' && /^[A-Z0-9]{2,20}$/.test(row.baseAsset ?? '') &&
+        !/^TEST/i.test(row.baseAsset) && row.symbol === row.baseAsset + 'USDT' &&
+        (type === 'spot' || row.contractType === 'PERPETUAL' && row.marginAsset === 'USDT' &&
+          row.underlyingType === 'COIN' && Array.isArray(row.underlyingSubType) &&
+          row.underlyingSubType.every(tag => ['Top', 'Meme', 'AI'].includes(tag))))
+        .map(row => instrument('aster', type, row.symbol, { base: row.baseAsset, quote: 'USDT', active: true,
+          ...(type === 'perp' && { linear: true, settle: 'USDT' }), provenance: { url } }));
+      return { rows };
+    });
+    return { ...scope, retrievedAt: new Date().toISOString() };
+  }));
+  return { aster: scopes };
+}
+export function createAsterOwnerRequest(get = rest()) {
+  const denied = new Map();
+  return async (url, signal) => {
+    const target = new URL(url);
+    const endpoint = Object.values(asterApi).find(base => url.startsWith(base));
+    if (!endpoint || !['exchangeInfo','ticker/price','klines','aggTrades'].some(path =>
+      target.origin + target.pathname === endpoint + path)) throw Error('Unapproved Aster route');
+    if (denied.has(target.origin)) throw denied.get(target.origin);
+    try { return await get(url, signal); }
+    catch (error) {
+      if ([403, 451].includes(error?.status)) denied.set(target.origin, error);
+      throw error;
+    }
+  };
+}
+export function asterCvdAdapter(market, get = request, options) {
+  if (!isAsterOwnerMarket(market)) throw new TypeError('Unsupported Aster CVD market');
+  return minuteCvdAdapter(market, get, undefined, options, asterApi[market.type], 'Aster ' + market.type);
+}
+
 function subtract(total, buy) {
   if (![total, buy].every(value => typeof value === 'string' && decimal.test(value))) return null;
   const [whole, fraction = ''] = total.split('.');
@@ -91,8 +140,12 @@ export function binanceMinute(row, { archive = false, resolution = binanceMinute
 export function binanceCvdAdapter(market, get = request, loadArchive, { now = Date.now } = {}) {
   if (market.type !== 'spot' || market.quote !== 'USDT' || !/^[A-Z0-9]{2,20}USDT$/.test(market.id))
     throw new TypeError('Unsupported Binance CVD market');
-  const source = 'Binance spot · ' + market.id;
-  const url = (path, query) => api + path + '?' + new URLSearchParams({ symbol: market.id, ...query });
+  return minuteCvdAdapter(market, get, loadArchive, { now }, api, 'Binance spot');
+}
+
+function minuteCvdAdapter(market, get, loadArchive, { now = Date.now } = {}, endpoint, label) {
+  const source = label + ' · ' + market.id;
+  const url = (path, query) => endpoint + path + '?' + new URLSearchParams({ symbol: market.id, ...query });
   const minutes = new Map();
   const hours = new Map();
   const archiveDays = new Set();
@@ -151,7 +204,7 @@ export function binanceCvdAdapter(market, get = request, loadArchive, { now = Da
         endTime: until - 1, limit: (until - cursor) / resolution }), signal);
       signal?.throwIfAborted();
       if (!Array.isArray(rows) || rows.length > (until - cursor) / resolution)
-        throw new TypeError('Invalid Binance minute page');
+        throw new TypeError('Invalid ' + label + ' minute page');
       const page = new Map();
       const conflicts = new Set();
       for (const raw of rows) {
@@ -174,7 +227,7 @@ export function binanceCvdAdapter(market, get = request, loadArchive, { now = Da
     if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
         start % binanceMinuteMs || end % binanceMinuteMs || end <= start ||
         end - start > 7 * dayMs || end > Math.floor(now() / binanceMinuteMs) * binanceMinuteMs)
-      throw new RangeError('Binance CVD requires closed UTC minutes within seven days');
+      throw new RangeError(label + ' CVD requires closed UTC minutes within seven days');
     for (const time of minutes.keys()) if (time < end - 7 * dayMs || time >= end) minutes.delete(time);
     await readArchives(start, end, signal).catch(error => {
       if (signal?.aborted) throw error;
@@ -226,9 +279,9 @@ export function binanceCvdAdapter(market, get = request, loadArchive, { now = Da
     // reconciliation only, since a capped response cannot certify an edge.
     async getAggTrades(start, end, signal) {
       if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || end <= start || end - start > 3600_000)
-        throw new RangeError('Invalid Binance aggTrades interval');
+        throw new RangeError('Invalid ' + label + ' aggTrades interval');
       const rows = await get(url('aggTrades', { startTime: start, endTime: end - 1, limit: pageSize }), signal);
-      if (!Array.isArray(rows) || rows.length > pageSize) throw new TypeError('Invalid Binance aggTrades page');
+      if (!Array.isArray(rows) || rows.length > pageSize) throw new TypeError('Invalid ' + label + ' aggTrades page');
       return snapshot(source, market.base, rows.map(row =>
         typeof row.m === 'boolean' && Number.isSafeInteger(row.T) && row.T >= start && row.T < end
           ? trade(row.a, row.T, row.p, row.q, row.m ? 'Sell' : 'Buy') : null), 'trades');

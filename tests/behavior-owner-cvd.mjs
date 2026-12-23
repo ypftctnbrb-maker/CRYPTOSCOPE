@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { hyperliquidNativeCvdCatalogue } from '../assets/venue-discovery-sources.mjs';
-import { binanceOwnerCatalogue, createBinanceOwnerRequest, isBinanceOwnerSpot, binanceCvdAdapter } from '../assets/binance-cvd.mjs';
+import { binanceOwnerCatalogue, createBinanceOwnerRequest, isBinanceOwnerSpot, binanceCvdAdapter, asterOwnerCatalogue, asterCvdAdapter, createAsterOwnerRequest, isAsterOwnerMarket } from '../assets/binance-cvd.mjs';
 import { searchAssets } from '../assets/venue-catalogue.mjs';
 import { hyperliquidAdapter } from '../assets/hyperliquid-market.mjs';
 import { windowCvd } from '../assets/numeric-cvd.mjs';
@@ -48,6 +48,7 @@ test('owner private profile opens only approved direct public origins, never ser
   const html=await worker.fetch(new Request('https://example.test/'));
   assert.equal(html.headers.get('content-security-policy'),ownerCvdConnectPolicy);
   assert.match(ownerCvdConnectPolicy,/https:\/\/data-api\.binance\.vision/);
+  for (const host of ['https://sapi.asterdex.com','https://fapi.asterdex.com']) assert.ok(ownerCvdConnectPolicy.includes(host));
   assert.doesNotMatch(ownerCvdConnectPolicy,/api\.binance\.com|fapi\.binance|data\.binance\.vision|bybit|okx|mexc|bitfinex/);
   for(const path of ['/market-data/valuation?asset=bitcoin','/market-data/bitfinex/klines','/assets/venue-catalogue.json']) assert.equal((await worker.fetch(new Request('https://example.test'+path))).status,404);
 });
@@ -83,4 +84,35 @@ test('owner Binance only uses fixed public routes and does not retry denial',asy
   await assert.rejects(get('https://data-api.binance.vision/api/v3/klines'),/denied/);
   await assert.rejects(get('https://data-api.binance.vision/api/v3/ticker/price'),/denied/);
   assert.equal(count,1);
+});
+
+test('Aster native USDT spot and linear crypto perp are separate; exact closed-minute CVD',async()=>{
+  const row=base=>({baseAsset:base,quoteAsset:'USDT',symbol:base+'USDT',status:'TRADING',symbolType:0,
+    contractType:'PERPETUAL',marginAsset:'USDT',underlyingType:'COIN',underlyingSubType:['Top']});
+  const result=await asterOwnerCatalogue(async url=>{
+    assert.match(url,/^https:\/\/[sf]api\.asterdex\.com\/[a-z]+\/v3\/exchangeInfo$/);
+    return {symbols:[row('BTC'),row('ETH'),{...row('AAPL'),symbolType:1},
+      {...row('XAU'),symbolType:1},{...row('SOL'),status:'SETTLING'},row('TEST') ]};
+  });
+  const markets=result.aster.flatMap(s=>s.markets);
+  assert.deepEqual(markets.map(m=>[m.type,m.id]),[['spot','BTCUSDT'],['spot','ETHUSDT'],['perp','BTCUSDT'],['perp','ETHUSDT']]);
+  assert.ok(markets.every(isAsterOwnerMarket));
+  for (const market of markets.filter(m=>m.id==='BTCUSDT')) {
+    const start=now-300000;
+    const adapter=asterCvdAdapter(market,async url=>{
+      const target=new URL(url);
+      assert.equal(target.host,market.type==='spot'?'sapi.asterdex.com':'fapi.asterdex.com');
+      return Array.from({length:5},(_,i)=>[start+i*60000,1,1,1,1,'4',start+(i+1)*60000-1,'10',3,'2','6','0']);
+    },{now:()=>now});
+    const snapshot=await adapter.getMinutes(start,now);
+    assert.equal(snapshot.source,'Aster '+market.type+' · BTCUSDT');
+    const c=windowCvd([{market,snapshot}],market.type,start,now,{candidates:1,quote:'USDT',flows:true,details:true,progressive:true});
+    assert.deepEqual([c.status,c.buy,c.sell,c.value,c.trades],['complete',30,20,10,15]);
+  }
+  let requests=0;
+  const get=createAsterOwnerRequest(async()=>{requests++;throw Object.assign(Error('denied'),{status:403});});
+  await assert.rejects(get('https://fapi.asterdex.com/fapi/v3/order'),/Unapproved/);
+  await assert.rejects(get('https://fapi.asterdex.com/fapi/v3/klines'),/denied/);
+  await assert.rejects(get('https://fapi.asterdex.com/fapi/v3/ticker/price'),/denied/);
+  assert.equal(requests,1);
 });

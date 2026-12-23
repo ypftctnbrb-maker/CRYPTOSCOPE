@@ -1,7 +1,7 @@
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=92011eade2fe';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=200b44af5bd5';
 import { bybitAdapter } from './bybit-market.mjs?v=14aabd8e2b63';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=daa09e99d00d';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';
@@ -14,18 +14,19 @@ import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, 
 import { createAssetValues, loadCatalogueValuations, mergeCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7f20e61ee78f';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f770212a8600';
-import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest } from './binance-cvd.mjs?v=529f7d6842f6';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter } from './binance-cvd.mjs?v=d823ec6e13dd';
 import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=b2fd1a325809';
 import { windowCvd } from './numeric-cvd.mjs?v=38c38f5c4a48';
 import { hyperliquidNativeCvdCatalogue } from './venue-discovery-sources.mjs';
-import { createOwnerPriceFeed, binanceSpotQuote, loadBinanceSpotPrices } from './owner-native-prices.mjs';
+import { createOwnerPriceFeed, binanceSpotQuote, loadBinanceSpotPrices, asterQuote, loadAsterPrices } from './owner-native-prices.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
 const ownerCvd = noMarketData && document.body.hasAttribute('data-owner-cvd');
 const ownerBinanceRequest = ownerCvd ? createBinanceOwnerRequest() : null;
+const ownerAsterRequest = ownerCvd ? createAsterOwnerRequest() : null;
 const demo = noMarketData && document.body.hasAttribute('data-synthetic-demo')
   ? await import('./preview-demo.mjs') : null;
 const storagePrefix = demo ? 'cryptoscope-demo-v1:' : ownerCvd ? 'cryptoscope-owner-cvd-v1:' : '';
@@ -176,7 +177,7 @@ const show = (value, unit = '') => value == null ? '—'
 
 const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? {} : { valuedAt: Date.now() }), demo: Boolean(demo) });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
-if (ownerCvd) element('category-note').textContent = 'Реальные нативные сделки · до 2 источников из 6 · капитализация не используется в режиме CVD';
+if (ownerCvd) element('category-note').textContent = 'Реальные нативные сделки · капитализация не используется в режиме CVD';
 const qualifiedNote = Array.from(element('category-note').childNodes);
 const metricRows = Array.from(element('metrics').children, row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
@@ -340,7 +341,7 @@ function recentTrades(market, adapter, signal) {
   return read(signal);
 }
 
-const cvdVenues = demo ? ['demo'] : ['binance', 'okx', 'bybit', 'bitfinex', 'hyperliquid', 'mexc'];
+const cvdVenues = demo ? ['demo'] : ownerCvd ? ['hyperliquid', 'binance', 'aster'] : ['binance', 'okx', 'bybit', 'bitfinex', 'hyperliquid', 'mexc'];
 // Exchange retention rights are unresolved. The intercept-only QA profile uses
 // its own reserved host and cannot turn on storage on the public origin.
 const cvdCheckpoints = !noMarketData && location.hostname === 'cryptoscope.test' &&
@@ -407,7 +408,7 @@ function renderCvdSeries(panel, sample) {
     return seconds >= 60 ? Math.floor(seconds / 60) + ' мин ' + (seconds % 60) + ' с' : seconds + ' с';
   };
   const bestCoverage = Math.max(0, ...sourceCoverage.map(item => item.coveredMs));
-  const label = market => (demo?.source ?? venueNames[market.venue] ?? 'Binance') + ' ' + market.id;
+  const label = market => (demo?.source ?? venueNames[market.venue] ?? (market.venue === 'aster' ? 'Aster' : 'Binance')) + ' ' + market.id;
   const confirmedLabels = markets.filter(market => sourceCoverage.some(item => item.venue === market.venue && item.complete))
     .map(label);
   let coverage = candidates ? 'Нет данных' : cvdNoMarkets;
@@ -488,18 +489,20 @@ function startCvd(asset, type) {
   const binanceMarket = ownerCvd
     ? type === 'spot' ? asset.markets.find(isBinanceOwnerSpot) : null
     : binanceCvdEnabled ? binanceCvdMarket(asset, type) : null;
+  const asterMarket = ownerCvd ? rankAssetSources(asset, type).find(isAsterOwnerMarket) : null;
+  const minuteMarkets = [binanceMarket, asterMarket].filter(Boolean);
+  const minuteFeeds = [];
   const groups = new Map();
-  const defaultQuote = primaryQuote ?? binanceMarket?.quote;
+  const defaultQuote = primaryQuote ?? minuteMarkets[0]?.quote;
   groups.set(defaultQuote, new Map());
   const venues = new Set();
   for (const market of [...ranked.filter(market => market.quote === defaultQuote), ...ranked]) {
-    if (market.quote !== defaultQuote && market.quote !== binanceMarket?.quote && venues.has(market.venue)) continue;
+    if (market.quote !== defaultQuote && !minuteMarkets.some(candidate => candidate.quote === market.quote) && venues.has(market.venue)) continue;
     if (!groups.has(market.quote)) groups.set(market.quote, new Map());
     const group = groups.get(market.quote);
     if (!group.has(market.venue)) group.set(market.venue, market);
     venues.add(market.venue);
   }
-  let binance;
   if (binanceMarket) {
     if (!groups.has(binanceMarket.quote)) groups.set(binanceMarket.quote, new Map());
     groups.get(binanceMarket.quote).set(binanceMarket.venue, binanceMarket);
@@ -514,14 +517,25 @@ function startCvd(asset, type) {
       binanceCvdFeeds.set(binanceMarket.id, binanceCvdAdapter(binanceMarket, ownerBinanceRequest ?? undefined, loadArchive));
       if (binanceCvdFeeds.size > 12) binanceCvdFeeds.delete(binanceCvdFeeds.keys().next().value);
     }
-    binance = binanceCvdFeeds.get(binanceMarket.id);
+    minuteFeeds.push({ market: binanceMarket, adapter: binanceCvdFeeds.get(binanceMarket.id) });
   }
+  if (asterMarket) {
+    if (!groups.has(asterMarket.quote)) groups.set(asterMarket.quote, new Map());
+    groups.get(asterMarket.quote).set('aster', asterMarket);
+    const key = 'aster:' + asterMarket.type + ':' + asterMarket.id;
+    if (!binanceCvdFeeds.has(key)) {
+      binanceCvdFeeds.set(key, asterCvdAdapter(asterMarket, ownerAsterRequest));
+      if (binanceCvdFeeds.size > 12) binanceCvdFeeds.delete(binanceCvdFeeds.keys().next().value);
+    }
+    minuteFeeds.push({ market: asterMarket, adapter: binanceCvdFeeds.get(key) });
+  }
+  const hasMinutes = markets => minuteMarkets.some(market => markets.has(market.venue));
   const allMarkets = [...groups.values()].flatMap(group => [...group.values()]);
   const marketSpec = (market, end) => {
-    const windowEnd = groups.get(market.quote).has('binance') ? Math.floor(end / binanceMinuteMs) * binanceMinuteMs : end;
+    const windowEnd = hasMinutes(groups.get(market.quote)) ? Math.floor(end / binanceMinuteMs) * binanceMinuteMs : end;
     return { source: market.venue, instrument: market.id, market: type, metric: 'cvd', unit: market.quote,
       window: duration, windowStart: windowEnd - duration, windowEnd,
-      maxAge: groups.get(market.quote).has('binance') ? 90_000 : 60_000 };
+      maxAge: hasMinutes(groups.get(market.quote)) ? 90_000 : 60_000 };
   };
 
   function assess(market, snapshot, spec) {
@@ -541,7 +555,7 @@ function startCvd(asset, type) {
     return { asOf, resolution, unit: market.quote, coverageIntervals: source?.coveredMs ? intervals : [], value };
   }
 
-  let binanceSnapshot;
+  const minuteSnapshots = new Map();
   const sourceRecords = new Map();
   const unsupportedMarkets = new Set();
   const marketKey = market => market.venue + ':' + market.id;
@@ -556,7 +570,7 @@ function startCvd(asset, type) {
   function publish(end) {
     if (signal.aborted) return;
     cvdSample = [...groups].map(([quote, markets]) => {
-      const minuteAligned = markets.has('binance');
+      const minuteAligned = hasMinutes(markets);
       const windowEnd = minuteAligned ? Math.floor(end / binanceMinuteMs) * binanceMinuteMs : end;
       const start = windowEnd - duration;
       const sources = feeds.flatMap(({ market, history, observed }) => {
@@ -571,10 +585,13 @@ function startCvd(asset, type) {
         return observed || snapshot.trades.length || snapshot.coverageRanges.length || snapshot.tradeConflictTimes.length
           ? [{ market, snapshot }] : [];
       });
-      if (minuteAligned && binanceSnapshot) {
-        const record = sourceRecords.get(marketKey(binanceMarket));
-        if (!record || ['healthy', 'partial'].includes(record.status))
-          sources.push({ market: binanceMarket, snapshot: binanceSnapshot });
+      for (const { market } of minuteFeeds) {
+        if (market.quote !== quote || !markets.has(market.venue)) continue;
+        const key = marketKey(market);
+        const snapshot = minuteSnapshots.get(key);
+        const record = sourceRecords.get(key);
+        if (snapshot && (!record || ['healthy', 'partial'].includes(record.status)))
+          sources.push({ market, snapshot });
       }
       return { type, quote, start, end: windowEnd, period, markets: [...markets.values()], sources, minuteAligned,
         pending: refreshing };
@@ -586,7 +603,7 @@ function startCvd(asset, type) {
       const observations = markets.map(market => {
         const observed = feeds.find(feed => feed.market === market)?.streamStatus;
         const record = { ...marketSources.state(marketSpec(market, end)), ...(observed && { streamStatus: observed }) };
-        if (market.venue === 'binance' && binanceSnapshot?.revisionStatus === 'stale')
+        if (minuteSnapshots.get(marketKey(market))?.revisionStatus === 'stale')
           return { ...record, revisionStatus: 'stale' };
         return unsupportedMarkets.has(marketKey(market))
           ? { ...record, status: 'unsupported', error: { code: 'unverified_volume_unit' } } : record;
@@ -595,7 +612,7 @@ function startCvd(asset, type) {
       return { source, observations: [{ source, market: type, instrument: asset.key, metric: 'cvd', unit: null,
         windowStart: end - duration, windowEnd: end, asOf: null, receivedAt: null, resolution: null,
         coverageIntervals: [], value: null, lastSuccessfulAt: null, retryAt: null,
-        status: 'unsupported', error: { code: ownerCvd && !['hyperliquid', 'binance'].includes(source) || source === 'binance' && !binanceCvdEnabled ? 'data_rights_gate' : 'no_market' } }] };
+        status: 'unsupported', error: { code: source === 'binance' && !binanceCvdEnabled ? 'data_rights_gate' : 'no_market' } }] };
     }));
   }
 
@@ -631,15 +648,15 @@ function startCvd(asset, type) {
       sourceRecords.set(marketKey(market), record);
       publish(end);
     });
-    if (binance) {
-      const spec = marketSpec(binanceMarket, end);
+    for (const { market, adapter } of minuteFeeds) {
+      const spec = marketSpec(market, end);
       updates.push(marketSources.fetch({ spec, signal, load: async requestSignal => {
-        const snapshot = await binance.getMinutes(spec.windowStart, spec.windowEnd, requestSignal);
+        const snapshot = await adapter.getMinutes(spec.windowStart, spec.windowEnd, requestSignal);
         requestSignal.throwIfAborted();
-        binanceSnapshot = snapshot;
-        return assess(binanceMarket, snapshot, spec);
+        minuteSnapshots.set(marketKey(market), snapshot);
+        return assess(market, snapshot, spec);
       } }).then(record => {
-        sourceRecords.set(marketKey(binanceMarket), record);
+        sourceRecords.set(marketKey(market), record);
         publish(end);
       }));
     }
@@ -651,7 +668,7 @@ function startCvd(asset, type) {
     if (repairRequested) {
       repairRequested = false;
       scheduleRepair();
-    } else if (feeds.length || binance) timer = setTimeout(refreshCvd, 30000);
+    } else if (feeds.length || minuteFeeds.length) timer = setTimeout(refreshCvd, 30000);
   }
 
   async function connectMarket(market) {
@@ -697,10 +714,10 @@ function startCvd(asset, type) {
     else if (ready) scheduleRepair();
   }
 
-  const connecting = Promise.allSettled(allMarkets.filter(market => market.venue !== 'binance').map(connectMarket));
+  const connecting = Promise.allSettled(allMarkets.filter(market => !minuteMarkets.includes(market)).map(connectMarket));
   ready = true;
   repairRequested = false;
-  if (feeds.length || binance) void refreshCvd();
+  if (feeds.length || minuteFeeds.length) void refreshCvd();
   else void connecting.then(() => { if (!feeds.length) publish(Date.now()); });
 }
 cvdPeriod.addEventListener('change', () => {
@@ -756,12 +773,19 @@ const ownerBinancePrices = ownerCvd ? createOwnerPriceFeed({
   onChange: refreshOwnerPrices, readQuote: binanceSpotQuote,
   load: signal => loadBinanceSpotPrices(ownerBinanceRequest, signal),
 }) : null;
-const ownerPriceFeed = market => market?.venue === 'binance' ? ownerBinancePrices : ownerPrices;
+const ownerAsterPrices = ownerCvd ? Object.fromEntries(['spot', 'perp'].map(type => [type, createOwnerPriceFeed({
+  onChange: refreshOwnerPrices, readQuote: (snapshot, market, now) => market?.type === type ? asterQuote(snapshot, market, now) : null,
+  load: signal => loadAsterPrices(ownerAsterRequest, type, signal),
+})])) : {};
+const ownerPriceFeed = market => market?.venue === 'binance' ? ownerBinancePrices :
+  market?.venue === 'aster' ? ownerAsterPrices[market.type] : ownerPrices;
 function startOwnerPrices() {
   if (catalogue.hyperliquid?.some(scope => scope.markets.length)) ownerPrices.start();
   if (catalogue.binance?.some(scope => scope.markets.length)) ownerBinancePrices.start();
+  for (const [type, feed] of Object.entries(ownerAsterPrices))
+    if (catalogue.aster?.some(scope => scope.scope === type && scope.markets.length)) feed.start();
 }
-function stopOwnerPrices() { ownerPrices?.stop(); ownerBinancePrices?.stop(); }
+function stopOwnerPrices() { ownerPrices?.stop(); ownerBinancePrices?.stop(); for (const feed of Object.values(ownerAsterPrices)) feed.stop(); }
 
 const liveValues = ownerCvd ? {
   select(asset) {
@@ -1599,12 +1623,13 @@ if (ownerCvd) {
     const results = await Promise.allSettled([
       hyperliquidNativeCvdCatalogue((url, body) => json(url, undefined, body)),
       binanceOwnerCatalogue(ownerBinanceRequest),
+      asterOwnerCatalogue(ownerAsterRequest),
     ]);
     catalogue = Object.assign({}, ...results.filter(result => result.status === 'fulfilled').map(result => result.value));
     const counts = Object.values(catalogue).map(scopes => scopes.reduce((total, scope) => total + scope.markets.length, 0));
     const count = counts.reduce((total, value) => total + value, 0);
     element('status').textContent = count ? 'Реальные сделки · источников с каталогом: ' +
-      counts.filter(Boolean).length + ' из 6 · ' + count + ' рынков' : 'Данные CVD недоступны';
+      counts.filter(Boolean).length + ' · ' + count + ' рынков' : 'Данные CVD недоступны';
   } catch {
     element('status').textContent = 'Данные CVD недоступны';
   }

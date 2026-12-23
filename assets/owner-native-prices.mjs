@@ -1,5 +1,5 @@
 import { finite, rest, validMarketTimestamp } from './public-market.mjs';
-import { isBinanceOwnerSpot } from './binance-cvd.mjs';
+import { isBinanceOwnerSpot, isAsterOwnerMarket, asterApi } from './binance-cvd.mjs';
 
 const url = 'https://api.hyperliquid.xyz/info';
 const period = 12_000;
@@ -30,7 +30,22 @@ export function binanceSpotQuote(snapshot, market, now = Date.now()) {
 }
 export async function loadBinanceSpotPrices(get, signal) {
   const rows = await get('https://data-api.binance.vision/api/v3/ticker/price', signal);
-  if (!Array.isArray(rows)) throw Error('Invalid Binance ticker response');
+  return tickerPriceMap(rows);
+}
+export function asterQuote(snapshot, market, now = Date.now()) {
+  if (!snapshot || !isAsterOwnerMarket(market) || !validMarketTimestamp(snapshot.at, now) ||
+      !Object.hasOwn(snapshot.mids, market.id)) return null;
+  const value = finite(snapshot.mids[market.id]);
+  if (!(value > 0)) return null;
+  return { value, at: snapshot.at, stale: snapshot.failed === true || now - snapshot.at > maxAge,
+    unit: market.quote, source: 'Aster ' + market.type + ' · ticker/price', pair: market.id, transport: 'native-ticker' };
+}
+export async function loadAsterPrices(get, type, signal) {
+  if (!Object.hasOwn(asterApi, type)) throw Error('Invalid Aster market type');
+  return tickerPriceMap(await get(asterApi[type] + 'ticker/price', signal));
+}
+function tickerPriceMap(rows) {
+  if (!Array.isArray(rows)) throw Error('Invalid ticker response');
   const values = Object.create(null);
   const conflicts = new Set();
   for (const row of rows) {

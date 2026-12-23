@@ -49,3 +49,17 @@ test('Binance spot quote is distinct from Hyperliquid mid and rejects conflictin
   assert.equal(binanceSpotQuote({mids,at:now},{...market,id:'ETHUSDT',base:'ETH'},now),null);
   assert.equal(nativeMidQuote({mids,at:now},market,now),null);
 });
+
+test('Aster prices retain native market type and receipt time',async()=>{
+  const {asterQuote,loadAsterPrices}=await import('../assets/owner-native-prices.mjs');
+  const at=Date.UTC(2026,11,23,8,0);
+  const market={venue:'aster',type:'perp',id:'BTCUSDT',base:'BTC',quote:'USDT',settle:'USDT',linear:true,active:true};
+  const mids=await loadAsterPrices(async url=>{
+    assert.equal(url,'https://fapi.asterdex.com/fapi/v3/ticker/price');
+    return [{symbol:'BTCUSDT',price:'23.5'},{symbol:'ETHUSDT',price:'0'}];
+  },'perp');
+  const quote=asterQuote({mids,at},market,at);
+  assert.deepEqual([quote.value,quote.at,quote.source,quote.unit],[23.5,at,'Aster perp · ticker/price','USDT']);
+  assert.equal(asterQuote({mids,at},{...market,venue:'binance'},at),null);
+  assert.equal(asterQuote({mids,at},market,at+61000).stale,true);
+});
