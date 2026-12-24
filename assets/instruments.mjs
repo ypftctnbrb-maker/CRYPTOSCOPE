@@ -128,7 +128,7 @@ mountThemeButton(element('theme'), storagePrefix);
 
 const stage = element('sphere');
 const sphereLogo = element('sphere-logo');
-const showLogo = createLogoEngine(sphereLogo, element('logo-status'));
+const showLogo = createLogoEngine(sphereLogo, element('logo-status'), undefined, { showTicker: !ownerCvd });
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;

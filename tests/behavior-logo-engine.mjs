@@ -51,3 +51,19 @@ assert.equal(host.textContent, 'TOKEN');
 await show(null,null);
 assert.equal(status.textContent,'');
 console.log('Logo identity, race and fallback PASS');
+// Owner sphere contains artwork only, including while the image is pending
+// or absent. The ticker is kept as selection metadata, not a text node.
+const onlyLogo=createLogoEngine(host,status,entry=>new Promise((resolve,reject)=>pending.set(entry.id,{resolve,reject})),{showTicker:false});
+const loading=onlyLogo(resolveLogo({canonicalId:'xrp-xrp'}),'XRP');
+assert.equal(host.textContent,'');
+assert.equal(host.dataset.asset,'XRP');
+assert.equal(host.dataset.logoState,'loading');
+pending.get('xrp-xrp').resolve({cloneNode:()=>({})});
+await loading;
+assert.equal(host.children[0].className,'sphere-emblem');
+assert.equal(host.textContent,'');
+await onlyLogo(null,'HYPE');
+assert.equal(host.textContent,'');
+assert.equal(host.children.length,0);
+assert.equal(host.dataset.logoState,'unavailable');
+console.log('Artwork-only owner sphere PASS');

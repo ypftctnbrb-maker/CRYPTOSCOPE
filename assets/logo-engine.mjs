@@ -19,7 +19,7 @@ function loadLogo(entry) {
   return load;
 }
 
-export function createLogoEngine(host, status, load = loadLogo) {
+export function createLogoEngine(host, status, load = loadLogo, { showTicker = true } = {}) {
   let selection = 0;
   return async (entry, ticker) => {
     const version = ++selection;
@@ -29,7 +29,7 @@ export function createLogoEngine(host, status, load = loadLogo) {
     host.removeAttribute('data-logo-state');
     status.textContent = '';
     if (!ticker) return;
-    host.textContent = ticker;
+    if (showTicker) host.textContent = ticker;
     host.dataset.logoState = 'loading';
 
     const unavailable = () => {
