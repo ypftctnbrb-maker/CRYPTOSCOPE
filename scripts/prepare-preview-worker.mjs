@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { rankAssetSources, searchAssets } from '../assets/venue-catalogue.mjs';
 import { spotChartExclusions } from '../assets/spot-chart-exclusions.mjs';
 import { valuationId } from '../assets/asset-valuation-ids.mjs';
@@ -59,6 +59,11 @@ if (demo) {
   rmSync(join(dir, 'assets/graphics-logo-index.json'));
   writeFileSync(join(dir, 'assets/market-logo-index.json'), JSON.stringify(demoLogos) + '\n');
 }
+const ownerSeed = join(dir, 'assets/owner-market-seed.json.gz');
+if (existsSync(ownerSeed)) {
+  if (ownerCvd) writeFileSync(join(dir, 'assets/owner-market-seed.json'), gunzipSync(readFileSync(ownerSeed)));
+  rmSync(ownerSeed);
+}
 const paths = readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())
   .map(entry => join(entry.parentPath, entry.name).slice(dir.length + 1))
@@ -69,7 +74,9 @@ for (const name of ['index.html', 'instruments.html']) {
     noMarketData ? '<body data-no-market-data' : '<body data-candle-history-relay';
   let html = file(name).toString('utf8').replace(/<body(?=[\s>])/, mode);
   if (ownerCvd) {
-    html = html.replace('Тестовая сборка ·', 'CVD · Реальные сделки ·')
+    html = html.replace(/<aside id="analysis"[\s\S]*?<\/aside>/, '')
+      .replace('<a href="#analysis">Аналитика</a>', '')
+      .replace('Тестовая сборка ·', 'CVD · Реальные сделки ·')
       .replace(/(<p id="instrument-category-note"[^>]*>)[\s\S]*?(<\/p>)/, '$1Реальные котировки, свечи и CVD$2');
   }
   if (demo) {

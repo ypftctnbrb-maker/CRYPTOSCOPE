@@ -283,46 +283,39 @@ test('owner shows one HYPE card before pagination without combining native marke
   assert.equal(searchAssets(catalogue,'',{owner:true,offset:1,limit:1}).assets.length,0);
 });
 
-test('owner metric adapters return verified native trade samples and funding, without changing CVD', async () => {
-  const { ownerKlineAdapter } = await import('../assets/binance-cvd.mjs');
-  const spot = {venue:'aster',type:'spot',id:'BTCUSDT',base:'BTC',quote:'USDT',active:true};
-  const perp = {...spot,type:'perp',linear:true,settle:'USDT'};
-  const get = async url => {
-    if(url.includes('/trades?')) return [{id:1,time:now-1000,price:'100',qty:'10',baseQty:'0.1',isBuyerMaker:false}];
-    if(url.includes('/premiumIndex?')) return {symbol:'BTCUSDT',time:now-1000,lastFundingRate:'-0.0001'};
-    if(url.includes('/fundingInfo?')) return {symbol:'BTCUSDT',fundingIntervalHours:8};
-    if(url.includes('/openInterest?')) return {symbol:'BTCUSDT',openInterest:'100',time:now-1000};
-    throw Error(url);
-  };
-  const sample = await ownerKlineAdapter(spot,get).getTrades();
-  assert.equal(sample.trades[0].quantity,0.1);
-  assert.equal(sample.trades[0].side,'Buy');
-  const adapter=ownerKlineAdapter(perp,get);
-  assert.deepEqual((await adapter.getFunding()).value,-0.0001);
-  assert.equal((await adapter.getFunding()).intervalMs,8*3600000);
-  assert.equal((await adapter.getOI()).value,100);
+test('owner catalogue restores dated real cache, preserves caps and stale markets across a failed refresh', async () => {
+  const { readOwnerSnapshot, mergeOwnerSnapshots, ownerCapsForAssets } = await import('../assets/owner-catalogue-cache.mjs');
+  const { reconcileScopes } = await import('../assets/venue-catalogue.mjs');
+  const market={venue:'binance',type:'spot',id:'BTCUSDT',base:'BTC',quote:'USDT',active:true};
+  const at=new Date(now-60000).toISOString();
+  const snapshot={schema:1,at,catalogue:{binance:[{scope:'spot',status:'complete',markets:[market],retrievedAt:at}]},caps:{bitcoin:{usd:1000,priceUsd:1,at}}};
+  const restored=readOwnerSnapshot(snapshot,now);
+  assert.equal(restored.catalogue.binance[0].markets[0].stale,true);
+  const scopes=reconcileScopes(restored.catalogue.binance,[{scope:'spot',status:'unavailable',markets:[]}],new Date(now).toISOString());
+  assert.equal(scopes[0].markets.length,1);
+  const catalogue={binance:scopes};
+  const assets=searchAssets(catalogue,'',{owner:true,limit:Infinity}).assets;
+  assert.equal(ownerCapsForAssets(assets,restored.caps).BTC.usd,1000);
+  assert.equal(readOwnerSnapshot({...snapshot,at:new Date(now-8*86400000).toISOString()},now).catalogue.binance,undefined);
+  const newer=readOwnerSnapshot({...snapshot,at:new Date(now).toISOString(),caps:{bitcoin:{usd:2000,priceUsd:2,at:new Date(now).toISOString()}}},now);
+  assert.equal(mergeOwnerSnapshots(restored,newer).caps.bitcoin.usd,2000);
+  assert.equal(mergeOwnerSnapshots(newer,restored).caps.bitcoin.usd,2000);
+  assert.equal(reconcileScopes(scopes,[{scope:'spot',status:'complete',markets:[]}],new Date(now).toISOString())[0].markets.length,0);
 });
 
-test('owner metrics preserve reviewed derivative identity, distinguish same-ticker coins and validate observations', async () => {
-  const { ownerDerivativeMarkets, dominanceObservation, asterLiquidationObservation } = await import('../assets/owner-market-metrics.mjs');
-  const spot = {venue:'aster',type:'spot',id:'XYUSDT',base:'XY',quote:'USDT',active:true};
-  const future = {...spot,type:'perp',linear:true,settle:'USDT'};
-  const foreign = {...future,venue:'hyperliquid',id:'XY'};
-  const catalogue = {aster:[{markets:[spot,future]}],hyperliquid:[{markets:[foreign]}]};
-  const asset = {key:JSON.stringify(['aster','spot','XYUSDT']),markets:[spot]};
-  assert.deepEqual(ownerDerivativeMarkets(asset,catalogue,spot),[future]);
-  const unrelated = {...spot,venue:'binance'};
-  assert.deepEqual(ownerDerivativeMarkets({key:'unrelated',markets:[unrelated]},catalogue,unrelated),[]);
-  assert.deepEqual(ownerDerivativeMarkets({key:'unrelated',displayKeys:[asset.key],markets:[unrelated]},catalogue,unrelated),[future]);
-  const spec = {windowEnd:now};
-  assert.equal(dominanceObservation(spec,{data:{updated_at:now/1000,market_cap_percentage:{btc:54.21}}}).value,54.21);
-  assert.throws(()=>dominanceObservation(spec,{data:{updated_at:now/1000+60,market_cap_percentage:{btc:54.21}}}));
-  assert.throws(()=>dominanceObservation(spec,{data:{updated_at:now/1000,market_cap_percentage:{btc:101}}}));
-  const frame = {e:'forceOrder',o:{s:'XYUSDT',S:'SELL',X:'FILLED',z:'1.2',ap:'2.3',T:now-1000}};
-  assert.deepEqual(asterLiquidationObservation(frame,future,now),{asOf:now-1000,position:'Лонг',quantity:'1.2',price:'2.3',unit:'XY',quote:'USDT'});
-  assert.equal(asterLiquidationObservation({...frame,o:{...frame.o,S:'BUY'}},future,now).position,'Шорт');
-  assert.equal(asterLiquidationObservation({...frame,o:{...frame.o,z:'0'}},future,now),null);
-  assert.equal(asterLiquidationObservation(frame,future,now,now-1000),null);
-  assert.equal(asterLiquidationObservation({...frame,o:{...frame.o,s:'OTHER'}},future,now),null);
-  assert.ok(ownerCvdConnectPolicy.includes('wss://fstream.asterdex.com'));
+test('owner dated bootstrap has the measured complete catalogue, actual caps and one HYPE', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { gunzipSync } = await import('node:zlib');
+  const { readOwnerSnapshot, ownerCapsForAssets } = await import('../assets/owner-catalogue-cache.mjs');
+  const seed = JSON.parse(gunzipSync(readFileSync(new URL('../docs/evidence/issue-128/owner-market-seed.json.gz',import.meta.url))));
+  const restored = readOwnerSnapshot(seed, Date.parse(seed.at));
+  const assets = searchAssets(restored.catalogue,'',{owner:true,limit:Infinity}).assets;
+  const caps = ownerCapsForAssets(assets,restored.caps);
+  const ranked = searchAssets(restored.catalogue,'',{owner:true,caps,limit:Infinity}).assets;
+  assert.equal(ranked.length,892);
+  assert.equal(Object.keys(caps).length,575);
+  assert.deepEqual(ranked.slice(0,2).map(x=>x.ticker),['BTC','ETH']);
+  assert.equal(ranked.filter(x=>x.ticker==='HYPE').length,1);
+  assert.ok(ranked.every(a=>a.markets.every(m=>m.stale)));
+  assert.ok(ranked.every((a,i)=>i===0||(ranked[i-1].marketCap?.usd??-1)>=(a.marketCap?.usd??-1)));
 });

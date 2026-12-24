@@ -14,15 +14,15 @@ import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, 
 import { createAssetValues, loadCatalogueValuations, mergeCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7f20e61ee78f';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f770212a8600';
-import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter, ownerKlineAdapter } from './binance-cvd.mjs?v=9073df3992d2';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter, ownerKlineAdapter } from './binance-cvd.mjs?v=4cdbe5eb3033';
 import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
-  marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=fd5065e91b3d';
+  marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=b2fd1a325809';
 import { windowCvd, windowCvdMatrix, cvdTimeframes, cvdDayMs, cvdWeekMs } from './numeric-cvd.mjs?v=69f236729466';
 import { hyperliquidNativeCvdCatalogue } from './venue-discovery-sources.mjs';
 import { createOwnerPriceFeed, binanceSpotQuote, loadBinanceSpotPrices, asterQuote, loadAsterPrices } from './owner-native-prices.mjs';
-import { loadOwnerCapitalizations } from './owner-capitalization.mjs';
-import { ownerDerivativeMarkets, dominanceObservation, asterLiquidationObservation } from './owner-market-metrics.mjs';
+import { loadOwnerCapitalizations, ownerValuationIds } from './owner-capitalization.mjs';
+import { readOwnerSnapshot, mergeOwnerSnapshots, ownerCapsForAssets } from './owner-catalogue-cache.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 
 const noMarketData = document.body.hasAttribute('data-no-market-data');
@@ -125,25 +125,6 @@ if (demo) {
   clearSentiment('Индекс отсутствует в демо');
 } else if (noMarketData && !ownerCvd) element('fear-greed-status').textContent = 'Индекс недоступен';
 else void loadFearGreed();
-
-// Global BTC dominance is independent of the selected asset and timeframe.
-async function loadBtcDominance() {
-  const field = element('btc-dominance');
-  const end = Date.now(), window = 1800000;
-  const spec = { source:'coingecko', market:'index', instrument:'BTC', metric:'btc_dominance', unit:'%', window,
-    windowStart:end-window, windowEnd:end, maxAge:window, kind:'point' };
-  let retryAt;
-  try {
-    const result = await marketSources.fetch({ spec, load: async signal => dominanceObservation(spec,
-      await sentimentJson('https://api.coingecko.com/api/v3/global', signal)) });
-    retryAt = result.retryAt;
-    field.dataset.sourceDiagnostic = JSON.stringify(result);
-    field.textContent = result.value === null ? '—' : result.value.toLocaleString('ru-RU',{maximumFractionDigits:2}) + '%';
-    field.title = 'CoinGecko' + (result.asOf === null ? ' · нет данных' : ' · ' + formatUtc(result.asOf,'minute'));
-  } catch { field.textContent = '—'; field.title = 'CoinGecko · недоступно'; }
-  finally { setTimeout(loadBtcDominance, Math.min(2147483647, Math.max(600000,(retryAt ?? 0)-Date.now()))); }
-}
-if (ownerCvd) void loadBtcDominance();
 mountThemeButton(element('theme'), storagePrefix);
 
 const stage = element('sphere');
@@ -209,10 +190,35 @@ if (ownerCvd) {
   element('coverage').before(element('status'));
 }
 const qualifiedNote = Array.from(element('category-note').childNodes);
-const metricRows = Array.from(element('metrics').children, row => ({
+const metricRows = Array.from(element('metrics')?.children ?? [], row => ({
   value: row.querySelector('span'), time: row.querySelector('small'),
 }));
-let marketCaps = {};
+let marketCaps = {}, ownerCapsById = {};
+const ownerSnapshotKey = 'cryptoscope-owner-catalogue-v1';
+function mapOwnerCaps() {
+  const { assets } = searchAssets(catalogue, '', { owner: true, excluded: excludedAssets, limit: Infinity });
+  marketCaps = ownerCapsForAssets(assets, ownerCapsById);
+}
+function saveOwnerSnapshot() {
+  try { localStorage.setItem(ownerSnapshotKey, JSON.stringify({ schema: 1, at: new Date().toISOString(), catalogue, caps: ownerCapsById })); }
+  catch { /* Storage restrictions do not interrupt live catalogue. */ }
+}
+async function restoreOwnerCatalogue() {
+  function restore(snapshot) {
+    const merged = mergeOwnerSnapshots({ catalogue, caps: ownerCapsById }, readOwnerSnapshot(snapshot));
+    catalogue = merged.catalogue; ownerCapsById = merged.caps; mapOwnerCaps();
+    if (Object.values(catalogue).some(scopes => scopes.some(scope => scope.markets.length))) {
+      element('status').textContent = 'Сохранённый каталог · проверка актуальности';
+      render();
+    }
+  }
+  try { restore(JSON.parse(localStorage.getItem(ownerSnapshotKey))); } catch { /* Packaged fallback follows. */ }
+  try {
+    const response = await fetch('./assets/owner-market-seed.json', { signal: AbortSignal.timeout(3000), cache: 'no-cache' });
+    if (response.ok) restore(await response.json());
+  } catch { /* Direct live catalogue still loads. */ }
+}
+
 const capFormat = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2,
 });
@@ -235,7 +241,7 @@ function render() {
   if (category === 'all') {
     if (ownerCvd) note.textContent = ownerCapChecking
       ? 'Капитализация · CoinGecko · обновление'
-      : 'Капитализация ↓ · CoinGecko';
+      : 'Капитализация ↓ · CoinGecko' + (Object.values(catalogue).some(scopes => scopes.some(scope => scope.markets.some(m => m.stale))) ? ' · сохранённый каталог' : '');
     else note.replaceChildren(...qualifiedNote);
   }
   else if (category === 'promising') note.textContent = 'Экспериментальная оценка недоступна: нет проверенного покрытия.';
@@ -966,7 +972,11 @@ async function refreshOwnerCapitalization() {
   try {
     const { assets } = searchAssets(catalogue, '', { ...catalogueOptions(), limit: Infinity });
     const observed = await loadOwnerCapitalizations(assets, AbortSignal.timeout(60000));
-    mergeCatalogueValuations(marketCaps, observed);
+    const ids = ownerValuationIds(assets);
+    const byId = Object.fromEntries(Object.entries(observed).flatMap(([key,value]) => ids.has(key) ? [[ids.get(key),value]] : []));
+    mergeCatalogueValuations(ownerCapsById, byId);
+    mapOwnerCaps();
+    saveOwnerSnapshot();
     if (selectedAsset) {
       selectedAsset = { ...selectedAsset, marketCap: marketCaps[selectedAsset.key] ?? null };
     }
@@ -1124,7 +1134,7 @@ function resetMarketContext(message) {
     delete element(id).dataset.sourceDiagnostic;
     element(id + '-source').textContent = message;
   }
-  element('liquidation-summary').textContent = '—';
+  if (element('liquidation-summary')) element('liquidation-summary').textContent = '—';
 }
 
 function watchMarketContext(market, adapter, signal) {
@@ -1210,57 +1220,14 @@ function watchMarketContext(market, adapter, signal) {
   connect();
 }
 
-function watchOwnerLiquidations(market, signal) {
-  const field = element('liquidation'), summary = element('liquidation-summary'), source = element('liquidation-source');
-  const setState = message => {
-    field.textContent = '—'; summary.textContent = message.includes('ожидаем') ? 'Ожидание события' : message.includes('подключение') ? 'Подключение' : 'Нет данных'; source.textContent = message;
-    summary.title = message; delete field.dataset.sourceDiagnostic;
-  };
-  if (!market) { setState('Нет подтверждённого публичного потока для контракта'); return; }
-  let socket, timeout, reconnect, expiry, generation = 0, attempt = 0, last = 0;
-  signal.addEventListener('abort', () => {
-    generation++; clearTimeout(timeout); clearTimeout(reconnect); clearTimeout(expiry); socket?.close();
-  }, { once:true });
-  function connect() {
-    if (signal.aborted) return;
-    const current = ++generation;
-    setState('Бессрочный рынок · подключение потока');
-    const close = () => {
-      if (current !== generation || signal.aborted) return;
-      generation++; clearTimeout(timeout); clearTimeout(expiry);
-      socket?.close(); setState('Поток ликвидаций недоступен');
-      if (attempt < 3) reconnect = setTimeout(connect, 5000 * 2 ** attempt++);
-    };
-    try { socket = new WebSocket('wss://fstream.asterdex.com/ws/' + market.id.toLowerCase() + '@forceOrder'); }
-    catch { close(); return; }
-    timeout = setTimeout(close, 12000);
-    socket.onopen = () => { if (current !== generation) return; clearTimeout(timeout); setState('Бессрочный рынок · ожидаем событие'); };
-    socket.onclose = socket.onerror = close;
-    socket.onmessage = event => {
-      if (current !== generation || signal.aborted) return;
-      let frame; try { frame = JSON.parse(event.data); } catch { return; }
-      const sample = asterLiquidationObservation(frame, market, Date.now(), last);
-      if (!sample) return;
-      last = sample.asOf; attempt = 0;
-      field.textContent = summary.textContent = sample.position + ' · ' + sample.quantity.replace('.',',') + ' ' + sample.unit;
-      field.dataset.sourceDiagnostic = JSON.stringify({source:'aster',market:'perp',instrument:market.id,...sample});
-      source.textContent = 'Бессрочный рынок · исполнено по ' + sample.price.replace('.',',') + ' ' + sample.quote + ' · ' + timestamp(sample.asOf);
-      summary.title = 'Aster · ' + market.id + ' · ' + source.textContent;
-      clearTimeout(expiry);
-      expiry = setTimeout(() => setState('Нет свежего подтверждённого события'), Math.max(0,last+300000-Date.now()));
-    };
-  }
-  connect();
-}
-
 async function open(market, alternatives = [], fallback = false, unavailable = false) {
   stopSelection();
   updateCatalogueQuote(selectedKey);
   element('source').textContent = fallback ? 'Смена источника' : 'Автоматический выбор источника';
   updateFavorite();
   element('ohlc').textContent = 'O — · H — · L — · C —';
-  element('volume').textContent = '—';
-  element('summary').textContent = 'Ожидание цены и объёма выбранного рынка.';
+  if (element('volume')) element('volume').textContent = '—';
+  if (element('summary')) element('summary').textContent = 'Ожидание цены и объёма выбранного рынка.';
   element('btc').textContent = '—';
   element('btc-source').textContent = 'Котировка появится при выборе рынка BTC';
   for (const button of element('results').querySelectorAll('button')) {
@@ -1291,8 +1258,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const sourceLabel = [demo?.source, marketLabel(market.type)].filter(Boolean).join(' · ');
   if (unavailable || market.type === 'futures' || !canChartMarket(market) || market.active !== true) {
     element('source').textContent = ownerCvd ? 'График недоступен для этого рынка' : 'Источник недоступен';
-    element('summary').textContent = ownerCvd ? 'Котировка и CVD доступны отдельно; история свечей недоступна.' : 'Цена и объём выбранного типа рынка недоступны.';
-    if (market.type === 'futures') {
+    if (element('summary')) element('summary').textContent = ownerCvd ? 'Котировка и CVD доступны отдельно; история свечей недоступна.' : 'Цена и объём выбранного типа рынка недоступны.';
+    if (market.type === 'futures' && metricRows.length) {
       metricRows[1].value.textContent = ' · — · данные недоступны';
       metricRows[2].value.textContent = ' · — · только для бессрочных фьючерсов';
     }
@@ -1325,11 +1292,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   const nextBar = time => shiftCandle(time, minutes);
   const distance = (start, end) => candleDistance(start, end, requested);
   const adapter = marketAdapter(instrument);
-  const derivativeMarkets = ownerCvd ? ownerDerivativeMarkets(selectedAsset, catalogue, instrument) : [];
-  const derivativeMarket = ownerCvd ? derivativeMarkets[0] : instrument;
-  const derivativeAdapter = derivativeMarket === instrument ? adapter : derivativeMarket ? marketAdapter(derivativeMarket) : {};
-  if (ownerCvd) watchOwnerLiquidations(derivativeMarkets.find(m => m.venue === 'aster'), controller.signal);
-  else watchMarketContext(instrument, adapter, controller.signal);
+  if (!ownerCvd) watchMarketContext(instrument, adapter, controller.signal);
   const historyKey = JSON.stringify([selectedKey, market.venue, market.type, market.id, minutes]);
   const preferences = prepareChartTools({ host, assetKey: selectedKey, timeframe: requested, storagePrefix });
   const buttonLabel = value => element('timeframes').querySelector('[data-minutes="' + value + '"]')?.textContent;
@@ -1357,71 +1320,63 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     chart?.remove();
   } };
 
-  {
+  if (!ownerCvd) {
     const { value, time } = metricRows[0];
-    let refreshTimer;
-    controller.signal.addEventListener('abort', () => clearTimeout(refreshTimer), { once:true });
-    async function refreshTradesMetric() {
-      const spec = marketFlowSpec(market, 'recent_trades', Date.now(), adapter.volumeUnit);
-      const acceptedUnit = [market.base, market.quote].filter(Boolean).includes(adapter.volumeUnit) && adapter.getTrades;
-      if (!value.dataset.sourceDiagnostic) value.textContent = ' · — · ' + sourceLabel;
-      try {
-        const result = await marketSources.fetch({ spec, signal:controller.signal,
-          ...(acceptedUnit ? { load: async signal => recentTradeObservation(spec,
-            await recentTrades(market, adapter, signal), adapter.source) } : { unsupported:'unverified_volume_unit' }) });
-        if (!active()) return;
-        value.dataset.sourceDiagnostic = JSON.stringify(result);
-        const sample = result.value;
-        if (!sample) { value.textContent = ' · ' + (result.status === 'stale' ? 'устарело' : ownerCvd ? 'нет свежих данных' : 'недоступно') + ' · ' + sourceLabel; time.textContent = ''; }
-        else {
-          value.textContent = ' · ' + sample.count + ' · выборка · ' + sourceLabel;
-          const end = timestamp(sample.observedEnd);
-          time.textContent = sample.observedStart === sample.observedEnd ? end : timestamp(sample.observedStart) + ' — ' + end;
-          time.title = adapter.source;
-        }
-        if (ownerCvd && result.status !== 'unsupported') refreshTimer = setTimeout(refreshTradesMetric,
-          Math.min(2147483647,Math.max(60000,(result.retryAt ?? 0)-Date.now())));
-      } catch { if(active()) { value.textContent = ' · недоступно · ' + sourceLabel; time.textContent = ''; } }
-    }
-    void refreshTradesMetric();
+    const spec = marketFlowSpec(market, 'recent_trades', Date.now(), adapter.volumeUnit);
+    const acceptedUnit = [market.base, market.quote].filter(Boolean).includes(adapter.volumeUnit);
+    value.textContent = ' · — · ' + sourceLabel;
+    void marketSources.fetch({ spec, signal: controller.signal,
+      ...(acceptedUnit ? { load: async signal => recentTradeObservation(spec,
+        await recentTrades(market, adapter, signal), adapter.source) } : { unsupported: 'unverified_volume_unit' }),
+    }).then(result => {
+      if (!active()) return;
+      value.dataset.sourceDiagnostic = JSON.stringify(result);
+      const sample = result.value;
+      if (!sample) {
+        value.textContent = ' · ' + (result.status === 'stale' ? 'устарело' : 'недоступно') + ' · ' + sourceLabel;
+        return;
+      }
+      value.textContent = ' · ' + sample.count + ' · выборка · ' + sourceLabel;
+      const end = timestamp(sample.observedEnd);
+      time.textContent = sample.observedStart === sample.observedEnd
+        ? end : timestamp(sample.observedStart) + ' — ' + end;
+    }).catch(() => { if (active()) value.textContent = ' · недоступно · ' + sourceLabel; });
   }
 
-  for (const [index, [load, metric]] of [[derivativeAdapter.getOI, 'oi'], [derivativeAdapter.getFunding, 'funding']].entries()) {
+  if (!ownerCvd) for (const [index, [load, metric]] of [[adapter.getOI, 'oi'], [adapter.getFunding, 'funding']].entries()) {
     const { value, time } = metricRows[index + 1];
-    if (!derivativeMarket || derivativeMarket.type !== 'perp') {
-      value.textContent = ownerCvd ? ' · — · нет подтверждённого контракта' : ' · — · неприменимо к споту';
+    if (market.type !== 'perp') {
+      value.textContent = ' · — · неприменимо к споту';
       continue;
     }
-    const derivativeLabel = ownerCvd ? 'Бессрочный рынок' : sourceLabel;
-    value.textContent = ' · — · ' + derivativeLabel;
+    value.textContent = ' · — · ' + sourceLabel;
     let refreshTimer;
     controller.signal.addEventListener('abort', () => clearTimeout(refreshTimer), { once: true });
     async function refreshMetric() {
       try {
-        const spec = derivativeSpec(derivativeMarket, metric, Date.now());
+        const spec = derivativeSpec(instrument, metric, Date.now());
         const result = await marketSources.fetch({ spec, signal: controller.signal,
           ...(load && spec.unit ? { load: async signal => marketDerivativeObservation(spec,
-            await load(signal), derivativeAdapter.source, Date.now()) } : { unsupported: 'unverified_metric' }),
+            await load(signal), adapter.source, Date.now()) } : { unsupported: 'unverified_metric' }),
         });
         if (!active()) return;
         value.dataset.sourceDiagnostic = JSON.stringify(result);
         const detail = result.value === null ? '—' : result.value.toLocaleString('ru-RU', { maximumSignificantDigits: 10 }) + ' ' + result.unit;
         const stateLabel = { stale: 'устарело', unavailable: 'недоступно', rate_limited: 'лимит запросов',
           unsupported: 'нет подтверждённой единицы' }[result.status];
-        value.textContent = [' · ' + detail, stateLabel, derivativeLabel].filter(Boolean).join(' · ');
+        value.textContent = [' · ' + detail, stateLabel, sourceLabel].filter(Boolean).join(' · ');
         const derivative = result.derivative;
         const interval = derivative?.intervalMs / 60_000;
         const fundingLabel = derivative?.fundingKind === 'settled' ? 'расчётная'
-          : derivative?.fundingKind === 'indicative' ? 'текущая оценка' : ownerCvd && metric === 'funding' ? 'ставка API' : '';
+          : derivative?.fundingKind === 'indicative' ? 'текущая оценка' : '';
         const period = metric === 'funding' && derivative ? interval > 0
           ? (interval % 60 === 0 ? interval / 60 + ' ч' : interval + ' мин') : 'период неизвестен' : '';
         time.textContent = result.asOf === null ? '' : [fundingLabel, period,
           (derivative?.timestampKind === 'received' ? 'получено ' : '') + timestamp(result.asOf)].filter(Boolean).join(' · ');
-        time.title = derivativeAdapter.source + (result.unit === 'ед. API' ? ' · единица не документирована; нативное значение без конвертации' : '');
         if (result.status !== 'unsupported') refreshTimer = setTimeout(refreshMetric,
           Math.min(2147483647, Math.max(60_000, (result.retryAt ?? 0) - Date.now())));
       } catch {
-        if (active()) value.textContent = ' · недоступно · ' + derivativeLabel;
+        if (active()) value.textContent = ' · недоступно · ' + sourceLabel;
       }
     }
     void refreshMetric();
@@ -1443,7 +1398,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     element('ohlc').textContent = row
       ? ['O', 'H', 'L', 'C'].map((label, i) => label + ' ' + displayPrice(row[['open', 'high', 'low', 'close'][i]])).join(' · ')
       : 'O — · H — · L — · C —';
-    element('volume').textContent = show(row?.volume, priceSource);
+    if (element('volume')) element('volume').textContent = show(row?.volume, priceSource);
+    if (!element('summary')) return;
     const change = candleChangePercent(row);
     element('summary').textContent = change === null
       ? (hoveredTime === undefined ? 'Нет непрерывной выборки для этого интервала.' : 'Нет данных для выбранной свечи.')
@@ -1884,22 +1840,27 @@ async function loadOwnerCatalogue() {
   element('status').textContent = 'Получение активных рынков';
   const json = rest();
   try {
-    await Promise.allSettled([
+    const received = await Promise.allSettled([
       hyperliquidNativeCvdCatalogue((url, body) => json(url, undefined, body)),
       binanceOwnerCatalogue(ownerBinanceRequest),
       asterOwnerCatalogue(ownerAsterRequest),
-    ].map(async task => {
-      const received = await task;
-      for (const [venue, scopes] of Object.entries(received)) {
+    ]);
+    // Reconcile all sources before replacing the list, retaining the last
+    // observed native markets for incomplete/unavailable scopes.
+    for (const result of received) if (result.status === 'fulfilled') {
+      for (const [venue, scopes] of Object.entries(result.value)) {
         catalogue[venue] = reconcileScopes(catalogue[venue] ?? [], scopes, new Date().toISOString());
       }
-      render();
-      if (!document.hidden) startOwnerPrices();
-    }));
+    }
+    mapOwnerCaps();
+    saveOwnerSnapshot();
     const counts = Object.values(catalogue).map(scopes => scopes.reduce((total, scope) => total + scope.markets.length, 0));
     const count = counts.reduce((total, value) => total + value, 0);
-    element('status').textContent = count ? 'Активные рынки · источников с каталогом: ' +
-      counts.filter(Boolean).length + ' · ' + count + ' рынков' : 'Данные рынков недоступны';
+    const cached = Object.values(catalogue).some(scopes => scopes.some(scope => scope.markets.some(m => m.stale)));
+    element('status').textContent = count ? (cached ? 'Каталог · часть данных сохранена' : 'Активные рынки') +
+      ' · источников с каталогом: ' + counts.filter(Boolean).length + ' · ' + count + ' рынков' : 'Данные рынков недоступны';
+    render();
+    if (!document.hidden) startOwnerPrices();
     if (selectedAsset) {
       const updated = searchAssets(catalogue, '', { ...catalogueOptions(), limit: Infinity }).assets.find(asset => (asset.displayKeys ?? [asset.key]).includes(selectedAsset.key));
       if (updated && !document.hidden) choose(updated);
@@ -1910,6 +1871,7 @@ async function loadOwnerCatalogue() {
   }
 }
 if (ownerCvd) {
+  await restoreOwnerCatalogue();
   await loadOwnerCatalogue();
   setInterval(() => { if (!document.hidden) void refreshOwnerCapitalization(); }, 300000);
 } else if (demo) {

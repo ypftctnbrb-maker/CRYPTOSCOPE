@@ -695,3 +695,6 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
     overflow-wrap: anywhere;
   }
 }
+
+/* Owner terminal has no market-metrics side panel. */
+[data-owner-cvd] .instrument-market { grid-template-columns: minmax(0, 1fr); }

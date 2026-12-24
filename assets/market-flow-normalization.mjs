@@ -54,7 +54,6 @@ export function derivativeSpec(market, metric, end) {
     demo: market.base,
     okx: market.base,
     hyperliquid: market.base,
-    aster: 'ед. API',
     bitfinex: 'контрактов',
     mexc: 'контрактов',
   };
