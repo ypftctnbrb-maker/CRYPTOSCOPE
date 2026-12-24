@@ -48,7 +48,7 @@ test('owner private profile opens only approved direct public origins, never ser
   const html=await worker.fetch(new Request('https://example.test/'));
   assert.equal(html.headers.get('content-security-policy'),ownerCvdConnectPolicy);
   assert.match(ownerCvdConnectPolicy,/https:\/\/data-api\.binance\.vision/);
-  for (const host of ['https://sapi.asterdex.com','https://fapi.asterdex.com']) assert.ok(ownerCvdConnectPolicy.includes(host));
+  for (const host of ['https://sapi.asterdex.com','https://fapi.asterdex.com','https://api.alternative.me']) assert.ok(ownerCvdConnectPolicy.includes(host));
   assert.doesNotMatch(ownerCvdConnectPolicy,/api\.binance\.com|fapi\.binance|data\.binance\.vision|bybit|okx|mexc|bitfinex/);
   for(const path of ['/market-data/valuation?asset=bitcoin','/market-data/bitfinex/klines','/assets/venue-catalogue.json']) assert.equal((await worker.fetch(new Request('https://example.test'+path))).status,404);
 });
@@ -205,7 +205,7 @@ test('owner catalogue restores spot cards and local artwork without joining mark
   const scope=markets=>[{scope:'spot',markets,retrievedAt:new Date(now).toISOString()}];
   const cat={binance:scope([doge]),aster:scope([{...doge,venue:'aster'},{...doge,venue:'aster',base:'ETH',id:'ETHUSDT',type:'perp'}])};
   const {assets,total}=searchAssets(cat,'',{owner:true,limit:Infinity});
-  assert.equal(total,2);
+  assert.equal(total,1);
   assert.ok(assets.every(a=>a.ticker==='DOGE'&&a.logo==='dogecoin.svg'&&a.graphicLogo&&!a.canonicalId&&a.markets.length===1));
   assert.equal(resolveGraphicLogo('DOGE').emblem,'dogecoin-emblem.svg');
   assert.equal(resolveGraphicLogo('NOT-A-KNOWN-TICKER'),null);
@@ -221,15 +221,15 @@ test('owner capitalization orders every page by real USD cap, unknown last, with
   const ids={binance:{DOGEUSDT:{base:'DOGE',quote:'USDT',coinId:'dogecoin'}},
     aster:{DOGEUSDT:{base:'DOGE',quote:'USDT',coinId:'unrelated-doge'}},
     hyperliquid:{'@1234':{base:'DOGE',quote:'USDC',coinId:'dogecoin',assetIds:['old','quote']}}};
-  const assets=searchAssets(cat,'',{owner:true,limit:Infinity}).assets;
+  const assets=searchAssets(cat,'',{owner:true,ownerIdentities:ids,limit:Infinity}).assets;
   const keys=ownerValuationIds(assets,ids);
   assert.equal(keys.size,4);
   const values={bitcoin:1000,ethereum:500,dogecoin:100,'unrelated-doge':10};
   const caps=await loadOwnerCapitalizations(assets,undefined,async batch=>Object.fromEntries(batch.map(({canonicalId:k})=>[k,{usd:values[k],priceUsd:1,at:new Date(now).toISOString()}])),ids);
-  const sorted=searchAssets(cat,'',{owner:true,caps,limit:Infinity}).assets;
-  assert.deepEqual(sorted.map(a=>a.marketCap?.usd??null),[1000,500,100,10,null,null]);
-  assert.deepEqual(searchAssets(cat,'',{owner:true,caps,offset:2,limit:2}).assets.map(a=>a.marketCap.usd),[100,10]);
-  assert.equal(sorted.filter(a=>a.ticker==='DOGE').length,3);
+  const sorted=searchAssets(cat,'',{owner:true,ownerIdentities:ids,caps,limit:Infinity}).assets;
+  assert.deepEqual(sorted.map(a=>a.marketCap?.usd??null),[1000,500,100,10,null]);
+  assert.deepEqual(searchAssets(cat,'',{owner:true,ownerIdentities:ids,caps,offset:2,limit:2}).assets.map(a=>a.marketCap.usd),[100,10]);
+  assert.equal(sorted.filter(a=>a.ticker==='DOGE').length,2);
   assert.ok(sorted.filter(a=>a.ticker==='DOGE').every(a=>a.markets.length===1&&!a.canonicalId));
   assert.match(ownerCvdConnectPolicy,/https:\/\/api\.coingecko\.com/);
 });
@@ -255,12 +255,30 @@ test('owner display names follow exact valuation identity, not a ticker-only gue
   const scope=markets=>[{scope:'spot',markets,retrievedAt:new Date(now).toISOString()}];
   const cat={binance:scope([ada]),aster:scope([{...ada,venue:'aster',id:'ADAUSDT'}])};
   const cards=searchAssets(cat,'',{owner:true,limit:Infinity}).assets;
-  assert.equal(cards.length,2);
-  assert.equal(cards.find(card=>card.markets[0].venue==='binance').name,'Cardano');
-  assert.equal(cards.find(card=>card.markets[0].venue==='aster').name,'ADA');
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].markets[0].venue,'binance');
+  assert.equal(cards[0].name,'Cardano');
   assert.equal(searchAssets(cat,'Cardano',{owner:true}).total,1);
   assert.ok(cards.every(card=>card.canonicalId===null&&card.verified===false));
   const hl={venue:'hyperliquid',id:'@123',base:'ADA',quote:'USDC',type:'spot',active:true,assetIds:['new-id','usdc']};
   const identities={hyperliquid:{'@123':{base:'ADA',quote:'USDC',coinId:'cardano',assetIds:['old-id','usdc']}}};
   assert.equal(ownerMarketName(hl,null,identities,{cardano:'Cardano'}),null);
+});
+
+// Presentation deduplication must not authorize cross-market CVD joins.
+test('owner shows one HYPE card before pagination without combining native market identities', async () => {
+  const registry = (await import('../assets/owner-cap-identities.json', { with: { type: 'json' } })).default;
+  const row = registry.markets.hyperliquid['@107'];
+  const spot = (venue, id, base, quote, assetIds) => ({venue,id,base,quote,type:'spot',active:true,...(assetIds&&{assetIds})});
+  const scope = markets => [{scope:'spot',markets,retrievedAt:new Date(now).toISOString()}];
+  const catalogue = {binance:scope([spot('binance','HYPEUSDT','HYPE','USDT')]),
+    hyperliquid:scope([spot('hyperliquid','@107','HYPE','USDC',row.assetIds)])};
+  const {assets,total} = searchAssets(catalogue,'HYPE',{owner:true,limit:1});
+  assert.equal(total,1);
+  assert.equal(assets[0].markets.length,1);
+  assert.equal(assets[0].displayKeys.length,2);
+  for(const key of assets[0].displayKeys) assert.equal(searchAssets(catalogue,'',{owner:true,only:new Set([key])}).total,1);
+  // The original native catalogue remains untouched.
+  assert.equal(catalogue.binance[0].markets.length + catalogue.hyperliquid[0].markets.length,2);
+  assert.equal(searchAssets(catalogue,'',{owner:true,offset:1,limit:1}).assets.length,0);
 });

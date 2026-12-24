@@ -1,4 +1,4 @@
-import { ownerMarketName } from './asset-valuation-ids.mjs';
+import { ownerMarketName, ownerMarketValuationId, valuationId } from './asset-valuation-ids.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { request } from './venue-discovery.mjs';
 import { venues } from './venue-discovery-sources.mjs';
@@ -99,7 +99,43 @@ export function isCatalogueValuation(value, now) {
     observedAt > 0 && observedAt <= now + 30000;
 }
 
-export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false, owner = false } = {}) {
+// One display card per confirmed valuation identity. A valuation match is
+// not permission to merge order flow: keep the original representative's
+// native market family intact. Unidentified repeated tickers are suppressed
+// rather than attached to a possibly unrelated coin.
+function ownerDisplayCards(candidates, identities) {
+  const known = new Map(), unknown = new Map();
+  const confirmedTickers = new Set();
+  const ticker = asset => asset.ticker.toUpperCase();
+  const prefer = (a, b) => Number(b.verified) - Number(a.verified) ||
+    Number(b.markets.some(m => m.type === 'spot' && m.active && m.quote === 'USDT')) -
+    Number(a.markets.some(m => m.type === 'spot' && m.active && m.quote === 'USDT')) ||
+    a.key.localeCompare(b.key);
+  for (const asset of candidates) {
+    const ids = new Set(asset.markets.map(m => ownerMarketValuationId(m, identities)).filter(Boolean));
+    const id = asset.canonicalId ? valuationId(asset.canonicalId) : ids.size === 1 ? [...ids][0] : null;
+    if (id) {
+      confirmedTickers.add(ticker(asset));
+      if (!known.has(id)) known.set(id, []);
+      known.get(id).push(asset);
+    } else {
+      const symbol = ticker(asset);
+      if (!unknown.has(symbol)) unknown.set(symbol, []);
+      unknown.get(symbol).push(asset);
+    }
+  }
+  const cards = [...known.values()].map(group => {
+    const [primary] = group.sort(prefer);
+    return { ...primary, displayKeys: group.map(asset => asset.key),
+      displaySearch: group.flatMap(asset => [asset.ticker, asset.name, ...asset.markets.map(m => m.id)]) };
+  });
+  for (const [symbol, group] of unknown) {
+    if (!confirmedTickers.has(symbol)) cards.push(group.sort(prefer)[0]);
+  }
+  return cards;
+}
+
+export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false, owner = false, ownerIdentities } = {}) {
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
   let hiddenUnverified = 0;
@@ -119,9 +155,9 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
       if (!marketCap || minCapUsd !== undefined && marketCap.usd < minCapUsd) continue;
       if (valuedAt !== undefined && !isCatalogueValuation(marketCap, valuedAt)) continue;
     }
-    if (only && !only.has(key)) continue;
+    if (!owner && only && !only.has(key)) continue;
     const graphic = owner && !entry?.file ? resolveGraphicLogo(market.base) : null;
-    const ownerName = owner ? ownerMarketName(market, canonicalId) : null;
+    const ownerName = owner ? ownerMarketName(market, canonicalId, ownerIdentities) : null;
     if (!groups.has(key)) groups.set(key, {
       key, canonicalId, ticker: market.base || market.id, verified: Boolean(entry),
       name: native?.[0] ?? entry?.name ?? ownerName ?? (entry?.ticker ?? (owner ? market.base || market.id : 'Название не подтверждено')),
@@ -132,9 +168,11 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
     if (!asset.marketTypes.includes(market.type)) asset.marketTypes.push(market.type);
   }
   const terms = query.toLowerCase().trim().split(/\s+/);
-  const assets = [...groups.values()].filter(asset => {
-    const haystack = [asset.ticker, asset.name, ...asset.markets.map(m => m.id)].join(' ').toLowerCase();
-    return (!owner && valuedAt === undefined || asset.markets.some(market => market.type === 'spot' && market.active === true)) &&
+  const candidates = [...groups.values()].filter(asset => (!owner && valuedAt === undefined ||
+    asset.markets.some(market => market.type === 'spot' && market.active === true)));
+  const assets = (owner ? ownerDisplayCards(candidates, ownerIdentities) : candidates).filter(asset => {
+    const haystack = [asset.ticker, asset.name, ...asset.markets.map(m => m.id), ...(asset.displaySearch ?? [])].join(' ').toLowerCase();
+    return (!only || (asset.displayKeys ?? [asset.key]).some(key => only.has(key))) &&
       terms.every(term => haystack.includes(term));
   }).sort((a, b) => (b.marketCap?.usd ?? -1) - (a.marketCap?.usd ?? -1) ||
     (owner ? a.ticker.localeCompare(b.ticker) : 0) || (a.canonicalId ?? a.key).localeCompare(b.canonicalId ?? b.key));

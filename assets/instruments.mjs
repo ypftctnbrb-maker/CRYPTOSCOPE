@@ -1,7 +1,7 @@
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=1b8ba150066b';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=ee959ce293fc';
 import { bybitAdapter } from './bybit-market.mjs?v=14aabd8e2b63';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=daa09e99d00d';
 import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';
@@ -122,7 +122,7 @@ if (demo) {
   element('category-note').textContent = 'Синтетические цены и капитализация BTC и ETH в USD';
   document.querySelector('#fear-and-greed .sentiment-source').textContent = 'Синтетический профиль';
   clearSentiment('Индекс отсутствует в демо');
-} else if (noMarketData) element('fear-greed-status').textContent = 'Индекс недоступен';
+} else if (noMarketData && !ownerCvd) element('fear-greed-status').textContent = 'Индекс недоступен';
 else void loadFearGreed();
 mountThemeButton(element('theme'), storagePrefix);
 
@@ -1700,7 +1700,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
 
 function updateFavorite() {
   const button = element('favorite');
-  const saved = favorites.has(selectedKey);
+  const saved = (selectedAsset?.displayKeys ?? [selectedKey]).some(key => favorites.has(key));
   button.disabled = !selectedKey;
   button.setAttribute('aria-pressed', String(saved));
   button.setAttribute('aria-label', saved ? 'Убрать из избранного' : 'Добавить в избранное');
@@ -1712,7 +1712,8 @@ function renderFavorites() {
 }
 element('favorite').addEventListener('click', () => {
   if (!selectedKey) return;
-  if (favorites.has(selectedKey)) favorites.delete(selectedKey);
+  const keys = selectedAsset?.displayKeys ?? [selectedKey];
+  if (keys.some(key => favorites.has(key))) keys.forEach(key => favorites.delete(key));
   else favorites.add(selectedKey);
   try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites])); } catch { /* Session-only favorites. */ }
   renderFavorites();
@@ -1825,7 +1826,7 @@ async function loadOwnerCatalogue() {
     element('status').textContent = count ? 'Активные рынки · источников с каталогом: ' +
       counts.filter(Boolean).length + ' · ' + count + ' рынков' : 'Данные рынков недоступны';
     if (selectedAsset) {
-      const updated = searchAssets(catalogue, '', { ...catalogueOptions(), limit: Infinity }).assets.find(asset => asset.key === selectedAsset.key);
+      const updated = searchAssets(catalogue, '', { ...catalogueOptions(), limit: Infinity }).assets.find(asset => (asset.displayKeys ?? [asset.key]).includes(selectedAsset.key));
       if (updated && !document.hidden) choose(updated);
     }
   } finally {

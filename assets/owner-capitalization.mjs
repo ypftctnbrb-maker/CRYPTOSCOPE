@@ -3,7 +3,8 @@ import { valuationId, ownerMarketValuationId } from './asset-valuation-ids.mjs';
 import registry from './owner-cap-identities.json' with { type: 'json' };
 
 // Capitalization is display metadata only: it never changes the native
-// instrument, catalogue grouping, price source, or CVD identity.
+// instrument, price source, or CVD identity. Display-only deduplication
+// uses the same verified valuation IDs but leaves native groups separate.
 export function ownerValuationIds(assets, identities = registry.markets) {
   return new Map(assets.flatMap(asset => {
     if (asset.canonicalId) return [[asset.key, valuationId(asset.canonicalId)]];
