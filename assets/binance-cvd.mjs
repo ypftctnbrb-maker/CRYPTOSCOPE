@@ -1,6 +1,6 @@
 import { candlePlan, candleBucket, shiftCandle } from './candle-history.mjs';
 import { collect, instrument } from './venue-discovery.mjs';
-import { candle, rest, sharedSnapshot, snapshot, trade } from './public-market.mjs?v=74c8190b923c';
+import { candle, finite, rest, sharedSnapshot, snapshot, trade } from './public-market.mjs?v=74c8190b923c';
 
 const api = 'https://data-api.binance.vision/api/v3/';
 const request = rest();
@@ -49,7 +49,7 @@ export function createBinanceOwnerRequest(get = rest()) {
     if (denied) throw denied;
     const target = new URL(url);
     if (target.origin !== 'https://data-api.binance.vision' ||
-        !['/api/v3/exchangeInfo', '/api/v3/ticker/price', '/api/v3/klines', '/api/v3/aggTrades'].includes(target.pathname))
+        !['/api/v3/exchangeInfo', '/api/v3/ticker/price', '/api/v3/klines', '/api/v3/aggTrades', '/api/v3/trades'].includes(target.pathname))
       throw Error('Unapproved Binance route');
     try {
       return await get(url, signal);
@@ -94,7 +94,9 @@ export function createAsterOwnerRequest(get = rest()) {
   return async (url, signal) => {
     const target = new URL(url);
     const endpoint = Object.values(asterApi).find(base => url.startsWith(base));
-    if (!endpoint || !['exchangeInfo','ticker/price','klines','aggTrades'].some(path =>
+    const paths = ['exchangeInfo','ticker/price','klines','aggTrades','trades',
+      ...(endpoint === asterApi.perp ? ['openInterest','premiumIndex','fundingInfo'] : [])];
+    if (!endpoint || !paths.some(path =>
       target.origin + target.pathname === endpoint + path)) throw Error('Unapproved Aster route');
     if (denied.has(target.origin)) throw denied.get(target.origin);
     try { return await get(url, signal); }
@@ -109,8 +111,8 @@ export function asterCvdAdapter(market, get = request, options) {
   return minuteCvdAdapter(market, get, undefined, options, asterApi[market.type], 'Aster ' + market.type);
 }
 
-// Price history for the same approved native markets. This is OHLCV only:
-// candle volume is never substituted for aggressor-buy/sell CVD.
+// Price history and independent metric observations for approved native markets.
+// Candle volume and sampled trades never substitute for complete CVD windows.
 export function ownerKlineAdapter(market, get = request, { now = Date.now } = {}) {
   const binance = isBinanceOwnerSpot(market);
   if (!binance && !isAsterOwnerMarket(market)) throw new TypeError('Unsupported native chart market');
@@ -139,7 +141,37 @@ export function ownerKlineAdapter(market, get = request, { now = Date.now } = {}
     });
     return { ...snapshot(source, market.base, candles, 'candles'), transport: 'rest' };
   }
-  return { source, volumeUnit: market.base, pollCandles: true,
+  const read = (path, params, signal) => get(endpoint + path + '?' + new URLSearchParams({ symbol: market.id, ...params }), signal);
+  async function getTrades(signal) {
+    const rows = await read('trades', { limit: 100 }, signal);
+    if (!Array.isArray(rows) || rows.length > 100) throw Error('Invalid native trades page');
+    const samples = rows.map(row => typeof row?.isBuyerMaker === 'boolean' ? trade(row.id, row.time, row.price,
+      !binance && market.type === 'spot' ? row.baseQty : row.qty, row.isBuyerMaker ? 'Sell' : 'Buy') : null);
+    if (samples.some(row => !row)) throw Error('Invalid native trade observation');
+    return snapshot(source, market.base, samples, 'trades');
+  }
+  const fundingInfo = sharedSnapshot(async signal => {
+    const info = await read('fundingInfo', {}, signal);
+    const row = Array.isArray(info) ? info.find(item => item.symbol === market.id) : info;
+    const hours = row?.symbol === market.id ? Number(row.fundingIntervalHours) : NaN;
+    return Number.isInteger(hours) && hours > 0 && hours <= 24 ? hours * 3600000 : null;
+  }, 600000);
+  const derivatives = !binance && market.type === 'perp' ? {
+    async getOI(signal) {
+      const row = await read('openInterest', {}, signal);
+      if (row?.symbol !== market.id) throw Error('Mismatched open interest symbol');
+      // Endpoint returns a native number but its public contract does not
+      // specify a denomination. Display raw native units; never value in USD.
+      return { source, value: finite(row.openInterest), timestamp: finite(row.time), unit: 'ед. API' };
+    },
+    async getFunding(signal) {
+      const [row, intervalMs] = await Promise.all([read('premiumIndex', {}, signal), fundingInfo(signal).catch(() => null)]);
+      if (row?.symbol !== market.id) throw Error('Mismatched funding symbol');
+      return { source, value: finite(row.lastFundingRate), timestamp: finite(row.time), unit: 'ratio',
+        fundingKind: 'unclassified', intervalMs };
+    },
+  } : {};
+  return { source, volumeUnit: market.base, pollCandles: true, getTrades, ...derivatives,
     getCandles: (signal, minutes = 5) => history(signal, minutes),
     getOlderCandles: async (before, signal, minutes = 5) => (await history(signal, minutes, before)).candles,
   };

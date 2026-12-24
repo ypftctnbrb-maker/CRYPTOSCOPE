@@ -282,3 +282,47 @@ test('owner shows one HYPE card before pagination without combining native marke
   assert.equal(catalogue.binance[0].markets.length + catalogue.hyperliquid[0].markets.length,2);
   assert.equal(searchAssets(catalogue,'',{owner:true,offset:1,limit:1}).assets.length,0);
 });
+
+test('owner metric adapters return verified native trade samples and funding, without changing CVD', async () => {
+  const { ownerKlineAdapter } = await import('../assets/binance-cvd.mjs');
+  const spot = {venue:'aster',type:'spot',id:'BTCUSDT',base:'BTC',quote:'USDT',active:true};
+  const perp = {...spot,type:'perp',linear:true,settle:'USDT'};
+  const get = async url => {
+    if(url.includes('/trades?')) return [{id:1,time:now-1000,price:'100',qty:'10',baseQty:'0.1',isBuyerMaker:false}];
+    if(url.includes('/premiumIndex?')) return {symbol:'BTCUSDT',time:now-1000,lastFundingRate:'-0.0001'};
+    if(url.includes('/fundingInfo?')) return {symbol:'BTCUSDT',fundingIntervalHours:8};
+    if(url.includes('/openInterest?')) return {symbol:'BTCUSDT',openInterest:'100',time:now-1000};
+    throw Error(url);
+  };
+  const sample = await ownerKlineAdapter(spot,get).getTrades();
+  assert.equal(sample.trades[0].quantity,0.1);
+  assert.equal(sample.trades[0].side,'Buy');
+  const adapter=ownerKlineAdapter(perp,get);
+  assert.deepEqual((await adapter.getFunding()).value,-0.0001);
+  assert.equal((await adapter.getFunding()).intervalMs,8*3600000);
+  assert.equal((await adapter.getOI()).value,100);
+});
+
+test('owner metrics preserve reviewed derivative identity, distinguish same-ticker coins and validate observations', async () => {
+  const { ownerDerivativeMarkets, dominanceObservation, asterLiquidationObservation } = await import('../assets/owner-market-metrics.mjs');
+  const spot = {venue:'aster',type:'spot',id:'XYUSDT',base:'XY',quote:'USDT',active:true};
+  const future = {...spot,type:'perp',linear:true,settle:'USDT'};
+  const foreign = {...future,venue:'hyperliquid',id:'XY'};
+  const catalogue = {aster:[{markets:[spot,future]}],hyperliquid:[{markets:[foreign]}]};
+  const asset = {key:JSON.stringify(['aster','spot','XYUSDT']),markets:[spot]};
+  assert.deepEqual(ownerDerivativeMarkets(asset,catalogue,spot),[future]);
+  const unrelated = {...spot,venue:'binance'};
+  assert.deepEqual(ownerDerivativeMarkets({key:'unrelated',markets:[unrelated]},catalogue,unrelated),[]);
+  assert.deepEqual(ownerDerivativeMarkets({key:'unrelated',displayKeys:[asset.key],markets:[unrelated]},catalogue,unrelated),[future]);
+  const spec = {windowEnd:now};
+  assert.equal(dominanceObservation(spec,{data:{updated_at:now/1000,market_cap_percentage:{btc:54.21}}}).value,54.21);
+  assert.throws(()=>dominanceObservation(spec,{data:{updated_at:now/1000+60,market_cap_percentage:{btc:54.21}}}));
+  assert.throws(()=>dominanceObservation(spec,{data:{updated_at:now/1000,market_cap_percentage:{btc:101}}}));
+  const frame = {e:'forceOrder',o:{s:'XYUSDT',S:'SELL',X:'FILLED',z:'1.2',ap:'2.3',T:now-1000}};
+  assert.deepEqual(asterLiquidationObservation(frame,future,now),{asOf:now-1000,position:'Лонг',quantity:'1.2',price:'2.3',unit:'XY',quote:'USDT'});
+  assert.equal(asterLiquidationObservation({...frame,o:{...frame.o,S:'BUY'}},future,now).position,'Шорт');
+  assert.equal(asterLiquidationObservation({...frame,o:{...frame.o,z:'0'}},future,now),null);
+  assert.equal(asterLiquidationObservation(frame,future,now,now-1000),null);
+  assert.equal(asterLiquidationObservation({...frame,o:{...frame.o,s:'OTHER'}},future,now),null);
+  assert.ok(ownerCvdConnectPolicy.includes('wss://fstream.asterdex.com'));
+});
