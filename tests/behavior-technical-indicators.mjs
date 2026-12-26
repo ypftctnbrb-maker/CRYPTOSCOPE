@@ -75,3 +75,9 @@ test('MA and EMA request different depths, and a large expired volume leaves the
     assert.equal(validateIndicator(id, invalid), null, id);
   }
 });
+
+test('a late duplicate or out-of-order candle cannot replay indicator history', () => {
+  const rows = [atMonth(0, 10), atMonth(1, 20), atMonth(2, 30)];
+  assert.deepEqual(points([rows[0], rows[1], atMonth(0, 99), atMonth(1, 99), rows[2]], 'sma', [[2]]),
+    points(rows, 'sma', [[2]]));
+});

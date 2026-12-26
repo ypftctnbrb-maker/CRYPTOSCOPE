@@ -44,3 +44,16 @@ export function canonicalLogoIdForPicker(ticker) {
   return Object.hasOwn(native, ticker) ? native[ticker] :
     Object.hasOwn(external, ticker) ? external[ticker].id : null;
 }
+
+// Graphic fallback is intentionally independent of asset identity and CVD
+// joins. Only a unique, locally licensed symbol gets a decorative image.
+const graphicSymbols = new Map();
+for (const [id, entry] of Object.entries(localLogos)) {
+  const symbol = entry.symbol;
+  if (!symbol || !entry.license || !entry.file || !entry.emblem) continue;
+  if (graphicSymbols.has(symbol)) graphicSymbols.set(symbol, null);
+  else graphicSymbols.set(symbol, { id, ...entry });
+}
+export function resolveGraphicLogo(ticker) {
+  return graphicSymbols.get(ticker) ?? null;
+}

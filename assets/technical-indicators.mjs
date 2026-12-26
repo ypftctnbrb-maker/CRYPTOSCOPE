@@ -1,4 +1,4 @@
-import { candleDistance, validCandle } from './candle-history.mjs';
+import { candleBucket, candleDistance, validCandle } from './candle-history.mjs';
 
 export const indicatorDefinitions = {
   sma: { label: 'SMA', parameters: [{ label: 'Периоды', initial: '20,50,200', kind: 'periods' }] },
@@ -244,12 +244,13 @@ function run(rows, id, params) {
 
 export function indicatorInput(rows, frame) {
   const segments = [];
-  let last = null;
+  let last = null, latest = -Infinity;
   for (const row of rows) {
-    if (!validCandle(row)) { last = null; continue; }
+    if (!validCandle(row) || row.time !== candleBucket(row.time, frame)) { last = null; continue; }
+    if (row.time <= latest) continue;
     if (last === null || candleDistance(last, row.time, frame) !== 1) segments.push([]);
     segments.at(-1).push(row);
-    last = row.time;
+    last = latest = row.time;
   }
   return (id, params) => calculateSeries(segments, id, params);
 }

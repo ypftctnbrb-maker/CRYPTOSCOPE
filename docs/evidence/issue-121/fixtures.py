@@ -1,6 +1,7 @@
 """Create deterministic boundary vectors and chart readouts from captured rows."""
 
 from datetime import datetime, timezone
+from decimal import Decimal
 import json
 from pathlib import Path
 import sys
@@ -41,8 +42,15 @@ def crosshair_fixture(source, destination):
     revision = dict(original, close=close, high=max(close, original["high"]), volume=original["volume"] + 1)
 
     def values(samples, index):
-        return {indicator: {key: float(series[index]) for key, series in reference(samples, indicator, args).items()}
-                for indicator, args in SERIES.items()}
+        expected = {indicator: {key: float(series[index]) for key, series in reference(samples, indicator, args).items()}
+                    for indicator, args in SERIES.items()}
+        # Chart labels compare exact strings. A binary SMA just below a decimal tie
+        # can round differently from the exact mean of the exchange prices.
+        end = len(samples) + index + 1
+        for period in SERIES["sma"][0]:
+            window = samples[end - period:end]
+            expected["sma"][f"sma{period}"] = float(sum(Decimal(str(row["close"])) for row in window) / period)
+        return expected
 
     expected = {"capture": {key: data[key] for key in ["venue", "id", "observedAt", "source"]}, "rows": rows,
                 "hover": {"time": rows[-10]["time"], "values": values(rows, -10)},
