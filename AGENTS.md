@@ -21,3 +21,10 @@ Before implementation or diagnosis, read the relevant checked-in skill in `.agen
 | Frozen visual and desktop or mobile browser acceptance | [.agents/skills/cryptoscope-browser-checks/SKILL.md](.agents/skills/cryptoscope-browser-checks/SKILL.md) |
 
 Keep the owner’s scope and permissions in force. Record the skills actually applied and the verification that used them.
+
+## Context and execution budget
+
+- For each task, check git status, the active Issue, the existing log and matching files before broad exploration. Open only the relevant spec sections and locally required skills. Use `context-optimizer` for bounded exploration and `project-memory` at a verified handoff. Do not load all Skills, or repeat unchanged checks just to create new logs.
+- Keep all previously approved mathematical, QA and market-data checks; run the focused regression first, then required broader checks. Reuse existing standards/library code, and choose the smallest correct change without deleting tests, provenance, security, or existing owner-approved functionality. Do not use an always-active "shortest code" policy.
+- For complex cross-file investigation, Graphify is optional. Use code-only local extraction (`graphify extract <code-directory> --code-only --no-cluster`, with `GRAPHIFY_BACKEND=none`), then narrow `def`, `callers`, or `outline` lookups. Use exact `rg` when it is simpler; verify graph edges and missing call sites with `rg` and source. Never send project data to a semantic API, enable always-on hooks, commit a generated graph, or scan historic branches merely to refresh context. No automatic merge or publication.
+- Treat context-size and graph-query output as diagnostics, not proof of subscription savings. Measure matched tasks and acceptance criteria before making savings claims.
