@@ -1,0 +1,4 @@
+{"width":320,"touch":true,"errors":[],"performance":{"bars":3000,"calculationMs":[13,13,13,14,14,15,16,16,23,34,36,99]}}
+{"width":390,"touch":true,"errors":[],"performance":{"bars":3000,"calculationMs":[15,15,16,16,26,34,35,36,36,40,45,82]}}
+{"width":430,"touch":true,"errors":[],"performance":{"bars":3000,"calculationMs":[24,32,33,33,34,34,37,37,40,42,50,73]}}
+{"width":1920,"touch":false,"errors":[],"performance":{"bars":3000,"calculationMs":[12,12,13,16,21,22,28,29,31,35,36,45]}}

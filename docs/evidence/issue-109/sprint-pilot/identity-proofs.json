@@ -1,0 +1,476 @@
+{
+  "acurast": {
+    "network": 1,
+    "contract": "0x216b3643ff8b7bb30d8a48e9f1bd550126202add",
+    "sourceName": "ACU",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "adventure-gold": {
+    "network": 1,
+    "contract": "0x32353a6c91143bfd6c7d363b546e62a9a2489a20",
+    "sourceName": "Adventure Gold",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "aligned": {
+    "network": 8453,
+    "contract": "0x53f39e5c53ee40bbc3da97c3b47bd2968d110a8d",
+    "sourceName": "Aligned Token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "altura": {
+    "network": 56,
+    "contract": "0x8263cd1601fe73c066bf49cc09841f35348e3be0",
+    "sourceName": "Altura",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "amp-token": {
+    "network": 1,
+    "contract": "0xff20817765cb7f73d4bde2e66e067e58d11095c2",
+    "sourceName": "Amp",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "arkham": {
+    "network": 1,
+    "contract": "0x6e2a43be0b1d33b726f0ca3b8de60b3482b8b050",
+    "sourceName": "Arkham",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "auki-labs": {
+    "network": 8453,
+    "contract": "0xf9569cfb8fd265e91aa478d86ae8c78b8af55df4",
+    "sourceName": "Auki Token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "autonolas": {
+    "network": 8453,
+    "contract": "0x54330d28ca3357f294334bdc454a032e7f353416",
+    "sourceName": "Autonolas",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "axis-robotics": {
+    "network": 8453,
+    "contract": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+    "sourceName": "Axis Token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "banana-gun": {
+    "network": 1,
+    "contract": "0x38e68a37e401f7271568cecaac63c6b1e19130b4",
+    "sourceName": "Banana Gun",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "band-protocol": {
+    "network": 250,
+    "contract": "0x46e7628e8b4350b2716ab470ee0ba1fa9e76c6c5",
+    "sourceName": "Band",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/250.json"
+  },
+  "biconomy": {
+    "network": 1,
+    "contract": "0xf17e65822b568b3903685a7c9f496cf7656cc6c2",
+    "sourceName": "Biconomy",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "bio-protocol": {
+    "network": 1,
+    "contract": "0xcb1592591996765ec0efc1f92599a19767ee5ffa",
+    "sourceName": "BIO",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "carv": {
+    "network": 8453,
+    "contract": "0xc08cd26474722ce93f4d0c34d16201461c10aa8c",
+    "sourceName": "CARV",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "convex-finance": {
+    "network": 1,
+    "contract": "0x4e3fbd56cd56c3e72c1403e103b45db9da5b9d2b",
+    "sourceName": "Convex Token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "cookie": {
+    "network": 8453,
+    "contract": "0xc0041ef357b183448b235a8ea73ce4e4ec8c265f",
+    "sourceName": "Cookie",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "creatorbid": {
+    "network": 56,
+    "contract": "0xa1832f7f4e534ae557f9b5ab76de54b1873e498b",
+    "sourceName": "CreatorBid",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/56.json"
+  },
+  "degen-base": {
+    "network": 8453,
+    "contract": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+    "sourceName": "Degen",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "delta": {
+    "network": 4663,
+    "contract": "0xe8ffd7e24187f72afb08d75b1bb13088a989a791",
+    "sourceName": "Delta",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/4663.json"
+  },
+  "delysium": {
+    "network": 1,
+    "contract": "0x7da2641000cbb407c329310c461b2cb9c70c3046",
+    "sourceName": "Delysium",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "derive": {
+    "network": 1,
+    "contract": "0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be",
+    "sourceName": "Derive",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "edu-coin": {
+    "network": 56,
+    "contract": "0xbdeae1ca48894a1759a8374d63925f21f2ee2639",
+    "sourceName": "Open Campus",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "ethena": {
+    "network": 1,
+    "contract": "0x57e114b691db790c35207b2e685d4a43181e6061",
+    "sourceName": "ENA",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "ethena-usde": {
+    "network": 1,
+    "contract": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+    "sourceName": "USDe",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "ether-fi": {
+    "network": 1,
+    "contract": "0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb",
+    "sourceName": "ether.fi governance token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "folks": {
+    "network": 8453,
+    "contract": "0xff7f8f301f7a706e3cfd3d2275f5dc0b9ee8009b",
+    "sourceName": "Folks Finance",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "forta": {
+    "network": 1,
+    "contract": "0x41545f8b9472d758bb669ed8eaeeecd7a9c4ec29",
+    "sourceName": "Forta",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "g-token": {
+    "network": 1,
+    "contract": "0x9c7beba8f6ef6643abd725e45a4e8387ef260649",
+    "sourceName": "Gravity",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "heroes-of-mavia": {
+    "network": 8453,
+    "contract": "0x24fcfc492c1393274b6bcd568ac9e225bec93584",
+    "sourceName": "Heroes of Mavia",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "home": {
+    "network": 1151111081099710,
+    "contract": "J3umBWqhSjd13sag1E1aUojViWvPYA5dFNyqpKuX3WXj",
+    "sourceName": "Home",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1151111081099710.json"
+  },
+  "hyperlane": {
+    "network": 1,
+    "contract": "0x93a2db22b7c736b341c32ff666307f4a9ed910f5",
+    "sourceName": "Hyperlane",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "injective-protocol": {
+    "network": 1,
+    "contract": "0xe28b3b32b6c345a34ff64674606124dd5aceca30",
+    "sourceName": "Injective",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "instadapp": {
+    "network": 1,
+    "contract": "0x6f40d4a6237c257fff2db00fa0510deeecd303eb",
+    "sourceName": "Fluid",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "jito-staked-sol": {
+    "network": 8453,
+    "contract": "0x97be14dd8f994a5364573bc035d85309e7cb34de",
+    "sourceName": "Jito Staked SOL",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "kamino": {
+    "network": 1151111081099710,
+    "contract": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+    "sourceName": "Kamino",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1151111081099710.json"
+  },
+  "katana-network-token": {
+    "network": 8453,
+    "contract": "0xd5390300c5db71f80d46f0fa9983fc72d4d1e3da",
+    "sourceName": "Katana",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "keeta": {
+    "network": 8453,
+    "contract": "0xc0634090f2fe6c6d75e61be2b949464abb498973",
+    "sourceName": "Keeta",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "kinetiq": {
+    "network": 8453,
+    "contract": "0xb80194e3868511b8f43e1d5d6e255cd9e7c3e7dd",
+    "sourceName": "Kinetiq Governance Token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "layerzero": {
+    "network": 1,
+    "contract": "0x6985884c4392d348587b19cb9eaaf157f13271cd",
+    "sourceName": "LayerZero",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "limitless-3": {
+    "network": 8453,
+    "contract": "0x9eadbe35f3ee3bf3e28180070c429298a1b02f93",
+    "sourceName": "Limitless Official Token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "linea": {
+    "network": 59144,
+    "contract": "0x1789e0043623282d5dcc7f213d703c6d8bafbb04",
+    "sourceName": "Linea",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/59144.json"
+  },
+  "messier": {
+    "network": 1,
+    "contract": "0x80122c6a83c8202ea365233363d3f4837d13e888",
+    "sourceName": "MESSIER",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "o1-exchange": {
+    "network": 8453,
+    "contract": "0x182fa643e5f29d5eca75e7b9cf9336a3fe4620b2",
+    "sourceName": "o1.exchange",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "onefootball-club": {
+    "network": 8453,
+    "contract": "0x752c5a95d202972e124390f30a50154409d3c858",
+    "sourceName": "OFC",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "orderly-network": {
+    "network": 1,
+    "contract": "0xabd4c63d2616a5201454168269031355f4764337",
+    "sourceName": "Orderly Network",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "origin-protocol": {
+    "network": 1,
+    "contract": "0x8207c1ffc5b6804f6024322ccf34f29c3541ae26",
+    "sourceName": "OriginToken",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "polytrade": {
+    "network": 1,
+    "contract": "0x6e5970dbd6fc7eb1f29c6d2edf2bc4c36124c0c1",
+    "sourceName": "Polytrade",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "renzo": {
+    "network": 1,
+    "contract": "0x3b50805453023a91a8bf641e279401a0b23fa6f9",
+    "sourceName": "Renzo",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "resolv": {
+    "network": 1,
+    "contract": "0x259338656198ec7a76c729514d3cb45dfbf768a1",
+    "sourceName": "Resolv",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "river": {
+    "network": 1,
+    "contract": "0xda7ad9dea9397cffddae2f8a052b82f1484252b3",
+    "sourceName": "River",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "sapien-2": {
+    "network": 8453,
+    "contract": "0xc729777d0470f30612b1564fd96e8dd26f5814e3",
+    "sourceName": "Sapien",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "seda-2": {
+    "network": 1,
+    "contract": "0x14862c03a0caccc1ab328b062e64e31b2a1afcd7",
+    "sourceName": "SEDA",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "silencio": {
+    "network": 8453,
+    "contract": "0x6bd83abc39391af1e24826e90237c4bd3468b5d2",
+    "sourceName": "Silencio",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "soon-2": {
+    "network": 8453,
+    "contract": "0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721",
+    "sourceName": "SOON Token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "spark-2": {
+    "network": 1,
+    "contract": "0xc20059e0317de91738d13af027dfc4a50781b066",
+    "sourceName": "Spark",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "stader": {
+    "network": 1,
+    "contract": "0x30d20208d987713f46dfd34ef128bb16c404d10f",
+    "sourceName": "Stader",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "staked-ether": {
+    "network": 1,
+    "contract": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+    "sourceName": "Liquid staked Ether 2.0",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "starknet": {
+    "network": 1,
+    "contract": "0xca14007eff0db1f8135f4c25b34de49ab0d42766",
+    "sourceName": "Starknet",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "stp-network": {
+    "network": 8453,
+    "contract": "0x1b4617734c43f6159f3a70b7e06d883647512778",
+    "sourceName": "AWE Network",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "subsquid": {
+    "network": 42161,
+    "contract": "0x1337420ded5adb9980cfc35f8f2b054ea86f8ab1",
+    "sourceName": "Subsquid",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/42161.json"
+  },
+  "symbiosis-finance": {
+    "network": 1,
+    "contract": "0xd38bb40815d2b0c2d2c866e0c72c5728ffc76dd9",
+    "sourceName": "Symbiosis",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json"
+  },
+  "synapse-2": {
+    "network": 10,
+    "contract": "0x5a5fff6f753d7c11a56a52fe47a177a87e431655",
+    "sourceName": "Synapse",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/10.json"
+  },
+  "syrup": {
+    "network": 8453,
+    "contract": "0x688aee022aa544f150678b8e5720b6b96a9e9a2f",
+    "sourceName": "Syrup Token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "telos": {
+    "network": 8453,
+    "contract": "0x7252c865c05378ffc15120f428dd65804dd0ce63",
+    "sourceName": "TLOS",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "the-index": {
+    "network": 4663,
+    "contract": "0x56910d4409f3a0c78c64dd8d0545ff0705389870",
+    "sourceName": "The Index",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/4663.json"
+  },
+  "tokenbot-2": {
+    "network": 8453,
+    "contract": "0x1bc0c42215582d5a085795f4badbac3ff36d1bcb",
+    "sourceName": "tokenbot",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "towns": {
+    "network": 8453,
+    "contract": "0x00000000a22c618fd6b4d7e9a335c4b96b189a38",
+    "sourceName": "Towns",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "united-stables": {
+    "network": 4663,
+    "contract": "0xce24439f2d9c6a2289f741120fe202248b666666",
+    "sourceName": "United Stables",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/4663.json"
+  },
+  "usual": {
+    "network": 1,
+    "contract": "0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e",
+    "sourceName": "USUAL",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "vana": {
+    "network": 1,
+    "contract": "0x7ff7fa94b8b66ef313f7970d4eebd2cb3103a2c0",
+    "sourceName": "Vana",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "velvet": {
+    "network": 56,
+    "contract": "0x8b194370825e37b33373e74a41009161808c1488",
+    "sourceName": "Velvet",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/56.json"
+  },
+  "venice-token": {
+    "network": 8453,
+    "contract": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+    "sourceName": "Venice Token",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json"
+  },
+  "virtual-protocol": {
+    "network": 4663,
+    "contract": "0xc6911796042b15d7fa4f6cde69e245ddcd3d9c31",
+    "sourceName": "Virtuals Protocol",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/4663.json"
+  },
+  "wayfinder": {
+    "network": 1,
+    "contract": "0x28d38df637db75533bd3f71426f3410a82041544",
+    "sourceName": "Prompt",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "xai-blockchain": {
+    "network": 42161,
+    "contract": "0x4cb9a7ae498cedcbb5eae9f25736ae7d428c9d66",
+    "sourceName": "Xai",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/42161.json"
+  },
+  "xmaquina": {
+    "network": 1151111081099710,
+    "contract": "7JoGUTeaXkjcMGa6xJP2idYNYiLreto1WnsACHnpw3Gd",
+    "sourceName": "XMAQUINA",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1151111081099710.json"
+  },
+  "zama": {
+    "network": 1,
+    "contract": "0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3",
+    "sourceName": "Zama",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "zentry": {
+    "network": 1,
+    "contract": "0xdbb7a34bf10169d6d2d0d02a6cbb436cf4381bfa",
+    "sourceName": "Zentry",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  },
+  "zetachain": {
+    "network": 1,
+    "contract": "0xf091867ec603a6628ed83d274e835539d82e9cc8",
+    "sourceName": "Zeta",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json"
+  }
+}

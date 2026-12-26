@@ -1,0 +1,3720 @@
+{
+  "acurast": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "acurast",
+      "symbol": "ACU",
+      "name": "Acurast",
+      "network": 1,
+      "contract": "0x216b3643ff8b7bb30d8a48e9f1bd550126202add",
+      "sourceName": "ACU",
+      "sourceSymbol": "ACU",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x216b3643ff8b7bb30d8a48e9f1bd550126202add/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "e8dfc8db58bc241b23b8b4b33f562788d87d6a03a05f85ed7ed85c4b9ea32623.svg",
+        "sha256": "e8dfc8db58bc241b23b8b4b33f562788d87d6a03a05f85ed7ed85c4b9ea32623",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x216b3643ff8b7bb30d8a48e9f1bd550126202add/logo.svg",
+        "originalSha256": "4ec65019af64f08516db2f43e4574b53af169b51ed79d077b12fe822974a19b8"
+      },
+      "emblem": {
+        "file": "f31d196abc9a025beaf463863e5ae13fd5aa99ad36fd94ad16759cd54af5cfad.svg",
+        "sha256": "f31d196abc9a025beaf463863e5ae13fd5aa99ad36fd94ad16759cd54af5cfad",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x216b3643ff8b7bb30d8a48e9f1bd550126202add/logo.svg",
+        "originalSha256": "4ec65019af64f08516db2f43e4574b53af169b51ed79d077b12fe822974a19b8"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "31774ac0fc828388caa73dff1b8ad5e1d6f7916e72de6edd5cf39873cd451c21",
+          "emblemSha256": "f31d196abc9a025beaf463863e5ae13fd5aa99ad36fd94ad16759cd54af5cfad"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "adventure-gold": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "adventure-gold",
+      "symbol": "AGLD",
+      "name": "Adventure Gold",
+      "network": 1,
+      "contract": "0x32353a6c91143bfd6c7d363b546e62a9a2489a20",
+      "sourceName": "Adventure Gold",
+      "sourceSymbol": "agld",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/AGLD.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "db15ac42247b689d627f639fc568172b7dc6b8229a620b22a623246cafd743e5.svg",
+        "sha256": "db15ac42247b689d627f639fc568172b7dc6b8229a620b22a623246cafd743e5",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/AGLD.svg",
+        "originalSha256": "d7fd43ddfdb48eced29ab4042b7cd910c650a23f8ad94ba02dee8a69814ea990"
+      },
+      "emblem": {
+        "file": "db15ac42247b689d627f639fc568172b7dc6b8229a620b22a623246cafd743e5.svg",
+        "sha256": "db15ac42247b689d627f639fc568172b7dc6b8229a620b22a623246cafd743e5",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/AGLD.svg",
+        "originalSha256": "d7fd43ddfdb48eced29ab4042b7cd910c650a23f8ad94ba02dee8a69814ea990"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "aligned": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "aligned",
+      "symbol": "ALIGN",
+      "name": "Aligned",
+      "network": 8453,
+      "contract": "0x53f39e5c53ee40bbc3da97c3b47bd2968d110a8d",
+      "sourceName": "Aligned Token",
+      "sourceSymbol": "ALIGN",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x53f39e5c53ee40bbc3da97c3b47bd2968d110a8d/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "57b9d6b397c9697516e7f3cc7bb4942773dd74a0b48ef09025d893430a8b51f4.svg",
+        "sha256": "57b9d6b397c9697516e7f3cc7bb4942773dd74a0b48ef09025d893430a8b51f4",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x53f39e5c53ee40bbc3da97c3b47bd2968d110a8d/logo.svg",
+        "originalSha256": "edf33f706f17eae871b411bc33a88986c6c12fde0f80098bb1d4cbc1202e9d59"
+      },
+      "emblem": {
+        "file": "7a110d30a5f078b39fea2e2bee9011fccccce07e0aa0c3cfe4d0469d1fb4a2b2.svg",
+        "sha256": "7a110d30a5f078b39fea2e2bee9011fccccce07e0aa0c3cfe4d0469d1fb4a2b2",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x53f39e5c53ee40bbc3da97c3b47bd2968d110a8d/logo.svg",
+        "originalSha256": "edf33f706f17eae871b411bc33a88986c6c12fde0f80098bb1d4cbc1202e9d59"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "2eddcff960177ab1dd1e4538790a96f3f0f39f4fb5c7ecd27423b8734ade6e7c",
+          "emblemSha256": "7a110d30a5f078b39fea2e2bee9011fccccce07e0aa0c3cfe4d0469d1fb4a2b2"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "altura": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "altura",
+      "symbol": "ALU",
+      "name": "Altura",
+      "network": 56,
+      "contract": "0x8263cd1601fe73c066bf49cc09841f35348e3be0",
+      "sourceName": "Altura",
+      "sourceSymbol": "alu",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/ALU.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "35acb55ce47fae563fb0ade125f05537dd43caa435c6da169cf69aa670b7c73f.svg",
+        "sha256": "35acb55ce47fae563fb0ade125f05537dd43caa435c6da169cf69aa670b7c73f",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/ALU.svg",
+        "originalSha256": "24d535b63cd6f96236dc636c7617f80e4429d6bfc7dddb323d44182cfa41b485"
+      },
+      "emblem": {
+        "file": "35acb55ce47fae563fb0ade125f05537dd43caa435c6da169cf69aa670b7c73f.svg",
+        "sha256": "35acb55ce47fae563fb0ade125f05537dd43caa435c6da169cf69aa670b7c73f",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/ALU.svg",
+        "originalSha256": "24d535b63cd6f96236dc636c7617f80e4429d6bfc7dddb323d44182cfa41b485"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "amp-token": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "amp-token",
+      "symbol": "AMP",
+      "name": "Amp",
+      "network": 1,
+      "contract": "0xff20817765cb7f73d4bde2e66e067e58d11095c2",
+      "sourceName": "Amp",
+      "sourceSymbol": "amp",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/AMP.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "50960d5f3ea041c6ff00a18e5c4c3c89ba8907b7d41c7357b96e86898be674d6.svg",
+        "sha256": "50960d5f3ea041c6ff00a18e5c4c3c89ba8907b7d41c7357b96e86898be674d6",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/AMP.svg",
+        "originalSha256": "cf494088e3ed498eb3f0663e3e2cfae5496dacfbfaaa01c506c2e7501476d8e6"
+      },
+      "emblem": {
+        "file": "50960d5f3ea041c6ff00a18e5c4c3c89ba8907b7d41c7357b96e86898be674d6.svg",
+        "sha256": "50960d5f3ea041c6ff00a18e5c4c3c89ba8907b7d41c7357b96e86898be674d6",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/AMP.svg",
+        "originalSha256": "cf494088e3ed498eb3f0663e3e2cfae5496dacfbfaaa01c506c2e7501476d8e6"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "arkham": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "arkham",
+      "symbol": "ARKM",
+      "name": "Arkham",
+      "network": 1,
+      "contract": "0x6e2a43be0b1d33b726f0ca3b8de60b3482b8b050",
+      "sourceName": "Arkham",
+      "sourceSymbol": "arkm",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/mono/ARKM.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "59990b6dc6a389fdb054a8ebc3b59e369f6a7b9ae2c5444a9e9cf0b0292c7f07.svg",
+        "sha256": "59990b6dc6a389fdb054a8ebc3b59e369f6a7b9ae2c5444a9e9cf0b0292c7f07",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/mono/ARKM.svg",
+        "originalSha256": "29dc8aae71084f3b834016727123eb162a14067b22cf8b33fd4831305ef480f6"
+      },
+      "emblem": {
+        "file": "59990b6dc6a389fdb054a8ebc3b59e369f6a7b9ae2c5444a9e9cf0b0292c7f07.svg",
+        "sha256": "59990b6dc6a389fdb054a8ebc3b59e369f6a7b9ae2c5444a9e9cf0b0292c7f07",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/mono/ARKM.svg",
+        "originalSha256": "29dc8aae71084f3b834016727123eb162a14067b22cf8b33fd4831305ef480f6"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": true
+    }
+  },
+  "auki-labs": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "auki-labs",
+      "symbol": "AUKI",
+      "name": "Auki",
+      "network": 8453,
+      "contract": "0xf9569cfb8fd265e91aa478d86ae8c78b8af55df4",
+      "sourceName": "Auki Token",
+      "sourceSymbol": "AUKI",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xf9569cfb8fd265e91aa478d86ae8c78b8af55df4/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "e0b20890a093ca68ae739240fcb5849b204eff85999e5884382738f801d7db1e.svg",
+        "sha256": "e0b20890a093ca68ae739240fcb5849b204eff85999e5884382738f801d7db1e",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xf9569cfb8fd265e91aa478d86ae8c78b8af55df4/logo.svg",
+        "originalSha256": "a800ecf8cec07249aca74841aa11d0e6a3f7f6f3f3d8faf1f746a73cea993313"
+      },
+      "emblem": {
+        "file": "46a0e223f2397a59c38c7e92d165e1d843ab7d66f552ed6479ca37d5a07d5093.svg",
+        "sha256": "46a0e223f2397a59c38c7e92d165e1d843ab7d66f552ed6479ca37d5a07d5093",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xf9569cfb8fd265e91aa478d86ae8c78b8af55df4/logo.svg",
+        "originalSha256": "a800ecf8cec07249aca74841aa11d0e6a3f7f6f3f3d8faf1f746a73cea993313"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "fe5bbe4fb5dd88f345a41d8cdf27b66e162fc82ee9ffa77dc3582d2ba8a2238f",
+          "emblemSha256": "46a0e223f2397a59c38c7e92d165e1d843ab7d66f552ed6479ca37d5a07d5093"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "autonolas": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "autonolas",
+      "symbol": "OLAS",
+      "name": "Autonolas",
+      "network": 8453,
+      "contract": "0x54330d28ca3357f294334bdc454a032e7f353416",
+      "sourceName": "Autonolas",
+      "sourceSymbol": "OLAS",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x54330d28ca3357f294334bdc454a032e7f353416/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "5a8d022d18679aa79dd686e9fd420fabb1395488483157b8ed0643fc490647e2.svg",
+        "sha256": "5a8d022d18679aa79dd686e9fd420fabb1395488483157b8ed0643fc490647e2",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x54330d28ca3357f294334bdc454a032e7f353416/logo.svg",
+        "originalSha256": "1351e6fe8e5710f3c090a55d323a5f4419ee6358d0788b5f6287fa187c434fd0"
+      },
+      "emblem": {
+        "file": "58d263212a786983810d18f2d3546e0edad81f067d6d182f4b10d89244ba0037.svg",
+        "sha256": "58d263212a786983810d18f2d3546e0edad81f067d6d182f4b10d89244ba0037",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x54330d28ca3357f294334bdc454a032e7f353416/logo.svg",
+        "originalSha256": "1351e6fe8e5710f3c090a55d323a5f4419ee6358d0788b5f6287fa187c434fd0"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "parent": [],
+          "tag": "path",
+          "fill": "black"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "axis-robotics": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "axis-robotics",
+      "symbol": "AXIS",
+      "name": "Axis Robotics",
+      "network": 8453,
+      "contract": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "sourceName": "Axis Token",
+      "sourceSymbol": "AXIS",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "81848f8b812482ce6363fa68c4bf7b7c53091a3eeb776c1578d19c5f23b1e1bf.svg",
+        "sha256": "81848f8b812482ce6363fa68c4bf7b7c53091a3eeb776c1578d19c5f23b1e1bf",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea/logo.svg",
+        "originalSha256": "bc1556d51e3d930f8f1830af737185edecffcfd8bc9236b9115885166bdc0aa8"
+      },
+      "emblem": {
+        "file": "ee57ab5d47617de3ba5c328c8afdbdbdccd186f5caff78c69b4acf16ac403fe5.svg",
+        "sha256": "ee57ab5d47617de3ba5c328c8afdbdbdccd186f5caff78c69b4acf16ac403fe5",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea/logo.svg",
+        "originalSha256": "bc1556d51e3d930f8f1830af737185edecffcfd8bc9236b9115885166bdc0aa8"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            1,
+            0
+          ],
+          "backgroundSha256": "bd03afd64a0be89778f12356982cc84b737136fbb5d8b84e99ca1309e8edbc18",
+          "emblemSha256": "ee57ab5d47617de3ba5c328c8afdbdbdccd186f5caff78c69b4acf16ac403fe5"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "banana-gun": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "banana-gun",
+      "symbol": "BANANA",
+      "name": "Banana Gun",
+      "network": 1,
+      "contract": "0x38e68a37e401f7271568cecaac63c6b1e19130b4",
+      "sourceName": "Banana Gun",
+      "sourceSymbol": "banana",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/BANANA.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "3fb8f76c55cdacc420372864a63d38d026eebd72f9935e15f7f109fb420464e1.svg",
+        "sha256": "3fb8f76c55cdacc420372864a63d38d026eebd72f9935e15f7f109fb420464e1",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/BANANA.svg",
+        "originalSha256": "d25f695cda039b7bb2582547b7b4ec094cabf988c94d2a000557e63957545ba7"
+      },
+      "emblem": {
+        "file": "3fb8f76c55cdacc420372864a63d38d026eebd72f9935e15f7f109fb420464e1.svg",
+        "sha256": "3fb8f76c55cdacc420372864a63d38d026eebd72f9935e15f7f109fb420464e1",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/BANANA.svg",
+        "originalSha256": "d25f695cda039b7bb2582547b7b4ec094cabf988c94d2a000557e63957545ba7"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "band-protocol": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "band-protocol",
+      "symbol": "BAND",
+      "name": "Band",
+      "network": 250,
+      "contract": "0x46e7628e8b4350b2716ab470ee0ba1fa9e76c6c5",
+      "sourceName": "Band",
+      "sourceSymbol": "BAND",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/250/0x46e7628e8b4350b2716ab470ee0ba1fa9e76c6c5/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/250.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "30d2188a02cefbdf1a4e70da0dfc462f6b5c71f6a74f73b55048a342600c99dc.svg",
+        "sha256": "30d2188a02cefbdf1a4e70da0dfc462f6b5c71f6a74f73b55048a342600c99dc",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/250/0x46e7628e8b4350b2716ab470ee0ba1fa9e76c6c5/logo.svg",
+        "originalSha256": "85ab0d0d7dc8d0915044d7983f0579e2814d6eb17dc22e1f1c96375336b4c181"
+      },
+      "emblem": {
+        "file": "57bc6b1d1c3cf1cb94bd3646c4e17e75fea3289fb5360b0dc2592b76135db7e8.svg",
+        "sha256": "57bc6b1d1c3cf1cb94bd3646c4e17e75fea3289fb5360b0dc2592b76135db7e8",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/250/0x46e7628e8b4350b2716ab470ee0ba1fa9e76c6c5/logo.svg",
+        "originalSha256": "85ab0d0d7dc8d0915044d7983f0579e2814d6eb17dc22e1f1c96375336b4c181"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "932ac97353137b8a8d73d06bbcc90e8102e23d5ab6e1daad4c8a819f2f8958b1",
+          "emblemSha256": "57bc6b1d1c3cf1cb94bd3646c4e17e75fea3289fb5360b0dc2592b76135db7e8"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "biconomy": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "biconomy",
+      "symbol": "BICO",
+      "name": "Biconomy",
+      "network": 1,
+      "contract": "0xf17e65822b568b3903685a7c9f496cf7656cc6c2",
+      "sourceName": "Biconomy",
+      "sourceSymbol": "bico",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/BICO.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "d5ce05b5fb4b0edbfdb95d7d8bba4458009897069b9ebcc1d3b86b2ea408c97e.svg",
+        "sha256": "d5ce05b5fb4b0edbfdb95d7d8bba4458009897069b9ebcc1d3b86b2ea408c97e",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/BICO.svg",
+        "originalSha256": "d0867a42ca683badb24215bb593da1d0cad9bcd0c5ed9ae4782d1aa8b9432083"
+      },
+      "emblem": {
+        "file": "d5ce05b5fb4b0edbfdb95d7d8bba4458009897069b9ebcc1d3b86b2ea408c97e.svg",
+        "sha256": "d5ce05b5fb4b0edbfdb95d7d8bba4458009897069b9ebcc1d3b86b2ea408c97e",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/BICO.svg",
+        "originalSha256": "d0867a42ca683badb24215bb593da1d0cad9bcd0c5ed9ae4782d1aa8b9432083"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "bio-protocol": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "bio-protocol",
+      "symbol": "BIO",
+      "name": "Bio Protocol",
+      "network": 1,
+      "contract": "0xcb1592591996765ec0efc1f92599a19767ee5ffa",
+      "sourceName": "BIO",
+      "sourceSymbol": "BIO",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xcb1592591996765ec0efc1f92599a19767ee5ffa/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "b9d79f6b435e6ba006e51e44721091ae6974ee12822123aac9ad0f9bb0bc6323.svg",
+        "sha256": "b9d79f6b435e6ba006e51e44721091ae6974ee12822123aac9ad0f9bb0bc6323",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xcb1592591996765ec0efc1f92599a19767ee5ffa/logo.svg",
+        "originalSha256": "3962e767e30d06b9a9deec0bcb940aafc69c3fdc9ce53d886a55f1d8c7123b69"
+      },
+      "emblem": {
+        "file": "c44238b4c84375b7db30682f32ab618526c40909f5c624566ca9986e19f54d68.svg",
+        "sha256": "c44238b4c84375b7db30682f32ab618526c40909f5c624566ca9986e19f54d68",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xcb1592591996765ec0efc1f92599a19767ee5ffa/logo.svg",
+        "originalSha256": "3962e767e30d06b9a9deec0bcb940aafc69c3fdc9ce53d886a55f1d8c7123b69"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "1b095e2c9583e43490a2c50d6fe95f6b61bb3a63e7d0bec978bed8b631c10377",
+          "emblemSha256": "c44238b4c84375b7db30682f32ab618526c40909f5c624566ca9986e19f54d68"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "carv": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "carv",
+      "symbol": "CARV",
+      "name": "CARV",
+      "network": 8453,
+      "contract": "0xc08cd26474722ce93f4d0c34d16201461c10aa8c",
+      "sourceName": "CARV",
+      "sourceSymbol": "CARV",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc08cd26474722ce93f4d0c34d16201461c10aa8c/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "e4b3e4be4b292bb4e8e832d9e33157fa63d19b410e415eccc13518d2f18e93c8.svg",
+        "sha256": "e4b3e4be4b292bb4e8e832d9e33157fa63d19b410e415eccc13518d2f18e93c8",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc08cd26474722ce93f4d0c34d16201461c10aa8c/logo.svg",
+        "originalSha256": "6fb448f9d7c502a02de73909cd414629189972261ab93fb4232dcfeeab7da0fe"
+      },
+      "emblem": {
+        "file": "ff2963fccd55a5717f14187de103ca4ee0176c9ada4f3df819111a6ba762e899.svg",
+        "sha256": "ff2963fccd55a5717f14187de103ca4ee0176c9ada4f3df819111a6ba762e899",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc08cd26474722ce93f4d0c34d16201461c10aa8c/logo.svg",
+        "originalSha256": "6fb448f9d7c502a02de73909cd414629189972261ab93fb4232dcfeeab7da0fe"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "9b5569a3e70f8efab28dcdc0b6045b3b2b80fff6449b89e553c0ea64dd04005e",
+          "emblemSha256": "ff2963fccd55a5717f14187de103ca4ee0176c9ada4f3df819111a6ba762e899"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "convex-finance": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "convex-finance",
+      "symbol": "CVX",
+      "name": "Convex Finance",
+      "network": 1,
+      "contract": "0x4e3fbd56cd56c3e72c1403e103b45db9da5b9d2b",
+      "sourceName": "Convex Token",
+      "sourceSymbol": "CVX",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x4e3fbd56cd56c3e72c1403e103b45db9da5b9d2b/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "cabc28acb5133dee1bc926ded93f6edbdabe37f3ab7c5e79629a561e81a804d5.svg",
+        "sha256": "cabc28acb5133dee1bc926ded93f6edbdabe37f3ab7c5e79629a561e81a804d5",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x4e3fbd56cd56c3e72c1403e103b45db9da5b9d2b/logo.svg",
+        "originalSha256": "439bfbcbb02d7c12f13eca2e683162f8aeae75d0d52b2308ae976259bb44c279"
+      },
+      "emblem": {
+        "file": "dc177a74b8f98d25015655355e53b00c33607d4e48792cbf76181054253be353.svg",
+        "sha256": "dc177a74b8f98d25015655355e53b00c33607d4e48792cbf76181054253be353",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x4e3fbd56cd56c3e72c1403e103b45db9da5b9d2b/logo.svg",
+        "originalSha256": "439bfbcbb02d7c12f13eca2e683162f8aeae75d0d52b2308ae976259bb44c279"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0,
+            0
+          ],
+          "backgroundSha256": "7d78e65a102711ef0cac4732f96cf3ce49e8bd105f75b96a5a5313194139b66b",
+          "emblemSha256": "dc177a74b8f98d25015655355e53b00c33607d4e48792cbf76181054253be353"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "cookie": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "cookie",
+      "symbol": "COOKIE",
+      "name": "Cookie DAO",
+      "network": 8453,
+      "contract": "0xc0041ef357b183448b235a8ea73ce4e4ec8c265f",
+      "sourceName": "Cookie",
+      "sourceSymbol": "COOKIE",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc0041ef357b183448b235a8ea73ce4e4ec8c265f/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "a6d76fe35baadc1d808004c553f004d589867112b1c412a0ce7de300a7529036.svg",
+        "sha256": "a6d76fe35baadc1d808004c553f004d589867112b1c412a0ce7de300a7529036",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc0041ef357b183448b235a8ea73ce4e4ec8c265f/logo.svg",
+        "originalSha256": "51a3fa0cd0ad72b245a057ebf4291d24a2b318db871cf350396437d168d7146f"
+      },
+      "emblem": {
+        "file": "67ad612e2e562b291e68dc2f39d991e3df7adb8040b10ceb58453952638faae3.svg",
+        "sha256": "67ad612e2e562b291e68dc2f39d991e3df7adb8040b10ceb58453952638faae3",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc0041ef357b183448b235a8ea73ce4e4ec8c265f/logo.svg",
+        "originalSha256": "51a3fa0cd0ad72b245a057ebf4291d24a2b318db871cf350396437d168d7146f"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "39eb832302b5824667ee1d80b94373a7f3bd55462be872005bd6d44d2f2adfef",
+          "emblemSha256": "67ad612e2e562b291e68dc2f39d991e3df7adb8040b10ceb58453952638faae3"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "creatorbid": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "creatorbid",
+      "symbol": "BID",
+      "name": "CreatorBid",
+      "network": 56,
+      "contract": "0xa1832f7f4e534ae557f9b5ab76de54b1873e498b",
+      "sourceName": "CreatorBid",
+      "sourceSymbol": "BID",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/56/0xa1832f7f4e534ae557f9b5ab76de54b1873e498b/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/56.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "7474d1328effac2e0634988cbc2e9ee494e831590abd0b68a96ee65326a04e90.svg",
+        "sha256": "7474d1328effac2e0634988cbc2e9ee494e831590abd0b68a96ee65326a04e90",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/56/0xa1832f7f4e534ae557f9b5ab76de54b1873e498b/logo.svg",
+        "originalSha256": "c08890393f8185716264b0c9b3b705c5cb41bfaadef07331abd3cb785cb42879"
+      },
+      "emblem": {
+        "file": "ef6f29f43e92bd52adbba1ee6ac8e557385ae1d21c7f0ad363701723bf306b39.svg",
+        "sha256": "ef6f29f43e92bd52adbba1ee6ac8e557385ae1d21c7f0ad363701723bf306b39",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/56/0xa1832f7f4e534ae557f9b5ab76de54b1873e498b/logo.svg",
+        "originalSha256": "c08890393f8185716264b0c9b3b705c5cb41bfaadef07331abd3cb785cb42879"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "2940a75d600c6a198ad60bcc09f09552f18dccfc303c5b6c432789dc5b5e2e15",
+          "emblemSha256": "ef6f29f43e92bd52adbba1ee6ac8e557385ae1d21c7f0ad363701723bf306b39"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "degen-base": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "degen-base",
+      "symbol": "DEGEN",
+      "name": "Degen",
+      "network": 8453,
+      "contract": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+      "sourceName": "Degen",
+      "sourceSymbol": "DEGEN",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x4ed4e862860bed51a9570b96d89af5e1b0efefed/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "f8f5ef0bfeaa88d1c08d913c0dcd0dd525e4b81a1245305a1d777f485d42545c.svg",
+        "sha256": "f8f5ef0bfeaa88d1c08d913c0dcd0dd525e4b81a1245305a1d777f485d42545c",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x4ed4e862860bed51a9570b96d89af5e1b0efefed/logo.svg",
+        "originalSha256": "5cb3e1cccfa21390927f6387e70386ce1a70f1df6b5b7537acbb821fac3d1dd1"
+      },
+      "emblem": {
+        "file": "331bae6e0198fe556d5588315539c6bff4543da97c49d2cee854b8d7d943890f.svg",
+        "sha256": "331bae6e0198fe556d5588315539c6bff4543da97c49d2cee854b8d7d943890f",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x4ed4e862860bed51a9570b96d89af5e1b0efefed/logo.svg",
+        "originalSha256": "5cb3e1cccfa21390927f6387e70386ce1a70f1df6b5b7537acbb821fac3d1dd1"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "090c024a84c2a09671ada3bfe5d1f9f5a62d7663ed6dedf35cfe277b7ba918e5",
+          "emblemSha256": "331bae6e0198fe556d5588315539c6bff4543da97c49d2cee854b8d7d943890f"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "delta": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "delta",
+      "symbol": "DELTA",
+      "name": "Delta",
+      "network": 4663,
+      "contract": "0xe8ffd7e24187f72afb08d75b1bb13088a989a791",
+      "sourceName": "Delta",
+      "sourceSymbol": "DELTA",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0xe8ffd7e24187f72afb08d75b1bb13088a989a791/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/4663.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "20ad8ae9e347fb814712bf02379b1b507f334a97ce25ddec05025393dde2b8f9.svg",
+        "sha256": "20ad8ae9e347fb814712bf02379b1b507f334a97ce25ddec05025393dde2b8f9",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0xe8ffd7e24187f72afb08d75b1bb13088a989a791/logo.svg",
+        "originalSha256": "7d7d5f2d56cf1a76f3622325955a7458514afa23104a26eac4552e9106f5d403"
+      },
+      "emblem": {
+        "file": "2c35da0a7120946cbea861c26518d81fe093e6ab56c401e9c714490d8aec7398.svg",
+        "sha256": "2c35da0a7120946cbea861c26518d81fe093e6ab56c401e9c714490d8aec7398",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0xe8ffd7e24187f72afb08d75b1bb13088a989a791/logo.svg",
+        "originalSha256": "7d7d5f2d56cf1a76f3622325955a7458514afa23104a26eac4552e9106f5d403"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            1,
+            0
+          ],
+          "backgroundSha256": "23ed8bbd4c6afd3c42fbde93f4495c610025c44aea2bceab97b630834cd3d51e",
+          "emblemSha256": "2c35da0a7120946cbea861c26518d81fe093e6ab56c401e9c714490d8aec7398"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "delysium": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "delysium",
+      "symbol": "AGI",
+      "name": "Delysium",
+      "network": 1,
+      "contract": "0x7da2641000cbb407c329310c461b2cb9c70c3046",
+      "sourceName": "Delysium",
+      "sourceSymbol": "agi",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/AGI.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "e2c2e8bd894a2e19a806bbc8489c5dd1040859f3e0f72d35e21ad01263df702f.svg",
+        "sha256": "e2c2e8bd894a2e19a806bbc8489c5dd1040859f3e0f72d35e21ad01263df702f",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/AGI.svg",
+        "originalSha256": "db4163f70aedfb88f0e730d099c8634aa10c8f86d11b14c10c3a23cbfe54f4f9"
+      },
+      "emblem": {
+        "file": "e2c2e8bd894a2e19a806bbc8489c5dd1040859f3e0f72d35e21ad01263df702f.svg",
+        "sha256": "e2c2e8bd894a2e19a806bbc8489c5dd1040859f3e0f72d35e21ad01263df702f",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/AGI.svg",
+        "originalSha256": "db4163f70aedfb88f0e730d099c8634aa10c8f86d11b14c10c3a23cbfe54f4f9"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "derive": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "derive",
+      "symbol": "DRV",
+      "name": "Derive",
+      "network": 1,
+      "contract": "0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be",
+      "sourceName": "Derive",
+      "sourceSymbol": "DRV",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "d37e02122401f69dc988e3f6bec1f959ac892bfe06138c33830bf47f73d53646.svg",
+        "sha256": "d37e02122401f69dc988e3f6bec1f959ac892bfe06138c33830bf47f73d53646",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be/logo.svg",
+        "originalSha256": "85a6467e4dff9fd66f99a7b4e4c829fc6069ca334e5c5ba9a115340bc6014944"
+      },
+      "emblem": {
+        "file": "f2f17dc1ede2e6c945559aec6ae26fbda2565ddb012b33ce41eddbee039da6c1.svg",
+        "sha256": "f2f17dc1ede2e6c945559aec6ae26fbda2565ddb012b33ce41eddbee039da6c1",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be/logo.svg",
+        "originalSha256": "85a6467e4dff9fd66f99a7b4e4c829fc6069ca334e5c5ba9a115340bc6014944"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "840a5d157c6170d01865bc40c05e59892eaff56194d320d0269e2ae2201c1a87",
+          "emblemSha256": "f2f17dc1ede2e6c945559aec6ae26fbda2565ddb012b33ce41eddbee039da6c1"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "edu-coin": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "edu-coin",
+      "symbol": "EDU",
+      "name": "Open Campus",
+      "network": 56,
+      "contract": "0xbdeae1ca48894a1759a8374d63925f21f2ee2639",
+      "sourceName": "Open Campus",
+      "sourceSymbol": "edu",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/EDU.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "5565ea2782ec212be324e515b6581e02473d4399d2c1dc4b4a204e0c13323da3.svg",
+        "sha256": "5565ea2782ec212be324e515b6581e02473d4399d2c1dc4b4a204e0c13323da3",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/EDU.svg",
+        "originalSha256": "a98cf20706553b1c53747ddc0159c5be6f8d467ed8dc1032876777f58a70c992"
+      },
+      "emblem": {
+        "file": "5565ea2782ec212be324e515b6581e02473d4399d2c1dc4b4a204e0c13323da3.svg",
+        "sha256": "5565ea2782ec212be324e515b6581e02473d4399d2c1dc4b4a204e0c13323da3",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/EDU.svg",
+        "originalSha256": "a98cf20706553b1c53747ddc0159c5be6f8d467ed8dc1032876777f58a70c992"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "ethena": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "ethena",
+      "symbol": "ENA",
+      "name": "Ethena",
+      "network": 1,
+      "contract": "0x57e114b691db790c35207b2e685d4a43181e6061",
+      "sourceName": "ENA",
+      "sourceSymbol": "ENA",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x57e114b691db790c35207b2e685d4a43181e6061/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "9f52805a89d022bb2a2cdaadef81c408bc2c7a6961eac89a1d6207759769fdfc.svg",
+        "sha256": "9f52805a89d022bb2a2cdaadef81c408bc2c7a6961eac89a1d6207759769fdfc",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x57e114b691db790c35207b2e685d4a43181e6061/logo.svg",
+        "originalSha256": "129a832cd082535171cf1173a251927c2ab56ef9a93b02469c86e28393bff1db"
+      },
+      "emblem": {
+        "file": "2ced61a72f6b478f0bdc19f6780c918824941c6176751dccb6e08342504884a1.svg",
+        "sha256": "2ced61a72f6b478f0bdc19f6780c918824941c6176751dccb6e08342504884a1",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x57e114b691db790c35207b2e685d4a43181e6061/logo.svg",
+        "originalSha256": "129a832cd082535171cf1173a251927c2ab56ef9a93b02469c86e28393bff1db"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "09f90ae3254b2ef65c26f98678e904160ab3804a2a8039e64b94a6567de54ab4",
+          "emblemSha256": "2ced61a72f6b478f0bdc19f6780c918824941c6176751dccb6e08342504884a1"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "ethena-usde": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "ethena-usde",
+      "symbol": "USDE",
+      "name": "Ethena USDe",
+      "network": 1,
+      "contract": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "sourceName": "USDe",
+      "sourceSymbol": "USDe",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x4c9edd5852cd905f086c759e8383e09bff1e68b3/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "2ad25ec5ae5d78a86a700c3cc56f3e60c533b48b8d261cfe03d99e61b2111ba8.svg",
+        "sha256": "2ad25ec5ae5d78a86a700c3cc56f3e60c533b48b8d261cfe03d99e61b2111ba8",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x4c9edd5852cd905f086c759e8383e09bff1e68b3/logo.svg",
+        "originalSha256": "bc2ab8013750ef0d1d5ad7ddeec06837a09bd16d82686233115b9d1dffc16617"
+      },
+      "emblem": {
+        "file": "76d7e88d3c3928f181e536a72ac3397b553ec9d518e6709dc31118df6aec6210.svg",
+        "sha256": "76d7e88d3c3928f181e536a72ac3397b553ec9d518e6709dc31118df6aec6210",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x4c9edd5852cd905f086c759e8383e09bff1e68b3/logo.svg",
+        "originalSha256": "bc2ab8013750ef0d1d5ad7ddeec06837a09bd16d82686233115b9d1dffc16617"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "23f6380fcc9aa5e32829f61ec1504e15617c572b605ab424398090e179b57611",
+          "emblemSha256": "76d7e88d3c3928f181e536a72ac3397b553ec9d518e6709dc31118df6aec6210"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "ether-fi": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "ether-fi",
+      "symbol": "ETHFI",
+      "name": "Ether.fi",
+      "network": 1,
+      "contract": "0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb",
+      "sourceName": "ether.fi governance token",
+      "sourceSymbol": "ETHFI",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "81303fe6875995a701d538cbf56341c01a2b2232ad353fda28a19af97f524904.svg",
+        "sha256": "81303fe6875995a701d538cbf56341c01a2b2232ad353fda28a19af97f524904",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb/logo.svg",
+        "originalSha256": "9ef0afc4ce73fd2163f700b2506f8149d5433baaafc7d338c56559cd997d01a2"
+      },
+      "emblem": {
+        "file": "e6f1f62c00b02a3a5f500f1ad85592bdd91b2d4dc458bdfc309478b9eb292cf3.svg",
+        "sha256": "e6f1f62c00b02a3a5f500f1ad85592bdd91b2d4dc458bdfc309478b9eb292cf3",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb/logo.svg",
+        "originalSha256": "9ef0afc4ce73fd2163f700b2506f8149d5433baaafc7d338c56559cd997d01a2"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "4ff59cb138ca42efd880e6e6f4e9c837e788c4aa2f4abc6263c784728fbaf667",
+          "emblemSha256": "548aba231edf2c6035ac60632669ba1235902df8f7d2c2c61dfa71f10448854f"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "folks": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "folks",
+      "symbol": "FOLKS",
+      "name": "FOLKS",
+      "network": 8453,
+      "contract": "0xff7f8f301f7a706e3cfd3d2275f5dc0b9ee8009b",
+      "sourceName": "Folks Finance",
+      "sourceSymbol": "FOLKS",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xff7f8f301f7a706e3cfd3d2275f5dc0b9ee8009b/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "5700adff1add08a29684f4fa309ab20af8732d12815e8226cd456a4915f0e558.svg",
+        "sha256": "5700adff1add08a29684f4fa309ab20af8732d12815e8226cd456a4915f0e558",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xff7f8f301f7a706e3cfd3d2275f5dc0b9ee8009b/logo.svg",
+        "originalSha256": "279326d967ccd56d331f1f2fec598ebe3d83b434b999169aec5de3cecda71e39"
+      },
+      "emblem": {
+        "file": "80f0a56f916dcb2a3b491c6e527f4a6c9cfa665be0457b4ee4aa4fe93359f82f.svg",
+        "sha256": "80f0a56f916dcb2a3b491c6e527f4a6c9cfa665be0457b4ee4aa4fe93359f82f",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xff7f8f301f7a706e3cfd3d2275f5dc0b9ee8009b/logo.svg",
+        "originalSha256": "279326d967ccd56d331f1f2fec598ebe3d83b434b999169aec5de3cecda71e39"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "a677e68b2cae9ad48184ae03fb57878dd5363c68493fec94fccfa335768d94e7",
+          "emblemSha256": "80f0a56f916dcb2a3b491c6e527f4a6c9cfa665be0457b4ee4aa4fe93359f82f"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "forta": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "forta",
+      "symbol": "FORT",
+      "name": "Forta",
+      "network": 1,
+      "contract": "0x41545f8b9472d758bb669ed8eaeeecd7a9c4ec29",
+      "sourceName": "Forta",
+      "sourceSymbol": "fort",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/mono/FORT.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "92aa26590b35df52966abf74bb28b85b002f188486b90964932c0ebccc66f1ba.svg",
+        "sha256": "92aa26590b35df52966abf74bb28b85b002f188486b90964932c0ebccc66f1ba",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/mono/FORT.svg",
+        "originalSha256": "9462065724c581e3db9d30537535dd2adc3c5f5f5cc9e52ec032ca9c63cb9bc2"
+      },
+      "emblem": {
+        "file": "92aa26590b35df52966abf74bb28b85b002f188486b90964932c0ebccc66f1ba.svg",
+        "sha256": "92aa26590b35df52966abf74bb28b85b002f188486b90964932c0ebccc66f1ba",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/mono/FORT.svg",
+        "originalSha256": "9462065724c581e3db9d30537535dd2adc3c5f5f5cc9e52ec032ca9c63cb9bc2"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": true
+    }
+  },
+  "g-token": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "g-token",
+      "symbol": "G",
+      "name": "Gravity (by Galxe)",
+      "network": 1,
+      "contract": "0x9c7beba8f6ef6643abd725e45a4e8387ef260649",
+      "sourceName": "Gravity",
+      "sourceSymbol": "G",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x9c7beba8f6ef6643abd725e45a4e8387ef260649/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "6e6db338962cccf440fcd72eef74e39f9e368b1b5f3cc90f00732986a83d3a0a.svg",
+        "sha256": "6e6db338962cccf440fcd72eef74e39f9e368b1b5f3cc90f00732986a83d3a0a",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x9c7beba8f6ef6643abd725e45a4e8387ef260649/logo.svg",
+        "originalSha256": "28c42a0db383eed142d916caba87c1b71ca5b3b0af44fb167670f6702f647b26"
+      },
+      "emblem": {
+        "file": "c7420895ca12d56d06010220e820c7bfdd2165a1aed19c06531c8ce3700e2d5e.svg",
+        "sha256": "c7420895ca12d56d06010220e820c7bfdd2165a1aed19c06531c8ce3700e2d5e",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x9c7beba8f6ef6643abd725e45a4e8387ef260649/logo.svg",
+        "originalSha256": "28c42a0db383eed142d916caba87c1b71ca5b3b0af44fb167670f6702f647b26"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "1054445c2e6ec9723982448a1bf200fba054ec247fb1a7805164107f609cd743",
+          "emblemSha256": "c7420895ca12d56d06010220e820c7bfdd2165a1aed19c06531c8ce3700e2d5e"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "heroes-of-mavia": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "heroes-of-mavia",
+      "symbol": "MAVIA",
+      "name": "Heroes of Mavia",
+      "network": 8453,
+      "contract": "0x24fcfc492c1393274b6bcd568ac9e225bec93584",
+      "sourceName": "Heroes of Mavia",
+      "sourceSymbol": "MAVIA",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x24fcfc492c1393274b6bcd568ac9e225bec93584/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "452ffd3d8faf575fbfe3c6e0dea1f0534a2f68bc1c921293517681f96d3c8fc4.svg",
+        "sha256": "452ffd3d8faf575fbfe3c6e0dea1f0534a2f68bc1c921293517681f96d3c8fc4",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x24fcfc492c1393274b6bcd568ac9e225bec93584/logo.svg",
+        "originalSha256": "9d4c45cf7f4ced7eb442d85947762674e42c084446667a39ee92b82accc584dc"
+      },
+      "emblem": {
+        "file": "e19cb89afcc28288c462f260849bbdb70cfe37865052817b5c1085e8d9c26e51.svg",
+        "sha256": "e19cb89afcc28288c462f260849bbdb70cfe37865052817b5c1085e8d9c26e51",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x24fcfc492c1393274b6bcd568ac9e225bec93584/logo.svg",
+        "originalSha256": "9d4c45cf7f4ced7eb442d85947762674e42c084446667a39ee92b82accc584dc"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "b9be9e9826d8d08efa6ff81e65f7266b44617cc1746bc3833eb49fbae039d131",
+          "emblemSha256": "e19cb89afcc28288c462f260849bbdb70cfe37865052817b5c1085e8d9c26e51"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "home": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "home",
+      "symbol": "HOME",
+      "name": "HOME",
+      "network": 1151111081099710,
+      "contract": "J3umBWqhSjd13sag1E1aUojViWvPYA5dFNyqpKuX3WXj",
+      "sourceName": "Home",
+      "sourceSymbol": "HOME",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1151111081099710/J3umBWqhSjd13sag1E1aUojViWvPYA5dFNyqpKuX3WXj/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1151111081099710.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "4754c40253d4986660501e74fbf2c122a038a91c6056973fbdbc7c4d8e5783f7.svg",
+        "sha256": "4754c40253d4986660501e74fbf2c122a038a91c6056973fbdbc7c4d8e5783f7",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1151111081099710/J3umBWqhSjd13sag1E1aUojViWvPYA5dFNyqpKuX3WXj/logo.svg",
+        "originalSha256": "a27644f101083b7fd64d1748531f3e9070a814a20ce55cb678c0ee6f27ecab47"
+      },
+      "emblem": {
+        "file": "d2430f5c785407c5b43586ae06e9c2c62475a1c7057697d4817bf7e61ec80f24.svg",
+        "sha256": "d2430f5c785407c5b43586ae06e9c2c62475a1c7057697d4817bf7e61ec80f24",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1151111081099710/J3umBWqhSjd13sag1E1aUojViWvPYA5dFNyqpKuX3WXj/logo.svg",
+        "originalSha256": "a27644f101083b7fd64d1748531f3e9070a814a20ce55cb678c0ee6f27ecab47"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "2a413c0eb0b483500969f35c5a0b888f8fde2100aa6081457d6c5d9e23404a47",
+          "emblemSha256": "d2430f5c785407c5b43586ae06e9c2c62475a1c7057697d4817bf7e61ec80f24"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "hyperlane": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "hyperlane",
+      "symbol": "HYPER",
+      "name": "Hyperlane",
+      "network": 1,
+      "contract": "0x93a2db22b7c736b341c32ff666307f4a9ed910f5",
+      "sourceName": "Hyperlane",
+      "sourceSymbol": "HYPER",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x93a2db22b7c736b341c32ff666307f4a9ed910f5/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "fe599ac5ea81177d6b76ad979ca99d51a2a2801068d21283719ac98719e83b2e.svg",
+        "sha256": "fe599ac5ea81177d6b76ad979ca99d51a2a2801068d21283719ac98719e83b2e",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x93a2db22b7c736b341c32ff666307f4a9ed910f5/logo.svg",
+        "originalSha256": "5244fde4001f3b915c0627e4b4e6a54df80fcdcbaa0fe894a119c390d687322c"
+      },
+      "emblem": {
+        "file": "20e4b9bd93b69a233d6acde8a49147a3df6fcf16c86339b1edf4bbc0445750a5.svg",
+        "sha256": "20e4b9bd93b69a233d6acde8a49147a3df6fcf16c86339b1edf4bbc0445750a5",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x93a2db22b7c736b341c32ff666307f4a9ed910f5/logo.svg",
+        "originalSha256": "5244fde4001f3b915c0627e4b4e6a54df80fcdcbaa0fe894a119c390d687322c"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "0fbc9625fa0f91ce9b57eb8eb8b2116ce4bf0aef535d567f4daaf70e795115ef",
+          "emblemSha256": "20e4b9bd93b69a233d6acde8a49147a3df6fcf16c86339b1edf4bbc0445750a5"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "injective-protocol": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "injective-protocol",
+      "symbol": "INJ",
+      "name": "Injective",
+      "network": 1,
+      "contract": "0xe28b3b32b6c345a34ff64674606124dd5aceca30",
+      "sourceName": "Injective",
+      "sourceSymbol": "inj",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/INJ.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "611b1256e78a8094aac8105077bf4b11e4e3183b51065d84cf40bad5ebcc6e7d.svg",
+        "sha256": "611b1256e78a8094aac8105077bf4b11e4e3183b51065d84cf40bad5ebcc6e7d",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/INJ.svg",
+        "originalSha256": "b3f21e40a0c6e681a22f91787016faed9c3c13504bee0e2ee7015eb58a094997"
+      },
+      "emblem": {
+        "file": "611b1256e78a8094aac8105077bf4b11e4e3183b51065d84cf40bad5ebcc6e7d.svg",
+        "sha256": "611b1256e78a8094aac8105077bf4b11e4e3183b51065d84cf40bad5ebcc6e7d",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/INJ.svg",
+        "originalSha256": "b3f21e40a0c6e681a22f91787016faed9c3c13504bee0e2ee7015eb58a094997"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "instadapp": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "instadapp",
+      "symbol": "FLUID",
+      "name": "Fluid",
+      "network": 1,
+      "contract": "0x6f40d4a6237c257fff2db00fa0510deeecd303eb",
+      "sourceName": "Fluid",
+      "sourceSymbol": "FLUID",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x6f40d4a6237c257fff2db00fa0510deeecd303eb/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "6d383e442b799f1efa264487b26514148bdd8f3c7d24fc7bf06374e8d3ce15df.svg",
+        "sha256": "6d383e442b799f1efa264487b26514148bdd8f3c7d24fc7bf06374e8d3ce15df",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x6f40d4a6237c257fff2db00fa0510deeecd303eb/logo.svg",
+        "originalSha256": "468b8514ce8b57433c69fae8cf2e1a65000832b71a06879b9fa829428c074def"
+      },
+      "emblem": {
+        "file": "d7878ca04afdab2e6b07d6bbd0b0818dd1704cdff5c20f3aff0dc39eb5924905.svg",
+        "sha256": "d7878ca04afdab2e6b07d6bbd0b0818dd1704cdff5c20f3aff0dc39eb5924905",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x6f40d4a6237c257fff2db00fa0510deeecd303eb/logo.svg",
+        "originalSha256": "468b8514ce8b57433c69fae8cf2e1a65000832b71a06879b9fa829428c074def"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "c109f8f7dd70056ff7c03fd7bfd614b6678de84703c4d4d49da51335dbb37db1",
+          "emblemSha256": "d7878ca04afdab2e6b07d6bbd0b0818dd1704cdff5c20f3aff0dc39eb5924905"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "jito-staked-sol": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "jito-staked-sol",
+      "symbol": "JITOSOL",
+      "name": "Jito Staked SOL",
+      "network": 8453,
+      "contract": "0x97be14dd8f994a5364573bc035d85309e7cb34de",
+      "sourceName": "Jito Staked SOL",
+      "sourceSymbol": "JitoSOL",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x97be14dd8f994a5364573bc035d85309e7cb34de/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "73cee84b2b0d4d4471ede53a52a67f5503fd33ee0c68c9006b922686c1b2847b.svg",
+        "sha256": "73cee84b2b0d4d4471ede53a52a67f5503fd33ee0c68c9006b922686c1b2847b",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x97be14dd8f994a5364573bc035d85309e7cb34de/logo.svg",
+        "originalSha256": "b9945cedea832281c4fbe6939ce14f362ba02a0d17209c294376cfa0f09cf3d2"
+      },
+      "emblem": {
+        "file": "2a628a55fd6523882a29148de9dfdfacaaded7d80129f2f941df5a53a13720eb.svg",
+        "sha256": "2a628a55fd6523882a29148de9dfdfacaaded7d80129f2f941df5a53a13720eb",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x97be14dd8f994a5364573bc035d85309e7cb34de/logo.svg",
+        "originalSha256": "b9945cedea832281c4fbe6939ce14f362ba02a0d17209c294376cfa0f09cf3d2"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0,
+            1
+          ],
+          "backgroundSha256": "46674a001420a8f0666e302a634c38ef0eb9a86226e6e4843ff0fc4e1bcc604e",
+          "emblemSha256": "2a628a55fd6523882a29148de9dfdfacaaded7d80129f2f941df5a53a13720eb"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "kamino": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "kamino",
+      "symbol": "KMNO",
+      "name": "Kamino",
+      "network": 1151111081099710,
+      "contract": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+      "sourceName": "Kamino",
+      "sourceSymbol": "KMNO",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1151111081099710/KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1151111081099710.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "d0a86f32bfe3c64a2b0fd09f880c17525de8a72f7e24109df547031db0b75535.svg",
+        "sha256": "d0a86f32bfe3c64a2b0fd09f880c17525de8a72f7e24109df547031db0b75535",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1151111081099710/KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS/logo.svg",
+        "originalSha256": "e19f5e83c436008eecc60644fef9402c4476901977936fad39d6e4b418afb7ee"
+      },
+      "emblem": {
+        "file": "16fd951004b49a5d5056799d5fc6db03a646e6217190a229490c1b55e6a80a9a.svg",
+        "sha256": "16fd951004b49a5d5056799d5fc6db03a646e6217190a229490c1b55e6a80a9a",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1151111081099710/KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS/logo.svg",
+        "originalSha256": "e19f5e83c436008eecc60644fef9402c4476901977936fad39d6e4b418afb7ee"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "807722d7ac66de843257131473b242a394092de60e3f203a5eac2d4fbab883db",
+          "emblemSha256": "16fd951004b49a5d5056799d5fc6db03a646e6217190a229490c1b55e6a80a9a"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "katana-network-token": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "katana-network-token",
+      "symbol": "KAT",
+      "name": "Katana",
+      "network": 8453,
+      "contract": "0xd5390300c5db71f80d46f0fa9983fc72d4d1e3da",
+      "sourceName": "Katana",
+      "sourceSymbol": "KAT",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xd5390300c5db71f80d46f0fa9983fc72d4d1e3da/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "6aa28acfd2ca28d6e9380afa0506a47780388d6a7589f083dec790ce43de0242.svg",
+        "sha256": "6aa28acfd2ca28d6e9380afa0506a47780388d6a7589f083dec790ce43de0242",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xd5390300c5db71f80d46f0fa9983fc72d4d1e3da/logo.svg",
+        "originalSha256": "1f5050eea72d7e00f910ebb119ce6b877d70ae991d48c4cb557f2d775b31b082"
+      },
+      "emblem": {
+        "file": "1371497655312852e47fe9a0da820756bc6f5b05ea94a6eb2381b6865adfb1d2.svg",
+        "sha256": "1371497655312852e47fe9a0da820756bc6f5b05ea94a6eb2381b6865adfb1d2",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xd5390300c5db71f80d46f0fa9983fc72d4d1e3da/logo.svg",
+        "originalSha256": "1f5050eea72d7e00f910ebb119ce6b877d70ae991d48c4cb557f2d775b31b082"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "fc88314852f30c6efc12559d1217a5211c83f009830a16686aec91499d9ec2ec",
+          "emblemSha256": "1371497655312852e47fe9a0da820756bc6f5b05ea94a6eb2381b6865adfb1d2"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "keeta": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "keeta",
+      "symbol": "KTA",
+      "name": "Keeta",
+      "network": 8453,
+      "contract": "0xc0634090f2fe6c6d75e61be2b949464abb498973",
+      "sourceName": "Keeta",
+      "sourceSymbol": "KTA",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc0634090f2fe6c6d75e61be2b949464abb498973/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "225f2d7221b5c6fa27b4e57d7ffd0da5700ebe2159db0ac019c771b194d82426.svg",
+        "sha256": "225f2d7221b5c6fa27b4e57d7ffd0da5700ebe2159db0ac019c771b194d82426",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc0634090f2fe6c6d75e61be2b949464abb498973/logo.svg",
+        "originalSha256": "ed8e127db6f1ec0565be8f799110589aa57868badce0798cadc01ca4041e5f31"
+      },
+      "emblem": {
+        "file": "d1f310e10a7e7351da4cf8d45239e2334cd499f66e9ce95932325e4f78ceb747.svg",
+        "sha256": "d1f310e10a7e7351da4cf8d45239e2334cd499f66e9ce95932325e4f78ceb747",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc0634090f2fe6c6d75e61be2b949464abb498973/logo.svg",
+        "originalSha256": "ed8e127db6f1ec0565be8f799110589aa57868badce0798cadc01ca4041e5f31"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0,
+            0
+          ],
+          "backgroundSha256": "009cfe6de410ac3d3f9c8d480e678485cff14c0b905e128e7978af7cd5d5a908",
+          "emblemSha256": "d1f310e10a7e7351da4cf8d45239e2334cd499f66e9ce95932325e4f78ceb747"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "kinetiq": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "kinetiq",
+      "symbol": "KNTQ",
+      "name": "Kinetiq",
+      "network": 8453,
+      "contract": "0xb80194e3868511b8f43e1d5d6e255cd9e7c3e7dd",
+      "sourceName": "Kinetiq Governance Token",
+      "sourceSymbol": "KNTQ",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xb80194e3868511b8f43e1d5d6e255cd9e7c3e7dd/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "a0556a9d4ffb65f4c762ef8735887a605cfec57fd71328477043e648f0d03dbb.svg",
+        "sha256": "a0556a9d4ffb65f4c762ef8735887a605cfec57fd71328477043e648f0d03dbb",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xb80194e3868511b8f43e1d5d6e255cd9e7c3e7dd/logo.svg",
+        "originalSha256": "56d2dc3912679822dc5cba759725ebbf10ba6364bd77c2f70016d23711bebb58"
+      },
+      "emblem": {
+        "file": "ac33e5691d7faf3766156f9df1876a0991c6b4eda54117510ad0293059a80030.svg",
+        "sha256": "ac33e5691d7faf3766156f9df1876a0991c6b4eda54117510ad0293059a80030",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xb80194e3868511b8f43e1d5d6e255cd9e7c3e7dd/logo.svg",
+        "originalSha256": "56d2dc3912679822dc5cba759725ebbf10ba6364bd77c2f70016d23711bebb58"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "067391add1dbd511fc2cc41c91e616ebe8aa184b0b3e26e61aa1a2ca48c94ad9",
+          "emblemSha256": "ac33e5691d7faf3766156f9df1876a0991c6b4eda54117510ad0293059a80030"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "layerzero": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "layerzero",
+      "symbol": "ZRO",
+      "name": "LayerZero",
+      "network": 1,
+      "contract": "0x6985884c4392d348587b19cb9eaaf157f13271cd",
+      "sourceName": "LayerZero",
+      "sourceSymbol": "ZRO",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x6985884c4392d348587b19cb9eaaf157f13271cd/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "4b867b92b01e290ccbd397748e506e79c27c95cb9747137517e8d03e9d058c1c.svg",
+        "sha256": "4b867b92b01e290ccbd397748e506e79c27c95cb9747137517e8d03e9d058c1c",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x6985884c4392d348587b19cb9eaaf157f13271cd/logo.svg",
+        "originalSha256": "2b048053993a6b43b7eae4f6c549fc1b6176590d5c04cd237c796518a7c65d6a"
+      },
+      "emblem": {
+        "file": "a3824f27dbaa01efce1a6e3c78f9f3f7a31c8dc559b867c19a064c036ea9078f.svg",
+        "sha256": "a3824f27dbaa01efce1a6e3c78f9f3f7a31c8dc559b867c19a064c036ea9078f",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x6985884c4392d348587b19cb9eaaf157f13271cd/logo.svg",
+        "originalSha256": "2b048053993a6b43b7eae4f6c549fc1b6176590d5c04cd237c796518a7c65d6a"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "g",
+          "geometryPath": [
+            1
+          ],
+          "backgroundSha256": "2c4e4b5c162412f30f98878817b980ac3e239e3887c024131127f68659b6758c",
+          "emblemSha256": "a3824f27dbaa01efce1a6e3c78f9f3f7a31c8dc559b867c19a064c036ea9078f"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "limitless-3": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "limitless-3",
+      "symbol": "LMTS",
+      "name": "Limitless",
+      "network": 8453,
+      "contract": "0x9eadbe35f3ee3bf3e28180070c429298a1b02f93",
+      "sourceName": "Limitless Official Token",
+      "sourceSymbol": "LMTS",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x9eadbe35f3ee3bf3e28180070c429298a1b02f93/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "5a85f909171bd3a9c78c375cb6bbcd8e34fb7708a92e299b8bd97cfe2e52e900.svg",
+        "sha256": "5a85f909171bd3a9c78c375cb6bbcd8e34fb7708a92e299b8bd97cfe2e52e900",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x9eadbe35f3ee3bf3e28180070c429298a1b02f93/logo.svg",
+        "originalSha256": "f2180f951e901d4bba278653f6c7f566c2e6e074b6a522dec7974a788c9f7cf0"
+      },
+      "emblem": {
+        "file": "ef8b21944d18b2f2fdc6e4b350c5ab2c5345be1d299d5e6fbcab0c87953161ce.svg",
+        "sha256": "ef8b21944d18b2f2fdc6e4b350c5ab2c5345be1d299d5e6fbcab0c87953161ce",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x9eadbe35f3ee3bf3e28180070c429298a1b02f93/logo.svg",
+        "originalSha256": "f2180f951e901d4bba278653f6c7f566c2e6e074b6a522dec7974a788c9f7cf0"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "c7709f2524ee602952332689e91f7a8626f856589a7ae1c4eb420aac7803b7d7",
+          "emblemSha256": "ef8b21944d18b2f2fdc6e4b350c5ab2c5345be1d299d5e6fbcab0c87953161ce"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "linea": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "linea",
+      "symbol": "LINEA",
+      "name": "Linea",
+      "network": 59144,
+      "contract": "0x1789e0043623282d5dcc7f213d703c6d8bafbb04",
+      "sourceName": "Linea",
+      "sourceSymbol": "LINEA",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/59144/0x1789e0043623282d5dcc7f213d703c6d8bafbb04/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/59144.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "0dbc054d03461101b781ca8253934e938297e22705028e081fd245b668c1db7c.svg",
+        "sha256": "0dbc054d03461101b781ca8253934e938297e22705028e081fd245b668c1db7c",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/59144/0x1789e0043623282d5dcc7f213d703c6d8bafbb04/logo.svg",
+        "originalSha256": "b7c05057717977feb5671872afc22b86a04fc060bb0e71fbed1144c25c32d6b1"
+      },
+      "emblem": {
+        "file": "00c546f11e11f38dd27b4149be7c86bdab4997d9ff3e681762f529781b7a43c8.svg",
+        "sha256": "00c546f11e11f38dd27b4149be7c86bdab4997d9ff3e681762f529781b7a43c8",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/59144/0x1789e0043623282d5dcc7f213d703c6d8bafbb04/logo.svg",
+        "originalSha256": "b7c05057717977feb5671872afc22b86a04fc060bb0e71fbed1144c25c32d6b1"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "6572c15a821c029952bb3f2f2c5d1f4c229ce7de079344336aa2aed395667eaa",
+          "emblemSha256": "00c546f11e11f38dd27b4149be7c86bdab4997d9ff3e681762f529781b7a43c8"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "messier": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "messier",
+      "symbol": "M87",
+      "name": "MESSIER",
+      "network": 1,
+      "contract": "0x80122c6a83c8202ea365233363d3f4837d13e888",
+      "sourceName": "MESSIER",
+      "sourceSymbol": "m87",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/mono/M87.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "91fc7639f3c83f49757268b56453c21d35f929d6d4e5148f76ff6b0f15de5ae2.svg",
+        "sha256": "91fc7639f3c83f49757268b56453c21d35f929d6d4e5148f76ff6b0f15de5ae2",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/mono/M87.svg",
+        "originalSha256": "6c4c637cb88e60f811b3dedbb2b528c4fe7a4af0000e47003cf14524151f20b2"
+      },
+      "emblem": {
+        "file": "91fc7639f3c83f49757268b56453c21d35f929d6d4e5148f76ff6b0f15de5ae2.svg",
+        "sha256": "91fc7639f3c83f49757268b56453c21d35f929d6d4e5148f76ff6b0f15de5ae2",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/mono/M87.svg",
+        "originalSha256": "6c4c637cb88e60f811b3dedbb2b528c4fe7a4af0000e47003cf14524151f20b2"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": true
+    }
+  },
+  "o1-exchange": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "o1-exchange",
+      "symbol": "O",
+      "name": "o1.exchange",
+      "network": 8453,
+      "contract": "0x182fa643e5f29d5eca75e7b9cf9336a3fe4620b2",
+      "sourceName": "o1.exchange",
+      "sourceSymbol": "O",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x182fa643e5f29d5eca75e7b9cf9336a3fe4620b2/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "d8044e9160e68fdb1b56734539eadc6d10dcc41d69a66e909cd6228be5981d3a.svg",
+        "sha256": "d8044e9160e68fdb1b56734539eadc6d10dcc41d69a66e909cd6228be5981d3a",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x182fa643e5f29d5eca75e7b9cf9336a3fe4620b2/logo.svg",
+        "originalSha256": "196f03c01937b44268646d48ac121581cb7c570888372ce55e0caab7d454fd87"
+      },
+      "emblem": {
+        "file": "fd47da79a3dbe306faac71a3c942d30236d086f8f47316584af1009f00f65415.svg",
+        "sha256": "fd47da79a3dbe306faac71a3c942d30236d086f8f47316584af1009f00f65415",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x182fa643e5f29d5eca75e7b9cf9336a3fe4620b2/logo.svg",
+        "originalSha256": "196f03c01937b44268646d48ac121581cb7c570888372ce55e0caab7d454fd87"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "6b27099079a3a9769edf6c47d7b21123ff12bedc3423bf0d4c48bb9255fc8c12",
+          "emblemSha256": "fd47da79a3dbe306faac71a3c942d30236d086f8f47316584af1009f00f65415"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "onefootball-club": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "onefootball-club",
+      "symbol": "OFC",
+      "name": "OneFootball Credits",
+      "network": 8453,
+      "contract": "0x752c5a95d202972e124390f30a50154409d3c858",
+      "sourceName": "OFC",
+      "sourceSymbol": "OFC",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x752c5a95d202972e124390f30a50154409d3c858/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "62d637668b110462cdb01fc99a9f00219de16842afa34d05584e22456144f6a2.svg",
+        "sha256": "62d637668b110462cdb01fc99a9f00219de16842afa34d05584e22456144f6a2",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x752c5a95d202972e124390f30a50154409d3c858/logo.svg",
+        "originalSha256": "6186cb480769813f4d2c5e35838447579b08b6c5d03d483c2f818f35a612805a"
+      },
+      "emblem": {
+        "file": "2a9d3b5160fcec38ded7ac1e5a6ba8e8f1f858730ae0e5fecd9a72a3df8a9d33.svg",
+        "sha256": "2a9d3b5160fcec38ded7ac1e5a6ba8e8f1f858730ae0e5fecd9a72a3df8a9d33",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x752c5a95d202972e124390f30a50154409d3c858/logo.svg",
+        "originalSha256": "6186cb480769813f4d2c5e35838447579b08b6c5d03d483c2f818f35a612805a"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0,
+            0
+          ],
+          "backgroundSha256": "db3d7fd7314574a3324fe364c57df2293aca502a9c8a8037d973416ac7afc698",
+          "emblemSha256": "2a9d3b5160fcec38ded7ac1e5a6ba8e8f1f858730ae0e5fecd9a72a3df8a9d33"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "orderly-network": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "orderly-network",
+      "symbol": "ORDER",
+      "name": "Orderly",
+      "network": 1,
+      "contract": "0xabd4c63d2616a5201454168269031355f4764337",
+      "sourceName": "Orderly Network",
+      "sourceSymbol": "ORDER",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xabd4c63d2616a5201454168269031355f4764337/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "fb987520dad264a025d8feacf70e7f48ca93823de632285445d57dd172134558.svg",
+        "sha256": "fb987520dad264a025d8feacf70e7f48ca93823de632285445d57dd172134558",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xabd4c63d2616a5201454168269031355f4764337/logo.svg",
+        "originalSha256": "420c96a33a7fafe201de7c27d3b92c36b1a9995ad2e059ef4784cbbc3d89dfd7"
+      },
+      "emblem": {
+        "file": "65f7faec3a927e181460e5067b8460966765104b9fa64a161c4fce521a1ad2a7.svg",
+        "sha256": "65f7faec3a927e181460e5067b8460966765104b9fa64a161c4fce521a1ad2a7",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xabd4c63d2616a5201454168269031355f4764337/logo.svg",
+        "originalSha256": "420c96a33a7fafe201de7c27d3b92c36b1a9995ad2e059ef4784cbbc3d89dfd7"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "parent": [],
+          "tag": "circle",
+          "fill": "#D9D9D9"
+        },
+        {
+          "parent": [],
+          "tag": "circle",
+          "fill": "url(#paint0_linear_3268_1797)"
+        },
+        {
+          "parent": [],
+          "tag": "circle",
+          "fill": "url(#paint1_linear_3268_1797)"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "origin-protocol": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "origin-protocol",
+      "symbol": "OGN",
+      "name": "Origin Token",
+      "network": 1,
+      "contract": "0x8207c1ffc5b6804f6024322ccf34f29c3541ae26",
+      "sourceName": "OriginToken",
+      "sourceSymbol": "OGN",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x8207c1ffc5b6804f6024322ccf34f29c3541ae26/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "7da5c49a898b9e71e88a0197cc19eee7254da05af7f851511708b24c189e4c8f.svg",
+        "sha256": "7da5c49a898b9e71e88a0197cc19eee7254da05af7f851511708b24c189e4c8f",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x8207c1ffc5b6804f6024322ccf34f29c3541ae26/logo.svg",
+        "originalSha256": "352119ac4a74230eb44ecb233ebba0007cb751c7145caad7fdd76efe546c8bea"
+      },
+      "emblem": {
+        "file": "2e9da4336db5d5b2b7558e9e4053fd766c6f3087863eb23f5eb6c03076514ca8.svg",
+        "sha256": "2e9da4336db5d5b2b7558e9e4053fd766c6f3087863eb23f5eb6c03076514ca8",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x8207c1ffc5b6804f6024322ccf34f29c3541ae26/logo.svg",
+        "originalSha256": "352119ac4a74230eb44ecb233ebba0007cb751c7145caad7fdd76efe546c8bea"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "d15b12e082e5528bc1fc362639112cfc67ea2330b0b87803d86b753a6883e104",
+          "emblemSha256": "2e9da4336db5d5b2b7558e9e4053fd766c6f3087863eb23f5eb6c03076514ca8"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "polytrade": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "polytrade",
+      "symbol": "TRADE",
+      "name": "Polytrade",
+      "network": 1,
+      "contract": "0x6e5970dbd6fc7eb1f29c6d2edf2bc4c36124c0c1",
+      "sourceName": "Polytrade",
+      "sourceSymbol": "trade",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/TRADE.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "3e10f6d7109b6316e62584ba16521688c0b1ca4f52982ca459c4ccf8e1bed638.svg",
+        "sha256": "3e10f6d7109b6316e62584ba16521688c0b1ca4f52982ca459c4ccf8e1bed638",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/TRADE.svg",
+        "originalSha256": "d3cfc002e9ed0c3a60cda27bf3bd5496fb93e54a2e5f34d635d4e17c405d7eb1"
+      },
+      "emblem": {
+        "file": "3e10f6d7109b6316e62584ba16521688c0b1ca4f52982ca459c4ccf8e1bed638.svg",
+        "sha256": "3e10f6d7109b6316e62584ba16521688c0b1ca4f52982ca459c4ccf8e1bed638",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/TRADE.svg",
+        "originalSha256": "d3cfc002e9ed0c3a60cda27bf3bd5496fb93e54a2e5f34d635d4e17c405d7eb1"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "renzo": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "renzo",
+      "symbol": "REZ",
+      "name": "Renzo",
+      "network": 1,
+      "contract": "0x3b50805453023a91a8bf641e279401a0b23fa6f9",
+      "sourceName": "Renzo",
+      "sourceSymbol": "REZ",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x3b50805453023a91a8bf641e279401a0b23fa6f9/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "3784f6fd2876a5e3c1011fb018c19b7e161a98c252d06fb71747db96a0671c6e.svg",
+        "sha256": "3784f6fd2876a5e3c1011fb018c19b7e161a98c252d06fb71747db96a0671c6e",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x3b50805453023a91a8bf641e279401a0b23fa6f9/logo.svg",
+        "originalSha256": "1f02c776e65dbd94129873bf6cdbb781313b0fc3169afb7833b6eb8aa6c022d0"
+      },
+      "emblem": {
+        "file": "156aaeaeffc1b4cf1365f1bd753cdad5f425e2e5476a272605c4883fdf08aa0a.svg",
+        "sha256": "156aaeaeffc1b4cf1365f1bd753cdad5f425e2e5476a272605c4883fdf08aa0a",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x3b50805453023a91a8bf641e279401a0b23fa6f9/logo.svg",
+        "originalSha256": "1f02c776e65dbd94129873bf6cdbb781313b0fc3169afb7833b6eb8aa6c022d0"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "7fb2ea8877d3b43d0baf92b723f12f96438deb2eebba91a4d0fa3fa1bdee704d",
+          "emblemSha256": "156aaeaeffc1b4cf1365f1bd753cdad5f425e2e5476a272605c4883fdf08aa0a"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "resolv": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "resolv",
+      "symbol": "RESOLV",
+      "name": "Resolv",
+      "network": 1,
+      "contract": "0x259338656198ec7a76c729514d3cb45dfbf768a1",
+      "sourceName": "Resolv",
+      "sourceSymbol": "RESOLV",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x259338656198ec7a76c729514d3cb45dfbf768a1/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "34b87b954b93d74d438c199b4bee0f71200d4bc122e62df6d4fb99abdd163c3e.svg",
+        "sha256": "34b87b954b93d74d438c199b4bee0f71200d4bc122e62df6d4fb99abdd163c3e",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x259338656198ec7a76c729514d3cb45dfbf768a1/logo.svg",
+        "originalSha256": "1930ee49a3159639db6edefaf144a8aa3f9921442251f3c9ada1d5faebe916f4"
+      },
+      "emblem": {
+        "file": "7e91002db777db4fcd68c49402aba77d2c2ef5ef08a819f440e3001c4986e5e2.svg",
+        "sha256": "7e91002db777db4fcd68c49402aba77d2c2ef5ef08a819f440e3001c4986e5e2",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x259338656198ec7a76c729514d3cb45dfbf768a1/logo.svg",
+        "originalSha256": "1930ee49a3159639db6edefaf144a8aa3f9921442251f3c9ada1d5faebe916f4"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "0ae2c9b34a4ba515c7e40eacf967b9411d48127e5841f041e90bf77a54aa0d0b",
+          "emblemSha256": "7e91002db777db4fcd68c49402aba77d2c2ef5ef08a819f440e3001c4986e5e2"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "river": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "river",
+      "symbol": "RIVER",
+      "name": "River",
+      "network": 1,
+      "contract": "0xda7ad9dea9397cffddae2f8a052b82f1484252b3",
+      "sourceName": "River",
+      "sourceSymbol": "RIVER",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xda7ad9dea9397cffddae2f8a052b82f1484252b3/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "47b59a01c457c69239f70212ce167f0d167a30610839523508506adf86242807.svg",
+        "sha256": "47b59a01c457c69239f70212ce167f0d167a30610839523508506adf86242807",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xda7ad9dea9397cffddae2f8a052b82f1484252b3/logo.svg",
+        "originalSha256": "c8749c59a6b12dd3a8f46ffa1d61b6e2597547277f2c01d2122d29b8b98b88de"
+      },
+      "emblem": {
+        "file": "ae425d9936ead7ac79964ec017479b439137402471278b77b51f883c8242bdcc.svg",
+        "sha256": "ae425d9936ead7ac79964ec017479b439137402471278b77b51f883c8242bdcc",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xda7ad9dea9397cffddae2f8a052b82f1484252b3/logo.svg",
+        "originalSha256": "c8749c59a6b12dd3a8f46ffa1d61b6e2597547277f2c01d2122d29b8b98b88de"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "765bd22f806751e771af2d564bd67888469c9afba83918b3cffb67336aad0386",
+          "emblemSha256": "ae425d9936ead7ac79964ec017479b439137402471278b77b51f883c8242bdcc"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "sapien-2": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "sapien-2",
+      "symbol": "SAPIEN",
+      "name": "Sapien",
+      "network": 8453,
+      "contract": "0xc729777d0470f30612b1564fd96e8dd26f5814e3",
+      "sourceName": "Sapien",
+      "sourceSymbol": "SAPIEN",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc729777d0470f30612b1564fd96e8dd26f5814e3/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "dd973a5f859d63e530fbac7ae8b037b6337e244bd0d9016582fd46d120a55b58.svg",
+        "sha256": "dd973a5f859d63e530fbac7ae8b037b6337e244bd0d9016582fd46d120a55b58",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc729777d0470f30612b1564fd96e8dd26f5814e3/logo.svg",
+        "originalSha256": "7c3af38f3747a9c0372281aeff4ce98d46287b2a8f040b8106e0bde6ef5f91df"
+      },
+      "emblem": {
+        "file": "23d90ab23551ba5defc512cc7775476ed8e3ee9d9a5104bba82bb90862712a12.svg",
+        "sha256": "23d90ab23551ba5defc512cc7775476ed8e3ee9d9a5104bba82bb90862712a12",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xc729777d0470f30612b1564fd96e8dd26f5814e3/logo.svg",
+        "originalSha256": "7c3af38f3747a9c0372281aeff4ce98d46287b2a8f040b8106e0bde6ef5f91df"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "fda29c8aefecbf76b15d2745b604ad36a89d3fe1a1c7ffa3ab5acaa9bc2ba09c",
+          "emblemSha256": "23d90ab23551ba5defc512cc7775476ed8e3ee9d9a5104bba82bb90862712a12"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "seda-2": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "seda-2",
+      "symbol": "SEDA",
+      "name": "SEDA",
+      "network": 1,
+      "contract": "0x14862c03a0caccc1ab328b062e64e31b2a1afcd7",
+      "sourceName": "SEDA",
+      "sourceSymbol": "SEDA",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x14862c03a0caccc1ab328b062e64e31b2a1afcd7/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "8c4b99bb8b8dd2c92fcb5ab2be415b729d022d46d955e857dcb79a3eba8db3b0.svg",
+        "sha256": "8c4b99bb8b8dd2c92fcb5ab2be415b729d022d46d955e857dcb79a3eba8db3b0",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x14862c03a0caccc1ab328b062e64e31b2a1afcd7/logo.svg",
+        "originalSha256": "d3de985e8e9df9eeded1183000d0d15a38a5bac3668ff5ce460a698c4a8d0ffc"
+      },
+      "emblem": {
+        "file": "c4d825c16aebe602e157b8c2bc2013e02a59317abbf0460083d7316123721f95.svg",
+        "sha256": "c4d825c16aebe602e157b8c2bc2013e02a59317abbf0460083d7316123721f95",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x14862c03a0caccc1ab328b062e64e31b2a1afcd7/logo.svg",
+        "originalSha256": "d3de985e8e9df9eeded1183000d0d15a38a5bac3668ff5ce460a698c4a8d0ffc"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "4559e8515255fbc8ed738c7f99e46bd8bf58bb285c044d7b0c21f98303453e96",
+          "emblemSha256": "c4d825c16aebe602e157b8c2bc2013e02a59317abbf0460083d7316123721f95"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "silencio": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "silencio",
+      "symbol": "SLC",
+      "name": "Silencio",
+      "network": 8453,
+      "contract": "0x6bd83abc39391af1e24826e90237c4bd3468b5d2",
+      "sourceName": "Silencio",
+      "sourceSymbol": "SLC",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x6bd83abc39391af1e24826e90237c4bd3468b5d2/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "ac168e7b80c349ee1780a45dd888a79b9b1c15e811531ee16d152d05a83f3fd4.svg",
+        "sha256": "ac168e7b80c349ee1780a45dd888a79b9b1c15e811531ee16d152d05a83f3fd4",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x6bd83abc39391af1e24826e90237c4bd3468b5d2/logo.svg",
+        "originalSha256": "100e05d5a55319782e2f84a36e6dedb6416443160c9b4e67d79e71a4e380f738"
+      },
+      "emblem": {
+        "file": "276cc8b60b429c5ed139421985372c2eae549586bcd5468d6b68853e828390ff.svg",
+        "sha256": "276cc8b60b429c5ed139421985372c2eae549586bcd5468d6b68853e828390ff",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x6bd83abc39391af1e24826e90237c4bd3468b5d2/logo.svg",
+        "originalSha256": "100e05d5a55319782e2f84a36e6dedb6416443160c9b4e67d79e71a4e380f738"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "279104c97e08c2108a1d9ee91e19072de71af20633ca4d8b92e50c1299aa67e7",
+          "emblemSha256": "276cc8b60b429c5ed139421985372c2eae549586bcd5468d6b68853e828390ff"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "soon-2": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "soon-2",
+      "symbol": "SOON",
+      "name": "SOON",
+      "network": 8453,
+      "contract": "0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721",
+      "sourceName": "SOON Token",
+      "sourceSymbol": "SOON",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "cac59245664167d1a4e971dd30b8307e5858185c54ddd80a6782fd831c88af29.svg",
+        "sha256": "cac59245664167d1a4e971dd30b8307e5858185c54ddd80a6782fd831c88af29",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721/logo.svg",
+        "originalSha256": "b5bc9bc7e981bab399f17781367005bc2de1495ac709cdf3457cbd69db1a09d9"
+      },
+      "emblem": {
+        "file": "af0a4d3024cfcc46a0cf886046c86b60ff66b0b5974aca13a946039df9359739.svg",
+        "sha256": "af0a4d3024cfcc46a0cf886046c86b60ff66b0b5974aca13a946039df9359739",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721/logo.svg",
+        "originalSha256": "b5bc9bc7e981bab399f17781367005bc2de1495ac709cdf3457cbd69db1a09d9"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "83c8f133a7d2c4906e059e21a292f7788fd1c581340fbe3eb106578b4ef04f28",
+          "emblemSha256": "af0a4d3024cfcc46a0cf886046c86b60ff66b0b5974aca13a946039df9359739"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "spark-2": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "spark-2",
+      "symbol": "SPK",
+      "name": "Spark",
+      "network": 1,
+      "contract": "0xc20059e0317de91738d13af027dfc4a50781b066",
+      "sourceName": "Spark",
+      "sourceSymbol": "SPK",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xc20059e0317de91738d13af027dfc4a50781b066/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "aca39a911472e28ed3a9a59f798025f6c15fdee86dd108575cc4d15d919c5300.svg",
+        "sha256": "aca39a911472e28ed3a9a59f798025f6c15fdee86dd108575cc4d15d919c5300",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xc20059e0317de91738d13af027dfc4a50781b066/logo.svg",
+        "originalSha256": "126f6d7922f84f1e10bb248cf410931d07312f06853e0a1912930ae6d44d3056"
+      },
+      "emblem": {
+        "file": "48ac1eb08929d637718fff2b8fe9a99e9d09dd9f492b38d62c82200cd23ba1f8.svg",
+        "sha256": "48ac1eb08929d637718fff2b8fe9a99e9d09dd9f492b38d62c82200cd23ba1f8",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xc20059e0317de91738d13af027dfc4a50781b066/logo.svg",
+        "originalSha256": "126f6d7922f84f1e10bb248cf410931d07312f06853e0a1912930ae6d44d3056"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "1687c96f05a5c3e9fd9828f8f23107a1081fccacce60c7f50584aaa2100f8161",
+          "emblemSha256": "48ac1eb08929d637718fff2b8fe9a99e9d09dd9f492b38d62c82200cd23ba1f8"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "stader": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "stader",
+      "symbol": "SD",
+      "name": "Stader",
+      "network": 1,
+      "contract": "0x30d20208d987713f46dfd34ef128bb16c404d10f",
+      "sourceName": "Stader",
+      "sourceSymbol": "SD",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x30d20208d987713f46dfd34ef128bb16c404d10f/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "32dc2a915aae2bb8d7c93c0278dd60fc4c8b39dda3e3c21ad6cd2c4a713724b5.svg",
+        "sha256": "32dc2a915aae2bb8d7c93c0278dd60fc4c8b39dda3e3c21ad6cd2c4a713724b5",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x30d20208d987713f46dfd34ef128bb16c404d10f/logo.svg",
+        "originalSha256": "ea7c9f368656c9e86494fb783f9a32b2bb68bdb2bb2c150e3a831d9306db79cf"
+      },
+      "emblem": {
+        "file": "6698e34fde4f2ecbfa4e22c5f0fbc997a9e3a5feca1087ae7a64a1f1758a3762.svg",
+        "sha256": "6698e34fde4f2ecbfa4e22c5f0fbc997a9e3a5feca1087ae7a64a1f1758a3762",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x30d20208d987713f46dfd34ef128bb16c404d10f/logo.svg",
+        "originalSha256": "ea7c9f368656c9e86494fb783f9a32b2bb68bdb2bb2c150e3a831d9306db79cf"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "parent": [
+            0
+          ],
+          "tag": "path",
+          "fill": "white"
+        },
+        {
+          "parent": [
+            0
+          ],
+          "tag": "path",
+          "fill": "url(#paint0_radial_440_36)"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "staked-ether": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "staked-ether",
+      "symbol": "STETH",
+      "name": "Lido Staked Ether",
+      "network": 1,
+      "contract": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+      "sourceName": "Liquid staked Ether 2.0",
+      "sourceSymbol": "stETH",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xae7ab96520de3a18e5e111b5eaab095312d7fe84/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "4f10197e4de8d113fd8d48321280bbe9f56b2e5f346802da32785a97137571b4.svg",
+        "sha256": "4f10197e4de8d113fd8d48321280bbe9f56b2e5f346802da32785a97137571b4",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xae7ab96520de3a18e5e111b5eaab095312d7fe84/logo.svg",
+        "originalSha256": "9a6bc6c6c42c47f4c085d42886184172ca6bfa244578f6bb9ef06292b3001e82"
+      },
+      "emblem": {
+        "file": "d60002f3ea8de2acb30fbb6afce64ba47005f3fadf3d22b03221b18a97f801a8.svg",
+        "sha256": "d60002f3ea8de2acb30fbb6afce64ba47005f3fadf3d22b03221b18a97f801a8",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xae7ab96520de3a18e5e111b5eaab095312d7fe84/logo.svg",
+        "originalSha256": "9a6bc6c6c42c47f4c085d42886184172ca6bfa244578f6bb9ef06292b3001e82"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "83201c212fd9ca58ba0bbd96f2fb15ded1da48a7e28929e43872d760eaa438c7",
+          "emblemSha256": "d60002f3ea8de2acb30fbb6afce64ba47005f3fadf3d22b03221b18a97f801a8"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "starknet": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "starknet",
+      "symbol": "STRK",
+      "name": "Starknet",
+      "network": 1,
+      "contract": "0xca14007eff0db1f8135f4c25b34de49ab0d42766",
+      "sourceName": "Starknet",
+      "sourceSymbol": "strk",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/STRK.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "df98707da83ba87a786ed4928ba3a769368fd41700a014fbbe7a01df9b940a4d.svg",
+        "sha256": "df98707da83ba87a786ed4928ba3a769368fd41700a014fbbe7a01df9b940a4d",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/STRK.svg",
+        "originalSha256": "3ec2e68cd0a8835e6c1a76e811e6ff28e6b82351c9f08abbf1939252bb3416ae"
+      },
+      "emblem": {
+        "file": "df98707da83ba87a786ed4928ba3a769368fd41700a014fbbe7a01df9b940a4d.svg",
+        "sha256": "df98707da83ba87a786ed4928ba3a769368fd41700a014fbbe7a01df9b940a4d",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/STRK.svg",
+        "originalSha256": "3ec2e68cd0a8835e6c1a76e811e6ff28e6b82351c9f08abbf1939252bb3416ae"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "stp-network": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "stp-network",
+      "symbol": "AWE",
+      "name": "AWE Network",
+      "network": 8453,
+      "contract": "0x1b4617734c43f6159f3a70b7e06d883647512778",
+      "sourceName": "AWE Network",
+      "sourceSymbol": "AWE",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x1b4617734c43f6159f3a70b7e06d883647512778/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "3ef3551851c8ce242902db0d7f8e2bebdf9cb8e257c128354647831f1326b1fa.svg",
+        "sha256": "3ef3551851c8ce242902db0d7f8e2bebdf9cb8e257c128354647831f1326b1fa",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x1b4617734c43f6159f3a70b7e06d883647512778/logo.svg",
+        "originalSha256": "22923b03f2b12bfe68684d0398eb4b1e330830797cce11a8e65dd30e1fa4dc58"
+      },
+      "emblem": {
+        "file": "1f8a0b94f46c11218e8ccd111dfa086ff710cb1a5702e39f1a79f076b8964a90.svg",
+        "sha256": "1f8a0b94f46c11218e8ccd111dfa086ff710cb1a5702e39f1a79f076b8964a90",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x1b4617734c43f6159f3a70b7e06d883647512778/logo.svg",
+        "originalSha256": "22923b03f2b12bfe68684d0398eb4b1e330830797cce11a8e65dd30e1fa4dc58"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "ae514dc185bc70d9c7078c009fc5883835b6caf5588b3ebdd6937d2a365724f8",
+          "emblemSha256": "1f8a0b94f46c11218e8ccd111dfa086ff710cb1a5702e39f1a79f076b8964a90"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "subsquid": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "subsquid",
+      "symbol": "SQD",
+      "name": "SQD",
+      "network": 42161,
+      "contract": "0x1337420ded5adb9980cfc35f8f2b054ea86f8ab1",
+      "sourceName": "Subsquid",
+      "sourceSymbol": "SQD",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/42161/0x1337420ded5adb9980cfc35f8f2b054ea86f8ab1/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/42161.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "4163dd00c2c860c217cf09900fc26041165620349ec671b04e9c089091e9b5f7.svg",
+        "sha256": "4163dd00c2c860c217cf09900fc26041165620349ec671b04e9c089091e9b5f7",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/42161/0x1337420ded5adb9980cfc35f8f2b054ea86f8ab1/logo.svg",
+        "originalSha256": "56860199fb27657ff05f94fb0f712136757b24b7f6684a78c75be59f478d9ee9"
+      },
+      "emblem": {
+        "file": "a7a075429172bbdcb50f19b0a26dccfbb75b8a16054b0c9733e81bb1fa5681a5.svg",
+        "sha256": "a7a075429172bbdcb50f19b0a26dccfbb75b8a16054b0c9733e81bb1fa5681a5",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/42161/0x1337420ded5adb9980cfc35f8f2b054ea86f8ab1/logo.svg",
+        "originalSha256": "56860199fb27657ff05f94fb0f712136757b24b7f6684a78c75be59f478d9ee9"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "35f30d9386d214d303db80e7ab886b029f2902a411bd5930b00a6c3ca5def2e3",
+          "emblemSha256": "a7a075429172bbdcb50f19b0a26dccfbb75b8a16054b0c9733e81bb1fa5681a5"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "symbiosis-finance": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "symbiosis-finance",
+      "symbol": "SIS",
+      "name": "Symbiosis",
+      "network": 1,
+      "contract": "0xd38bb40815d2b0c2d2c866e0c72c5728ffc76dd9",
+      "sourceName": "Symbiosis",
+      "sourceSymbol": "sis",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/SIS.svg",
+    "metadata": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/metadata/tokens.json",
+    "license": "MIT",
+    "revision": "b8235a200865946372b2a85cd0a8e68d32c44c2a",
+    "notice": "LICENSE.token-icons",
+    "licenseSource": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/LICENCE",
+    "attribution": "0xa3k5 / Token Icons",
+    "files": {
+      "file": {
+        "file": "203b4095fd091ad656eec559679c2772c07fd0f4a747982fb9cab7d40f7a3252.svg",
+        "sha256": "203b4095fd091ad656eec559679c2772c07fd0f4a747982fb9cab7d40f7a3252",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/SIS.svg",
+        "originalSha256": "54e3565b96cff3b8ad2c87dead277110e44b630d4e8952ce63558a0669ef7787"
+      },
+      "emblem": {
+        "file": "203b4095fd091ad656eec559679c2772c07fd0f4a747982fb9cab7d40f7a3252.svg",
+        "sha256": "203b4095fd091ad656eec559679c2772c07fd0f4a747982fb9cab7d40f7a3252",
+        "source": "https://raw.githubusercontent.com/incidunt/token-icons/b8235a200865946372b2a85cd0a8e68d32c44c2a/packages/core/src/raw-svgs/tokens/branded/SIS.svg",
+        "originalSha256": "54e3565b96cff3b8ad2c87dead277110e44b630d4e8952ce63558a0669ef7787"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "synapse-2": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "synapse-2",
+      "symbol": "SYN",
+      "name": "Synapse",
+      "network": 10,
+      "contract": "0x5a5fff6f753d7c11a56a52fe47a177a87e431655",
+      "sourceName": "Synapse",
+      "sourceSymbol": "SYN",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/10/0x5a5fff6f753d7c11a56a52fe47a177a87e431655/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/10.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "6705ff0fb0b8792328fb6979cebf227413b8492b95943a32ddabbc1c9270fff3.svg",
+        "sha256": "6705ff0fb0b8792328fb6979cebf227413b8492b95943a32ddabbc1c9270fff3",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/10/0x5a5fff6f753d7c11a56a52fe47a177a87e431655/logo.svg",
+        "originalSha256": "adb2b73b939791bed11cfcc037a92c2c69c1f6d2bae93b71e222aa6d52d9666c"
+      },
+      "emblem": {
+        "file": "2f22c15544d803dba33ef8de6a2dee91ec315e3c3aaec5d9bc5a31b29193a693.svg",
+        "sha256": "2f22c15544d803dba33ef8de6a2dee91ec315e3c3aaec5d9bc5a31b29193a693",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/10/0x5a5fff6f753d7c11a56a52fe47a177a87e431655/logo.svg",
+        "originalSha256": "adb2b73b939791bed11cfcc037a92c2c69c1f6d2bae93b71e222aa6d52d9666c"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "5cb117ef184fe17c9f44bef75179734c9c09524107fcd3a72f253f27bbc5ae8f",
+          "emblemSha256": "2f22c15544d803dba33ef8de6a2dee91ec315e3c3aaec5d9bc5a31b29193a693"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "syrup": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "syrup",
+      "symbol": "SYRUP",
+      "name": "Maple Finance",
+      "network": 8453,
+      "contract": "0x688aee022aa544f150678b8e5720b6b96a9e9a2f",
+      "sourceName": "Syrup Token",
+      "sourceSymbol": "SYRUP",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x688aee022aa544f150678b8e5720b6b96a9e9a2f/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "50afe82979f0ee2255b419637abf6e968a13262b0cb9c502485fc662964f26fa.svg",
+        "sha256": "50afe82979f0ee2255b419637abf6e968a13262b0cb9c502485fc662964f26fa",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x688aee022aa544f150678b8e5720b6b96a9e9a2f/logo.svg",
+        "originalSha256": "80256ed1cc68f6e26936c0fbd69386ed9f7f86ae525f74f3d327bac0f94e4485"
+      },
+      "emblem": {
+        "file": "3217ad1b09c5effb96c557d1994edb3e5db4c1a42975c5c102563a33f99e098c.svg",
+        "sha256": "3217ad1b09c5effb96c557d1994edb3e5db4c1a42975c5c102563a33f99e098c",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x688aee022aa544f150678b8e5720b6b96a9e9a2f/logo.svg",
+        "originalSha256": "80256ed1cc68f6e26936c0fbd69386ed9f7f86ae525f74f3d327bac0f94e4485"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "2109fbc0fddaf1530db38f5a473d0dc85f657dad7cc5f94a247d003e5e4d4aa8",
+          "emblemSha256": "3217ad1b09c5effb96c557d1994edb3e5db4c1a42975c5c102563a33f99e098c"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "telos": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "telos",
+      "symbol": "TLOS",
+      "name": "Telos",
+      "network": 8453,
+      "contract": "0x7252c865c05378ffc15120f428dd65804dd0ce63",
+      "sourceName": "TLOS",
+      "sourceSymbol": "TLOS",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x7252c865c05378ffc15120f428dd65804dd0ce63/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "038c5c8821549cb029aba1a04c7f3b315f540a553e43329128595b81983b1751.svg",
+        "sha256": "038c5c8821549cb029aba1a04c7f3b315f540a553e43329128595b81983b1751",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x7252c865c05378ffc15120f428dd65804dd0ce63/logo.svg",
+        "originalSha256": "47e4c2b4048dd183d5fd8443413afd1b14e08aebcf9ca283c746b70e032c9157"
+      },
+      "emblem": {
+        "file": "038c5c8821549cb029aba1a04c7f3b315f540a553e43329128595b81983b1751.svg",
+        "sha256": "038c5c8821549cb029aba1a04c7f3b315f540a553e43329128595b81983b1751",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x7252c865c05378ffc15120f428dd65804dd0ce63/logo.svg",
+        "originalSha256": "47e4c2b4048dd183d5fd8443413afd1b14e08aebcf9ca283c746b70e032c9157"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [],
+      "monochromeUpstream": false
+    }
+  },
+  "the-index": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "the-index",
+      "symbol": "INDEX",
+      "name": "The Index",
+      "network": 4663,
+      "contract": "0x56910d4409f3a0c78c64dd8d0545ff0705389870",
+      "sourceName": "The Index",
+      "sourceSymbol": "Index",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0x56910d4409f3a0c78c64dd8d0545ff0705389870/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/4663.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "938e8cabe036f5f57c2a74c07fcca200911e128f869817158ae34ba5e5bf1d66.svg",
+        "sha256": "938e8cabe036f5f57c2a74c07fcca200911e128f869817158ae34ba5e5bf1d66",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0x56910d4409f3a0c78c64dd8d0545ff0705389870/logo.svg",
+        "originalSha256": "80cb154ccdd114e95b9beffa8a165c8722cd2bff1650ce02b21e20158a092dfe"
+      },
+      "emblem": {
+        "file": "8c45bbfe5af6feb4e61909e383aead254f6f96e3e3efc035e29b6726de379de1.svg",
+        "sha256": "8c45bbfe5af6feb4e61909e383aead254f6f96e3e3efc035e29b6726de379de1",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0x56910d4409f3a0c78c64dd8d0545ff0705389870/logo.svg",
+        "originalSha256": "80cb154ccdd114e95b9beffa8a165c8722cd2bff1650ce02b21e20158a092dfe"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            1,
+            0
+          ],
+          "backgroundSha256": "8ac66eff5ecdc5bf7ab0616b441ce5379ebf800fc2dcdfdc8790133b05b21f21",
+          "emblemSha256": "8c45bbfe5af6feb4e61909e383aead254f6f96e3e3efc035e29b6726de379de1"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "tokenbot-2": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "tokenbot-2",
+      "symbol": "CLANKER",
+      "name": "tokenbot",
+      "network": 8453,
+      "contract": "0x1bc0c42215582d5a085795f4badbac3ff36d1bcb",
+      "sourceName": "tokenbot",
+      "sourceSymbol": "CLANKER",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x1bc0c42215582d5a085795f4badbac3ff36d1bcb/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "78a5cf678b2efcf33ca7fe3fc1fee99d55c210303ea2880735c0e46cb2816993.svg",
+        "sha256": "78a5cf678b2efcf33ca7fe3fc1fee99d55c210303ea2880735c0e46cb2816993",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x1bc0c42215582d5a085795f4badbac3ff36d1bcb/logo.svg",
+        "originalSha256": "71fe45126f94030ea7ec8c27b68303535889353a25052763fc2a051e5575786e"
+      },
+      "emblem": {
+        "file": "14a82abf7c0e54ba41fbf01873d8b7dc562045b178c3f519d3113fb620799f97.svg",
+        "sha256": "14a82abf7c0e54ba41fbf01873d8b7dc562045b178c3f519d3113fb620799f97",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x1bc0c42215582d5a085795f4badbac3ff36d1bcb/logo.svg",
+        "originalSha256": "71fe45126f94030ea7ec8c27b68303535889353a25052763fc2a051e5575786e"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "6c079fa9fcf684c572868406490e2093f8de885d9b41c063c18a596b6a4bde4a",
+          "emblemSha256": "14a82abf7c0e54ba41fbf01873d8b7dc562045b178c3f519d3113fb620799f97"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "towns": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "towns",
+      "symbol": "TOWNS",
+      "name": "Towns",
+      "network": 8453,
+      "contract": "0x00000000a22c618fd6b4d7e9a335c4b96b189a38",
+      "sourceName": "Towns",
+      "sourceSymbol": "TOWNS",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x00000000a22c618fd6b4d7e9a335c4b96b189a38/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "06cf9e755103edab546a439bf10b0809a7ba4a671ba156f04ef038dfe681f13a.svg",
+        "sha256": "06cf9e755103edab546a439bf10b0809a7ba4a671ba156f04ef038dfe681f13a",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x00000000a22c618fd6b4d7e9a335c4b96b189a38/logo.svg",
+        "originalSha256": "bd2ec4463e88583feac789902a92fb317345d97cad76ba77c9e90aa03d9d53c7"
+      },
+      "emblem": {
+        "file": "6354c3bfe0d460e3d99d058075eb590e2ce9fc138930e18e5b0afbed7aad04ce.svg",
+        "sha256": "6354c3bfe0d460e3d99d058075eb590e2ce9fc138930e18e5b0afbed7aad04ce",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0x00000000a22c618fd6b4d7e9a335c4b96b189a38/logo.svg",
+        "originalSha256": "bd2ec4463e88583feac789902a92fb317345d97cad76ba77c9e90aa03d9d53c7"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "594835b385707aed5b1b9c6c8c2cf07422f9d7a0639559d5fa13996447efc65e",
+          "emblemSha256": "6354c3bfe0d460e3d99d058075eb590e2ce9fc138930e18e5b0afbed7aad04ce"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "united-stables": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "united-stables",
+      "symbol": "U",
+      "name": "United Stables",
+      "network": 4663,
+      "contract": "0xce24439f2d9c6a2289f741120fe202248b666666",
+      "sourceName": "United Stables",
+      "sourceSymbol": "U",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0xce24439f2d9c6a2289f741120fe202248b666666/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/4663.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "5ba7f9eb34e2ec593c68f7292b99796e98781f3494249150cde613ac4fae0ae0.svg",
+        "sha256": "5ba7f9eb34e2ec593c68f7292b99796e98781f3494249150cde613ac4fae0ae0",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0xce24439f2d9c6a2289f741120fe202248b666666/logo.svg",
+        "originalSha256": "68d84561b91c38a63598f924b5c3bbddbf6eb0fe348154c3f9d295dc7dc0484d"
+      },
+      "emblem": {
+        "file": "d900f5eed7cd704dd59dac21c4088155615a7e4c8e5e9c2a92ffa70da6760219.svg",
+        "sha256": "d900f5eed7cd704dd59dac21c4088155615a7e4c8e5e9c2a92ffa70da6760219",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0xce24439f2d9c6a2289f741120fe202248b666666/logo.svg",
+        "originalSha256": "68d84561b91c38a63598f924b5c3bbddbf6eb0fe348154c3f9d295dc7dc0484d"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            1,
+            0
+          ],
+          "backgroundSha256": "e615fb2373910e8572f5fa3a1088e99267d7c5d282d20c0677eea924921e6bc2",
+          "emblemSha256": "e8a39652547d57e868aaf1e78315b4450388a972fab504601c5456677ebc3cbf"
+        },
+        {
+          "removed": "circle",
+          "geometryPath": [
+            1,
+            0
+          ],
+          "backgroundSha256": "ba47abb369b5469285f4ad50ef24c083d9274d78492f001c8aa329185ab6e0d8",
+          "emblemSha256": "d900f5eed7cd704dd59dac21c4088155615a7e4c8e5e9c2a92ffa70da6760219"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "usual": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "usual",
+      "symbol": "USUAL",
+      "name": "Usual",
+      "network": 1,
+      "contract": "0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e",
+      "sourceName": "USUAL",
+      "sourceSymbol": "USUAL",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "0746f677464fe08cb02fa9fce8f83807a419a99eb9ece63b1e949b26a2435c29.svg",
+        "sha256": "0746f677464fe08cb02fa9fce8f83807a419a99eb9ece63b1e949b26a2435c29",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e/logo.svg",
+        "originalSha256": "fc0b883b49698db69004228adfd0b523b811059d3b28813c46ae3fe4753eb318"
+      },
+      "emblem": {
+        "file": "918e3f5fb2ad544ded0633b04d834b23aa2081c414a1d6e9b27643cce5e740b5.svg",
+        "sha256": "918e3f5fb2ad544ded0633b04d834b23aa2081c414a1d6e9b27643cce5e740b5",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e/logo.svg",
+        "originalSha256": "fc0b883b49698db69004228adfd0b523b811059d3b28813c46ae3fe4753eb318"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "ec5d38a4aff7a12c74383cf7a18d67e044d4fdf8e17b6ef3344a62aa14a2dca8",
+          "emblemSha256": "918e3f5fb2ad544ded0633b04d834b23aa2081c414a1d6e9b27643cce5e740b5"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "vana": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "vana",
+      "symbol": "VANA",
+      "name": "Vana",
+      "network": 1,
+      "contract": "0x7ff7fa94b8b66ef313f7970d4eebd2cb3103a2c0",
+      "sourceName": "Vana",
+      "sourceSymbol": "VANA",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x7ff7fa94b8b66ef313f7970d4eebd2cb3103a2c0/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "4fab2c4cbec39db1044ba3aeac1891d3cf628520e6b98d0b94062dd80f94a7c4.svg",
+        "sha256": "4fab2c4cbec39db1044ba3aeac1891d3cf628520e6b98d0b94062dd80f94a7c4",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x7ff7fa94b8b66ef313f7970d4eebd2cb3103a2c0/logo.svg",
+        "originalSha256": "66df4118623cb29a97c4fabb91e34b9434915f9ebb2be8e8192905d0cf715fac"
+      },
+      "emblem": {
+        "file": "108375103b68f7b29b322f1d4002a108df59e8b60faf4c0ee86085e5e987645c.svg",
+        "sha256": "108375103b68f7b29b322f1d4002a108df59e8b60faf4c0ee86085e5e987645c",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x7ff7fa94b8b66ef313f7970d4eebd2cb3103a2c0/logo.svg",
+        "originalSha256": "66df4118623cb29a97c4fabb91e34b9434915f9ebb2be8e8192905d0cf715fac"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "rect",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "f725913ef92b4f700e80d68844a1559cce54d917d9cf3a048d00444dfbf60c46",
+          "emblemSha256": "108375103b68f7b29b322f1d4002a108df59e8b60faf4c0ee86085e5e987645c"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "velvet": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "velvet",
+      "symbol": "VELVET",
+      "name": "Velvet",
+      "network": 56,
+      "contract": "0x8b194370825e37b33373e74a41009161808c1488",
+      "sourceName": "Velvet",
+      "sourceSymbol": "VELVET",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/56/0x8b194370825e37b33373e74a41009161808c1488/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/56.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "cbba91ce1ea1083efcc5b9958c3fd89a28ab5ede6e981b245b6a9694f2318bf3.svg",
+        "sha256": "cbba91ce1ea1083efcc5b9958c3fd89a28ab5ede6e981b245b6a9694f2318bf3",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/56/0x8b194370825e37b33373e74a41009161808c1488/logo.svg",
+        "originalSha256": "772dacc6255424a462afce4e6b6eb1365081f10d45eef2e5ab5da5d6d9424811"
+      },
+      "emblem": {
+        "file": "cb79e96d137a63a46f806e9347d8231bb01a72487e64fb602e0cc6c072d663f4.svg",
+        "sha256": "cb79e96d137a63a46f806e9347d8231bb01a72487e64fb602e0cc6c072d663f4",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/56/0x8b194370825e37b33373e74a41009161808c1488/logo.svg",
+        "originalSha256": "772dacc6255424a462afce4e6b6eb1365081f10d45eef2e5ab5da5d6d9424811"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            1
+          ],
+          "backgroundSha256": "814a5ec390d068d96f2ad215967151e28d3bcd6a86645913e92a2670d7a29302",
+          "emblemSha256": "cb79e96d137a63a46f806e9347d8231bb01a72487e64fb602e0cc6c072d663f4"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "venice-token": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "venice-token",
+      "symbol": "VVV",
+      "name": "Venice Token",
+      "network": 8453,
+      "contract": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+      "sourceName": "Venice Token",
+      "sourceSymbol": "VVV",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/8453.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "769ce8b430ad2d7f33d2898cbf577a0d271eee2342b4be7e5288a40fa408f28f.svg",
+        "sha256": "769ce8b430ad2d7f33d2898cbf577a0d271eee2342b4be7e5288a40fa408f28f",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf/logo.svg",
+        "originalSha256": "6ec704e319a8d69d5bb223e2e019bbc3b427184e18a07a9349dff6b890af6ae6"
+      },
+      "emblem": {
+        "file": "8eda82bc0abff66a0380123f884f809b10c3ab0900961d9e779c011984aa6347.svg",
+        "sha256": "8eda82bc0abff66a0380123f884f809b10c3ab0900961d9e779c011984aa6347",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/8453/0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf/logo.svg",
+        "originalSha256": "6ec704e319a8d69d5bb223e2e019bbc3b427184e18a07a9349dff6b890af6ae6"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "207c2224561e7b6ad96294fdedad96d3f4d00f505cae9748894a02664aa5b690",
+          "emblemSha256": "8eda82bc0abff66a0380123f884f809b10c3ab0900961d9e779c011984aa6347"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "virtual-protocol": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "virtual-protocol",
+      "symbol": "VIRTUAL",
+      "name": "Virtuals Protocol",
+      "network": 4663,
+      "contract": "0xc6911796042b15d7fa4f6cde69e245ddcd3d9c31",
+      "sourceName": "Virtuals Protocol",
+      "sourceSymbol": "VIRTUAL",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0xc6911796042b15d7fa4f6cde69e245ddcd3d9c31/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/4663.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "74ea1f31735b8717b5c52068b3763eba76a3eaf35bac63b73ed05e3385079556.svg",
+        "sha256": "74ea1f31735b8717b5c52068b3763eba76a3eaf35bac63b73ed05e3385079556",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0xc6911796042b15d7fa4f6cde69e245ddcd3d9c31/logo.svg",
+        "originalSha256": "33b56a09dec2d02be2b2045d6ec220445240119f36f2d07ad4ee37280ab631d9"
+      },
+      "emblem": {
+        "file": "d43cc0269862042fc898cea6c3babc58c953936d5696b8bf7a1eba06b1b29951.svg",
+        "sha256": "d43cc0269862042fc898cea6c3babc58c953936d5696b8bf7a1eba06b1b29951",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/4663/0xc6911796042b15d7fa4f6cde69e245ddcd3d9c31/logo.svg",
+        "originalSha256": "33b56a09dec2d02be2b2045d6ec220445240119f36f2d07ad4ee37280ab631d9"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "4d415fe6dd3bceb799989e2d099a878ca9fe00bc4f6fc79d96d854772498b2b1",
+          "emblemSha256": "d43cc0269862042fc898cea6c3babc58c953936d5696b8bf7a1eba06b1b29951"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "wayfinder": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "wayfinder",
+      "symbol": "PROMPT",
+      "name": "Wayfinder",
+      "network": 1,
+      "contract": "0x28d38df637db75533bd3f71426f3410a82041544",
+      "sourceName": "Prompt",
+      "sourceSymbol": "PROMPT",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x28d38df637db75533bd3f71426f3410a82041544/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "5e18a18ebc0149d36e5091840292a89562ad64bacf0b8928fed73944d8a682b0.svg",
+        "sha256": "5e18a18ebc0149d36e5091840292a89562ad64bacf0b8928fed73944d8a682b0",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x28d38df637db75533bd3f71426f3410a82041544/logo.svg",
+        "originalSha256": "3e12945556b91afb7dabf21811f0abe440653b1057f4afee24787fef2af50e9d"
+      },
+      "emblem": {
+        "file": "824e69841dd2d1f1474d98d1241ee7af77b4d849b89e35565025a0fd3da4f772.svg",
+        "sha256": "824e69841dd2d1f1474d98d1241ee7af77b4d849b89e35565025a0fd3da4f772",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0x28d38df637db75533bd3f71426f3410a82041544/logo.svg",
+        "originalSha256": "3e12945556b91afb7dabf21811f0abe440653b1057f4afee24787fef2af50e9d"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "abd5e17535d50d5c8d1ca679f06393c971915ef8e710cdbb9484380d2717053e",
+          "emblemSha256": "824e69841dd2d1f1474d98d1241ee7af77b4d849b89e35565025a0fd3da4f772"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "xai-blockchain": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "xai-blockchain",
+      "symbol": "XAI",
+      "name": "Xai",
+      "network": 42161,
+      "contract": "0x4cb9a7ae498cedcbb5eae9f25736ae7d428c9d66",
+      "sourceName": "Xai",
+      "sourceSymbol": "XAI",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/42161/0x4cb9a7ae498cedcbb5eae9f25736ae7d428c9d66/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/42161.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "66022a3ea5cdcd896bc0a00febc0be12cd64aa20090c8d52bbb42217c908db11.svg",
+        "sha256": "66022a3ea5cdcd896bc0a00febc0be12cd64aa20090c8d52bbb42217c908db11",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/42161/0x4cb9a7ae498cedcbb5eae9f25736ae7d428c9d66/logo.svg",
+        "originalSha256": "60e5deb827a6645399ae1f7a8d5c4e61729f411afb7f2d70b122064242c38623"
+      },
+      "emblem": {
+        "file": "127d0c007923e80a7462738d1346cb6840c1bed4ef25a15835671a454e335186.svg",
+        "sha256": "127d0c007923e80a7462738d1346cb6840c1bed4ef25a15835671a454e335186",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/42161/0x4cb9a7ae498cedcbb5eae9f25736ae7d428c9d66/logo.svg",
+        "originalSha256": "60e5deb827a6645399ae1f7a8d5c4e61729f411afb7f2d70b122064242c38623"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "parent": [
+            0
+          ],
+          "tag": "path",
+          "fill": "#f3001a"
+        },
+        {
+          "parent": [
+            0
+          ],
+          "tag": "path",
+          "fill": "url(#a)"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "xmaquina": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "xmaquina",
+      "symbol": "DEUS",
+      "name": "XMAQUINA",
+      "network": 1151111081099710,
+      "contract": "7JoGUTeaXkjcMGa6xJP2idYNYiLreto1WnsACHnpw3Gd",
+      "sourceName": "XMAQUINA",
+      "sourceSymbol": "DEUS",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1151111081099710/7JoGUTeaXkjcMGa6xJP2idYNYiLreto1WnsACHnpw3Gd/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1151111081099710.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "8e0de5b48bef36e5f7c8562836f431212b2fc60d25a4a1d61e5ac7386727d1e9.svg",
+        "sha256": "8e0de5b48bef36e5f7c8562836f431212b2fc60d25a4a1d61e5ac7386727d1e9",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1151111081099710/7JoGUTeaXkjcMGa6xJP2idYNYiLreto1WnsACHnpw3Gd/logo.svg",
+        "originalSha256": "6f0118fae773bc5bd373e95a467579c68e44b5e20981b56c2f0cf64da163f2b2"
+      },
+      "emblem": {
+        "file": "73c84d7d7fd763c60bb06063b3afebda735e31bfc1c1a25efd675624c1a34821.svg",
+        "sha256": "73c84d7d7fd763c60bb06063b3afebda735e31bfc1c1a25efd675624c1a34821",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1151111081099710/7JoGUTeaXkjcMGa6xJP2idYNYiLreto1WnsACHnpw3Gd/logo.svg",
+        "originalSha256": "6f0118fae773bc5bd373e95a467579c68e44b5e20981b56c2f0cf64da163f2b2"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "68fdbf25e668ea08e343ef670921084e48fc386326057384d4178c2055c563f3",
+          "emblemSha256": "73c84d7d7fd763c60bb06063b3afebda735e31bfc1c1a25efd675624c1a34821"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "zama": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "zama",
+      "symbol": "ZAMA",
+      "name": "Zama",
+      "network": 1,
+      "contract": "0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3",
+      "sourceName": "Zama",
+      "sourceSymbol": "ZAMA",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "504319f47595742ea5a83d7caef86155a88f466cfecf8a38bb43988b1d6b0d12.svg",
+        "sha256": "504319f47595742ea5a83d7caef86155a88f466cfecf8a38bb43988b1d6b0d12",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3/logo.svg",
+        "originalSha256": "adbacbf8e4326f1146e4ddd705a39eefb74d2d91893facd9b54ae72747f9ee98"
+      },
+      "emblem": {
+        "file": "0fc430c05fe9b03794e31612e0d4a581a4a0a7fbfae81ab246a20eeaa9a1f9d4.svg",
+        "sha256": "0fc430c05fe9b03794e31612e0d4a581a4a0a7fbfae81ab246a20eeaa9a1f9d4",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3/logo.svg",
+        "originalSha256": "adbacbf8e4326f1146e4ddd705a39eefb74d2d91893facd9b54ae72747f9ee98"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "circle",
+          "geometryPath": [
+            0
+          ],
+          "backgroundSha256": "c6481db1dbc7cc4c5837c9c4becaa59d04166d4a6e8421307cde76a5c9312de6",
+          "emblemSha256": "0fc430c05fe9b03794e31612e0d4a581a4a0a7fbfae81ab246a20eeaa9a1f9d4"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "zentry": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "zentry",
+      "symbol": "ZENT",
+      "name": "Zentry",
+      "network": 1,
+      "contract": "0xdbb7a34bf10169d6d2d0d02a6cbb436cf4381bfa",
+      "sourceName": "Zentry",
+      "sourceSymbol": "ZENT",
+      "match": "exact"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xdbb7a34bf10169d6d2d0d02a6cbb436cf4381bfa/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "1d207d8916259dcd84e35111f5838f2a52d376eee599bb3ba967972d4c78df71.svg",
+        "sha256": "1d207d8916259dcd84e35111f5838f2a52d376eee599bb3ba967972d4c78df71",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xdbb7a34bf10169d6d2d0d02a6cbb436cf4381bfa/logo.svg",
+        "originalSha256": "33796504924804a618b47b1fa1d2f5b7c011694b338ddfa101788bd362fb00c5"
+      },
+      "emblem": {
+        "file": "c316b586fe257f0e1a405facfe89105ac1ff360862b970491ea99a967bdd89ea.svg",
+        "sha256": "c316b586fe257f0e1a405facfe89105ac1ff360862b970491ea99a967bdd89ea",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xdbb7a34bf10169d6d2d0d02a6cbb436cf4381bfa/logo.svg",
+        "originalSha256": "33796504924804a618b47b1fa1d2f5b7c011694b338ddfa101788bd362fb00c5"
+      }
+    },
+    "artworkEdits": {
+      "normalization": false,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "98eab423214a596f8dba34949c7aa2fe60dd34742b34d5838d12e50a3ff18224",
+          "emblemSha256": "c316b586fe257f0e1a405facfe89105ac1ff360862b970491ea99a967bdd89ea"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  },
+  "zetachain": {
+    "status": "staged",
+    "identity": {
+      "catalogueId": "zetachain",
+      "symbol": "ZETA",
+      "name": "ZetaChain",
+      "network": 1,
+      "contract": "0xf091867ec603a6628ed83d274e835539d82e9cc8",
+      "sourceName": "Zeta",
+      "sourceSymbol": "ZETA",
+      "match": "name-variation"
+    },
+    "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xf091867ec603a6628ed83d274e835539d82e9cc8/logo.svg",
+    "metadata": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/_config/ui/public/data/tokens/1.json",
+    "license": "MIT",
+    "revision": "47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c",
+    "notice": "LICENSE.smol",
+    "licenseSource": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/LICENSE",
+    "attribution": "Smol",
+    "files": {
+      "file": {
+        "file": "3f1c5bbcfc8564279ac8098d671fd0c3483584e336ce83e3d2e5c7ad29c84430.svg",
+        "sha256": "3f1c5bbcfc8564279ac8098d671fd0c3483584e336ce83e3d2e5c7ad29c84430",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xf091867ec603a6628ed83d274e835539d82e9cc8/logo.svg",
+        "originalSha256": "8ee5bdbbc9fa4b01a0a3408640fb7d12d33816b9e77184d788e030a713933e09"
+      },
+      "emblem": {
+        "file": "22085c6d8429f52a12893d2bfa32b35a06777b6f70718c55c71aa86c16ccdd28.svg",
+        "sha256": "22085c6d8429f52a12893d2bfa32b35a06777b6f70718c55c71aa86c16ccdd28",
+        "source": "https://raw.githubusercontent.com/SmolDapp/tokenAssets/47b5e2bb8121d9351a6be5bbdb4dbf14f04e1f6c/tokens/1/0xf091867ec603a6628ed83d274e835539d82e9cc8/logo.svg",
+        "originalSha256": "8ee5bdbbc9fa4b01a0a3408640fb7d12d33816b9e77184d788e030a713933e09"
+      }
+    },
+    "artworkEdits": {
+      "normalization": true,
+      "removedBacking": [
+        {
+          "removed": "path",
+          "geometryPath": [
+            0,
+            0
+          ],
+          "backgroundSha256": "91fd77d1c5e5166170a80befa85866d9371c9bf7605001eeffec16284ad2f732",
+          "emblemSha256": "ff8b246de7e5aee4f93d97ae209897d898640d10990fef3b60496d5f8ce92aa5"
+        }
+      ],
+      "monochromeUpstream": false
+    }
+  }
+}

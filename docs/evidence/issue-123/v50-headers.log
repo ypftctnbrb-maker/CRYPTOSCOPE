@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+HTTP/2 200
+content-type: text/html
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+etag: "997cba3765b37f5505d3342aafb690ea"
+HTTP/1.1 200 OK
+HTTP/2 200
+content-type: text/javascript
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+etag: "6067053dbf74b7827b42d686fe40892a"

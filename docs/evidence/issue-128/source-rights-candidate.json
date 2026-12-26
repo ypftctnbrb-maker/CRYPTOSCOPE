@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "registry_revision": 3,
+  "reviewed_on_utc": "2026-12-15",
+  "profile": "public_noncommercial_preview",
+  "operator": null,
+  "hosting_regions": null,
+  "audience_regions": null,
+  "default_decision": "DENIED",
+  "sources": {
+    "binance_vision_archive": {
+      "evidence_url": "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md",
+      "review_reference": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/128#issuecomment-7677085389",
+      "provenance": {
+        "kind": "historical_archive",
+        "origin": "https://data.binance.vision"
+      },
+      "applicable_license": "CC BY-NC-SA 4.0",
+      "attribution": "Binance Vision. Share derivatives under the same license where redistribution is permitted.",
+      "retention": null,
+      "limits": "Scope, non-commercial use, attribution, ShareAlike and rate limits apply. Operator, regions and applicable preview use await confirmation.",
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "DENIED",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "binance_live": {
+      "evidence_url": "https://github.com/binance/binance-public-data/issues/502",
+      "review_reference": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/128#issuecomment-7677085389",
+      "provenance": {
+        "kind": "live_rest_ws",
+        "origins": [
+          "https://api.binance.com",
+          "https://fapi.binance.com",
+          "https://data-api.binance.vision",
+          "wss://stream.binance.com:9443"
+        ]
+      },
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": "Separate REST and WebSocket evidence required. Historical responses obtained through REST remain in this group.",
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "okx": {
+      "evidence_url": "https://www.okx.com/en-eu/help/okx-api-agreement",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "bybit": {
+      "evidence_url": "https://www.bybit.com/common-static/compliance/legal/BYBIT/df1923006718fbba8ba70d7d762b9866.pdf",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "mexc": {
+      "evidence_url": "https://www.mexc.com/terms",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "bitfinex": {
+      "evidence_url": "https://www.bitfinex.com/legal/general/market-data/",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "hyperliquid": {
+      "evidence_url": "https://hyperliquid.gitbook.io/hyperliquid-docs/historical-data",
+      "native_on_chain_evidence": {
+        "scope": "Public native on-chain data. Hosted REST/WS and third-party HIP-3 rights are separate.",
+        "support_reply_utc": "2026-12-10T08:41:00Z",
+        "reviewed_on_utc": "2026-12-13",
+        "review_reference": "https://github.com/ypftctnbrb-maker/CRYPTOSCOPE/issues/128#issuecomment-7677024834",
+        "confirmed_operations": ["read", "store", "display"],
+        "commercial_use_in_scope": true,
+        "unconfirmed": ["hosted_rest_ws", "third_party_hip3", "derived", "aggregate"],
+        "free_route_verified": false
+      },
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "coin_metrics_community": {
+      "evidence_url": "https://kb.talostrading.com/coinmetrics/packages/coin-metrics-community-data",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "coingecko": {
+      "evidence_url": "https://www.coingecko.com/en/api_terms",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    },
+    "onchain_ethereum_candidate": {
+      "evidence_url": "https://ethereum.org/developers/docs/apis/json-rpc/",
+      "applicable_license": null,
+      "attribution": null,
+      "retention": null,
+      "limits": null,
+      "decisions": {
+        "raw_acquire": "UNKNOWN",
+        "raw_relay": "UNKNOWN",
+        "display": "UNKNOWN",
+        "cache": "UNKNOWN",
+        "history": "UNKNOWN",
+        "derived_compute": "UNKNOWN",
+        "derived_display": "UNKNOWN",
+        "aggregate": "UNKNOWN",
+        "research": "UNKNOWN"
+      }
+    }
+  }
+}

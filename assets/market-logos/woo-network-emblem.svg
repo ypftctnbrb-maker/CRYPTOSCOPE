@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><defs><clipPath id="tc0"><circle cx="200" cy="200" r="200" /></clipPath>
+<linearGradient id="lf0" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="400">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.594" /><stop offset="0.27" stop-color="#ffffff" stop-opacity="0.477" /><stop offset="1" stop-color="#ffffff" stop-opacity="0.913" /></linearGradient>
+<linearGradient id="rf0" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="400">
+<stop offset="0" stop-color="#ffffff" stop-opacity="1.000" /><stop offset="0.8" stop-color="#ffffff" stop-opacity="0.452" /><stop offset="1" stop-color="#ffffff" stop-opacity="0.516" /></linearGradient></defs><g clip-path="url(#tc0)"><polygon points="200,70.5 103,126.5 103,400 200,400" fill="url(#lf0)" /><polygon points="200,70.5 297,126.5 297,400 200,400" fill="url(#rf0)" /></g></svg>

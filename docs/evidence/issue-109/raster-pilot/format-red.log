@@ -1,0 +1,14 @@
+.E..
+======================================================================
+ERROR: test_catalogue_png_rejects_extra_chunks_and_oversized_pixel_streams (__main__.LogoSafety.test_catalogue_png_rejects_extra_chunks_and_oversized_pixel_streams)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/catalogue-rollout/logo-109.yWuQ82/repo/tests/behavior-stage-logo-coverage.py", line 55, in test_catalogue_png_rejects_extra_chunks_and_oversized_pixel_streams
+    self.assertEqual(pipeline.checked_png(safe), safe)
+                     ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'logo_coverage' has no attribute 'checked_png'. Did you mean: 'checked_svg'?
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (errors=1)

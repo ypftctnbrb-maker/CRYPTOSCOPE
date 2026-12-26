@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+    <g transform="matrix(0.474074074 0 0 0.474074074 -0 -0)"><circle cx="540" cy="540" r="540" fill="#61DFFF" />
+    <path d="M 745 756 H 335 V 321 H 429 V 672 H 745 V 756 V 756 Z" fill="#190066" />
+    <circle cx="84" cy="84" r="84" fill="#190066" transform="translate(662,238)" />
+</g></svg>

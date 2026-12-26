@@ -1,0 +1,22 @@
+{
+  "assetsSampled": 40,
+  "web3icons": {
+    "matchingStableId": 10,
+    "staged": 7,
+    "reviewedLicence": "MIT at fa69d7cacf4c819f988523b3190c255c422acbb5"
+  },
+  "cryptocurrency-icons": {
+    "tickerHitsOnly": 0,
+    "newlyEligible": 0,
+    "licence": "CC0-1.0; remaining ticker-only collisions lack an approved identity tie"
+  },
+  "cryptofonts/cryptoicons": {
+    "tickerHitsOnly": 12,
+    "newlyEligible": 0,
+    "licence": "GNU GPL-3.0; upstream explicitly leaves contract-to-symbol proof to the caller"
+  },
+  "trustwallet": {
+    "newlyEligible": 0,
+    "licence": "MIT applies explicitly to scripts and docs; no general logo redistribution grant was established"
+  }
+}

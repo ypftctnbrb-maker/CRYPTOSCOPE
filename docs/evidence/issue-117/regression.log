@@ -1,0 +1,25 @@
+✔ tests/behavior-instrument-cvd.mjs (69.387889ms)
+✔ tests/behavior-numeric-cvd.mjs (50.879379ms)
+✔ tests/behavior-okx-market.mjs (93.889534ms)
+✔ tests/project-information.cjs (429.033976ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 667.608994
+✔ validation, timestamp deduplication, coverage gaps, and sorting (2.036ms)
+✔ derived history accepts complete candles and labels current partial candles (0.664026ms)
+✔ weekly UTC anchor and the Hyperliquid daily route (0.310166ms)
+✔ initial and paginated history pass the selected interval and ordered cursor to each adapter (7.766861ms)
+✔ calendar months use their real UTC boundaries for aggregation and pagination (1.188997ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.152608

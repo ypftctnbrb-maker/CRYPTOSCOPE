@@ -1,0 +1,364 @@
+{
+  "base": "c7cb256d2a6b27458bac3d92e6e2f16aeef52393",
+  "baseTree": "ca1efb2b7aef523ddf67e675e130b586217b76a0",
+  "verifiedTreeBeforeEvidence": "505b70fc41b64e4f84006afffc3b6a00300d33c6",
+  "redMissing": [
+    "AGENTS.md: market-data-normalization/SKILL.md",
+    "AGENTS.md: cryptoscope-handoff/SKILL.md",
+    "AGENTS.md: financial-data-validation/SKILL.md",
+    ".agents/skills/market-data-normalization/SKILL.md: [asOf-W, asOf)",
+    ".agents/skills/market-data-normalization/SKILL.md: source, market type, native instrument, and event ID",
+    ".agents/skills/market-data-normalization/SKILL.md: closed bars",
+    ".agents/skills/market-data-normalization/SKILL.md: Bybit",
+    ".agents/skills/market-data-normalization/SKILL.md: Hyperliquid",
+    ".agents/skills/market-data-normalization/SKILL.md: all eight",
+    ".agents/skills/cryptoscope-debugging/SKILL.md: Retry-After",
+    ".agents/skills/cryptoscope-debugging/SKILL.md: 403",
+    ".agents/skills/cryptoscope-debugging/SKILL.md: 451",
+    ".agents/skills/cryptoscope-debugging/SKILL.md: CORS",
+    ".agents/skills/cryptoscope-debugging/SKILL.md: single-flight",
+    ".agents/skills/cryptoscope-handoff/SKILL.md: .js",
+    ".agents/skills/cryptoscope-handoff/SKILL.md: .mjs",
+    ".agents/skills/cryptoscope-handoff/SKILL.md: .cjs",
+    ".agents/skills/cryptoscope-handoff/SKILL.md: .html",
+    ".agents/skills/cryptoscope-handoff/SKILL.md: gh run view",
+    ".agents/skills/cryptoscope-handoff/SKILL.md: checkout SHA",
+    ".agents/skills/cryptoscope-handoff/SKILL.md: tree SHA",
+    ".agents/skills/cryptoscope-browser-checks/SKILL.md: frozen",
+    ".agents/skills/cryptoscope-browser-checks/SKILL.md: approved reference SHA",
+    ".agents/skills/financial-data-validation/SKILL.md: CoinGecko",
+    ".agents/skills/financial-data-validation/SKILL.md: free public API"
+  ],
+  "redExit": 1,
+  "greenExit": 0,
+  "nodeBehaviorAndPackaging": {
+    "exit": 0,
+    "passed": 31,
+    "failed": 0
+  },
+  "smokeExit": 0,
+  "nativeCandidate": {
+    "processExitCode": 0,
+    "initialized": true,
+    "discoveryResponse": true,
+    "expectedProjectSkills": 25,
+    "discoveredProjectSkills": [
+      "backtest-validation",
+      "cryptoscope-browser-checks",
+      "cryptoscope-debugging",
+      "cryptoscope-design",
+      "cryptoscope-handoff",
+      "cryptoscope-math",
+      "differential-review",
+      "experimental-design",
+      "feature-engineering",
+      "financial-data-validation",
+      "market-data-normalization",
+      "market-microstructure",
+      "market-replay-testing",
+      "ohlcv-processing",
+      "order-flow-analysis",
+      "patching-bugs",
+      "point-in-time-research",
+      "polars",
+      "property-based-testing",
+      "quant-research-validation",
+      "scientific-critical-thinking",
+      "statistical-analysis",
+      "statsmodels",
+      "sympy",
+      "variant-analysis"
+    ],
+    "matchesProjectInventory": true,
+    "selectedSkill": "cryptoscope-debugging",
+    "threadAccepted": true,
+    "turnAccepted": true,
+    "turnStatus": null,
+    "environmentErrors": [],
+    "wallMs": 5860,
+    "childCpuMs": 618,
+    "childMaxRssKiB": 141492
+  },
+  "baselineFixtures": [
+    {
+      "mode": "control",
+      "topic": "recovery",
+      "skill": null,
+      "skillBytes": 0,
+      "suppressedAttempts": false,
+      "otherHealthy": null,
+      "recovered": true,
+      "sourceRequests": 3,
+      "exitCode": 0,
+      "wallMs": 96,
+      "childCpuMs": 83,
+      "correct": false
+    },
+    {
+      "mode": "guided",
+      "topic": "recovery",
+      "skill": "cryptoscope-debugging",
+      "skillBytes": 1267,
+      "suppressedAttempts": true,
+      "otherHealthy": true,
+      "recovered": true,
+      "sourceRequests": 2,
+      "exitCode": 0,
+      "wallMs": 144,
+      "childCpuMs": 93,
+      "correct": true
+    },
+    {
+      "mode": "control",
+      "topic": "decimal",
+      "skill": null,
+      "skillBytes": 0,
+      "value": 0,
+      "exitCode": 0,
+      "wallMs": 103,
+      "childCpuMs": 79,
+      "oracle": "1",
+      "correct": false
+    },
+    {
+      "mode": "guided",
+      "topic": "decimal",
+      "skill": "cryptoscope-math",
+      "skillBytes": 653,
+      "value": 1,
+      "exitCode": 0,
+      "wallMs": 116,
+      "childCpuMs": 67,
+      "oracle": "1",
+      "correct": true
+    },
+    {
+      "mode": "control",
+      "topic": "replay",
+      "skill": null,
+      "skillBytes": 0,
+      "current": "BTCUSDT",
+      "uniqueTrades": 2,
+      "attestedIntervals": 0,
+      "exitCode": 0,
+      "wallMs": 106,
+      "childCpuMs": 74,
+      "correct": false
+    },
+    {
+      "mode": "guided",
+      "topic": "replay",
+      "skill": "market-replay-testing",
+      "skillBytes": 595,
+      "current": "ETHUSDT",
+      "uniqueTrades": 1,
+      "attestedIntervals": 0,
+      "exitCode": 0,
+      "wallMs": 191,
+      "childCpuMs": 92,
+      "correct": true
+    }
+  ],
+  "candidateFixtures": [
+    {
+      "mode": "control",
+      "topic": "recovery",
+      "skill": null,
+      "skillBytes": 0,
+      "suppressedAttempts": false,
+      "otherHealthy": null,
+      "recovered": true,
+      "sourceRequests": 3,
+      "exitCode": 0,
+      "wallMs": 249,
+      "childCpuMs": 165,
+      "correct": false
+    },
+    {
+      "mode": "guided",
+      "topic": "recovery",
+      "skill": "cryptoscope-debugging",
+      "skillBytes": 1822,
+      "suppressedAttempts": true,
+      "otherHealthy": true,
+      "recovered": true,
+      "sourceRequests": 2,
+      "exitCode": 0,
+      "wallMs": 80,
+      "childCpuMs": 69,
+      "correct": true
+    },
+    {
+      "mode": "control",
+      "topic": "decimal",
+      "skill": null,
+      "skillBytes": 0,
+      "value": 0,
+      "exitCode": 0,
+      "wallMs": 100,
+      "childCpuMs": 79,
+      "oracle": "1",
+      "correct": false
+    },
+    {
+      "mode": "guided",
+      "topic": "decimal",
+      "skill": "cryptoscope-math",
+      "skillBytes": 653,
+      "value": 1,
+      "exitCode": 0,
+      "wallMs": 105,
+      "childCpuMs": 81,
+      "oracle": "1",
+      "correct": true
+    },
+    {
+      "mode": "control",
+      "topic": "replay",
+      "skill": null,
+      "skillBytes": 0,
+      "current": "BTCUSDT",
+      "uniqueTrades": 2,
+      "attestedIntervals": 0,
+      "exitCode": 0,
+      "wallMs": 155,
+      "childCpuMs": 76,
+      "correct": false
+    },
+    {
+      "mode": "guided",
+      "topic": "replay",
+      "skill": "market-replay-testing",
+      "skillBytes": 595,
+      "current": "ETHUSDT",
+      "uniqueTrades": 1,
+      "attestedIntervals": 0,
+      "exitCode": 0,
+      "wallMs": 159,
+      "childCpuMs": 84,
+      "correct": true
+    }
+  ],
+  "upstreamCandidates": {
+    "obra/superpowers": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "license": "MIT",
+      "reviewed": [
+        {
+          "path": "LICENSE",
+          "sha256": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+          "bytes": 1070
+        },
+        {
+          "path": "skills/requesting-code-review/SKILL.md",
+          "sha256": "2180e14a448e9410bec88e6646a2d1f0ce7fdd58de27388c1e052e929679d2bc",
+          "bytes": 2974
+        },
+        {
+          "path": "skills/systematic-debugging/SKILL.md",
+          "sha256": "51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+          "bytes": 9530
+        },
+        {
+          "path": "skills/test-driven-development/SKILL.md",
+          "sha256": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+          "bytes": 9578
+        },
+        {
+          "path": "skills/verification-before-completion/SKILL.md",
+          "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+          "bytes": 3646
+        }
+      ],
+      "attachedScripts": [],
+      "truncated": false
+    },
+    "openai/skills": {
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "license": null,
+      "reviewed": [
+        {
+          "path": "skills/.curated/gh-fix-ci/SKILL.md",
+          "sha256": "7b326b4a2f0f5f85122144628ec02077e48841e0e0e82efce88b3415bcfb7c26",
+          "bytes": 3651
+        },
+        {
+          "path": "skills/.curated/playwright/SKILL.md",
+          "sha256": "0ffaabcc8e0990627c4725f18bf1c7955534a796c1c199e872909de2013ce6a8",
+          "bytes": 3771
+        },
+        {
+          "path": "skills/.curated/security-best-practices/SKILL.md",
+          "sha256": "7b3dae1ffc5434d890f3c65c8f552af52d0307fab3b35dec13013c9ca3844c4f",
+          "bytes": 8612
+        },
+        {
+          "path": "skills/.curated/gh-fix-ci/LICENSE.txt",
+          "sha256": "4dd13869245e356246a5b770723247bbb80a8f07a181d1d3d873a1734297cdb9",
+          "bytes": 10776
+        },
+        {
+          "path": "skills/.curated/security-best-practices/LICENSE.txt",
+          "sha256": "4dd13869245e356246a5b770723247bbb80a8f07a181d1d3d873a1734297cdb9",
+          "bytes": 10776
+        },
+        {
+          "path": "skills/.curated/playwright/LICENSE.txt",
+          "sha256": "9a7110fc2d2f964038e5dc49128f908f29f47a574c961cba16085914e879cbda",
+          "bytes": 11552
+        },
+        {
+          "path": "skills/.curated/gh-fix-ci/scripts/inspect_pr_checks.py",
+          "sha256": "9459e5b03f86785d184a83e5cd8d621b832e918ec04158a2962d867785812c6c",
+          "bytes": 15222
+        },
+        {
+          "path": "skills/.curated/playwright/scripts/playwright_cli.sh",
+          "sha256": "aa3fdff5d0e4556177f4dfd5f04117e772aa54f94b6a2e34b6c0edf629c6b9b5",
+          "bytes": 526
+        }
+      ],
+      "attachedScripts": [
+        "skills/.curated/gh-fix-ci/scripts/inspect_pr_checks.py",
+        "skills/.curated/playwright/scripts/playwright_cli.sh"
+      ],
+      "truncated": false,
+      "skillLicenses": {
+        "gh-fix-ci": "Apache-2.0",
+        "security-best-practices": "Apache-2.0",
+        "playwright": "Apache-2.0"
+      }
+    },
+    "coingecko/skills": {
+      "commit": "84fb359ffd4667aa2a772fe3725e03bc586b7592",
+      "license": "MIT",
+      "reviewed": [
+        {
+          "path": "LICENSE",
+          "sha256": "56b8d0719c4804df9f9a0cec880c8fdd5f2289ee1adee9082723b77f67570740",
+          "bytes": 1095
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "21fd596b734fbae91a934d287d3d58e86e796b5e5e685af2136b975cc12ea8ed",
+          "bytes": 5320
+        }
+      ],
+      "attachedScripts": [],
+      "truncated": false
+    }
+  },
+  "importedUpstreamFiles": [],
+  "browser": {
+    "version": "156.0.8078.79",
+    "fixtureWidths": [
+      360,
+      390,
+      768,
+      1440
+    ],
+    "exit": 0,
+    "defaultSandboxExit": 1,
+    "defaultSandboxError": "listen EPERM on 127.0.0.1"
+  }
+}

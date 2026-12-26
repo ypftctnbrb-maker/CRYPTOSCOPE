@@ -1,0 +1,6 @@
+provider_label	observed_min	observed_max	daily_records	scale_min	scale_max
+Extreme Fear	5	25	763	0	25
+Fear	26	46	921	26	46
+Neutral	47	54	411	47	54
+Greed	55	75	849	55	75
+Extreme Greed	76	95	282	76	100

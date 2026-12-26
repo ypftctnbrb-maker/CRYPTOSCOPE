@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.coingecko.com https://data-api.binance.vision https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>CRYPTOSCOPE 4.0 — обзор рынка</title>
+<link rel="stylesheet" href="./assets/instruments.css?v=2a5feb4c65dc">
+<script defer src="./assets/lightweight-charts-5.3.0.js?v=338a625ece52"></script>
+<script type="module" src="./assets/instruments.mjs?v=f5971b05af39"></script>
+</head>
+<body>
+<header class="workspace-header"><nav aria-label="Основное меню">
+<a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◈</span> CRYPTOSCOPE <span>4.0</span></a>
+<div class="workspace-links"><a href="#overview">Терминал</a><a href="#catalogue">Рынок</a><a href="#analysis">Аналитика</a><a href="#signals">Сигналы</a><a href="#news">Новости</a><a href="#onchain">Ончейн</a></div>
+<button class="theme-picker" id="instrument-theme" type="button" aria-label="Сменить тему">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <circle cx="12" cy="12" r="5.5"/>
+    <ellipse cx="12" cy="12" rx="10" ry="3" transform="rotate(-31 12 12)"/>
+  </svg>
+</button>
+</nav></header>
+<main class="instrument-page">
+<section class="market-hero" id="overview" aria-labelledby="workspace-title">
+<div class="market-hero-copy"><p>Рыночный терминал</p><h1 id="workspace-title">Обзор рынка</h1></div>
+<figure id="instrument-sphere" class="instrument-sphere" aria-label="Декоративная сфера выбранного актива">
+  <canvas aria-hidden="true"></canvas>
+  <div id="instrument-sphere-logo" class="instrument-sphere-logo" aria-hidden="true"></div>
+</figure>
+<p id="instrument-logo-status" class="instrument-note" role="status"></p>
+</section>
+<div class="instrument-workspace">
+<aside id="catalogue" class="instrument-panel instrument-catalogue" aria-label="Каталог инструментов">
+<h2>Инструменты</h2>
+<div class="catalogue-tabs"><button id="instrument-all" aria-pressed="true" type="button">Все монеты</button><button id="instrument-favorites" aria-pressed="false" type="button">Избранное</button>
+<button id="instrument-promising" aria-pressed="false" type="button">Перспективные</button>
+<button id="instrument-gainers" aria-pressed="false" type="button">Рост</button>
+<button id="instrument-losers" aria-pressed="false" type="button">Падение</button></div>
+<p id="instrument-category-note" class="instrument-note">Спотовые активы с подтверждённой ценой и капитализацией в USD · <a href="https://www.coingecko.com/en/api" aria-label="Данные предоставлены CoinGecko">CoinGecko</a>.</p>
+<div class="instrument-controls">
+<label><span class="catalogue-search-label">Поиск</span> <input id="instrument-search" type="search" placeholder="Тикер или название" aria-label="Поиск монет"></label>
+</div>
+<p id="instrument-status" role="status">Загрузка сохранённых каталогов…</p>
+<details><summary>Источники и покрытие</summary><button id="instrument-refresh" type="button">Обновить каталоги</button><ul id="instrument-coverage"></ul></details>
+<p id="instrument-count" role="status">Активов: —</p>
+<ul id="instrument-results" class="instrument-results"></ul>
+<div><button id="instrument-prev" type="button">Назад</button> <button id="instrument-next" type="button">Далее</button></div>
+</aside>
+<section id="instrument-detail" aria-labelledby="instrument-title">
+  <div class="market-header">
+    <h2 id="instrument-title">Выберите монету</h2>
+    <label>Рынок <select id="instrument-type"><option value="">Авто</option><option value="spot">Спот</option><option value="perp">Бессрочные</option><option value="futures">Срочные</option></select></label>
+    <button id="instrument-favorite" type="button" aria-pressed="false" aria-label="Добавить в избранное" disabled>☆</button>
+  </div>
+  <p id="instrument-source" role="status">Источник выбирается автоматически</p>
+  <dl class="asset-live-values" aria-label="Текущая оценка выбранной монеты">
+    <div><dt>Цена</dt><dd><span id="instrument-live-price">—</span><small id="instrument-live-price-status">Нет данных</small></dd></div>
+    <div><dt>Капитализация</dt><dd><span id="instrument-live-cap">—</span><small id="instrument-live-cap-status">Нет данных</small></dd></div>
+  </dl>
+  <div class="instrument-market">
+    <div class="instrument-charts">
+      <section class="instrument-panel" aria-labelledby="instrument-price-heading">
+        <div class="panel-heading"><h3 id="instrument-price-heading">Цена и объём</h3>
+        <div id="instrument-timeframes" class="timeframes" aria-label="Интервал цены">
+          <button type="button" disabled title="Нет источника для 1м">1м</button>
+          <button type="button" disabled title="Нет источника для 3м">3м</button>
+          <button type="button" data-minutes="5" aria-pressed="true">5м</button>
+          <button type="button" data-minutes="15" aria-pressed="false">15м</button>
+          <button type="button" data-minutes="30" aria-pressed="false">30м</button>
+          <button type="button" data-minutes="60" aria-pressed="false">1ч</button>
+          <button type="button" data-minutes="120" aria-pressed="false">2ч</button>
+          <button type="button" data-minutes="240" aria-pressed="false">4ч</button>
+          <button type="button" data-minutes="360" aria-pressed="false">6ч</button>
+          <button type="button" data-minutes="720" aria-pressed="false">12ч</button>
+          <button type="button" data-minutes="1440" aria-pressed="false">1д</button>
+          <button type="button" data-minutes="4320" aria-pressed="false">3д</button>
+          <button type="button" data-minutes="10080" aria-pressed="false">1н</button>
+          <button type="button" data-minutes="43200" aria-pressed="false" title="Календарный месяц UTC">1М</button>
+        </div></div>
+        <p id="instrument-ohlc" class="ohlc" aria-label="Открытие, максимум, минимум, закрытие">O — · H — · L — · C —</p>
+        <p id="instrument-chart-status" role="status">Выберите рынок из каталога</p>
+        <div id="instrument-chart" class="instrument-chart" hidden aria-label="Свечной график цены и объём"></div>
+        <div id="instrument-indicator-toolbar" class="chart-indicator-toolbar" role="group" aria-label="Индикаторы графика"></div>
+        <details id="instrument-chart-tools" class="chart-tools">
+          <summary>Индикаторы и разметка</summary>
+          <fieldset aria-label="Индикаторы" disabled></fieldset>
+          <div class="chart-drawing-tools">
+            <label>Добавить разметку <select data-draw-mode disabled>
+              <option value="">Выберите инструмент</option>
+              <option value="horizontal">Горизонтальная линия</option>
+              <option value="trend">Трендовая линия</option>
+              <option value="fibonacci">Fibonacci retracement</option>
+            </select></label>
+            <label>Разметка <select data-drawing-list></select></label>
+            <button type="button" data-edit-drawing disabled>Изменить выбранную</button>
+            <button type="button" data-remove-drawing disabled>Удалить выбранную</button>
+            <button type="button" data-reset-drawings disabled>Сбросить разметку</button>
+          </div>
+          <p data-tool-status class="instrument-note" role="status"></p>
+        </details>
+      </section>
+      <section class="instrument-panel" aria-labelledby="instrument-cvd-heading">
+        <h3 id="instrument-cvd-heading">CVD — накопленная дельта объёма</h3>
+        <label>Период CVD <select id="instrument-cvd-period">
+          <option value="auto">Авто</option>
+          <option value="300">5m</option><option value="900">15m</option>
+          <option value="1800">30m</option><option value="3600">1h</option>
+          <option value="14400">4h</option><option value="21600">6h</option>
+          <option value="86400">1d</option><option value="604800">1w</option>
+        </select></label>
+        <div id="instrument-cvd-primary" class="cvd-series">
+          <dl class="cvd-amounts">
+            <div><dt>Покупки</dt><dd data-cvd-buy>—</dd></div>
+            <div><dt>Продажи</dt><dd data-cvd-sell>—</dd></div>
+            <div><dt>Итого CVD</dt><dd><output id="instrument-cvd-value" data-cvd-value for="instrument-cvd-period">—</output></dd></div>
+          </dl>
+          <p class="cvd-shares" data-cvd-shares hidden></p>
+          <div class="cvd-share-bar" data-cvd-bar hidden aria-hidden="true"></div>
+          <p id="instrument-cvd-status" data-cvd-status role="status">—</p>
+        </div>
+        <div id="instrument-cvd-additional"></div>
+        <div id="instrument-cvd-matrix" hidden aria-label="CVD по всем таймфреймам"><p class="instrument-note">В итог входят только источники с полным окном. Если история неполная, вместо CVD — прочерк.</p></div>
+        <p class="instrument-note">Покупки агрессора минус продажи по исполненным сделкам, в валюте котировки. Спот и бессрочные рынки считаются отдельно.</p>
+      </section>
+    </div>
+    <aside id="analysis" class="instrument-panel instrument-metrics" aria-labelledby="instrument-metrics-heading">
+      <h3 id="instrument-metrics-heading">Метрики рынка</h3>
+      <ul id="instrument-metrics">
+        <li>Последние сделки<span> · —</span><small class="metric-time"></small></li>
+        <li>OI<span> · —</span><small class="metric-time"></small></li>
+        <li>Funding<span> · —</span><small class="metric-time"></small></li>
+      </ul>
+      <dl class="metric-summary">
+        <div><dt>Объём свечи</dt><dd id="instrument-volume">—</dd></div>
+        <div><dt>Ликвидации</dt><dd id="instrument-liquidation-summary">—</dd></div>
+        <div><dt>Доминирование BTC</dt><dd>—</dd></div>
+      </dl>
+      <h3 class="analysis-heading">Сводный анализ</h3>
+      <p id="instrument-summary">Выберите рынок для сводки цены и объёма.</p>
+      <p class="instrument-note">Ликвидации показывают последнее наблюдение. Источник доминирования BTC не подключён.</p>
+    </aside>
+  </div>
+</section>
+</div>
+<section class="market-cards" aria-label="Рыночные индикаторы">
+  <article><h2>Биткоин</h2><p id="instrument-btc">—</p><small id="instrument-btc-source">Котировка появится при выборе рынка BTC</small></article>
+  <article class="sentiment-card" id="fear-and-greed" aria-labelledby="instrument-fear-greed-title">
+    <h2 id="instrument-fear-greed-title">Индекс страха и жадности</h2>
+    <div class="sentiment-reading" aria-live="polite">
+      <p class="sentiment-value"><span id="instrument-fear-greed">—</span><small>из 100</small></p>
+      <p class="sentiment-change"><span id="instrument-fear-greed-delta">—</span><span>за 24 ч</span></p>
+      <p class="sentiment-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M9 10h.01m6 0h.01"/><path id="instrument-fear-greed-mouth" d="M9 15h6"/>
+        </svg>
+        <span id="instrument-fear-greed-status">Загрузка индекса</span>
+      </p>
+    </div>
+    <div class="sentiment-dial">
+      <svg class="sentiment-gauge" viewBox="0 0 248 248" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="sentiment-track" x2=".42" y2="1">
+            <stop class="sentiment-track-light"/><stop offset="1" class="sentiment-track-dark"/>
+          </linearGradient>
+          <radialGradient id="sentiment-face" cy=".35">
+            <stop class="sentiment-face-light"/><stop offset="1" class="sentiment-face-dark"/>
+          </radialGradient>
+        </defs>
+        <circle class="sentiment-rim" cx="124" cy="124" r="115" fill="url(#sentiment-face)"/>
+        <g transform="rotate(135 124 124)" fill="none">
+          <circle class="sentiment-rail" cx="124" cy="124" r="108" pathLength="100" stroke-dasharray="75 25"/>
+          <circle id="instrument-fear-greed-track" cx="124" cy="124" r="101" stroke="url(#sentiment-track)" stroke-width="12" pathLength="100" stroke-dasharray="75 25"/>
+          <circle class="sentiment-rail sentiment-rail-inner" cx="124" cy="124" r="89" pathLength="100" stroke-dasharray="75 25"/>
+        </g>
+        <circle class="sentiment-sector" id="instrument-fear-greed-sector" cx="124" cy="124" r="101" fill="none" stroke="currentColor" stroke-width="12" pathLength="100" hidden="hidden"/>
+        <g class="sentiment-needle" id="instrument-fear-greed-needle" hidden="hidden">
+          <path d="M124 37 131 68 124 62 117 68Z" fill="currentColor"/>
+          <path d="M124 37v25l-7 6Z" fill="#fff" opacity=".34"/>
+        </g>
+        <g class="sentiment-emblem" fill="none" stroke="currentColor" stroke-width="1">
+          <path d="m124 108 14 8v16l-14 8-14-8v-16Zm0 0v16m14-8-14 8 14 8m-14-8v16m-14-8 14-8-14-8m0 0 14 24 14-24"/>
+        </g>
+      </svg>
+    </div>
+    <footer class="sentiment-meta">
+      <small class="sentiment-source">BTC · <a href="https://alternative.me/crypto/fear-and-greed-index/">Alternative.me</a></small>
+      <small class="sentiment-updated"><time id="instrument-fear-greed-time" hidden></time></small>
+    </footer>
+  </article>
+  <article><h2>Long / Short</h2><p id="instrument-long-short">—</p><small id="instrument-long-short-source">Выберите бессрочный рынок</small></article>
+  <article><h2>Ликвидации</h2><p id="instrument-liquidation">—</p><small id="instrument-liquidation-source">Выберите бессрочный рынок</small></article>
+  <article><h2>Потоки сделок</h2><p id="instrument-trade-flow">—</p><small id="instrument-trade-flow-source">Ожидание подтверждённого окна</small></article>
+  <article><h2>Календарь</h2><p>—</p><small>Источник не подключён</small></article>
+</section>
+<section class="market-cards" aria-label="Дополнительные разделы">
+  <article id="signals"><h2>Сигналы</h2><p>—</p><small>Модель и калибровка не проверены</small></article>
+  <article id="news"><h2>Новости</h2><p>—</p><small>Лента не подключена</small></article>
+  <article id="onchain"><h2>Ончейн</h2><p>—</p><small>Источник не подключён</small></article>
+</section>
+<footer class="instrument-note">Информация о рынке не является инвестиционной рекомендацией.</footer>
+</main>
+</body>
+</html>

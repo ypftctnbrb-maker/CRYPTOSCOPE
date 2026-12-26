@@ -1,0 +1,1 @@
+{"case": "regression", "statsmodels": "0.14.6", "numpy": "2.3.5", "training": 53, "purged": 3, "heldOut": 28, "futureMutationInvariant": true, "fixtureMae": 0.07328604724210819, "constantBaselineMae": 0.09569979220359857, "apiCalls": 0}

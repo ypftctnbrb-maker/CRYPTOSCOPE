@@ -1,0 +1,56 @@
+[
+  {
+    "package": "patsy",
+    "version": "1.0.2",
+    "advisories": [],
+    "source": "https://pypi.org/pypi/patsy/1.0.2/json"
+  },
+  {
+    "package": "numpy",
+    "version": "2.3.5",
+    "advisories": [],
+    "source": "https://pypi.org/pypi/numpy/2.3.5/json"
+  },
+  {
+    "package": "statsmodels",
+    "version": "0.14.6",
+    "advisories": [],
+    "source": "https://pypi.org/pypi/statsmodels/0.14.6/json"
+  },
+  {
+    "package": "packaging",
+    "version": "26.3",
+    "advisories": [],
+    "source": "https://pypi.org/pypi/packaging/26.3/json"
+  },
+  {
+    "package": "pandas",
+    "version": "2.2.3",
+    "advisories": [],
+    "source": "https://pypi.org/pypi/pandas/2.2.3/json"
+  },
+  {
+    "package": "tzdata",
+    "version": "2026.6",
+    "advisories": [],
+    "source": "https://pypi.org/pypi/tzdata/2026.6/json"
+  },
+  {
+    "package": "pytz",
+    "version": "2026.6",
+    "advisories": [],
+    "source": "https://pypi.org/pypi/pytz/2026.6/json"
+  },
+  {
+    "package": "python-dateutil",
+    "version": "4.0.0",
+    "advisories": [],
+    "source": "https://pypi.org/pypi/python-dateutil/4.0.0/json"
+  },
+  {
+    "package": "scipy",
+    "version": "1.17.0",
+    "advisories": [],
+    "source": "https://pypi.org/pypi/scipy/1.17.0/json"
+  }
+]

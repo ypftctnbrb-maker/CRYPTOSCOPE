@@ -1,0 +1,14 @@
+{
+  "isolated": {
+    "runs": 60,
+    "candles": 3000,
+    "p95": 90,
+    "maximum": 147
+  },
+  "parallel": {
+    "runs": 60,
+    "candles": 3000,
+    "p95": 106,
+    "maximum": 191
+  }
+}

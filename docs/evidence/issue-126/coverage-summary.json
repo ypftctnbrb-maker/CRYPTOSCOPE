@@ -1,0 +1,21 @@
+{
+  "assets": 1000,
+  "excluded": 6,
+  "framesAvailable": 8946,
+  "framesUnverified": 0,
+  "nativeRequests": {
+    "bybit": 1521,
+    "okx": 2565,
+    "bitfinex": 36,
+    "hyperliquid": 156,
+    "mexc": 4128
+  },
+  "sourceStatus": {
+    "alternative_not_probed": 5643,
+    "history_cors": 4320,
+    "no_confirmed_binding": 30357,
+    "history_needs_transport": 4626,
+    "request_failed": 54
+  },
+  "unavailable": []
+}

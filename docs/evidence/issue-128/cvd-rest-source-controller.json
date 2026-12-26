@@ -1,0 +1,284 @@
+{
+  "base": "9451c38a5f94afc02d29be00d64309ae98513b6a",
+  "redExitCode": 1,
+  "greenNodeFiles": 22,
+  "routes": [
+    {
+      "route": "okx_taker",
+      "http": 403,
+      "cors": null
+    },
+    {
+      "route": "okx_contract",
+      "http": 403,
+      "cors": null
+    },
+    {
+      "route": "bybit",
+      "http": 200,
+      "cors": "https://cryptoscope.test",
+      "rows": 2,
+      "fields": [
+        "execId",
+        "isBlockTrade",
+        "isRPITrade",
+        "price",
+        "seq",
+        "side",
+        "size",
+        "symbol",
+        "time"
+      ],
+      "apiCode": 0
+    },
+    {
+      "route": "bitfinex",
+      "http": 403,
+      "cors": null
+    },
+    {
+      "route": "hyperliquid",
+      "http": 200,
+      "cors": "*",
+      "rows": 10,
+      "fields": [
+        "coin",
+        "hash",
+        "px",
+        "side",
+        "sz",
+        "tid",
+        "time",
+        "users"
+      ],
+      "apiCode": null
+    },
+    {
+      "route": "mexc",
+      "http": 200,
+      "cors": null,
+      "rows": 2,
+      "fields": [
+        "M",
+        "T",
+        "a",
+        "f",
+        "l",
+        "m",
+        "p",
+        "q"
+      ],
+      "apiCode": null
+    },
+    {
+      "route": "binance",
+      "http": 200,
+      "cors": "*",
+      "rows": 2,
+      "fields": 12,
+      "apiCode": null
+    }
+  ],
+  "hourEquivalence": {
+    "symbol": "BTCUSDT",
+    "minuteBars": 60,
+    "hourBars": 1,
+    "executionCount": 282888,
+    "matched": true,
+    "end": 1796882400000
+  },
+  "realBrowser": [
+    {
+      "kind": "real-binance-rest-replayed-in-memory",
+      "endUTC": "2026-12-10T06:28:00.000Z",
+      "browser": "156.0.8078.79",
+      "width": 390,
+      "checked": {
+        "BTC": [
+          {
+            "period": 5,
+            "tradeCount": 22968,
+            "decimalMatch": true
+          },
+          {
+            "period": 15,
+            "tradeCount": 68492,
+            "decimalMatch": true
+          },
+          {
+            "period": 30,
+            "tradeCount": 129854,
+            "decimalMatch": true
+          }
+        ],
+        "ETH": [
+          {
+            "period": 5,
+            "tradeCount": 6006,
+            "decimalMatch": true
+          },
+          {
+            "period": 15,
+            "tradeCount": 19729,
+            "decimalMatch": true
+          },
+          {
+            "period": 30,
+            "tradeCount": 39208,
+            "decimalMatch": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "real-binance-rest-replayed-in-memory",
+      "endUTC": "2026-12-10T06:28:00.000Z",
+      "browser": "156.0.8078.79",
+      "width": 1920,
+      "checked": {
+        "BTC": [
+          {
+            "period": 5,
+            "tradeCount": 22968,
+            "decimalMatch": true
+          },
+          {
+            "period": 15,
+            "tradeCount": 68492,
+            "decimalMatch": true
+          },
+          {
+            "period": 30,
+            "tradeCount": 129854,
+            "decimalMatch": true
+          }
+        ],
+        "ETH": [
+          {
+            "period": 5,
+            "tradeCount": 6006,
+            "decimalMatch": true
+          },
+          {
+            "period": 15,
+            "tradeCount": 19729,
+            "decimalMatch": true
+          },
+          {
+            "period": 30,
+            "tradeCount": 39208,
+            "decimalMatch": true
+          }
+        ]
+      }
+    }
+  ],
+  "syntheticBrowser": [
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "defaultProfileBinanceRequests": 0
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "grid": [
+        27,
+        67,
+        127,
+        247,
+        967,
+        1447,
+        5767,
+        40327
+      ],
+      "weekCallsDuringEightSelections": 9,
+      "assetSwitch": true,
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "statusCode": 429,
+      "calls": 1
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "defaultProfileBinanceRequests": 0
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "grid": [
+        27,
+        67,
+        127,
+        247,
+        967,
+        1447,
+        5767,
+        40327
+      ],
+      "weekCallsDuringEightSelections": 9,
+      "assetSwitch": true,
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "source": "synthetic",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "statusCode": 451,
+      "calls": 1
+    }
+  ],
+  "progressiveBrowser": [
+    {
+      "source": "synthetic",
+      "browser": "156.0.8078.79",
+      "width": 390,
+      "resultBeforeSlowFeed": true,
+      "confirmedMinutes": [
+        5,
+        15,
+        30,
+        60,
+        240,
+        360,
+        1440,
+        10080
+      ],
+      "transitionFromAccumulatingWithoutInteraction": true,
+      "exactZero": true,
+      "unavailableAfterReload": true,
+      "boundedCalls": 11
+    },
+    {
+      "source": "synthetic",
+      "browser": "156.0.8078.79",
+      "width": 1920,
+      "resultBeforeSlowFeed": true,
+      "confirmedMinutes": [
+        5,
+        15,
+        30,
+        60,
+        240,
+        360,
+        1440,
+        10080
+      ],
+      "transitionFromAccumulatingWithoutInteraction": true,
+      "exactZero": true,
+      "unavailableAfterReload": true,
+      "boundedCalls": 11
+    }
+  ]
+}

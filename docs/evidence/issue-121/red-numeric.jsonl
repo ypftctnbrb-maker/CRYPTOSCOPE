@@ -1,0 +1,2 @@
+{"defect":"mavol-cancellation","input":[10000000000000000,1,1,1],"expected":1,"actual":0}
+{"defect":"native-open-bar","time":1700001000,"now":1700001001,"expected":true,"actual":null}
