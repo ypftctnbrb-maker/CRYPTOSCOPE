@@ -25,6 +25,8 @@
     "tests/behavior-market-transport.mjs",
     "tests/behavior-numeric-cvd.mjs",
     "tests/behavior-okx-market.mjs",
+    "tests/behavior-owner-cvd.mjs",
+    "tests/behavior-owner-native-prices.mjs",
     "tests/behavior-preview-market.mjs",
     "tests/behavior-remaining-venues.mjs",
     "tests/behavior-research.cjs",
