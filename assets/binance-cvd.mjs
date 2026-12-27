@@ -52,14 +52,16 @@ export function isBinanceOwnerPerp(market) {
 
 // A candidate is only a same-venue, same-native-symbol pair observed active.
 // The index constituent has to confirm its underlying before CVD is fetched.
-export function isBinanceFuturesCandidate(spot, perp, now = Date.now()) {
+function matchingIndexCandidate(spot, perp, now) {
   const observed = Date.parse(spot?.observedAt);
   // A dated cached spot ID may be checked against a fresh futures index.
   // This does not certify fresh spot trading or refresh the spot quote.
   const referenceAvailable = !spot?.stale || Number.isFinite(observed) &&
     observed >= now - 7 * dayMs && observed <= now + 30_000;
-  return isBinanceOwnerSpot(spot) && isBinanceOwnerPerp(perp) &&
-    referenceAvailable && !perp.stale && spot.id === perp.id && spot.base === perp.base;
+  return referenceAvailable && !perp.stale && spot.id === perp.id && spot.base === perp.base;
+}
+export function isBinanceFuturesCandidate(spot, perp, now = Date.now()) {
+  return isBinanceOwnerSpot(spot) && isBinanceOwnerPerp(perp) && matchingIndexCandidate(spot, perp, now);
 }
 
 export async function binanceOwnerFuturesCatalogue(get = request) {
@@ -107,15 +109,31 @@ export function createBinanceFuturesRequest(get = rest()) {
 const indexProofAge = 120_000;
 const indexProofCache = 300_000;
 
-function validIndexIdentity(data, market, spot, now) {
+function validIndexIdentity(data, market, spot, now, field, requirePrice) {
   if (data?.symbol !== market.id || !Number.isSafeInteger(data.time) ||
       data.time < now - indexProofAge || data.time > now + 30_000 ||
-      !Array.isArray(data.constituents)) return false;
-  const native = data.constituents.filter(row => row?.exchange === 'binance');
+      !Array.isArray(data[field])) return false;
+  const native = data[field].filter(row => row?.exchange === spot.venue);
   const row = native[0];
   const positive = value => typeof value === 'string' && decimal.test(value) && Number(value) > 0;
   return native.length === 1 && row.symbol === spot.id &&
-    positive(row.price) && positive(row.weight) && Number(row.weight) <= 1;
+    (!requirePrice || positive(row.price)) && positive(row.weight) && Number(row.weight) <= 1;
+}
+
+// Only request the proof when a selected asset actually needs perpetual CVD.
+// Concurrent period requests share it; cache positive and negative evidence
+// briefly, but do not swallow HTTP denials, rate limits or aborts.
+function indexConfirmedMinutes(getMinutes, get, url, market, spot, now, field, requirePrice) {
+  const confirm = sharedSnapshot(async signal => {
+    const data = await get(url + '?' + new URLSearchParams({ symbol: market.id }), signal);
+    signal?.throwIfAborted();
+    return validIndexIdentity(data, market, spot, now(), field, requirePrice);
+  }, indexProofCache);
+  return { async getMinutes(start, end, signal) {
+    if (!await confirm(signal)) throw Object.assign(Error('Unconfirmed futures index identity'), { code: 'unverified_identity' });
+    signal?.throwIfAborted();
+    return getMinutes(start, end, signal);
+  } };
 }
 
 export function binanceFuturesCvdAdapter(market, get = createBinanceFuturesRequest(), { now = Date.now, referenceSpot } = {}) {
@@ -125,19 +143,7 @@ export function binanceFuturesCvdAdapter(market, get = createBinanceFuturesReque
     throw new TypeError('Unconfirmed Binance futures identity');
   const { getMinutes } = minuteCvdAdapter(market, get, undefined, { now }, futuresApi, 'Binance perp');
   if (reviewed) return { getMinutes };
-  // Only request the proof when a selected asset actually needs perpetual CVD.
-  // Concurrent period requests share it; cache positive and negative evidence
-  // briefly, but do not swallow HTTP denials, rate limits or aborts.
-  const confirm = sharedSnapshot(async signal => {
-    const data = await get(futuresApi + 'constituents?' + new URLSearchParams({ symbol: market.id }), signal);
-    signal?.throwIfAborted();
-    return validIndexIdentity(data, market, referenceSpot, now());
-  }, indexProofCache);
-  return { async getMinutes(start, end, signal) {
-    if (!await confirm(signal)) throw Object.assign(Error('Unconfirmed Binance futures index identity'), { code: 'unverified_identity' });
-    signal?.throwIfAborted();
-    return getMinutes(start, end, signal);
-  } };
+  return indexConfirmedMinutes(getMinutes, get, futuresApi + 'constituents', market, referenceSpot, now, 'constituents', true);
 }
 
 export const minuteCvdFeedKey = market => market.venue + ':' + market.type + ':' + market.id;
@@ -170,6 +176,11 @@ export function isAsterOwnerMarket(market) {
     /^[A-Z0-9]{2,20}$/.test(market.base ?? '') && market.id === market.base + 'USDT' &&
     (market.type === 'spot' || market.linear === true && market.settle === 'USDT');
 }
+export function isAsterFuturesCandidate(spot, perp, now = Date.now()) {
+  const reference = isBinanceOwnerSpot(spot) || isAsterOwnerMarket(spot) && spot.type === 'spot';
+  return reference && isAsterOwnerMarket(perp) && perp.type === 'perp' &&
+    perp.inverse !== true && matchingIndexCandidate(spot, perp, now);
+}
 export async function asterOwnerCatalogue(get = request) {
   const scopes = await Promise.all(Object.entries(asterApi).map(async ([type, endpoint]) => {
     const url = endpoint + 'exchangeInfo';
@@ -195,19 +206,27 @@ export function createAsterOwnerRequest(get = rest()) {
   return async (url, signal) => {
     const target = new URL(url);
     const endpoint = Object.values(asterApi).find(base => url.startsWith(base));
-    if (!endpoint || !['exchangeInfo','ticker/price','klines','aggTrades'].some(path =>
-      target.origin + target.pathname === endpoint + path)) throw Error('Unapproved Aster route');
+    const route = target.origin + target.pathname;
+    const index = route === asterApi.perp + 'indexreferences' &&
+      [...target.searchParams.keys()].length === 1 &&
+      /^[A-Z0-9]{2,20}USDT$/.test(target.searchParams.get('symbol') ?? '');
+    if (!endpoint || target.username || target.password || target.hash ||
+      !index && !['exchangeInfo','ticker/price','klines','aggTrades'].some(path =>
+      route === endpoint + path)) throw Error('Unapproved Aster route');
     if (denied.has(target.origin)) throw denied.get(target.origin);
     try { return await get(url, signal); }
     catch (error) {
-      if ([403, 451].includes(error?.status)) denied.set(target.origin, error);
+      if ([403, 418, 451].includes(error?.status)) denied.set(target.origin, error);
       throw error;
     }
   };
 }
-export function asterCvdAdapter(market, get = request, options) {
+export function asterCvdAdapter(market, get = createAsterOwnerRequest(), { now = Date.now, referenceSpot } = {}) {
   if (!isAsterOwnerMarket(market)) throw new TypeError('Unsupported Aster CVD market');
-  return minuteCvdAdapter(market, get, undefined, options, asterApi[market.type], 'Aster ' + market.type);
+  const adapter = minuteCvdAdapter(market, get, undefined, { now }, asterApi[market.type], 'Aster ' + market.type);
+  if (market.type === 'spot' || Object.values(reviewedSpotSymbols).includes(market.id)) return adapter;
+  if (!isAsterFuturesCandidate(referenceSpot, market, now())) throw new TypeError('Unconfirmed Aster futures identity');
+  return indexConfirmedMinutes(adapter.getMinutes, get, asterApi.perp + 'indexreferences', market, referenceSpot, now, 'references', false);
 }
 
 // Price history for the same approved native markets. This is OHLCV only:

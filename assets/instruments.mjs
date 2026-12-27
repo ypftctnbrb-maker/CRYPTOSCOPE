@@ -627,7 +627,8 @@ function startCvd(asset, type) {
   const binanceMarket = ownerCvd
     ? type === 'spot' ? cvdAsset.markets.find(isBinanceOwnerSpot) : type === 'perp' ? cvdAsset.markets.find(isBinanceOwnerPerp) ?? asset.binanceFuturesCandidate?.market : null
     : binanceCvdEnabled ? binanceCvdMarket(asset, type) : null;
-  const asterMarket = ownerCvd ? rankAssetSources(cvdAsset, type).find(isAsterOwnerMarket) : null;
+  const asterMarket = ownerCvd ? rankAssetSources(cvdAsset, type).find(isAsterOwnerMarket) ??
+    (type === 'perp' ? asset.asterFuturesCandidate?.market : null) : null;
   const minuteMarkets = [binanceMarket, asterMarket].filter(Boolean);
   const minuteFeeds = [];
   const groups = new Map();
@@ -667,7 +668,7 @@ function startCvd(asset, type) {
     groups.get(asterMarket.quote).set('aster', asterMarket);
     const key = minuteCvdFeedKey(asterMarket);
     if (!binanceCvdFeeds.has(key)) {
-      binanceCvdFeeds.set(key, asterCvdAdapter(asterMarket, ownerAsterRequest));
+      binanceCvdFeeds.set(key, asterCvdAdapter(asterMarket, ownerAsterRequest, { referenceSpot: asset.asterFuturesCandidate?.spot }));
       if (binanceCvdFeeds.size > 12) binanceCvdFeeds.delete(binanceCvdFeeds.keys().next().value);
     }
     minuteFeeds.push({ market: asterMarket, adapter: binanceCvdFeeds.get(key) });
@@ -718,9 +719,13 @@ function startCvd(asset, type) {
       const minuteAligned = ownerCvd || hasMinutes(markets);
       const windowEnd = minuteAligned ? Math.floor(end / binanceMinuteMs) * binanceMinuteMs : end;
       const start = windowEnd - (ownerCvd ? cvdWeekMs : duration);
-      const tradeSources = feeds.flatMap(({ market, history, observed }) => {
+      const tradeSources = feeds.flatMap(({ market, history, observed, adapter, proof }) => {
         if (!markets.has(market.venue) || market.quote !== quote) return [];
         const snapshot = history.read(start, windowEnd);
+        if (ownerCvd && adapter.applyTradeProof) {
+          snapshot.coverage = undefined;
+          snapshot.coverageRanges = proof?.end === windowEnd ? adapter.applyTradeProof(snapshot, proof) : [];
+        }
         const record = sourceRecords.get(marketKey(market));
         if (record && !['healthy', 'partial'].includes(record.status)) {
           snapshot.coverage = undefined;
@@ -816,7 +821,22 @@ function startCvd(asset, type) {
         history.append(snapshot, Date.now());
         checkpoint.save();
         feed.observed = true;
+        if (ownerCvd && adapter.getTradeProof) {
+          try {
+            // A failed candle reconciliation never erases observed executions.
+            // Re-evaluate the evidence against retained trades at render time;
+            // it is not persisted as authoritative coverage.
+            feed.proof = await adapter.getTradeProof(spec.windowEnd, requestSignal);
+          } catch (error) {
+            if (requestSignal.aborted) throw error;
+            feed.proof = null;
+          }
+        }
         const sample = history.read(spec.windowStart, spec.windowEnd);
+        if (ownerCvd && adapter.applyTradeProof) {
+          sample.coverage = undefined;
+          sample.coverageRanges = feed.proof?.end === spec.windowEnd ? adapter.applyTradeProof(sample, feed.proof) : [];
+        }
         if (snapshot.error) sample.error = snapshot.error;
         return assess(market, sample, spec);
       }
@@ -878,7 +898,8 @@ function startCvd(asset, type) {
       return;
     }
     const key = JSON.stringify([asset.key, market.venue, market.type, market.id, market.quote, source, unit,
-      instrument.contractSize, instrument.contractSizeUnit]);
+      instrument.contractSize, instrument.contractSizeUnit,
+      ...(market.venue === 'hyperliquid' ? ['block-time-coin-tid-v2'] : [])]);
     let cached = cvdHistory.get(key);
     if (!cached) {
       const history = createTradeWindowHistory(source, unit);

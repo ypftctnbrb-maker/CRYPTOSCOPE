@@ -1,7 +1,7 @@
 import { ownerMarketName, ownerMarketValuationId, valuationId } from './asset-valuation-ids.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { request } from './venue-discovery.mjs';
-import { isBinanceOwnerPerp, isBinanceOwnerSpot, isBinanceFuturesCandidate } from './binance-cvd.mjs';
+import { isBinanceOwnerPerp, isBinanceOwnerSpot, isBinanceFuturesCandidate, isAsterOwnerMarket, isAsterFuturesCandidate } from './binance-cvd.mjs';
 import { venues } from './venue-discovery-sources.mjs';
 
 export const venueNames = { bybit: 'Bybit', hyperliquid: 'Hyperliquid', okx: 'OKX', bitfinex: 'Bitfinex', mexc: 'MEXC' };
@@ -159,6 +159,22 @@ function ownerDisplayCards(candidates, identities) {
   return cards;
 }
 
+// Hyperliquid's official contract specifications identify these two native
+// USDC-priced oracles. Token IDs disambiguate their matching spot cards.
+const nativeUsdcPerps = {
+  HYPE: ['@107', '0x0d01dc56dcaaca66ad901c959b4011ec'],
+  PURR: ['PURR/USDC', '0xc1fb593aeffbeb02f85e0308e9956a90'],
+};
+function reviewedHyperliquidPerp(cvdMarkets, nativePerps) {
+  const spot = cvdMarkets.find(m => {
+    const binding = Object.hasOwn(nativeUsdcPerps, m.base) && nativeUsdcPerps[m.base];
+    return binding && m.venue === 'hyperliquid' && m.active === true && m.type === 'spot' &&
+      m.quote === 'USDC' && m.id === binding[0] && Array.isArray(m.assetIds) && m.assetIds.length === 2 &&
+      m.assetIds[0] === binding[1] && m.assetIds[1] === '0x6d1e7cde53ba9467b783cb7c530ce054';
+  });
+  return spot && nativePerps.get(spot.base);
+}
+
 export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false, owner = false, ownerIdentities } = {}) {
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
@@ -197,18 +213,28 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
   const candidates = [...groups.values()].filter(asset => (!owner && valuedAt === undefined ||
     asset.markets.some(market => market.type === 'spot' && market.active === true)));
   const futuresById = new Map(futures.map(market => [market.id, market]));
+  const asterPerps = new Map((owner ? markets : []).filter(m => isAsterOwnerMarket(m) && m.type === 'perp')
+    .map(m => [m.id, m]));
+  const nativePerps = new Map((owner ? markets : []).filter(m => m.venue === 'hyperliquid' && m.type === 'perp' &&
+    m.active === true && m.quote === 'USDC' && m.settle === 'USDC' && m.linear === true &&
+    m.inverse === false && m.id === m.base && Object.hasOwn(nativeUsdcPerps, m.base)).map(m => [m.id, m]));
   const cards = owner ? ownerDisplayCards(candidates, ownerIdentities).map(asset => {
     const cvdMarkets = asset.cvdMarkets ?? asset.markets;
     const spot = cvdMarkets.find(isBinanceOwnerSpot);
     const perp = spot && futuresById.get(spot.id);
-    if (!perp) return asset;
-    const reviewed = asset.verified && (asset.canonicalId === 'bitcoin' && spot.base === 'BTC' ||
+    const asterSpot = spot ?? cvdMarkets.find(m => isAsterOwnerMarket(m) && m.type === 'spot');
+    const aster = asterSpot && asterPerps.get(asterSpot.id);
+    const native = reviewedHyperliquidPerp(cvdMarkets, nativePerps);
+    const reviewed = spot && asset.verified && (asset.canonicalId === 'bitcoin' && spot.base === 'BTC' ||
       asset.canonicalId === 'ethereum' && spot.base === 'ETH');
-    if (reviewed) return { ...asset, cvdMarkets: [...cvdMarkets, perp] };
-    // Not a CVD source until the adapter has confirmed the exact index link.
-    return isBinanceFuturesCandidate(spot, perp) ? {
-      ...asset, binanceFuturesCandidate: { market: perp, spot },
-    } : asset;
+    const approved = [...(reviewed && perp ? [perp] : []), ...(native ? [native] : [])];
+    const linked = approved.length ? [...new Map([...cvdMarkets, ...approved].map(m => [identity(m), m])).values()] : null;
+    // Not a CVD source until each adapter has confirmed the exact index link.
+    return { ...asset, ...(linked && { cvdMarkets: linked }),
+      ...(!reviewed && isBinanceFuturesCandidate(spot, perp) && { binanceFuturesCandidate: { market: perp, spot } }),
+      ...(!cvdMarkets.some(m => isAsterOwnerMarket(m) && m.type === 'perp') &&
+        isAsterFuturesCandidate(asterSpot, aster) && { asterFuturesCandidate: { market: aster, spot: asterSpot } }),
+    };
   }) : candidates;
   const assets = cards.filter(asset => {
     const haystack = [asset.ticker, asset.name, ...asset.markets.map(m => m.id), ...(asset.displaySearch ?? [])].join(' ').toLowerCase();

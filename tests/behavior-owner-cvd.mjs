@@ -401,7 +401,8 @@ test('independently reviewed HYPE and ASTER identities retain all eligible spot 
   const aster = cards.find(asset=>asset.ticker==='ASTER');
   const native = market=>[market.venue,market.type,market.id,market.quote].join(':');
   assert.deepEqual(hype.markets.map(native),['hyperliquid:spot:@107:USDC']);
-  assert.deepEqual(hype.cvdMarkets.map(native).sort(),['binance:spot:HYPEUSDT:USDT','hyperliquid:spot:@107:USDC']);
+  assert.deepEqual(hype.cvdMarkets.filter(m=>m.type==='spot').map(native).sort(),['binance:spot:HYPEUSDT:USDT','hyperliquid:spot:@107:USDC']);
+  assert.deepEqual(hype.cvdMarkets.filter(m=>m.type==='perp').map(native),['hyperliquid:perp:HYPE:USDC']);
   assert.deepEqual(aster.cvdMarkets.map(native).sort(),['aster:spot:ASTERUSDT:USDT','binance:spot:ASTERUSDT:USDT']);
   assert.equal(aster.markets.length,1);
   const row = (market,buy,sell) => ({market,snapshot:{unit:market.quote,minutes:Array.from({length:5},(_,i)=>({time:now-300000+i*60000,buy,sell,count:1}))}});
@@ -417,7 +418,9 @@ test('independently reviewed HYPE and ASTER identities retain all eligible spot 
   corrupted.hyperliquid.find(s=>s.scope==='spot').markets.find(m=>m.id==='@107').assetIds[0]='another-token';
   const invalid=searchAssets(corrupted,'HYPE',{owner:true,limit:Infinity}).assets;
   assert.ok(invalid.every(card=>!card.cvdMarkets||!card.cvdMarkets.some(m=>m.venue==='hyperliquid')));
-  assert.ok(cards.filter(card=>!['ASTER','HYPE'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
+  const purr=cards.find(card=>card.ticker==='PURR');
+  assert.deepEqual(purr.cvdMarkets.map(native).sort(),['hyperliquid:perp:PURR:USDC','hyperliquid:spot:PURR/USDC:USDC']);
+  assert.ok(cards.filter(card=>!['ASTER','HYPE','PURR'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
 });
 
 test('owner Binance futures CVD uses reviewed native markets, separate caches and all eight windows', async()=>{
@@ -529,4 +532,109 @@ test('owner CVD checks Binance native index identity on demand before adding new
   await assert.rejects(get('https://fapi.binance.com/fapi/v1/constituents?symbol=SOLUSDT&symbol=DOGEUSDT'),/Unapproved/);
   await assert.rejects(get('https://fapi.binance.com/fapi/v1/constituents?symbol=SOLUSDT&signature=x'),/Unapproved/);
   assert.equal(counts.proof,1);
+});
+
+test('owner CVD expands Aster perpetuals only after exact current index reference and retains USDC native Hyperliquid identities',async()=>{
+  const {asterCvdAdapter,binanceFuturesCvdAdapter,createAsterOwnerRequest,createBinanceFuturesRequest}=await import('../assets/binance-cvd.mjs');
+  const end=now+17*60000, day=86400000, week=7*day;
+  const spot=base=>({venue:'binance',type:'spot',id:base+'USDT',base,quote:'USDT',active:true});
+  const perp=(venue,base)=>({...spot(base),venue,type:'perp',settle:'USDT',linear:true,inverse:false});
+  const nativeSpot=(base,id,token)=>({venue:'hyperliquid',type:'spot',base,id,quote:'USDC',active:true,
+    assetIds:[token,'0x6d1e7cde53ba9467b783cb7c530ce054']});
+  const nativePerp=base=>({venue:'hyperliquid',type:'perp',base,id:base,quote:'USDC',settle:'USDC',linear:true,inverse:false,active:true});
+  const cat={binance:[{scope:'spot',markets:[spot('SOL'),spot('HYPE')]},{scope:'perp',markets:[perp('binance','SOL'),perp('binance','HYPE')]}],
+    aster:[{scope:'perp',markets:[perp('aster','SOL'),perp('aster','HYPE'),perp('aster','NOBASE')]}],
+    hyperliquid:[{scope:'spot',markets:[nativeSpot('PURR','PURR/USDC','0xc1fb593aeffbeb02f85e0308e9956a90'),nativeSpot('HYPE','@107','0x0d01dc56dcaaca66ad901c959b4011ec')]},
+      {scope:'perp',markets:[nativePerp('PURR'),nativePerp('HYPE')]}]};
+  const assets=searchAssets(cat,'',{owner:true,limit:Infinity}).assets;
+  assert.equal(assets.length,3);
+  const sol=assets.find(a=>a.ticker==='SOL');
+  assert.equal(sol.markets.length,1);
+  assert.deepEqual(sol.asterFuturesCandidate?.market.id,'SOLUSDT');
+  assert.deepEqual(sol.asterFuturesCandidate?.spot.id,'SOLUSDT');
+  const hype=assets.find(a=>a.ticker==='HYPE'),purr=assets.find(a=>a.ticker==='PURR');
+  assert.ok([hype,purr].every(a=>a.cvdMarkets?.some(m=>m.venue==='hyperliquid'&&m.type==='perp'&&m.quote==='USDC')));
+  assert.ok([hype,purr].every(a=>a.markets.every(m=>m.type==='spot')));
+  const wrong=structuredClone(cat);
+  wrong.hyperliquid[0].markets[0].assetIds[0]='wrong-token';
+  assert.ok(!searchAssets(wrong,'PURR',{owner:true}).assets[0].cvdMarkets?.some(m=>m.type==='perp'));
+  assert.equal(searchAssets({aster:cat.aster},'',{owner:true}).total,0);
+  const ref={symbol:'SOLUSDT',time:end,references:[{exchange:'binance',symbol:'SOLUSDT',weight:'0.3'}]};
+  const {market,spot:referenceSpot}=sol.asterFuturesCandidate;
+  const {market:bMarket,spot:bSpot}=sol.binanceFuturesCandidate;
+  let proofs=0;
+  const fake=(host,buy)=>async url=>{
+    const t=new URL(url),q=t.searchParams;
+    assert.equal(t.host,host);
+    if(t.pathname.endsWith('/indexreferences')){proofs++;return ref;}
+    if(t.pathname.endsWith('/constituents'))return {symbol:'SOLUSDT',time:end,constituents:[{exchange:'binance',symbol:'SOLUSDT',weight:'0.3',price:'12'}]};
+    const res=q.get('interval')==='1h'?3600000:60000;
+    return Array.from({length:Number(q.get('limit'))},(_,i)=>{
+      const x=Number(q.get('startTime'))+i*res, mult=res/60000;
+      return [x,'1','1','1','1','1',x+res-1,String(10*mult),mult,String(buy*mult),String(buy*mult),'0'];
+    });
+  };
+  const a=asterCvdAdapter(market,createAsterOwnerRequest(fake('fapi.asterdex.com',3)),{now:()=>end,referenceSpot});
+  const b=binanceFuturesCvdAdapter(bMarket,createBinanceFuturesRequest(fake('fapi.binance.com',8)),{now:()=>end,referenceSpot:bSpot});
+  const short=await Promise.all([[market,a],[bMarket,b]].map(async([market,adapter])=>({market,snapshot:await adapter.getMinutes(end-day,end)})));
+  const weekly=await Promise.all([[market,a],[bMarket,b]].map(async([market,adapter])=>({market,snapshot:await adapter.getMinutes(end-week,end)})));
+  const {windowCvdMatrix}=await import('../assets/numeric-cvd.mjs');
+  assert.equal(proofs,1);
+  assert.ok(windowCvdMatrix(short,weekly,'perp',end,{quote:'USDT',candidates:2}).every(({minutes,result})=>
+    result.status==='complete'&&result.complete===2&&result.value===2*minutes));
+  for (const invalid of [{...ref,time:end-600000},{...ref,symbol:'DOGEUSDT'},
+    {...ref,references:[{exchange:'binance',symbol:'1000SOLUSDT',weight:'0.2'}]},
+    {...ref,references:[...ref.references,...ref.references]},
+    {...ref,references:[{exchange:'binance',symbol:'SOLUSDT',weight:'0'}]}]){
+    let calls=0;
+    const rejected=asterCvdAdapter(market,createAsterOwnerRequest(async url=>{
+      assert.match(url,/\/indexreferences\?symbol=SOLUSDT$/);calls++;return invalid;
+    }),{now:()=>end,referenceSpot});
+    await assert.rejects(rejected.getMinutes(end-5*60000,end),/identity/i);
+    assert.equal(calls,1);
+  }
+  assert.throws(()=>asterCvdAdapter(market,undefined,{now:()=>end}),/identity/i);
+  const gate=createAsterOwnerRequest(async()=>{throw Error('must not fetch')});
+  await assert.rejects(gate('https://sapi.asterdex.com/api/v3/indexreferences?symbol=SOLUSDT'),/Unapproved/);
+  await assert.rejects(gate('https://fapi.asterdex.com/fapi/v3/indexreferences?symbol=SOLUSDT&signature=x'),/Unapproved/);
+});
+
+test('Hyperliquid CVD certifies only closed buckets with exact native trade count and base volume',async()=>{
+  const market={venue:'hyperliquid',type:'perp',id:'PURR',base:'PURR',quote:'USDC',settle:'USDC',linear:true};
+  const end=now,start=end-5*60000;
+  const trade=(minute,time,tid,sz,px,side,coin=market.id)=>({coin,tid,time:start+minute*60000+time,sz,px,side});
+  const rows=[trade(0,100,7,'0.1','10','B'),trade(0,200,7,'0.2','10','A'),
+    trade(2,100,8,'0.3','20','B'),trade(3,100,9,'0.4','10','A'),trade(4,100,10,'0.5','2','B')];
+  const candle=(minute,n,v,coin=market.id)=>({s:coin,i:'1m',t:start+minute*60000,T:start+(minute+1)*60000-1,n,v,o:'1',h:'1',l:'1',c:'1'});
+  const bars=[candle(0,2,'0.3'),candle(1,0,'0'),candle(2,1,'0.3'),candle(3,1,'0.4'),candle(4,1,'0.5')];
+  let calls=0;
+  const adapter=hyperliquidAdapter(market,async(url,signal,body)=>{
+    calls++;
+    if(body.type==='recentTrades')return [...rows,rows[0],trade(0,100,7,'15','3','B','OTHER')];
+    assert.deepEqual(body,{type:'candleSnapshot',req:{coin:'PURR',interval:'1m',startTime:end-60*60000,endTime:end-1}});
+    return bars;
+  });
+  const sample=await adapter.getTrades();
+  assert.equal(sample.trades.length,5,'tid is not globally unique');
+  const proof=await adapter.getTradeProof(end);
+  sample.coverageRanges=adapter.applyTradeProof(sample,proof);
+  assert.equal(sample.coverageRanges.length,5);
+  const c=windowCvd([{market,snapshot:sample}],'perp',start,end,{quote:'USDC',candidates:1,details:true,flows:true,progressive:true});
+  assert.deepEqual([c.status,c.buy,c.sell,c.value,c.trades],['complete',8,6,2,5]);
+  assert.equal(calls,2);
+  const incomplete={...sample,trades:sample.trades.filter(t=>t.time!==start+200)};
+  assert.equal(adapter.applyTradeProof(incomplete,proof).length,4);
+  const changed={...sample,trades:[...sample.trades,{...sample.trades[0],id:'additional'}]};
+  assert.equal(adapter.applyTradeProof(changed,proof).length,4);
+  const displaced={...sample,trades:[...sample.trades,{...sample.trades[0],time:start+60000+100}]};
+  assert.equal(adapter.applyTradeProof(displaced,proof).length,3);
+  const conflict={...sample,tradeConflictTimes:[start+100]};
+  assert.equal(adapter.applyTradeProof(conflict,proof).length,4);
+  for(const bad of [{...bars[0],n:1},{...bars[0],v:'0.30000000000000001'},{...bars[0],s:'OTHER'},
+    {...bars[0],T:bars[0].T+1},{...bars[0],i:'5m'}]){
+    assert.equal(adapter.applyTradeProof(sample,{...proof,bars:[bad,...bars.slice(1)]}).length,4);
+  }
+  assert.equal(adapter.applyTradeProof(sample,{...proof,bars:[...bars,bars[0]]}).length,4);
+  assert.equal(adapter.applyTradeProof(sample,{...proof,bars:[]}).length,0);
+  assert.equal(adapter.applyTradeProof({...sample,source:'foreign'},proof).length,0);
 });
