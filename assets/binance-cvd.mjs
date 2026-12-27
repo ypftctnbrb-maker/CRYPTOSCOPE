@@ -3,6 +3,7 @@ import { collect, instrument } from './venue-discovery.mjs';
 import { candle, rest, sharedSnapshot, snapshot, trade } from './public-market.mjs?v=74c8190b923c';
 
 const api = 'https://data-api.binance.vision/api/v3/';
+const futuresApi = 'https://fapi.binance.com/fapi/v1/';
 const request = rest();
 export const binanceMinuteMs = 60_000;
 const pageSize = 1000;
@@ -40,6 +41,62 @@ export async function binanceOwnerCatalogue(get = request) {
   });
   return { binance: [{ ...scope, retrievedAt: new Date().toISOString() }] };
 }
+
+// Direct USD-M perpetual CVD only; no chart, price or account routing.
+export function isBinanceOwnerPerp(market) {
+  return market?.venue === 'binance' && market.active === true && market.type === 'perp' &&
+    market.quote === 'USDT' && market.settle === 'USDT' && market.linear === true &&
+    market.inverse === false && /^[A-Z0-9]{2,20}$/.test(market.base ?? '') &&
+    market.id === market.base + 'USDT';
+}
+
+export async function binanceOwnerFuturesCatalogue(get = request) {
+  const url = futuresApi + 'exchangeInfo';
+  const scope = await collect('perp', async () => {
+    const data = await get(url);
+    if (!Array.isArray(data?.symbols)) throw Error('Invalid Binance futures exchangeInfo');
+    return { rows: data.symbols.filter(row => row?.status === 'TRADING' &&
+      row.contractType === 'PERPETUAL' && row.quoteAsset === 'USDT' && row.marginAsset === 'USDT' &&
+      row.underlyingType === 'COIN' && /^[A-Z0-9]{2,20}$/.test(row.baseAsset ?? '') &&
+      row.symbol === row.baseAsset + 'USDT')
+      .map(row => instrument('binance', 'perp', row.symbol, { base: row.baseAsset,
+        quote: 'USDT', settle: 'USDT', linear: true, inverse: false, active: true, provenance: { url } })) };
+  });
+  return { binance: [{ ...scope, retrievedAt: new Date().toISOString() }] };
+}
+
+export function createBinanceFuturesRequest(get = rest()) {
+  let denied;
+  return async (url, signal) => {
+    const target = new URL(url), params = target.searchParams;
+    const route = target.origin + target.pathname;
+    const fields = ['symbol', 'interval', 'startTime', 'endTime', 'limit'];
+    const res = params.get('interval') === '1m' ? binanceMinuteMs : params.get('interval') === '1h' ? hourMs : 0;
+    const [start, end, limit] = ['startTime','endTime','limit'].map(key =>
+      /^\d+$/.test(params.get(key) ?? '') ? Number(params.get(key)) : NaN);
+    const valid = route === futuresApi + 'exchangeInfo' && !target.search ||
+      route === futuresApi + 'klines' && fields.every(key => params.getAll(key).length === 1) &&
+      [...params.keys()].length === fields.length && /^[A-Z0-9]{2,20}USDT$/.test(params.get('symbol') ?? '') &&
+      res && [start, end, limit].every(Number.isSafeInteger) && start >= 0 && end >= start &&
+      start % res === 0 && (end + 1) % res === 0 && limit > 0 && limit <= pageSize &&
+      end - start + 1 === limit * res;
+    if (!valid || target.username || target.password || target.hash) throw Error('Unapproved Binance futures route');
+    if (denied) throw denied;
+    try { return await get(url, signal); }
+    catch (error) {
+      if ([403, 418, 451].includes(error?.status)) denied = error;
+      throw error;
+    }
+  };
+}
+
+export function binanceFuturesCvdAdapter(market, get = createBinanceFuturesRequest(), options) {
+  if (!isBinanceOwnerPerp(market)) throw new TypeError('Unsupported Binance futures CVD market');
+  const { getMinutes } = minuteCvdAdapter(market, get, undefined, options, futuresApi, 'Binance perp');
+  return { getMinutes };
+}
+
+export const minuteCvdFeedKey = market => market.venue + ':' + market.type + ':' + market.id;
 
 // All owner-private Binance requests share this gate. A denial is terminal
 // for the page session; never switch hosts or use a server relay.

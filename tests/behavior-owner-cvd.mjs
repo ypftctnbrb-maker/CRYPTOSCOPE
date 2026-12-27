@@ -48,8 +48,11 @@ test('owner private profile opens only approved direct public origins, never ser
   const html=await worker.fetch(new Request('https://example.test/'));
   assert.equal(html.headers.get('content-security-policy'),ownerCvdConnectPolicy);
   assert.match(ownerCvdConnectPolicy,/https:\/\/data-api\.binance\.vision/);
-  for (const host of ['https://sapi.asterdex.com','https://fapi.asterdex.com','https://api.alternative.me']) assert.ok(ownerCvdConnectPolicy.includes(host));
-  assert.doesNotMatch(ownerCvdConnectPolicy,/api\.binance\.com|fapi\.binance|data\.binance\.vision|bybit|okx|mexc|bitfinex/);
+  for (const host of ['https://fapi.binance.com','https://sapi.asterdex.com','https://fapi.asterdex.com','https://api.alternative.me']) assert.ok(ownerCvdConnectPolicy.includes(host));
+  assert.ok(!ownerCvdConnectPolicy.split(' ').includes('https://api.binance.com'));
+  assert.doesNotMatch(ownerCvdConnectPolicy,/data\.binance\.vision|bybit|okx|mexc|bitfinex/);
+  const isolated=createPreviewWorker({'index.html':['text/html',false,'PGgxPkNW RDwvaDE+'.replace(/ /g,''),'"test"']},{},()=>{throw Error('No relay allowed')},{noMarketData:true});
+  assert.equal((await isolated.fetch(new Request('https://example.test/'))).headers.get('content-security-policy'),"connect-src 'self'");
   for(const path of ['/market-data/valuation?asset=bitcoin','/market-data/bitfinex/klines','/assets/venue-catalogue.json']) assert.equal((await worker.fetch(new Request('https://example.test'+path))).status,404);
 });
 
@@ -415,4 +418,54 @@ test('independently reviewed HYPE and ASTER identities retain all eligible spot 
   const invalid=searchAssets(corrupted,'HYPE',{owner:true,limit:Infinity}).assets;
   assert.ok(invalid.every(card=>!card.cvdMarkets||!card.cvdMarkets.some(m=>m.venue==='hyperliquid')));
   assert.ok(cards.filter(card=>!['ASTER','HYPE'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
+});
+
+test('owner Binance futures CVD uses reviewed native markets, separate caches and all eight windows', async()=>{
+  const {binanceOwnerFuturesCatalogue,createBinanceFuturesRequest,binanceFuturesCvdAdapter,minuteCvdFeedKey}=await import('../assets/binance-cvd.mjs');
+  const {windowCvdMatrix}=await import('../assets/numeric-cvd.mjs');
+  const make=base=>({symbol:base+'USDT',baseAsset:base,quoteAsset:'USDT',marginAsset:'USDT',status:'TRADING',contractType:'PERPETUAL',underlyingType:'COIN'});
+  const request=createBinanceFuturesRequest(async url=>{
+    assert.equal(url,'https://fapi.binance.com/fapi/v1/exchangeInfo');
+    return {symbols:[make('BTC'),make('ETH'),make('SOL'),{...make('BNB'),underlyingType:'INDEX'},{...make('XRP'),contractType:'CURRENT_QUARTER'},{...make('DOGE'),status:'PENDING_TRADING'}]};
+  });
+  const {binance:[scope]}=await binanceOwnerFuturesCatalogue(request);
+  assert.equal(scope.status,'complete');
+  assert.deepEqual(scope.markets.map(m=>m.id),['BTCUSDT','ETHUSDT','SOLUSDT']);
+  const spot=scope.markets.map(m=>({...m,type:'spot',settle:null,linear:null,inverse:null}));
+  const assets=searchAssets({binance:[{scope:'spot',markets:spot},scope]},'',{owner:true,limit:Infinity}).assets;
+  assert.equal(assets.length,3);
+  assert.ok(assets.every(a=>a.markets.every(m=>m.type==='spot')));
+  assert.equal(assets.find(a=>a.ticker==='SOL').cvdMarkets,undefined);
+  assert.equal(searchAssets({binance:[scope]},'',{owner:true}).total,0);
+  const end=now+17*60000, day=86400000, week=7*day;
+  for(const ticker of ['BTC','ETH']){
+    const asset=assets.find(a=>a.ticker===ticker);
+    assert.deepEqual(asset.cvdMarkets.map(m=>m.type),['spot','perp']);
+    const [s,p]=asset.cvdMarkets;
+    assert.notEqual(minuteCvdFeedKey(s),minuteCvdFeedKey(p));
+    const fake=(host,buy)=>async url=>{
+      const target=new URL(url),q=target.searchParams;
+      assert.equal(target.host,host); assert.equal(q.get('symbol'),ticker+'USDT');
+      const resolution=q.get('interval')==='1h'?3600000:60000;
+      return Array.from({length:Number(q.get('limit'))},(_,i)=>{
+        const t=Number(q.get('startTime'))+i*resolution, mult=resolution/60000;
+        return [t,'1','1','1','1','1',t+resolution-1,String(10*mult),mult,String(buy*mult),String(buy*mult),'0'];
+      });
+    };
+    const f=binanceFuturesCvdAdapter(p,createBinanceFuturesRequest(fake('fapi.binance.com',8)),{now:()=>end});
+    assert.equal(f.getAggTrades,undefined);
+    const spotFeed=binanceCvdAdapter(s,fake('data-api.binance.vision',2),undefined,{now:()=>end});
+    const short=await Promise.all([[s,spotFeed],[p,f]].map(async([market,adapter])=>({market,snapshot:await adapter.getMinutes(end-day,end)})));
+    const weekly=await Promise.all([[s,spotFeed],[p,f]].map(async([market,adapter])=>({market,snapshot:await adapter.getMinutes(end-week,end)})));
+    for(const type of ['spot','perp']) for(const {minutes,result} of windowCvdMatrix(short,weekly,type,end,{quote:'USDT',candidates:1})){
+      assert.equal(result.status,'complete'); assert.equal(result.value,(type==='spot'?-6:6)*minutes);
+    }
+  }
+  let calls=0;
+  const denied=createBinanceFuturesRequest(async()=>{calls++;throw Object.assign(Error('denied'),{status:451});});
+  await assert.rejects(denied('https://fapi.binance.com/fapi/v1/order'),/Unapproved/);
+  await assert.rejects(denied('https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=0&endTime=1&limit=1&signature=a'),/Unapproved/);
+  await assert.rejects(denied('https://fapi.binance.com/fapi/v1/exchangeInfo'),/denied/);
+  await assert.rejects(denied('https://fapi.binance.com/fapi/v1/exchangeInfo'),/denied/);
+  assert.equal(calls,1);
 });

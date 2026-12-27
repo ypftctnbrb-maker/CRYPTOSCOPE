@@ -1,6 +1,7 @@
 import { ownerMarketName, ownerMarketValuationId, valuationId } from './asset-valuation-ids.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { request } from './venue-discovery.mjs';
+import { isBinanceOwnerPerp } from './binance-cvd.mjs';
 import { venues } from './venue-discovery-sources.mjs';
 
 export const venueNames = { bybit: 'Bybit', hyperliquid: 'Hyperliquid', okx: 'OKX', bitfinex: 'Bitfinex', mexc: 'MEXC' };
@@ -162,7 +163,9 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
   let hiddenUnverified = 0;
+  const futures = owner ? markets.filter(isBinanceOwnerPerp) : [];
   for (const market of markets) {
+    if (owner && isBinanceOwnerPerp(market)) continue;
     const native = verifiedMarket(market, demo) ? verifiedAssets[market.base] : null;
     const entry = resolveLogo({ market, nativeLogo: native?.[1],
       network: market.network, contract: market.contract });
@@ -193,7 +196,14 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
   const terms = query.toLowerCase().trim().split(/\s+/);
   const candidates = [...groups.values()].filter(asset => (!owner && valuedAt === undefined ||
     asset.markets.some(market => market.type === 'spot' && market.active === true)));
-  const assets = (owner ? ownerDisplayCards(candidates, ownerIdentities) : candidates).filter(asset => {
+  const cards = owner ? ownerDisplayCards(candidates, ownerIdentities).map(asset => {
+    const base = asset.canonicalId === 'bitcoin' ? 'BTC' : asset.canonicalId === 'ethereum' ? 'ETH' : null;
+    if (!base || !asset.verified || !asset.markets.some(m => m.active && m.type === 'spot' &&
+      m.venue === 'binance' && m.base === base && m.quote === 'USDT' && m.id === base + 'USDT')) return asset;
+    const perp = futures.find(m => m.base === base);
+    return perp ? { ...asset, cvdMarkets: [...(asset.cvdMarkets ?? asset.markets), perp] } : asset;
+  }) : candidates;
+  const assets = cards.filter(asset => {
     const haystack = [asset.ticker, asset.name, ...asset.markets.map(m => m.id), ...(asset.displaySearch ?? [])].join(' ').toLowerCase();
     return (!only || (asset.displayKeys ?? [asset.key]).some(key => only.has(key))) &&
       terms.every(term => haystack.includes(term));

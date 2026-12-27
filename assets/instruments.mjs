@@ -14,7 +14,7 @@ import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, 
 import { createAssetValues, loadCatalogueValuations, mergeCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7f20e61ee78f';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
 import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f770212a8600';
-import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter, ownerKlineAdapter } from './binance-cvd.mjs?v=4cdbe5eb3033';
+import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, isBinanceOwnerPerp, binanceOwnerFuturesCatalogue, createBinanceFuturesRequest, binanceFuturesCvdAdapter, minuteCvdFeedKey, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter, ownerKlineAdapter } from './binance-cvd.mjs?v=4cdbe5eb3033';
 import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=b2fd1a325809';
@@ -28,6 +28,7 @@ import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7'
 const noMarketData = document.body.hasAttribute('data-no-market-data');
 const ownerCvd = noMarketData && document.body.hasAttribute('data-owner-cvd');
 const ownerBinanceRequest = ownerCvd ? createBinanceOwnerRequest() : null;
+const ownerBinanceFuturesRequest = ownerCvd ? createBinanceFuturesRequest() : null;
 const ownerAsterRequest = ownerCvd ? createAsterOwnerRequest() : null;
 const demo = noMarketData && document.body.hasAttribute('data-synthetic-demo')
   ? await import('./preview-demo.mjs') : null;
@@ -624,7 +625,7 @@ function startCvd(asset, type) {
     (demo || type === 'spot' || ownerCvd && market.venue === 'hyperliquid' && market.linear === true || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
   const primaryQuote = ranked.find(market => market.quote === 'USD')?.quote ?? ranked[0]?.quote;
   const binanceMarket = ownerCvd
-    ? type === 'spot' ? cvdAsset.markets.find(isBinanceOwnerSpot) : null
+    ? type === 'spot' ? cvdAsset.markets.find(isBinanceOwnerSpot) : type === 'perp' ? cvdAsset.markets.find(isBinanceOwnerPerp) : null
     : binanceCvdEnabled ? binanceCvdMarket(asset, type) : null;
   const asterMarket = ownerCvd ? rankAssetSources(cvdAsset, type).find(isAsterOwnerMarket) : null;
   const minuteMarkets = [binanceMarket, asterMarket].filter(Boolean);
@@ -645,23 +646,26 @@ function startCvd(asset, type) {
   if (binanceMarket) {
     if (!groups.has(binanceMarket.quote)) groups.set(binanceMarket.quote, new Map());
     groups.get(binanceMarket.quote).set(binanceMarket.venue, binanceMarket);
-    if (!binanceCvdFeeds.has(binanceMarket.id)) {
-      const loadArchive = document.body.hasAttribute('data-binance-cvd-local-archive') ? async (day, signal) => {
+    const key = minuteCvdFeedKey(binanceMarket);
+    if (!binanceCvdFeeds.has(key)) {
+      const loadArchive = binanceMarket.type === 'spot' && document.body.hasAttribute('data-binance-cvd-local-archive') ? async (day, signal) => {
         const url = './binance-cvd-archive/' + binanceMarket.id + '-1m-' + day + '.json';
         const response = await fetch(url, {
           signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]), cache: 'no-store',
         });
         return response.ok ? response.json() : null;
       } : undefined;
-      binanceCvdFeeds.set(binanceMarket.id, binanceCvdAdapter(binanceMarket, ownerBinanceRequest ?? undefined, loadArchive));
+      binanceCvdFeeds.set(key, binanceMarket.type === 'perp'
+        ? binanceFuturesCvdAdapter(binanceMarket, ownerBinanceFuturesRequest)
+        : binanceCvdAdapter(binanceMarket, ownerBinanceRequest ?? undefined, loadArchive));
       if (binanceCvdFeeds.size > 12) binanceCvdFeeds.delete(binanceCvdFeeds.keys().next().value);
     }
-    minuteFeeds.push({ market: binanceMarket, adapter: binanceCvdFeeds.get(binanceMarket.id) });
+    minuteFeeds.push({ market: binanceMarket, adapter: binanceCvdFeeds.get(key) });
   }
   if (asterMarket) {
     if (!groups.has(asterMarket.quote)) groups.set(asterMarket.quote, new Map());
     groups.get(asterMarket.quote).set('aster', asterMarket);
-    const key = 'aster:' + asterMarket.type + ':' + asterMarket.id;
+    const key = minuteCvdFeedKey(asterMarket);
     if (!binanceCvdFeeds.has(key)) {
       binanceCvdFeeds.set(key, asterCvdAdapter(asterMarket, ownerAsterRequest));
       if (binanceCvdFeeds.size > 12) binanceCvdFeeds.delete(binanceCvdFeeds.keys().next().value);
@@ -1870,6 +1874,7 @@ async function loadOwnerCatalogue() {
     const received = await Promise.allSettled([
       hyperliquidNativeCvdCatalogue((url, body) => json(url, undefined, body)),
       binanceOwnerCatalogue(ownerBinanceRequest),
+      binanceOwnerFuturesCatalogue(ownerBinanceFuturesRequest),
       asterOwnerCatalogue(ownerAsterRequest),
     ]);
     // Reconcile all sources before replacing the list, retaining the last
