@@ -468,8 +468,10 @@ function renderCvdSeries(panel, sample) {
   const label = market => (demo?.source ?? venueNames[market.venue] ?? (market.venue === 'aster' ? 'Aster' : 'Binance')) + ' ' + market.id;
   const confirmedLabels = ownerCvd ? [] : markets.filter(market =>
     sourceCoverage.some(item => item.venue === market.venue && item.complete)).map(label);
+  const waiting = ownerCvd && sample.pending && !confirmed;
   let coverage = candidates ? 'Нет данных' : cvdNoMarkets;
-  if (confirmed) {
+  if (waiting) coverage = 'Загрузка данных';
+  else if (confirmed) {
     const scope = status === 'complete' ? 'Окно подтверждено' : 'Окно подтверждено по части источников';
     coverage = ownerCvd ? (status === 'complete' ? 'Полный период' : 'Подтверждена часть источников') : scope + ' · учтены ' + confirmedLabels.join(', ');
   } else if (status === 'partial') coverage = ownerCvd ? 'Нет CVD за полный период · неполная история' :
@@ -493,10 +495,10 @@ function renderCvdSeries(panel, sample) {
       ? durationLabel(result.coveredMs) + ' из ' + durationLabel(end - start) + ' · сделок: ' + result.trades : 'нет данных');
   }).join(' · ');
   }
-  Object.assign(valueField.dataset, { coverage: status, windowStart: start, windowEnd: end, trades,
+  Object.assign(valueField.dataset, { coverage: waiting ? 'loading' : status, windowStart: start, windowEnd: end, trades,
     completeSources: complete, candidateSources: candidates });
   const flow = confirmed ? { amount, period, type, end, sources: confirmedLabels, complete, candidates } : null;
-  return { flow, partial: status === 'partial' };
+  return { flow, partial: !waiting && status === 'partial' };
 }
 
 const matrixNumber = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumSignificantDigits: 6 });
@@ -541,12 +543,13 @@ function renderCvdMatrix() {
       const result = sample.result;
       const complete = result?.status === 'complete' || result?.status === 'confirmed';
       const partial = result?.status === 'partial';
+      const waiting = sample.pending && !complete;
       const values = complete ? [result.buy, result.sell, result.value] : [null, null, null];
       tr.dataset.selected = String(sample.minutes === selectedMinutes);
-      tr.dataset.coverage = result?.status ?? 'loading';
+      tr.dataset.coverage = waiting ? 'loading' : result?.status ?? 'loading';
       tr.dataset.windowStart = sample.start ?? '';
       tr.dataset.windowEnd = sample.end ?? '';
-      const state = !result ? 'Загрузка' : partial ? 'Нет полного окна' :
+      const state = !result || waiting ? 'Загрузка' : partial ? 'Нет полного окна' :
         complete ? (result.status === 'complete' ? 'Полный период' : 'Часть источников') : 'Нет данных';
       coverage.textContent = state;
       coverage.title = complete ? 'Расчёт только по источникам с полным покрытием периода' : 'Нет подтверждённого полного периода';
@@ -690,6 +693,7 @@ function startCvd(asset, type) {
 
   const minuteSnapshots = new Map();
   const sourceRecords = new Map();
+  const pendingSources = new Set();
   const unsupportedMarkets = new Set();
   const marketKey = market => market.venue + ':' + market.id;
   const minuteKey = (market, length = duration) => marketKey(market) + ':' + length;
@@ -736,7 +740,12 @@ function startCvd(asset, type) {
       if (ownerCvd) {
         const sources = sourcesFor(cvdDayMs), weeklySources = sourcesFor(cvdWeekMs);
         const rows = windowCvdMatrix(sources, weeklySources, type, windowEnd, { quote, candidates: markets.size })
-          .map(row => ({ ...base, ...row, sources: row.minutes === 10080 ? weeklySources : sources }));
+          .map(row => {
+            const length = row.minutes === 10080 ? cvdWeekMs : cvdDayMs;
+            return { ...base, ...row, sources: length === cvdWeekMs ? weeklySources : sources,
+              pending: [...markets.values()].some(market => pendingSources.has(marketKey(market)) ||
+                pendingSources.has(minuteKey(market, length))) };
+          });
         return { ...base, rows };
       }
       return { ...base, start, end: windowEnd, period, sources: sourcesFor(duration) };
@@ -787,6 +796,10 @@ function startCvd(asset, type) {
     refreshing = true;
     const end = Date.now();
     lastRefreshAt = end;
+    pendingSources.clear();
+    for (const { market } of feeds) pendingSources.add(marketKey(market));
+    for (const { market } of minuteFeeds) for (const length of ownerCvd ? [cvdDayMs, cvdWeekMs] : [duration])
+      pendingSources.add(minuteKey(market, length));
     const updates = feeds.map(async feed => {
       const { history, adapter, checkpoint, market } = feed;
       const spec = marketSpec(market, end, ownerCvd ? cvdWeekMs : duration);
@@ -803,9 +816,13 @@ function startCvd(asset, type) {
       const recent = requestSignal => receive(s => recentTrades(market, adapter, s), requestSignal);
       const bounded = adapter.getTradeHistory && (requestSignal => receive(s => adapter.getTradeHistory(
         history.backfillStart(spec.windowStart, spec.windowEnd), spec.windowEnd, s), requestSignal));
-      const record = await marketSources.fetch({ spec, signal, load: bounded || recent, fallback: bounded ? recent : undefined });
-      sourceRecords.set(marketKey(market), record);
-      if (!ownerCvd) publish(end);
+      try {
+        const record = await marketSources.fetch({ spec, signal, load: bounded || recent, fallback: bounded ? recent : undefined });
+        sourceRecords.set(marketKey(market), record);
+      } finally {
+        pendingSources.delete(marketKey(market));
+        publish(end);
+      }
     });
     for (const { market, adapter } of minuteFeeds) {
       // One day of minutes and one week of non-overlapping hour/minute
@@ -814,19 +831,26 @@ function startCvd(asset, type) {
         for (const length of ownerCvd ? [cvdDayMs, cvdWeekMs] : [duration]) {
           const key = minuteKey(market, length);
           const spec = marketSpec(market, end, length);
-          const record = await marketSources.fetch({ spec, signal, load: async requestSignal => {
-            const snapshot = await adapter.getMinutes(spec.windowStart, spec.windowEnd, requestSignal);
-            requestSignal.throwIfAborted();
-            minuteSnapshots.set(key, snapshot);
-            return assess(market, snapshot, spec);
-          } });
-          sourceRecords.set(key, record);
-          if (!ownerCvd) publish(end);
+          try {
+            const record = await marketSources.fetch({ spec, signal, load: async requestSignal => {
+              const snapshot = await adapter.getMinutes(spec.windowStart, spec.windowEnd, requestSignal);
+              requestSignal.throwIfAborted();
+              minuteSnapshots.set(key, snapshot);
+              return assess(market, snapshot, spec);
+            } });
+            sourceRecords.set(key, record);
+          } finally {
+            // Publish confirmed short windows immediately, using the same cutoff
+            // while the other source or weekly history is still being acquired.
+            pendingSources.delete(key);
+            publish(end);
+          }
         }
       })());
     }
     if (!ownerCvd) publish(end);
     await Promise.allSettled(updates);
+    pendingSources.clear();
     refreshing = false;
     if (signal.aborted) return;
     publish(end);

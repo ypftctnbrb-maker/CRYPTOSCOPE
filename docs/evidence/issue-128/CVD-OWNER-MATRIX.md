@@ -20,3 +20,19 @@ Live at 11:35 UTC: 936 active spot cards, 604 matched cards (590 unique valuatio
 
 ## Owner mobile presentation (23 December 2026)
 Base a8805d9f71dd59d09dc9040c1516d93fac3c6e0c. Owner screen recording showed a 1.65-second zero-opacity emblem reveal and a 160px mobile catalogue scroller. Remove the owner reveal animation (ticker remains visible while image loads), enlarge the emblem from a 72px to 90px mobile minimum, add static relief and theme-aware highlights. Use a compact two-line catalogue row, increase its mobile scroll viewport, place catalogue transport status inside the existing coverage disclosure, protect the iOS safe area, and preserve the existing palette and navigation. Use 587 authoritative names for the existing 590 valuation IDs from CoinGecko /coins/list, matched by the already checked native spot-pair or verified canonical ID; do not infer missing names or merge order flow identities. The CVD panel now displays aggregate buy/sell/delta and coverage only; per-exchange values, names and tooltip details removed from the owner presentation. Diagnostics and mathematical windows remain unchanged. Source timestamp retained in quote/capitalization metadata. Focused 76 PASS, 0 FAIL, including logo races and exact name identity.
+
+## Progressive owner CVD publication — 27 December 2026
+
+Existing issue #128 and draft PR #129; base `f8a149871d5e77113dabf976ba9569ca4ab58d11`. No new branch, market source, endpoint, data contract, visual layout or production Site release.
+
+Problem: the owner profile waited on all day/week/source requests before any matrix publication. A deliberately blocked weekly request prevented confirmed short windows from appearing.
+
+Change: `assets/instruments.mjs` publishes each settled source/window immediately; day and week retain the same refresh cutoff, per-market and period pending keys, and existing full-coverage and quote/type checks. Unconfirmed pending rows show loading/progress rather than a false unavailable result or a numeric amount.
+
+Verification (Node local, deterministic fixture):
+- RED on base with strengthened regression: `node --test --test-name-pattern='owner CVD publishes completed short' tests/behavior-owner-cvd.mjs` exit 1, expected missing short publication while weekly promise is blocked.
+- GREEN on changed code: same command exit 0. Fixture independently checks buy, sell and net for all seven short periods, no weekly amount until its response, weekly value and shared cutoff thereafter.
+- `node --check assets/instruments.mjs` exit 0.
+- `node --test tests/behavior-*.mjs tests/project-information.cjs` exit 0: 150 passed, 0 failed.
+- Browser runtime attempt blocked because the installed Chromium launcher points to a missing executable. No browser-rendered or live exchange acceptance claimed; production 57 unchanged.
+Skills applied: context-optimizer, cryptoscope-debugging, market-data-validation, smart-testing, project-memory and cryptoscope-handoff.

@@ -319,3 +319,71 @@ test('owner dated bootstrap has the measured complete catalogue, actual caps and
   assert.ok(ranked.every(a=>a.markets.every(m=>m.stale)));
   assert.ok(ranked.every((a,i)=>i===0||(ranked[i-1].marketCap?.usd??-1)>=(a.marketCap?.usd??-1)));
 });
+
+test('owner CVD publishes completed short history without waiting for weekly history', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const vm = await import('node:vm');
+  const { windowCvdMatrix } = await import('../assets/numeric-cvd.mjs');
+  const source = await readFile(new URL('../assets/instruments.mjs', import.meta.url), 'utf8');
+  // Exercise the real asynchronous controller, detached from DOM and external APIs.
+  const start = source.indexOf('  async function refreshCvd() {');
+  const end = source.indexOf('  async function connectMarket(', start);
+  assert.ok(start >= 0 && end > start);
+  const day = 86400000, week = 7 * day;
+  const controller = new AbortController();
+  const market = { venue: 'binance', id: 'BTCUSDT', quote: 'USDT', type: 'spot' };
+  const key = (_market, length) => 'binance:BTCUSDT:' + length;
+  let releaseWeek, weeklyStarted = false;
+  const weeklyGate = new Promise(resolve => { releaseWeek = resolve; });
+  const snapshots = new Map(), records = new Map(), pendingSources = new Set(), published = [];
+  let cutoff;
+  const scope = {
+    signal: controller.signal, refreshing: false, lastRefreshAt: 0, ownerCvd: true, duration: 300000,
+    Date: { now: () => Date.UTC(2026, 11, 24, 12, 0, 15) },
+    cvdDayMs: day, cvdWeekMs: week, feeds: [], minuteSnapshots: snapshots, sourceRecords: records,
+    pendingSources, marketKey: () => 'binance:BTCUSDT', minuteKey: key,
+    minuteFeeds: [{ market, adapter: { async getMinutes(start, end) {
+      if (end - start === week) { weeklyStarted = true; await weeklyGate; }
+      const resolution = end - start === week ? 3600000 : 60000;
+      const scale = resolution / 60000;
+      return { unit: 'USDT', minutes: Array.from({ length: (end - start) / resolution }, (_, i) =>
+        ({ time: start + i * resolution, resolution, buy: String(7 * scale), sell: String(3 * scale), count: 2 * scale })) };
+    } } }],
+    marketSpec: (_market, end, length) => {
+      cutoff = Math.floor(end / 60000) * 60000;
+      return { windowStart: cutoff - length, windowEnd: cutoff };
+    },
+    assess: (_market, snapshot) => snapshot,
+    marketSources: { async fetch({ spec, load }) { await load(controller.signal); return { status: 'healthy', windowEnd: spec.windowEnd }; } },
+    publish(end) {
+      const observed = length => records.has(key(market,length)) ? [{ market, snapshot: snapshots.get(key(market,length)) }] : [];
+      const rows = windowCvdMatrix(observed(day), observed(week), 'spot', end, { quote: 'USDT', candidates: 1 });
+      published.push({ end, day: records.has(key(market, day)), week: records.has(key(market, week)),
+        pending: [...pendingSources], rows });
+    },
+    repairRequested: false, timer: null, setTimeout: () => 1,
+  };
+  const run = vm.runInNewContext(source.slice(start, end) + '\nrefreshCvd', scope);
+  const work = run();
+  try {
+    for (let i=0; i<10 && !weeklyStarted; i++) await new Promise(resolve => setImmediate(resolve));
+    assert.equal(weeklyStarted, true, 'weekly history is deliberately still pending');
+    const short = published.find(row => row.day && !row.week);
+    assert.ok(short, 'day result must be published before the weekly promise resolves');
+    assert.equal(short.pending.includes(key(market, week)), true);
+    assert.equal(short.pending.includes(key(market, day)), false);
+    for (const row of short.rows.slice(0, -1)) {
+      assert.equal(row.end, cutoff);
+      assert.deepEqual([row.result.status, row.result.buy, row.result.sell, row.result.value],
+        ['complete', 7 * row.minutes, 3 * row.minutes, 4 * row.minutes]);
+    }
+    assert.equal(short.rows.at(-1).result.value, null);
+    assert.equal(records.get(key(market,day)).windowEnd, cutoff);
+  } finally { releaseWeek(); await work; }
+  const last = published.at(-1);
+  assert.equal(last.day, true);
+  assert.equal(last.week, true);
+  assert.equal(last.pending.length, 0);
+  assert.deepEqual([last.rows.at(-1).result.status, last.rows.at(-1).result.value], ['complete', 40320]);
+  assert.equal(records.get(key(market,week)).windowEnd, cutoff);
+});
