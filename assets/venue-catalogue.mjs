@@ -1,7 +1,7 @@
 import { ownerMarketName, ownerMarketValuationId, valuationId } from './asset-valuation-ids.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { request } from './venue-discovery.mjs';
-import { isBinanceOwnerPerp } from './binance-cvd.mjs';
+import { isBinanceOwnerPerp, isBinanceOwnerSpot, isBinanceFuturesCandidate } from './binance-cvd.mjs';
 import { venues } from './venue-discovery-sources.mjs';
 
 export const venueNames = { bybit: 'Bybit', hyperliquid: 'Hyperliquid', okx: 'OKX', bitfinex: 'Bitfinex', mexc: 'MEXC' };
@@ -196,12 +196,19 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
   const terms = query.toLowerCase().trim().split(/\s+/);
   const candidates = [...groups.values()].filter(asset => (!owner && valuedAt === undefined ||
     asset.markets.some(market => market.type === 'spot' && market.active === true)));
+  const futuresById = new Map(futures.map(market => [market.id, market]));
   const cards = owner ? ownerDisplayCards(candidates, ownerIdentities).map(asset => {
-    const base = asset.canonicalId === 'bitcoin' ? 'BTC' : asset.canonicalId === 'ethereum' ? 'ETH' : null;
-    if (!base || !asset.verified || !asset.markets.some(m => m.active && m.type === 'spot' &&
-      m.venue === 'binance' && m.base === base && m.quote === 'USDT' && m.id === base + 'USDT')) return asset;
-    const perp = futures.find(m => m.base === base);
-    return perp ? { ...asset, cvdMarkets: [...(asset.cvdMarkets ?? asset.markets), perp] } : asset;
+    const cvdMarkets = asset.cvdMarkets ?? asset.markets;
+    const spot = cvdMarkets.find(isBinanceOwnerSpot);
+    const perp = spot && futuresById.get(spot.id);
+    if (!perp) return asset;
+    const reviewed = asset.verified && (asset.canonicalId === 'bitcoin' && spot.base === 'BTC' ||
+      asset.canonicalId === 'ethereum' && spot.base === 'ETH');
+    if (reviewed) return { ...asset, cvdMarkets: [...cvdMarkets, perp] };
+    // Not a CVD source until the adapter has confirmed the exact index link.
+    return isBinanceFuturesCandidate(spot, perp) ? {
+      ...asset, binanceFuturesCandidate: { market: perp, spot },
+    } : asset;
   }) : candidates;
   const assets = cards.filter(asset => {
     const haystack = [asset.ticker, asset.name, ...asset.markets.map(m => m.id), ...(asset.displaySearch ?? [])].join(' ').toLowerCase();

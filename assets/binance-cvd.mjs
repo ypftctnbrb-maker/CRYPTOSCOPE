@@ -50,6 +50,18 @@ export function isBinanceOwnerPerp(market) {
     market.id === market.base + 'USDT';
 }
 
+// A candidate is only a same-venue, same-native-symbol pair observed active.
+// The index constituent has to confirm its underlying before CVD is fetched.
+export function isBinanceFuturesCandidate(spot, perp, now = Date.now()) {
+  const observed = Date.parse(spot?.observedAt);
+  // A dated cached spot ID may be checked against a fresh futures index.
+  // This does not certify fresh spot trading or refresh the spot quote.
+  const referenceAvailable = !spot?.stale || Number.isFinite(observed) &&
+    observed >= now - 7 * dayMs && observed <= now + 30_000;
+  return isBinanceOwnerSpot(spot) && isBinanceOwnerPerp(perp) &&
+    referenceAvailable && !perp.stale && spot.id === perp.id && spot.base === perp.base;
+}
+
 export async function binanceOwnerFuturesCatalogue(get = request) {
   const url = futuresApi + 'exchangeInfo';
   const scope = await collect('perp', async () => {
@@ -75,6 +87,8 @@ export function createBinanceFuturesRequest(get = rest()) {
     const [start, end, limit] = ['startTime','endTime','limit'].map(key =>
       /^\d+$/.test(params.get(key) ?? '') ? Number(params.get(key)) : NaN);
     const valid = route === futuresApi + 'exchangeInfo' && !target.search ||
+      route === futuresApi + 'constituents' && [...params.keys()].length === 1 &&
+      /^[A-Z0-9]{2,20}USDT$/.test(params.get('symbol') ?? '') ||
       route === futuresApi + 'klines' && fields.every(key => params.getAll(key).length === 1) &&
       [...params.keys()].length === fields.length && /^[A-Z0-9]{2,20}USDT$/.test(params.get('symbol') ?? '') &&
       res && [start, end, limit].every(Number.isSafeInteger) && start >= 0 && end >= start &&
@@ -90,10 +104,40 @@ export function createBinanceFuturesRequest(get = rest()) {
   };
 }
 
-export function binanceFuturesCvdAdapter(market, get = createBinanceFuturesRequest(), options) {
+const indexProofAge = 120_000;
+const indexProofCache = 300_000;
+
+function validIndexIdentity(data, market, spot, now) {
+  if (data?.symbol !== market.id || !Number.isSafeInteger(data.time) ||
+      data.time < now - indexProofAge || data.time > now + 30_000 ||
+      !Array.isArray(data.constituents)) return false;
+  const native = data.constituents.filter(row => row?.exchange === 'binance');
+  const row = native[0];
+  const positive = value => typeof value === 'string' && decimal.test(value) && Number(value) > 0;
+  return native.length === 1 && row.symbol === spot.id &&
+    positive(row.price) && positive(row.weight) && Number(row.weight) <= 1;
+}
+
+export function binanceFuturesCvdAdapter(market, get = createBinanceFuturesRequest(), { now = Date.now, referenceSpot } = {}) {
   if (!isBinanceOwnerPerp(market)) throw new TypeError('Unsupported Binance futures CVD market');
-  const { getMinutes } = minuteCvdAdapter(market, get, undefined, options, futuresApi, 'Binance perp');
-  return { getMinutes };
+  const reviewed = Object.values(reviewedSpotSymbols).includes(market.id);
+  if (!reviewed && !isBinanceFuturesCandidate(referenceSpot, market, now()))
+    throw new TypeError('Unconfirmed Binance futures identity');
+  const { getMinutes } = minuteCvdAdapter(market, get, undefined, { now }, futuresApi, 'Binance perp');
+  if (reviewed) return { getMinutes };
+  // Only request the proof when a selected asset actually needs perpetual CVD.
+  // Concurrent period requests share it; cache positive and negative evidence
+  // briefly, but do not swallow HTTP denials, rate limits or aborts.
+  const confirm = sharedSnapshot(async signal => {
+    const data = await get(futuresApi + 'constituents?' + new URLSearchParams({ symbol: market.id }), signal);
+    signal?.throwIfAborted();
+    return validIndexIdentity(data, market, referenceSpot, now());
+  }, indexProofCache);
+  return { async getMinutes(start, end, signal) {
+    if (!await confirm(signal)) throw Object.assign(Error('Unconfirmed Binance futures index identity'), { code: 'unverified_identity' });
+    signal?.throwIfAborted();
+    return getMinutes(start, end, signal);
+  } };
 }
 
 export const minuteCvdFeedKey = market => market.venue + ':' + market.type + ':' + market.id;

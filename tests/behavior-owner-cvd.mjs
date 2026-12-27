@@ -469,3 +469,64 @@ test('owner Binance futures CVD uses reviewed native markets, separate caches an
   await assert.rejects(denied('https://fapi.binance.com/fapi/v1/exchangeInfo'),/denied/);
   assert.equal(calls,1);
 });
+
+test('owner CVD checks Binance native index identity on demand before adding new futures flows',async()=>{
+  const {createBinanceFuturesRequest,binanceFuturesCvdAdapter}=await import('../assets/binance-cvd.mjs');
+  const spot=base=>({venue:'binance',type:'spot',id:base+'USDT',base,quote:'USDT',active:true});
+  const perp=base=>({...spot(base),type:'perp',settle:'USDT',linear:true,inverse:false});
+  const cat={binance:[{scope:'spot',markets:[spot('SOL'),spot('DOGE'),spot('XRP'),{...spot('LTC'),stale:true},{...spot('ADA'),stale:true,observedAt:new Date(Date.now()-60000).toISOString()}]},
+    {scope:'perp',markets:[perp('SOL'),perp('DOGE'),perp('XRP'),perp('LTC'),perp('ADA'),perp('NOBASE')]}],
+    aster:[{scope:'spot',markets:[{...spot('NOBASE'),venue:'aster'}]}]};
+  const assets=searchAssets(cat,'',{owner:true,limit:Infinity}).assets;
+  assert.equal(assets.length,6);
+  for(const ticker of ['SOL','DOGE','XRP','ADA']){
+    const asset=assets.find(a=>a.ticker===ticker);
+    assert.equal(asset.markets.length,1); assert.equal(asset.markets[0].type,'spot');
+    assert.equal(asset.cvdMarkets,undefined);
+    assert.deepEqual(asset.binanceFuturesCandidate?.market.id,ticker+'USDT');
+    assert.deepEqual(asset.binanceFuturesCandidate?.spot.id,ticker+'USDT');
+  }
+  for(const ticker of ['LTC','NOBASE']) assert.equal(assets.find(a=>a.ticker===ticker).binanceFuturesCandidate,undefined);
+  const {market,spot:referenceSpot}=assets.find(a=>a.ticker==='SOL').binanceFuturesCandidate;
+  const end=now+17*60000, day=86400000, week=7*day;
+  const binance={exchange:'binance',symbol:'SOLUSDT',price:'12.3',weight:'0.3'};
+  const proof={symbol:'SOLUSDT',time:end,constituents:[binance,{exchange:'other',symbol:'SOLUSD',price:'12.3',weight:'0.7'}]};
+  const counts={proof:0,klines:0};
+  const get=createBinanceFuturesRequest(async url=>{
+    const target=new URL(url),q=target.searchParams;
+    if(target.pathname.endsWith('/constituents')){counts.proof++;return proof;}
+    counts.klines++;
+    const res=q.get('interval')==='1h'?3600000:60000;
+    return Array.from({length:Number(q.get('limit'))},(_,i)=>{
+      const t=Number(q.get('startTime'))+i*res, mult=res/60000;
+      return [t,'1','1','1','1','1',t+res-1,String(10*mult),mult,String(6*mult),String(6*mult),'0'];
+    });
+  });
+  const a=binanceFuturesCvdAdapter(market,get,{now:()=>end,referenceSpot:{...referenceSpot,stale:true,observedAt:new Date(end-600000).toISOString()}});
+  const [short,long]=await Promise.all([a.getMinutes(end-day,end),a.getMinutes(end-week,end)]);
+  const {windowCvdMatrix}=await import('../assets/numeric-cvd.mjs');
+  const matrix=windowCvdMatrix([{market,snapshot:short}],[{market,snapshot:long}],'perp',end,{quote:'USDT',candidates:1});
+  assert.equal(counts.proof,1);assert.ok(counts.klines>0);
+  assert.ok(matrix.every(({minutes,result})=>result.status==='complete'&&result.value===2*minutes));
+  for (const invalid of [
+    {...proof,symbol:'DOGEUSDT'}, {...proof,time:end-600000}, {...proof,time:end+60000},
+    {...proof,constituents:[{...binance,symbol:'1000SOLUSDT'}]},
+    {...proof,constituents:[{...binance,exchange:'other'}]},
+    {...proof,constituents:[binance,binance]},
+    {...proof,constituents:[{...binance,weight:'0'}]},
+    {...proof,constituents:[{...binance,price:'-1'}]},
+  ]){
+    let requests=0;
+    const rejected=binanceFuturesCvdAdapter(market,createBinanceFuturesRequest(async url=>{
+      assert.match(url,/\/constituents\?symbol=SOLUSDT$/);requests++;return invalid;
+    }),{now:()=>end,referenceSpot});
+    await assert.rejects(rejected.getMinutes(end-5*60000,end),/identity/i);
+    await assert.rejects(rejected.getMinutes(end-15*60000,end),/identity/i);
+    assert.equal(requests,1);
+  }
+  assert.throws(()=>binanceFuturesCvdAdapter(market,get,{now:()=>end,referenceSpot:spot('DOGE')}),/identity/i);
+  assert.throws(()=>binanceFuturesCvdAdapter(market,get,{now:()=>end}),/identity/i);
+  await assert.rejects(get('https://fapi.binance.com/fapi/v1/constituents?symbol=SOLUSDT&symbol=DOGEUSDT'),/Unapproved/);
+  await assert.rejects(get('https://fapi.binance.com/fapi/v1/constituents?symbol=SOLUSDT&signature=x'),/Unapproved/);
+  assert.equal(counts.proof,1);
+});

@@ -625,7 +625,7 @@ function startCvd(asset, type) {
     (demo || type === 'spot' || ownerCvd && market.venue === 'hyperliquid' && market.linear === true || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
   const primaryQuote = ranked.find(market => market.quote === 'USD')?.quote ?? ranked[0]?.quote;
   const binanceMarket = ownerCvd
-    ? type === 'spot' ? cvdAsset.markets.find(isBinanceOwnerSpot) : type === 'perp' ? cvdAsset.markets.find(isBinanceOwnerPerp) : null
+    ? type === 'spot' ? cvdAsset.markets.find(isBinanceOwnerSpot) : type === 'perp' ? cvdAsset.markets.find(isBinanceOwnerPerp) ?? asset.binanceFuturesCandidate?.market : null
     : binanceCvdEnabled ? binanceCvdMarket(asset, type) : null;
   const asterMarket = ownerCvd ? rankAssetSources(cvdAsset, type).find(isAsterOwnerMarket) : null;
   const minuteMarkets = [binanceMarket, asterMarket].filter(Boolean);
@@ -656,7 +656,7 @@ function startCvd(asset, type) {
         return response.ok ? response.json() : null;
       } : undefined;
       binanceCvdFeeds.set(key, binanceMarket.type === 'perp'
-        ? binanceFuturesCvdAdapter(binanceMarket, ownerBinanceFuturesRequest)
+        ? binanceFuturesCvdAdapter(binanceMarket, ownerBinanceFuturesRequest, { referenceSpot: asset.binanceFuturesCandidate?.spot })
         : binanceCvdAdapter(binanceMarket, ownerBinanceRequest ?? undefined, loadArchive));
       if (binanceCvdFeeds.size > 12) binanceCvdFeeds.delete(binanceCvdFeeds.keys().next().value);
     }
