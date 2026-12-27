@@ -618,18 +618,21 @@ function startCvd(asset, type) {
   const windowOption = effectiveCvdWindow();
   const duration = Number(windowOption.value) * 1000;
   const period = windowOption.textContent;
-  const ranked = rankAssetSources(asset, type).filter(market =>
+  const cvdAsset = ownerCvd && asset.cvdMarkets ? { ...asset, markets: asset.cvdMarkets } : asset;
+  const ranked = rankAssetSources(cvdAsset, type).filter(market =>
     /^[A-Z0-9]{2,12}$/.test(market.quote ?? '') && Object.hasOwn(adapters, market.venue) &&
     (demo || type === 'spot' || ownerCvd && market.venue === 'hyperliquid' && market.linear === true || market.venue === 'okx' || market.venue === 'bybit' && market.inverse !== true));
   const primaryQuote = ranked.find(market => market.quote === 'USD')?.quote ?? ranked[0]?.quote;
   const binanceMarket = ownerCvd
-    ? type === 'spot' ? asset.markets.find(isBinanceOwnerSpot) : null
+    ? type === 'spot' ? cvdAsset.markets.find(isBinanceOwnerSpot) : null
     : binanceCvdEnabled ? binanceCvdMarket(asset, type) : null;
-  const asterMarket = ownerCvd ? rankAssetSources(asset, type).find(isAsterOwnerMarket) : null;
+  const asterMarket = ownerCvd ? rankAssetSources(cvdAsset, type).find(isAsterOwnerMarket) : null;
   const minuteMarkets = [binanceMarket, asterMarket].filter(Boolean);
   const minuteFeeds = [];
   const groups = new Map();
-  const defaultQuote = primaryQuote ?? minuteMarkets[0]?.quote;
+  // Prefer the quote with verified historical minute feeds in the owner
+  // terminal; retain other currencies as independent CVD series.
+  const defaultQuote = ownerCvd ? minuteMarkets[0]?.quote ?? primaryQuote : primaryQuote ?? minuteMarkets[0]?.quote;
   groups.set(defaultQuote, new Map());
   const venues = new Set();
   for (const market of [...ranked.filter(market => market.quote === defaultQuote), ...ranked]) {

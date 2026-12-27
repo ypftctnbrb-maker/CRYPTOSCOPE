@@ -99,10 +99,32 @@ export function isCatalogueValuation(value, now) {
     observedAt > 0 && observedAt <= now + 30000;
 }
 
-// One display card per confirmed valuation identity. A valuation match is
-// not permission to merge order flow: keep the original representative's
-// native market family intact. Unidentified repeated tickers are suppressed
-// rather than attached to a possibly unrelated coin.
+// Independent official native identity evidence, not a ticker or valuation
+// match. See CVD-OWNER-MATRIX.md for the matching token IDs and source URLs.
+// Keep wrapped/reidentified assets and different market types out of these joins.
+function reviewedOwnerSpotCvd(coinId, market) {
+  if (!market.active || market.type !== 'spot') return false;
+  if (coinId === 'hyperliquid' && market.base === 'HYPE') {
+    if (market.venue === 'binance') return market.id === 'HYPEUSDT' && market.quote === 'USDT';
+    return market.venue === 'hyperliquid' && market.id === '@107' && market.quote === 'USDC' &&
+      Array.isArray(market.assetIds) && market.assetIds.length === 2 &&
+      market.assetIds[0] === '0x0d01dc56dcaaca66ad901c959b4011ec' &&
+      market.assetIds[1] === '0x6d1e7cde53ba9467b783cb7c530ce054';
+  }
+  return coinId === 'aster-2' && ['binance', 'aster'].includes(market.venue) &&
+    market.base === 'ASTER' && market.id === 'ASTERUSDT' && market.quote === 'USDT';
+}
+
+function reviewedOwnerCvdMarkets(coinId, primary, group) {
+  if (!primary.markets.some(market => reviewedOwnerSpotCvd(coinId, market))) return null;
+  const approved = group.flatMap(asset => asset.markets).filter(market => reviewedOwnerSpotCvd(coinId, market));
+  if (new Set(approved.map(market => market.venue)).size < 2) return null;
+  return [...new Map([...primary.markets, ...approved].map(market => [identity(market), market])).values()];
+}
+
+// A valuation match alone is not permission to merge order flow. Preserve
+// the representative for chart/price and attach only independently reviewed
+// markets for CVD; suppress unidentified repeated tickers.
 function ownerDisplayCards(candidates, identities) {
   const known = new Map(), unknown = new Map();
   const confirmedTickers = new Set();
@@ -124,9 +146,10 @@ function ownerDisplayCards(candidates, identities) {
       unknown.get(symbol).push(asset);
     }
   }
-  const cards = [...known.values()].map(group => {
+  const cards = [...known].map(([coinId, group]) => {
     const [primary] = group.sort(prefer);
-    return { ...primary, displayKeys: group.map(asset => asset.key),
+    const cvdMarkets = reviewedOwnerCvdMarkets(coinId, primary, group);
+    return { ...primary, ...(cvdMarkets && { cvdMarkets }), displayKeys: group.map(asset => asset.key),
       displaySearch: group.flatMap(asset => [asset.ticker, asset.name, ...asset.markets.map(m => m.id)]) };
   });
   for (const [symbol, group] of unknown) {

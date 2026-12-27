@@ -387,3 +387,32 @@ test('owner CVD publishes completed short history without waiting for weekly his
   assert.deepEqual([last.rows.at(-1).result.status, last.rows.at(-1).result.value], ['complete', 40320]);
   assert.equal(records.get(key(market,week)).windowEnd, cutoff);
 });
+
+test('independently reviewed HYPE and ASTER identities retain all eligible spot CVD sources without changing chart identity', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { gunzipSync } = await import('node:zlib');
+  const { windowCvdMatrix } = await import('../assets/numeric-cvd.mjs');
+  const seed = JSON.parse(gunzipSync(readFileSync(new URL('../docs/evidence/issue-128/owner-market-seed.json.gz',import.meta.url))));
+  const cards = searchAssets(seed.catalogue,'',{owner:true,limit:Infinity}).assets;
+  const hype = cards.find(asset=>asset.ticker==='HYPE');
+  const aster = cards.find(asset=>asset.ticker==='ASTER');
+  const native = market=>[market.venue,market.type,market.id,market.quote].join(':');
+  assert.deepEqual(hype.markets.map(native),['hyperliquid:spot:@107:USDC']);
+  assert.deepEqual(hype.cvdMarkets.map(native).sort(),['binance:spot:HYPEUSDT:USDT','hyperliquid:spot:@107:USDC']);
+  assert.deepEqual(aster.cvdMarkets.map(native).sort(),['aster:spot:ASTERUSDT:USDT','binance:spot:ASTERUSDT:USDT']);
+  assert.equal(aster.markets.length,1);
+  const row = (market,buy,sell) => ({market,snapshot:{unit:market.quote,minutes:Array.from({length:5},(_,i)=>({time:now-300000+i*60000,buy,sell,count:1}))}});
+  const asterRows=aster.cvdMarkets.map(market=>row(market,'7','3'));
+  const combined=windowCvdMatrix(asterRows,[],'spot',now,{quote:'USDT',candidates:2})[0].result;
+  assert.deepEqual([combined.status,combined.complete,combined.buy,combined.sell,combined.value],['complete',2,70,30,40]);
+  const hypeRows=hype.cvdMarkets.map(market=>row(market,'7','3'));
+  for(const quote of ['USDT','USDC']){
+    const result=windowCvdMatrix(hypeRows,[],'spot',now,{quote,candidates:1})[0].result;
+    assert.deepEqual([result.status,result.complete,result.buy,result.sell,result.value],['complete',1,35,15,20]);
+  }
+  const corrupted=structuredClone(seed.catalogue);
+  corrupted.hyperliquid.find(s=>s.scope==='spot').markets.find(m=>m.id==='@107').assetIds[0]='another-token';
+  const invalid=searchAssets(corrupted,'HYPE',{owner:true,limit:Infinity}).assets;
+  assert.ok(invalid.every(card=>!card.cvdMarkets||!card.cvdMarkets.some(m=>m.venue==='hyperliquid')));
+  assert.ok(cards.filter(card=>!['ASTER','HYPE'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
+});
