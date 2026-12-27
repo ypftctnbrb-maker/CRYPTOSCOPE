@@ -84,6 +84,30 @@ function tradeFlows(market, snapshot, start, end, quote) {
   return { buys, sells, trades: trades.size, coveredMs };
 }
 
+// Convert already certified actual trade executions to the exact quote-unit
+// minute format used by the CVD matrix. Never derive sides from OHLCV.
+function decimalString([coefficient, scale]) {
+  if (coefficient < 0n) return null;
+  const digits = coefficient.toString();
+  if (coefficient === 0n) return '0';
+  if (scale >= 0) return scale + digits.length <= 30 ? digits + '0'.repeat(scale) : null;
+  const places = -scale;
+  if (places > 20) return null;
+  const padded = digits.padStart(places + 1, '0');
+  const value = padded.slice(0, -places) + '.' + padded.slice(-places).replace(/0+$/, '');
+  const plain = value.replace(/\.$/, '');
+  return exactAmount(plain) ? plain : null;
+}
+
+export function certifiedQuoteMinute(market, snapshot, time) {
+  if (!Number.isSafeInteger(time) || time % minuteMs || time <= 0 ||
+      !market?.quote || snapshot?.unit !== market.base) return null;
+  const sample = tradeFlows(market, snapshot, time, time + minuteMs, market.quote);
+  if (!sample || sample.coveredMs !== minuteMs) return null;
+  const buy = decimalString(sample.buys), sell = decimalString(sample.sells);
+  return buy !== null && sell !== null ? { time, buy, sell, count: sample.trades } : null;
+}
+
 function evaluateCvd(sources, type, start, end, quote = 'USD', progressive = false, sourceFlows = false) {
   const missing = { value: null, venues: 0, complete: 0, trades: 0, buy: null, sell: null, total: null, sourceCoverage: [] };
   if (!['spot', 'perp'].includes(type) || !Number.isFinite(start) || !Number.isFinite(end) || start >= end) return missing;

@@ -638,3 +638,75 @@ test('Hyperliquid CVD certifies only closed buckets with exact native trade coun
   assert.equal(adapter.applyTradeProof(sample,{...proof,bars:[]}).length,0);
   assert.equal(adapter.applyTradeProof({...sample,source:'foreign'},proof).length,0);
 });
+
+test('Hyperliquid retains certified minute CVD across a week without retaining all raw trades',async()=>{
+  const {createHyperliquidCvdLedger}=await import('../assets/hyperliquid-market.mjs');
+  const {windowCvdMatrix}=await import('../assets/numeric-cvd.mjs');
+  const market={venue:'hyperliquid',id:'PURR',base:'PURR',type:'perp',quote:'USDC',settle:'USDC',linear:true};
+  const source='Hyperliquid perp · PURR',unit='PURR',min=60000,hour=60*min,week=168*hour;
+  const end=now,start=end-week;
+  function observation(left, right, skip=-1){
+    const trades=[],bars=[];
+    for(let time=left;time<right;time+=min){
+      if(time===skip)continue;
+      trades.push({id:time+':PURR:1',time:time+1,price:10,quantity:0.1,side:'Buy'},
+        {id:time+':PURR:2',time:time+2,price:10,quantity:0.2,side:'Sell'});
+      bars.push({s:'PURR',i:'1m',t:time,T:time+min-1,n:2,v:'0.3'});
+    }
+    return {snapshot:{source,unit,trades},proof:{start:left,end:right,bars}};
+  }
+  const ledger=createHyperliquidCvdLedger(market,{identityLimit:128});
+  for(let i=0;i<168;i++){
+    const {snapshot,proof}=observation(start+i*hour,start+(i+1)*hour);
+    ledger.observe(snapshot);
+    ledger.reconcile(snapshot,proof);
+  }
+  const result=ledger.read(start,end);
+  assert.equal(result.unit,'USDC');assert.equal(result.minutes.length,10080);
+  assert.ok(result.minutes.every(m=>m.buy==='1'&&m.sell==='2'&&m.count===2));
+  assert.ok(ledger.stats().identities<=128,'trade identities must be bounded');
+  const sample={market,snapshot:result};
+  const raw={market,snapshot:observation(end-hour,end).snapshot};
+  const matrix=windowCvdMatrix([sample,raw],[sample,raw],'perp',end,{quote:'USDC',candidates:1});
+  assert.ok(matrix.every(({minutes,result})=>result.status==='complete'&&result.complete===1&&result.value===-minutes));
+  // A late trade for a compacted minute is not silently assumed to be a duplicate.
+  ledger.observe({source,unit,trades:[{id:start+':PURR:3',time:start+3,price:10,quantity:0.1,side:'Buy'}]});
+  assert.equal(ledger.read(start,end).minutes.length,10079);
+  const old=observation(start,start+hour);
+  ledger.reconcile(old.snapshot,old.proof); // stale candle/partial historical replay cannot restore a disputed minute
+  assert.equal(ledger.read(start,end).minutes.length,10079);
+  const gap={market,snapshot:ledger.read(start,end)};
+  const missing=windowCvdMatrix([gap],[gap],'perp',end,{quote:'USDC',candidates:1});
+  assert.equal(missing.at(-1).result.value,null);
+  assert.equal(missing[0].result.status,'complete');
+  // A real later candle correction invalidates the minute unless complete new actual trades prove it.
+  const tail=observation(end-hour,end);
+  const revised={...tail.proof,bars:tail.proof.bars.map((bar,i)=>i===59?{...bar,n:3,v:'0.4'}:bar)};
+  ledger.reconcile(tail.snapshot,revised);
+  assert.equal(ledger.read(end-min,end).minutes.length,0);
+  assert.equal(windowCvdMatrix([{market,snapshot:ledger.read(start,end)}],[],'perp',end,{quote:'USDC',candidates:1})[0].result.value,null);
+  // Matching new evidence repairs a revised candle, never an unknown gap.
+  const corrected={...tail.snapshot,trades:[...tail.snapshot.trades,{id:(end-min)+':PURR:3',time:end-min+3,price:10,quantity:0.1,side:'Buy'}]};
+  ledger.observe(corrected);
+  ledger.reconcile(corrected,revised);
+  assert.deepEqual(ledger.read(end-min,end).minutes,[{time:end-min,buy:'2',sell:'2',count:3}]);
+  const late={...corrected.trades.at(-1),side:'Sell'};
+  ledger.observe({source,unit,trades:[late]});ledger.reconcile(corrected,revised);
+  assert.equal(ledger.read(end-min,end).minutes.length,0);
+  // Newest 60 minutes roll the week; no unobserved gaps are backfilled.
+  const next=observation(end,end+hour,end+5*min);
+  ledger.observe(next.snapshot);ledger.reconcile(next.snapshot,next.proof);
+  assert.ok(ledger.read(start,end+hour).minutes.every(m=>m.time>=start+hour));
+  assert.equal(ledger.read(end+5*min,end+6*min).minutes.length,0);
+  assert.ok(ledger.stats().minutes<=10080);
+
+  const precision=createHyperliquidCvdLedger(market);
+  const t=end-min*2;
+  const exact={source,unit,trades:[{id:t+':PURR:1',time:t+1,price:1.2345678901234567,
+    priceDecimal:'1234567890123456789e-18',quantity:0.1,side:'Buy'}]};
+  const two={start:end-hour,end,bars:[{s:'PURR',i:'1m',t,T:t+min-1,n:1,v:'0.1'},
+    {s:'PURR',i:'1m',t:t+min,T:end-1,n:0,v:'0'}]};
+  precision.observe(exact);precision.reconcile(exact,two);
+  assert.deepEqual(precision.read(t,end).minutes,[{time:t,buy:'0.1234567890123456789',sell:'0',count:1},
+    {time:t+min,buy:'0',sell:'0',count:0}]);
+});

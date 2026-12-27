@@ -4,7 +4,7 @@ import { createLogoEngine } from './logo-engine.mjs';
 import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=ee959ce293fc';
 import { bybitAdapter } from './bybit-market.mjs?v=14aabd8e2b63';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=daa09e99d00d';
-import { hyperliquidAdapter } from './hyperliquid-market.mjs?v=7194641da7d0';
+import { hyperliquidAdapter, createHyperliquidCvdLedger } from './hyperliquid-market.mjs?v=7194641da7d0';
 import { bitfinexAdapter } from './bitfinex-market.mjs?v=0ae61e56885c';
 import { mexcAdapter } from './mexc-market.mjs?v=0a553505c987';
 import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=b11531667f9d';
@@ -719,12 +719,14 @@ function startCvd(asset, type) {
       const minuteAligned = ownerCvd || hasMinutes(markets);
       const windowEnd = minuteAligned ? Math.floor(end / binanceMinuteMs) * binanceMinuteMs : end;
       const start = windowEnd - (ownerCvd ? cvdWeekMs : duration);
-      const tradeSources = feeds.flatMap(({ market, history, observed, adapter, proof }) => {
+      const tradeSources = feeds.flatMap(({ market, history, observed, ledger }) => {
         if (!markets.has(market.venue) || market.quote !== quote) return [];
         const snapshot = history.read(start, windowEnd);
-        if (ownerCvd && adapter.applyTradeProof) {
+        if (ledger) {
+          // Verified minutes and the unverified raw sample are alternative
+          // observations of one venue, never added to one another.
           snapshot.coverage = undefined;
-          snapshot.coverageRanges = proof?.end === windowEnd ? adapter.applyTradeProof(snapshot, proof) : [];
+          snapshot.coverageRanges = [];
         }
         const record = sourceRecords.get(marketKey(market));
         if (record && !['healthy', 'partial'].includes(record.status)) {
@@ -733,8 +735,11 @@ function startCvd(asset, type) {
           if (record.status === 'stale' || ownerCvd) return [];
         }
         if (ownerCvd && (!record || record.windowEnd !== windowEnd)) return [];
-        return observed || snapshot.trades.length || snapshot.coverageRanges.length || snapshot.tradeConflictTimes.length
-          ? [{ market, snapshot }] : [];
+        const certified = ledger?.read(start, windowEnd);
+        const sources = certified?.minutes.length ? [{ market, snapshot: certified }] : [];
+        if (observed || snapshot.trades.length || snapshot.coverageRanges.length || snapshot.tradeConflictTimes.length)
+          sources.push({ market, snapshot });
+        return sources;
       });
       function sourcesFor(length) {
         const sources = [...tradeSources];
@@ -818,24 +823,30 @@ function startCvd(asset, type) {
       async function receive(request, requestSignal) {
         const snapshot = await request(requestSignal);
         requestSignal.throwIfAborted();
+        feed.ledger?.observe(snapshot);
         history.append(snapshot, Date.now());
         checkpoint.save();
         feed.observed = true;
-        if (ownerCvd && adapter.getTradeProof) {
+        let proof;
+        if (feed.ledger && adapter.getTradeProof) {
           try {
-            // A failed candle reconciliation never erases observed executions.
-            // Re-evaluate the evidence against retained trades at render time;
-            // it is not persisted as authoritative coverage.
-            feed.proof = await adapter.getTradeProof(spec.windowEnd, requestSignal);
+            proof = await adapter.getTradeProof(spec.windowEnd, requestSignal);
           } catch (error) {
             if (requestSignal.aborted) throw error;
-            feed.proof = null;
+            // A transport failure cannot create a new covered minute.
           }
         }
-        const sample = history.read(spec.windowStart, spec.windowEnd);
-        if (ownerCvd && adapter.applyTradeProof) {
+        let sample = history.read(spec.windowStart, spec.windowEnd);
+        if (feed.ledger) {
+          if (proof) feed.ledger.reconcile(sample, proof);
           sample.coverage = undefined;
-          sample.coverageRanges = feed.proof?.end === spec.windowEnd ? adapter.applyTradeProof(sample, feed.proof) : [];
+          sample.coverageRanges = [];
+          const certified = feed.ledger.read(spec.windowStart, spec.windowEnd);
+          const verifiedEnd = certified.minutes.at(-1)?.time + binanceMinuteMs;
+          const observedEnd = sample.trades.reduce((latest, trade) => Math.max(latest, trade.time), 0);
+          // Keep the source controller's clock accurate for both quiet,
+          // certified zero minutes and newer incomplete actual executions.
+          if (certified.minutes.length && verifiedEnd >= observedEnd) sample = certified;
         }
         if (snapshot.error) sample.error = snapshot.error;
         return assess(market, sample, spec);
@@ -903,19 +914,21 @@ function startCvd(asset, type) {
     let cached = cvdHistory.get(key);
     if (!cached) {
       const history = createTradeWindowHistory(source, unit);
-      cached = { history, checkpoint: keepTradeCheckpoint(cvdCheckpoints, key, history) };
+      cached = { history, checkpoint: keepTradeCheckpoint(cvdCheckpoints, key, history),
+        ...(ownerCvd && market.venue === 'hyperliquid' && { ledger: createHyperliquidCvdLedger(market) }) };
     }
     cvdHistory.delete(key);
     cvdHistory.set(key, cached);
     if (cvdHistory.size > 12) cvdHistory.delete(cvdHistory.keys().next().value);
-    const { history, checkpoint } = cached;
+    const { history, checkpoint, ledger } = cached;
     if (cvdCheckpoints) await checkpoint.ready;
     if (signal.aborted) return;
-    const feed = { market, history, adapter, checkpoint, streamStatus: adapter.streamTrades ? 'waiting' : undefined };
+    const feed = { market, history, adapter, checkpoint, ledger, streamStatus: adapter.streamTrades ? 'waiting' : undefined };
     feeds.push(feed);
     const close = followTradeStream(adapter, (trades, fresh) => {
       if (signal.aborted) return;
       if (fresh) feed.streamStatus = 'live';
+      ledger?.observe({ source, unit, trades });
       history.append({ source, unit, trades }, Date.now());
       checkpoint.save();
       liveTimer ??= setTimeout(() => {
