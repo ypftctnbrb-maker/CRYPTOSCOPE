@@ -13,7 +13,7 @@ import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, 
   candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=5ec3483d5122';
 import { createAssetValues, loadCatalogueValuations, mergeCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7f20e61ee78f';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
-import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f770212a8600';
+import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=040d35f1d70d';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter, ownerKlineAdapter } from './binance-cvd.mjs?v=4cdbe5eb3033';
 import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
@@ -1250,6 +1250,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   resetMarketContext(marketContext);
   const host = element('chart');
   const statusLabel = element('chart-status');
+  statusLabel.removeAttribute('data-compact');
   statusLabel.removeAttribute('title');
   host.hidden = true;
   for (const name of ['source', 'interval', 'nativeInterval', 'count', 'gaps', 'latest', 'coverage', 'disputedRevisions']) {
@@ -1303,7 +1304,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   host.dataset.coverage = 'loading';
   element('source').textContent = sourceLabel + (fallback ? ' · смена источника' : ' · источник выбран автоматически');
   let chart, chartTools, closeSocket, timer, olderTimer, delay = 1000;
-  const status = message => { statusLabel.textContent = sourceLabel + ' · ' + period + ' · ' + message; };
+  const status = message => { statusLabel.removeAttribute('data-compact'); statusLabel.textContent = sourceLabel + ' · ' + period + ' · ' + message; };
   let dayQuote;
   adapter.getQuote24?.(controller.signal).then(quote => {
     if (active()) { dayQuote = quote; paintPrice(false); }
@@ -1509,6 +1510,8 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
       timestamp(priceTime), 'объём: ' + show(priceSource)].filter(Boolean).join(' · ')
       : 'нет подтверждённой истории для этого интервала' + (historyError ? ' · ' + historyError : ''));
     renderCandleDetails();
+    statusLabel.toggleAttribute('data-compact', Boolean(rows.length && hasCurrent && !gaps && !historyError && transport === 'rest' &&
+      !disputedCandles.size && available >= required && ['история', 'LIVE'].includes(priceState)));
     const native = rawBars.at(-1);
     if (native) {
       const old = hasCurrent && rawBars.find(bar => bar.time === native.time - 86400);
@@ -1568,7 +1571,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     const library = window.LightweightCharts;
     const style = themedChartStyle();
     chart = library.createChart(host, { ...style, localization: chartLocalization, width: host.clientWidth, height: host.clientHeight,
-      layout: { ...style.layout, panes: { enableResize: false, separatorColor: style.grid.horzLines.color } },
+      layout: { ...style.layout, fontSize: host.clientWidth <= 500 ? 11 : 12, panes: { enableResize: false, separatorColor: style.grid.horzLines.color } },
       rightPriceScale: { ...style.rightPriceScale, minimumWidth: 55 },
       timeScale: { ...style.timeScale, barSpacing: 11, minBarSpacing: 3, rightOffset: 2,
         shiftVisibleRangeOnNewBar: false },
@@ -1914,3 +1917,48 @@ if (document.body.hasAttribute('data-default-market')) {
     : searchAssets(catalogue, 'bitcoin', catalogueOptions()).assets.find(asset => asset.key === 'BTC');
   if (initial && (!ownerCvd || !selectedAsset)) choose(initial);
 }
+
+function setupPriceScreen() {
+  const expand = element('expand');
+  if (!expand) return;
+  const panel = expand.closest('section');
+  const info = element('history-info');
+  const screenBox = document.createElement('dialog');
+  screenBox.className = 'chart-screen';
+  screenBox.setAttribute('aria-labelledby', 'instrument-price-heading');
+  panel.before(screenBox);
+  info.onclick = () => info.setAttribute('aria-expanded', String(panel.classList.toggle('show-history')));
+  function label(open) {
+    expand.textContent = open ? '×' : '⛶';
+    expand.setAttribute('aria-label', open ? 'Закрыть полный экран' : 'На весь экран');
+  }
+  function restore() {
+    if (!screenBox.open) return;
+    screenBox.after(panel);
+    screenBox.close();
+    label(false);
+    expand.focus({ preventScroll: true });
+  }
+  function close() {
+    if (document.fullscreenElement === panel) document.exitFullscreen().catch(restore);
+    else restore();
+  }
+  screenBox.oncancel = event => { event.preventDefault(); close(); };
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) restore();
+  });
+  expand.onclick = async () => {
+    if (screenBox.open) return close();
+    screenBox.append(panel);
+    screenBox.showModal();
+    label(true);
+    expand.focus();
+    try {
+      await panel.requestFullscreen?.();
+      if (document.fullscreenElement === panel) await screen.orientation?.lock?.('landscape');
+    } catch {
+      // The viewport dialog also works with manual rotation on mobile Safari.
+    }
+  };
+}
+setupPriceScreen();

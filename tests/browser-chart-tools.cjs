@@ -115,6 +115,20 @@ async function main() {
       }, { minutes, pair });
       await waitChart(5);
       await waitPanes(2);
+      if (width === 390) {
+        const expand = page.locator('#instrument-expand');
+        const before = await chart.boundingBox();
+        await page.evaluate(() => { document.querySelector('.price-view').requestFullscreen = undefined; });
+        await tap(expand);
+        await page.locator('dialog[open] #instrument-chart').waitFor();
+        await page.setViewportSize({ width: 844, height: width });
+        await page.waitForFunction(() => document.querySelector('#instrument-chart').clientWidth > 720);
+        await tap(expand);
+        await page.setViewportSize({ width, height: 844 });
+        await page.locator('dialog[open]').waitFor({ state: 'detached' });
+        assert.equal((await chart.boundingBox()).width, before.width);
+        await waitChart(5);
+      }
       assert.equal(await tools.getAttribute('open'), null);
       assert.deepEqual(await toolbar.locator('button').allTextContents(),
         ['MA', 'EMA', 'BOLL', 'SAR', 'VOL', 'MAVOL', 'MACD', 'KDJ', 'RSI', 'ATR', 'ADX']);
