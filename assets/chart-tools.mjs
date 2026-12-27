@@ -89,7 +89,7 @@ function priceDifferenceFormat(close) {
 
 function reservePaneHeight(host, count) {
   const height = host.closest(".price-view") && matchMedia("(max-width: 720px), (pointer: coarse)").matches
-    ? 72 : Math.min(108, Math.max(76, 126 - count * 8));
+    ? 80 : Math.min(108, Math.max(76, 126 - count * 8));
   host.style.setProperty('--indicator-extra', (count * height) + 'px');
   return height;
 }
