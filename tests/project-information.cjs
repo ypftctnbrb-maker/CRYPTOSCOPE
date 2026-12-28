@@ -150,5 +150,5 @@ test('owner-marked market cards are hidden without discarding bindings, news is 
   assert.match(css, /:is\(#fear-and-greed, #market-calendar, #news\) \{ grid-column: 1 \/ -1; \}/);
   assert.match(html, /<article id="market-calendar">/);
   assert.match(html, /<article id="news">/);
-  assert.ok(html.indexOf('<article id="news">') < html.indexOf('<article id="signals">'));
+  assert.doesNotMatch(html, /(?:id|href)="(?:#)?(?:signals|onchain)"/);
 });
