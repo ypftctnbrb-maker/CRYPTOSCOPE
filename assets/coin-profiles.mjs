@@ -1,3 +1,4 @@
+import {createOnchainLoader} from './coin-onchain.mjs?v=7e7ef9b33a64';
 import {createUnlockLoader,unlockView} from './coin-unlocks.mjs?v=267b512b72a9';
 import supplemental from './coin-profile-identities.json' with { type: 'json' };
 import { browserTranslate } from './market-brief.mjs?v=9b6befcf3f93';
@@ -107,6 +108,7 @@ function section(panel,title) {const x=node('section',null,'coin-profile-section
 function note(parent,text) {parent.append(node('small',text,'coin-profile-note'));}
 function fields(parent,entries) {const dl=node('dl',null,'coin-profile-metrics');for(const [label,value] of entries){const d=node('div');d.append(node('dt',label),node('dd',value));dl.append(d);}parent.append(dl);}
 const unlockLoader=createUnlockLoader();
+const onchainLoader=createOnchainLoader();
 const marketCache=new Map(), requestedAt=new Map(), metadataCache=new Map();
 let snapshotPending, marketQueue=Promise.resolve(), marketBlockedUntil=0, metaBlockedUntil=0, metadataQueue=Promise.resolve();
 function mergeMarkets(data) {
@@ -237,7 +239,21 @@ export function createCoinProfileController(list) {
     if(profile.id&&!profile.news&&/^[A-Z0-9]{3,12}$/.test(profile.symbol)&&!['THE','ONE','AND','NOT','FOR','ARE','ALL','TOP','NEW','YOU','CAN','USD','TON','GAS','NOW','SUN'].includes(profile.symbol))profile.news=new RegExp('(?:^|[^A-Za-z0-9])'+profile.symbol+'(?:$|[^A-Za-z0-9])','u');
     const news=section(current,'Новости'),newsBody=node('div');news.append(newsBody);fillNews(newsBody,profile);
     const newsList=document.getElementById('market-news-list');if(newsList){observer=new MutationObserver(()=>fillNews(newsBody,profile));observer.observe(newsList,{childList:true,subtree:true});}
-    const official=section(current,'Ресурсы и ончейн');note(official,'Ончейн-метрики пока доступны по ссылкам на обозреватели.');for(const [label,url] of profile.links)official.append(link(label,url));
+    const official=section(current,'Ресурсы и ончейн');
+    const onchainBody=node('div');official.append(onchainBody);
+    function paintOnchain(rows){
+      onchainBody.replaceChildren();
+      if(!rows.length){note(onchainBody,'Проверяемые числовые ончейн-метрики недоступны.');return;}
+      for(const row of rows){
+        fields(onchainBody,[[row.kind==='chain'?'TVL сети · '+row.name:'TVL протокола · '+row.name,display(row.tvl,usd)]]);
+        note(onchainBody,'DefiLlama · получено '+date.format(row.received)+' МСК'+(row.stale?' · данные не свежие':''));
+        onchainBody.append(link('DefiLlama · источник',row.url));
+      }
+      note(onchainBody,'TVL — стоимость активов в контрактах по методике DefiLlama; не капитализация и не сумма по всем протоколам.');
+    }
+    paintOnchain(onchainLoader.view(profile.id));
+    if(profile.id)void onchainLoader.load(profile.id,()=>panel===current).then(rows=>{if(panel===current)paintOnchain(rows);});
+    for(const [label,url] of profile.links)official.append(link(label,url));
     if(profile.id&&!profile.summary)void loadProject(profile.id,()=>panel===current).then(data=>{
       if(panel!==current)return;
       summary.textContent=data?.summary&&/\p{Script=Cyrillic}/u.test(data.summary)?data.summary:'Русскоязычное описание пока недоступно.';

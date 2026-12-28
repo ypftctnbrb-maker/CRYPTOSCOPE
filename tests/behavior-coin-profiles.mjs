@@ -103,3 +103,40 @@ test('unlock refresh is one shared bounded request, retains last verified snapsh
   now+=7*3600000;
   await loader.load();assert.equal(calls,2);
 });
+
+test('onchain bindings retain chain/protocol scope and never sum TVL or use ticker identity',async()=>{
+  const {createOnchainLoader,normalizeChainTvl,normalizeProtocolTvl,onchainBindings}=await import('../assets/coin-onchain.mjs');
+  const current=Date.parse('2026-12-29T00:00:00Z');
+  const loader=createOnchainLoader({clock:()=>current,fetcher:async()=>{throw Error('offline');}});
+  assert.equal(Object.keys(onchainBindings).length,132);
+  const xrp=loader.view('ripple');
+  assert.equal(xrp.length,2);
+  assert(xrp.every(r=>r.kind==='chain'));
+  assert.equal(loader.view('aave')[0].name,'Aave V2');
+  assert.equal(loader.view('aave')[0].kind,'protocol');
+  assert.deepEqual(loader.view('XRP'),[]);
+  const r={gecko_id:'ethereum',name:'Ethereum',chainId:1,tvl:42};
+  assert.equal(normalizeChainTvl([r],onchainBindings,current).get('ethereum|Ethereum').tvl,42);
+  assert.equal(normalizeChainTvl([{...r,gecko_id:'other'}],onchainBindings,current).size,0);
+  assert.equal(normalizeChainTvl([{...r,chainId:2}],onchainBindings,current).size,0);
+  assert.equal(normalizeChainTvl([r,r],onchainBindings,current).size,0);
+  assert.equal(normalizeChainTvl([{...r,tvl:0}],onchainBindings,current).size,0);
+  for(const v of ['42',-1,null,0,Infinity])assert.equal(normalizeProtocolTvl(v),null);
+  assert.equal(normalizeProtocolTvl(42),42);
+});
+test('onchain refresh coalesces chains, caches exact protocol and keeps source receipt time',async()=>{
+  const {createOnchainLoader}=await import('../assets/coin-onchain.mjs');
+  const current=Date.parse('2026-12-29T00:30:00Z');
+  const calls=[];
+  const loader=createOnchainLoader({clock:()=>current,fetcher:async(url,options)=>{
+    calls.push(url);assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');
+    return Response.json(url.endsWith('/v2/chains')?[{gecko_id:'ethereum',name:'Ethereum',chainId:1,tvl:42},{gecko_id:'solana',name:'Solana',chainId:null,tvl:12}]:77);
+  }});
+  await Promise.all([loader.load('ethereum'),loader.load('solana'),loader.load('aave'),loader.load('aave')]);
+  assert.deepEqual(calls.sort(),['https://api.llama.fi/tvl/aave-v2','https://api.llama.fi/v2/chains']);
+  assert.equal(loader.view('ethereum')[0].tvl,42);
+  assert.equal(loader.view('ethereum')[0].received,current);
+  assert.equal(loader.view('aave')[0].tvl,77);
+  await loader.load('aave');await loader.load('unknown');
+  assert.equal(calls.length,2);
+});

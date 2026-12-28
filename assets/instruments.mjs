@@ -1,4 +1,4 @@
-import { createCoinProfileController, profileDescriptor, verifiedProfileIdentities } from './coin-profiles.mjs?v=4c755ce967b2';
+import { createCoinProfileController, profileDescriptor, verifiedProfileIdentities } from './coin-profiles.mjs?v=509e44596a48';
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';

@@ -9,7 +9,7 @@ const valuationPath = '/market-data/valuation';
 const valuationFx = ['bitcoin', 'ethereum', 'tether', 'usd-coin'];
 const maxResponseBytes = 256000;
 export const isolatedConnectPolicy = "connect-src 'self'";
-export const ownerCvdConnectPolicy = "connect-src 'self' https://api.hyperliquid.xyz wss://api.hyperliquid.xyz https://data-api.binance.vision https://fapi.binance.com https://sapi.asterdex.com https://fapi.asterdex.com https://api.coingecko.com https://api.alternative.me https://api.mymemory.translated.net https://tokenunlocks.org/api/unlocks.json";
+export const ownerCvdConnectPolicy = "connect-src 'self' https://api.hyperliquid.xyz wss://api.hyperliquid.xyz https://data-api.binance.vision https://fapi.binance.com https://sapi.asterdex.com https://fapi.asterdex.com https://api.coingecko.com https://api.alternative.me https://api.mymemory.translated.net https://tokenunlocks.org/api/unlocks.json https://api.llama.fi/v2/chains https://api.llama.fi/tvl/";
 export const marketSnapshotPaths = ['/assets/venue-catalogue.json', '/assets/market-cap-snapshot.json'];
 
 function candleRequest(url, venue, pairs, now) {
