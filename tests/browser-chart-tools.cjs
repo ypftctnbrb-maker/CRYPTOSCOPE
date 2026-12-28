@@ -115,6 +115,19 @@ async function main() {
       }, { minutes, pair });
       await waitChart(5);
       await waitPanes(2);
+      if (width < 500) {
+        const scaleMode = page.locator('#instrument-price-scale-mode');
+        assert.equal(await scaleMode.isVisible(), true);
+        assert.equal(await scaleMode.getAttribute('aria-pressed'), 'false');
+        const area = await chart.evaluate(host => ({ width: host.clientWidth,
+          axis: chartAudit.chart.priceScale('right').width(), height: chartAudit.chart.panes()[0].getHeight() }));
+        assert.ok(area.axis <= 75 && area.width - area.axis >= area.width * 0.72, JSON.stringify(area));
+        assert.ok(area.height >= 300, JSON.stringify(area));
+        await tap(scaleMode);
+        assert.equal(await scaleMode.getAttribute('aria-pressed'), 'true');
+        await tap(scaleMode);
+        assert.equal(await scaleMode.getAttribute('aria-pressed'), 'false');
+      } else assert.equal(await page.locator('#instrument-price-scale-mode').isVisible(), false);
       assert.equal(await tools.getAttribute('open'), null);
       assert.deepEqual(await toolbar.locator('button').allTextContents(),
         ['MA', 'EMA', 'BOLL', 'SAR', 'VOL', 'MAVOL', 'MACD', 'KDJ', 'RSI', 'ATR', 'ADX']);

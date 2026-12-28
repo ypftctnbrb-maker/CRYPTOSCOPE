@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.coingecko.com https://data-api.binance.vision https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=2a5feb4c65dc">
+<link rel="stylesheet" href="./assets/instruments.css?v=2da2d3f180f0">
 <script defer src="./assets/lightweight-charts-5.3.0.js?v=338a625ece52"></script>
-<script type="module" src="./assets/instruments.mjs?v=17a756a5b57a"></script>
+<script type="module" src="./assets/instruments.mjs?v=cfc67a0f6d50"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -60,7 +60,7 @@
   <div class="instrument-market">
     <div class="instrument-charts">
       <section class="instrument-panel" aria-labelledby="instrument-price-heading">
-        <div class="panel-heading"><h3 id="instrument-price-heading">Цена и объём</h3>
+        <div class="panel-heading"><div class="chart-heading-line"><h3 id="instrument-price-heading">Цена и объём</h3><button type="button" id="instrument-price-scale-mode" disabled aria-pressed="false" aria-label="Масштаб цены: свечи">Свечи</button></div>
         <div id="instrument-timeframes" class="timeframes" aria-label="Интервал цены">
           <button type="button" disabled title="Нет источника для 1м">1м</button>
           <button type="button" disabled title="Нет источника для 3м">3м</button>

@@ -8,12 +8,12 @@ import { hyperliquidAdapter, createHyperliquidCvdLedger } from './hyperliquid-ma
 import { bitfinexAdapter } from './bitfinex-market.mjs?v=0ae61e56885c';
 import { mexcAdapter } from './mexc-market.mjs?v=0a553505c987';
 import { createTradeWindowHistory, followTradeStream, keepTradeCheckpoint, openTradeCheckpoints } from './instrument-trades.mjs?v=b11531667f9d';
-import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=fb686ef1eed1';
+import { candleStyle, themedChartStyle, initialPriceRange, prependPriceBars, chartLocalization, chartPriceFormat, formatUtc } from './instrument-charts.mjs?v=cfe4602228a2';
 import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, candleHistoryCapacity, candleLiveTimeoutMs,
   candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=5ec3483d5122';
 import { createAssetValues, loadCatalogueValuations, mergeCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7f20e61ee78f';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
-import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=88be9d711311';
+import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=bed95bf9c1d4';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, isBinanceOwnerPerp, binanceOwnerFuturesCatalogue, createBinanceFuturesRequest, binanceFuturesCvdAdapter, minuteCvdFeedKey, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter, ownerKlineAdapter } from './binance-cvd.mjs?v=4cdbe5eb3033';
 import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
@@ -1632,15 +1632,16 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     host.hidden = false;
     const library = window.LightweightCharts;
     const style = themedChartStyle();
+    const compact = window.matchMedia('(max-width: 720px)').matches;
     chart = library.createChart(host, { ...style, localization: chartLocalization, width: host.clientWidth, height: host.clientHeight,
-      layout: { ...style.layout, panes: { enableResize: false, separatorColor: style.grid.horzLines.color } },
-      rightPriceScale: { ...style.rightPriceScale, minimumWidth: 55 },
+      layout: { ...style.layout, ...(compact && { fontSize: 11 }), panes: { enableResize: false, separatorColor: style.grid.horzLines.color } },
+      rightPriceScale: { ...style.rightPriceScale, minimumWidth: compact ? 44 : 55, ...(compact && { scaleMargins: { top: 0.15, bottom: 0.10 } }) },
       timeScale: { ...style.timeScale, barSpacing: 11, minBarSpacing: 3, rightOffset: 2,
         shiftVisibleRangeOnNewBar: false },
       handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true },
       handleScroll: { horzTouchDrag: true, vertTouchDrag: false, mouseWheel: true, pressedMouseMove: true },
     });
-    const priceFormat = chartPriceFormat(step);
+    const priceFormat = chartPriceFormat(step, { compact });
     prices = chart.addSeries(library.CandlestickSeries, { ...candleStyle, priceFormat, lastValueVisible: true });
     chart.subscribeCrosshairMove(event => {
       hoveredTime = event.point ? event.time ?? null : undefined;
@@ -1648,7 +1649,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
     });
     chart.timeScale().subscribeVisibleLogicalRangeChange(queueOlder);
     chartTools = mountChartTools({ controls: element('chart-tools'), toolbar: element('indicator-toolbar'),
-      host, chart, prices, assetKey: selectedKey, source: adapter.source, timeframe: requested, preferences, onHistoryChange: () => {
+      host, chart, prices, assetKey: selectedKey, source: adapter.source, timeframe: requested, preferences, compact, scaleButton: element('price-scale-mode'), onHistoryChange: () => {
         paintPrice(false);
         queueOlder();
       } });

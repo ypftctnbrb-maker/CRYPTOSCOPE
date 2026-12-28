@@ -428,6 +428,7 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 #instrument-logo-status:empty { display: none; }
 
 
+#instrument-price-scale-mode { display: none; }
 @media (max-width: 720px) {
   .workspace-header nav { gap: .25rem .75rem; }
   .workspace-links {
@@ -453,8 +454,12 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   .panel-heading { display: grid; align-items: start; justify-content: stretch; }
   .timeframes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
   .instrument-page .timeframes button { padding: .35rem .1rem; font-size: .8rem; }
-  #instrument-chart { --price-chart-height: clamp(240px, 38svh, 360px); }
-  #instrument-ohlc, #instrument-chart-status { min-block-size: 2lh; }
+  .chart-heading-line { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+  .chart-heading-line h3 { margin: 0; }
+  .instrument-page #instrument-price-scale-mode { display: inline-flex; align-items: center; font-size: .75rem; min-block-size: 36px; padding: .25rem .55rem; white-space: nowrap; }
+  #instrument-chart { --price-chart-height: clamp(338px, 44svh, 420px); width: calc(100% + 12px); max-inline-size: none; margin-inline: -6px; }
+  #instrument-ohlc { min-block-size: 0; margin-block: .45rem .25rem; font-size: .8rem; line-height: 1.4; }
+  #instrument-chart-status { min-block-size: 0; margin-block: .2rem .4rem; font-size: .78rem; line-height: 1.35; }
   #instrument-cvd-period { vertical-align: middle; }
   #instrument-cvd-status { overflow-wrap: anywhere; }
 }
@@ -698,3 +703,7 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 
 /* Owner terminal has no market-metrics side panel. */
 [data-owner-cvd] .instrument-market { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 720px) {
+  .chart-pane-legend { inset-inline-end: 48px; max-width: calc(100% - 54px); scrollbar-width: none; }
+}

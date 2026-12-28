@@ -212,3 +212,14 @@ test('one UTC formatter handles exchange timestamps, midnight, epoch and invalid
   assert.equal(formatUtc(null), 'время неизвестно');
   assert.equal(formatUtc(8.64e15 + 1), 'время неизвестно');
 });
+
+test('mobile axis uses compact labels without changing tick size or losing distinct tick marks', () => {
+  const mobile = chartPriceFormat(0.01, { compact: true });
+  assert.equal(mobile.minMove, 0.01);
+  assert.equal(mobile.formatter(48015.44), '48,015K');
+  assert.equal(mobile.formatter(80000), '80K');
+  assert.equal(mobile.formatter(0), '0');
+  assert.equal(mobile.formatter(0.00000301), '3,01e-6');
+  assert.equal(new Set(mobile.tickmarksFormatter([48015.11, 48015.12, 48015.13])).size, 3);
+  assert.equal(chartPriceFormat(0.01).formatter(48015.44).replace(/\s/g, ' '), '48 015,44');
+});

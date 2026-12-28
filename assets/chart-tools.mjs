@@ -10,6 +10,7 @@ const drawTypes = { horizontal: 'Горизонтальная линия', trend
 const retracements = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 // Indicator choices are workspace preferences, not properties of a candle interval.
 const sessionIndicatorSettings = new Map();
+const sessionScaleSettings = new Map();
 
 function node(tag, text = '') {
   const element = document.createElement(tag);
@@ -113,7 +114,7 @@ export function prepareChartTools({ host, assetKey, timeframe, storagePrefix = '
   return { settings, settingKey, storagePrefix, persist };
 }
 
-export function mountChartTools({ controls, toolbar, host, chart, prices, assetKey, source, timeframe, preferences, onHistoryChange }) {
+export function mountChartTools({ controls, toolbar, host, chart, prices, assetKey, source, timeframe, preferences, onHistoryChange, compact = false, scaleButton }) {
   const library = window.LightweightCharts;
   const form = controls.querySelector('fieldset');
   const mode = controls.querySelector('[data-draw-mode]');
@@ -135,6 +136,26 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   let first, pointer, editing = -1, frame, crosshair, fullHistory = true;
   let layoutChanged = true, dirty = true;
   let activatedButton, differenceFormat;
+  const scaleKey = storagePrefix + 'cryptoscope-mobile-price-scale-v1';
+  let fitAll = !compact || (sessionScaleSettings.get(scaleKey) ?? stored(scaleKey)) === true;
+  const overlayScale = base => fitAll ? base() : null;
+  function updateScaleButton() {
+    if (!scaleButton) return;
+    scaleButton.textContent = fitAll ? 'Все линии' : 'Свечи';
+    scaleButton.setAttribute('aria-pressed', String(fitAll));
+    scaleButton.setAttribute('aria-label', fitAll ? 'Масштаб цены: все линии. Нажмите для масштаба по свечам' : 'Масштаб цены: свечи. Нажмите для масштаба по всем линиям');
+    scaleButton.title = scaleButton.getAttribute('aria-label');
+  }
+  function toggleScale() {
+    fitAll = !fitAll;
+    sessionScaleSettings.set(scaleKey, fitAll);
+    save(scaleKey, fitAll);
+    for (const [id, group] of groups) if (overlays.has(id)) {
+      for (const track of group.values()) track.series.applyOptions({ autoscaleInfoProvider: overlayScale });
+    }
+    prices.priceScale().applyOptions({ autoScale: true });
+    updateScaleButton();
+  }
 
   function updateStatus(message) { status.textContent = message; }
 
@@ -278,6 +299,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
       const appearance = enabledLines?.[i];
       const color = appearance?.color ?? colors[i % colors.length];
       const options = { color, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
+      if (compact && overlays.has(id)) options.autoscaleInfoProvider = overlayScale;
       if (id === 'volume' || id === 'mavol') options.priceFormat = { type: 'volume' };
       if (id === 'atr' || id === 'macd') {
         differenceFormat ??= priceDifferenceFormat(bars.at(-1).close);
@@ -510,6 +532,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   updateStatus('');
   paintDrawings();
   toolbar.addEventListener('click', toggle);
+  if (scaleButton && compact) { scaleButton.disabled = false; updateScaleButton(); scaleButton.addEventListener('click', toggleScale); }
   mode.addEventListener('change', changeMode);
   edit.addEventListener('click', editDrawing);
   remove.addEventListener('click', deleteDrawing);
@@ -535,6 +558,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
       observer.disconnect();
       chart.unsubscribeCrosshairMove(moveCrosshair);
       toolbar.removeEventListener('click', toggle);
+      if (scaleButton) { scaleButton.removeEventListener('click', toggleScale); scaleButton.disabled = true; }
       toolbar.replaceChildren();
       form.replaceChildren();
       form.disabled = true;
