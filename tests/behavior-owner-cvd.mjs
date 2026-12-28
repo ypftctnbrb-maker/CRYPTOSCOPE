@@ -420,7 +420,41 @@ test('independently reviewed HYPE and ASTER identities retain all eligible spot 
   assert.ok(invalid.every(card=>!card.cvdMarkets||!card.cvdMarkets.some(m=>m.venue==='hyperliquid')));
   const purr=cards.find(card=>card.ticker==='PURR');
   assert.deepEqual(purr.cvdMarkets.map(native).sort(),['hyperliquid:perp:PURR:USDC','hyperliquid:spot:PURR/USDC:USDC']);
-  assert.ok(cards.filter(card=>!['ASTER','HYPE','PURR'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
+  assert.ok(cards.filter(card=>!['ASTER','HYPE','PURR','SOL'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
+});
+
+test('owner SOL keeps its existing card but includes the independently reviewed Aster native spot', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { gunzipSync } = await import('node:zlib');
+  const { windowCvdMatrix, cvdTimeframes } = await import('../assets/numeric-cvd.mjs');
+  const seed = JSON.parse(gunzipSync(readFileSync(new URL('../docs/evidence/issue-128/owner-market-seed.json.gz',import.meta.url))));
+  const getSol = catalogue => searchAssets(catalogue,'',{owner:true,limit:Infinity}).assets.filter(a=>a.ticker==='SOL');
+  const [sol] = getSol(seed.catalogue);
+  assert.equal(getSol(seed.catalogue).length,1);
+  assert.equal(sol.key,'["binance","spot","SOLUSDT"]');
+  assert.deepEqual(sol.markets.map(m=>m.venue),['binance']);
+  assert.deepEqual(sol.cvdMarkets.map(m=>[m.venue,m.id,m.quote,m.type]).sort(),[
+    ['aster','SOLUSDT','USDT','spot'],['binance','SOLUSDT','USDT','spot'],
+  ]);
+  assert.equal(searchAssets(seed.catalogue,'',{owner:true,limit:Infinity}).total,892);
+  const bins = (market,length) => ({market,snapshot:{unit:'USDT',minutes:Array.from({length},(_,i)=>({
+    time:now-(length-i)*60000,buy:market.venue==='binance'?'7':'3',sell:market.venue==='binance'?'2':'5',count:1
+  }))}});
+  const sources=sol.cvdMarkets.map(m=>bins(m,1440));
+  const week=sol.cvdMarkets.map(m=>bins(m,10080));
+  const rows=windowCvdMatrix(sources,week,'spot',now,{quote:'USDT',candidates:2});
+  assert.equal(rows.length,cvdTimeframes.length);
+  for(const row of rows) assert.deepEqual([row.result.status,row.result.complete,row.result.buy,row.result.sell,row.result.value],
+    ['complete',2,10*row.minutes,7*row.minutes,3*row.minutes]);
+  for(const wrong of [{id:'SOLUSDC',quote:'USDC'},{base:'WSOL'},{active:false}]){
+    const changed=structuredClone(seed.catalogue);
+    const market=changed.aster.find(s=>s.scope==='spot').markets.find(m=>m.id==='SOLUSDT');
+    Object.assign(market,wrong);
+    const [card]=getSol(changed);
+    assert.ok(!card.cvdMarkets?.some(m=>m.venue==='aster'));
+  }
+  const isolated = searchAssets(seed.catalogue,'SOL',{owner:false,limit:Infinity}).assets;
+  assert.ok(isolated.every(card=>card.cvdMarkets===undefined));
 });
 
 test('owner Binance futures CVD uses reviewed native markets, separate caches and all eight windows', async()=>{

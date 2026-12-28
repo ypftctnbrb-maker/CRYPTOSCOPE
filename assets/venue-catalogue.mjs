@@ -112,6 +112,11 @@ function reviewedOwnerSpotCvd(coinId, market) {
       market.assetIds[0] === '0x0d01dc56dcaaca66ad901c959b4011ec' &&
       market.assetIds[1] === '0x6d1e7cde53ba9467b783cb7c530ce054';
   }
+  // The official Aster deposit contract credits native SOL to the spot
+  // account, and the Binance SOLUSDT listing identifies native Solana.
+  // Both active SOLUSDT symbols were observed in the native catalogues.
+  if (coinId === 'solana') return ['binance', 'aster'].includes(market.venue) &&
+    market.base === 'SOL' && market.id === 'SOLUSDT' && market.quote === 'USDT';
   return coinId === 'aster-2' && ['binance', 'aster'].includes(market.venue) &&
     market.base === 'ASTER' && market.id === 'ASTERUSDT' && market.quote === 'USDT';
 }
@@ -149,7 +154,11 @@ function ownerDisplayCards(candidates, identities) {
   }
   const cards = [...known].map(([coinId, group]) => {
     const [primary] = group.sort(prefer);
-    const cvdMarkets = reviewedOwnerCvdMarkets(coinId, primary, group);
+    // An independently reviewed native SOL market must not be discarded
+    // because its exchange lacks a CoinGecko valuation mapping. Do not
+    // change the representative card or treat other unknown tickers as joins.
+    const reviewedGroup = coinId === 'solana' ? [...group, ...(unknown.get('SOL') ?? [])] : group;
+    const cvdMarkets = reviewedOwnerCvdMarkets(coinId, primary, reviewedGroup);
     return { ...primary, ...(cvdMarkets && { cvdMarkets }), displayKeys: group.map(asset => asset.key),
       displaySearch: group.flatMap(asset => [asset.ticker, asset.name, ...asset.markets.map(m => m.id)]) };
   });
