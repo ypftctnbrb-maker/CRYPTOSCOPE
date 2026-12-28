@@ -236,6 +236,18 @@ async function main() {
       assert.equal(await cvdValue.getAttribute('data-coverage'), 'partial');
       assert.equal(await cvdValue.innerText(), '—');
       const tradeFlow = page.locator('#instrument-trade-flow');
+      for (const id of ['instrument-btc', 'instrument-long-short', 'instrument-liquidation', 'instrument-trade-flow']) {
+        const card = page.locator('#' + id).locator('xpath=ancestor::article[1]');
+        assert.equal(await card.count(), 1, id);
+        assert.equal(await card.isVisible(), false, id + ' must remain hidden');
+      }
+      for (const id of ['market-calendar', 'news']) {
+        const width = await page.locator('#' + id).evaluate(node => ({
+          card: node.getBoundingClientRect().width,
+          parent: node.parentElement.getBoundingClientRect().width,
+        }));
+        assert.ok(Math.abs(width.card - width.parent) < 2, id + ' must fill its section');
+      }
       const tradeFlowSource = page.locator('#instrument-trade-flow-source');
       assert.equal(await tradeFlow.innerText(), '—');
       assert.equal(await tradeFlowSource.innerText(), 'Окно CVD покрыто частично',
@@ -430,7 +442,7 @@ async function main() {
       await eurcRequest;
       assert.equal(await tradeFlowSource.innerText(), 'Ожидание подтверждённого окна');
       releaseEurcTrades();
-      await tradeFlowSource.getByText('Нет данных CVD для выбранного окна', { exact: true }).waitFor({ timeout: 4000 })
+      await tradeFlowSource.getByText('Нет данных CVD для выбранного окна', { exact: true }).waitFor({ state: 'attached', timeout: 4000 })
         .catch(error => { throw new Error('The trade summary must leave loading after unavailable CVD', { cause: error }); });
       assert.ok(Number(await cvdValue.getAttribute('data-candidate-sources')) > 0);
       assert.equal(await tradeFlow.innerText(), '—');

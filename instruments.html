@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.alternative.me https://api.coingecko.com https://data-api.binance.vision https://api.bybit.com https://api.hyperliquid.xyz https://www.okx.com https://api-pub.bitfinex.com https://api.mexc.com https://contract.mexc.com wss://stream.bybit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://api-pub.bitfinex.com wss://wbs-api.mexc.com wss://contract.mexc.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>CRYPTOSCOPE 4.0 — обзор рынка</title>
-<link rel="stylesheet" href="./assets/instruments.css?v=76b8bdae8b78">
+<link rel="stylesheet" href="./assets/instruments.css?v=39ba46308be6">
 <script defer src="./assets/lightweight-charts-5.3.0.js?v=338a625ece52"></script>
 <script type="module" src="./assets/instruments.mjs?v=026981f1e94b"></script>
-<script type="module" src="./assets/market-brief.mjs?v=21b36ee6e790"></script>
+<script type="module" src="./assets/market-brief.mjs?v=306771c226e2"></script>
 </head>
 <body>
 <header class="workspace-header"><nav aria-label="Основное меню">
@@ -144,7 +144,7 @@
 </section>
 </div>
 <section class="market-cards" aria-label="Рыночные индикаторы">
-  <article><h2>Биткоин</h2><p id="instrument-btc">—</p><small id="instrument-btc-source">Котировка появится при выборе рынка BTC</small></article>
+  <article hidden><h2>Биткоин</h2><p id="instrument-btc">—</p><small id="instrument-btc-source">Котировка появится при выборе рынка BTC</small></article>
   <article class="sentiment-card" id="fear-and-greed" aria-labelledby="instrument-fear-greed-title">
     <h2 id="instrument-fear-greed-title">Индекс страха и жадности</h2>
     <div class="sentiment-reading" aria-live="polite">
@@ -188,14 +188,14 @@
       <small class="sentiment-updated"><time id="instrument-fear-greed-time" hidden></time></small>
     </footer>
   </article>
-  <article><h2>Long / Short</h2><p id="instrument-long-short">—</p><small id="instrument-long-short-source">Выберите бессрочный рынок</small></article>
-  <article><h2>Ликвидации</h2><p id="instrument-liquidation">—</p><small id="instrument-liquidation-source">Выберите бессрочный рынок</small></article>
-  <article><h2>Потоки сделок</h2><p id="instrument-trade-flow">—</p><small id="instrument-trade-flow-source">Ожидание подтверждённого окна</small></article>
-  <article><h2>Календарь</h2><ul class="market-brief-list" id="market-calendar-list"><li>Загрузка событий…</li></ul><small class="market-brief-status" id="market-calendar-status"></small></article>
+  <article hidden><h2>Long / Short</h2><p id="instrument-long-short">—</p><small id="instrument-long-short-source">Выберите бессрочный рынок</small></article>
+  <article hidden><h2>Ликвидации</h2><p id="instrument-liquidation">—</p><small id="instrument-liquidation-source">Выберите бессрочный рынок</small></article>
+  <article hidden><h2>Потоки сделок</h2><p id="instrument-trade-flow">—</p><small id="instrument-trade-flow-source">Ожидание подтверждённого окна</small></article>
+  <article id="market-calendar"><h2>Календарь</h2><ul class="market-brief-list" id="market-calendar-list"><li>Загрузка событий…</li></ul><small class="market-brief-status" id="market-calendar-status"></small></article>
 </section>
 <section class="market-cards" aria-label="Дополнительные разделы">
-  <article id="signals"><h2>Сигналы</h2><p>—</p><small>Модель и калибровка не проверены</small></article>
   <article id="news"><h2>Новости</h2><ul class="market-brief-list" id="market-news-list"><li>Загрузка публикаций…</li></ul><small class="market-brief-status" id="market-news-status"></small></article>
+  <article id="signals"><h2>Сигналы</h2><p>—</p><small>Модель и калибровка не проверены</small></article>
   <article id="onchain"><h2>Ончейн</h2><p>—</p><small>Источник не подключён</small></article>
 </section>
 <footer class="instrument-note">Информация о рынке не является инвестиционной рекомендацией.</footer>

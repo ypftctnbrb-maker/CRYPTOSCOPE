@@ -231,23 +231,36 @@ test('both isolated builds narrow HTML CSP and deny Binance archive and live rou
 test('market brief uses only fixed sources, filters fields and caches metadata', async () => {
   const { normalizeBrief } = await import('../assets/market-brief-data.mjs');
   const now=Date.now(), pub=new Date(now-60000).toUTCString();
-  const rss='<rss><channel><item><title>Bitcoin outlook &amp; markets</title><link>https://www.coindesk.com/markets/article?tracking=1</link><pubDate>'+pub+'</pubDate><description>Never relay full text</description></item><item><title>Bitcoin duplicate</title><link>https://www.coindesk.com/markets/article</link><pubDate>'+pub+'</pubDate></item><item><title>Bad URL</title><link>https://example.org/</link><pubDate>'+pub+'</pubDate></item></channel></rss>';
+  const rss='<rss><channel><item><title>Bitcoin outlook &amp; markets</title><link>https://www.coindesk.com/markets/article?tracking=1</link><pubDate>'+pub+'</pubDate><description>Public news snippet.</description><content:encoded>Never relay full text</content:encoded></item><item><title>Bitcoin duplicate</title><link>https://www.coindesk.com/markets/article</link><pubDate>'+pub+'</pubDate></item><item><title>Bad URL</title><link>https://example.org/</link><pubDate>'+pub+'</pubDate></item></channel></rss>';
   const normalized=normalizeBrief('desk',rss,now);
   assert.equal(normalized.length,1);
   assert.equal(normalized[0].title,'Bitcoin outlook & markets');
   assert.equal(normalized[0].url,'https://www.coindesk.com/markets/article');
   assert.ok(!JSON.stringify(normalized).includes('Never relay'));
   const loads=[];
-  const worker=createPreviewWorker({}, {mexc:[],bitfinex:[]},async (url,options)=>{loads.push([url.href,options.redirect]);return new Response(rss);},{noMarketData:true,ownerCvd:true});
+  const worker=createPreviewWorker({}, {mexc:[],bitfinex:[]},async (url,options)=>{loads.push([url.href,options.redirect]);
+    if(url.hostname==='api.mymemory.translated.net'){
+      assert.equal(url.searchParams.get('langpair'),'en|ru');
+      const text=url.searchParams.get('q');
+      assert.ok(['Bitcoin outlook & markets','Public news snippet.'].includes(text));
+      return Response.json({responseStatus:200,responseData:{translatedText:text.startsWith('Bitcoin')?'Перспективы биткоина и рынки':'Краткое сообщение о рынке.'}});
+    }
+    return new Response(rss);},{noMarketData:true,ownerCvd:true});
   const req=path=>new Request(origin+path);
   assert.equal((await worker.fetch(req('/market-brief/desk?url=https://example.org'))).status,404);
   assert.equal((await worker.fetch(req('/market-brief/toString'))).status,404);
   assert.equal((await worker.fetch(new Request(origin+'/market-brief/desk',{method:'POST'}))).status,405);
   const result=await worker.fetch(req('/market-brief/desk'));
   assert.equal(result.status,200);
-  assert.equal((await result.json()).rows.length,1);
+  const localized=(await result.json()).rows;
+  assert.equal(localized.length,1);
+  assert.equal(localized[0].title,'Перспективы биткоина и рынки');
+  assert.equal(localized[0].excerpt,'Краткое сообщение о рынке.');
+  assert.equal(localized[0].language,'ru');
   assert.equal((await worker.fetch(req('/market-brief/desk'))).status,200);
-  assert.deepEqual(loads,[['https://www.coindesk.com/arc/outboundfeeds/rss/','manual']]);
+  assert.equal(loads.length,3);
+  assert.deepEqual(loads[0],['https://www.coindesk.com/arc/outboundfeeds/rss/','manual']);
+  assert.ok(loads.slice(1).every(([url,redirect])=>new URL(url).hostname==='api.mymemory.translated.net'&&redirect==='manual'));
   assert.equal((await worker.fetch(req('/market-data/mexc/klines'))).status,404);
 });
 
@@ -262,4 +275,12 @@ test('calendar selects real future releases and uses Eastern DST, duplicate keys
   assert.equal(new Date(fomcSchedule[1].time).toISOString(),'2027-03-17T18:00:00.000Z');
   const {briefSelection}=await import('../assets/market-brief.mjs');
   assert.equal(briefSelection({bls:rows},Date.parse('2027-01-09')).calendar.some(r=>r.time===rows[0].time),false);
+});
+
+test('news translation failure never relays English title as Russian', async () => {
+  const rss='<rss><channel><item><title>Bitcoin price</title><link>https://www.coindesk.com/markets/article</link><pubDate>'+new Date(Date.now()-60000).toUTCString()+'</pubDate></item></channel></rss>';
+  const worker=createPreviewWorker({}, {mexc:[],bitfinex:[]},async url=>url.hostname==='api.mymemory.translated.net'?Response.json({responseStatus:200,responseData:{translatedText:'Bitcoin price'}}):new Response(rss),{noMarketData:true,ownerCvd:true});
+  assert.equal((await worker.fetch(new Request(origin+'/market-brief/desk'))).status,503);
+  const snapshot=JSON.parse(readFileSync('assets/market-brief-snapshot.json','utf8'));
+  for(const id of ['desk','fed','sec'])assert.ok(snapshot.sources[id].every(row=>row.language==='ru'&&/\p{Script=Cyrillic}/u.test(row.title)&&/\p{Script=Cyrillic}/u.test(row.excerpt)));
 });

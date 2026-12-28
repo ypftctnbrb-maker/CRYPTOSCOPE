@@ -140,3 +140,15 @@ test('packaging rejects missing source files before copying any artifact', t => 
   assert.throws(() => preparePublic(root, output), /Missing public source/);
   assert.deepEqual(fs.readdirSync(output), []);
 });
+
+test('owner-marked market cards are hidden without discarding bindings, news is full-width', () => {
+  const html = read('instruments.html'), css = read('assets/instruments.css');
+  for (const id of ['instrument-btc', 'instrument-long-short', 'instrument-liquidation', 'instrument-trade-flow']) {
+    assert.match(html, new RegExp('<article hidden><h2>[^<]+</h2><p id="' + id + '">'));
+  }
+  assert.match(css, /market-cards > article\[hidden\] \{ display: none; \}/);
+  assert.match(css, /:is\(#fear-and-greed, #market-calendar, #news\) \{ grid-column: 1 \/ -1; \}/);
+  assert.match(html, /<article id="market-calendar">/);
+  assert.match(html, /<article id="news">/);
+  assert.ok(html.indexOf('<article id="news">') < html.indexOf('<article id="signals">'));
+});

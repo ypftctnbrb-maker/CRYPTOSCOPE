@@ -392,176 +392,58 @@
     ],
     "fed": [
       {
-        "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
         "time": 1797886800000,
         "source": "fed",
         "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261221a.htm",
-        "topic": "Денежная политика и банки"
-      },
-      {
-        "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
-        "time": 1797539400000,
-        "source": "fed",
-        "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261217a.htm",
-        "topic": "Денежная политика и банки"
-      },
-      {
-        "title": "Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system",
-        "time": 1796921100000,
-        "source": "fed",
-        "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261210a.htm",
-        "topic": "Денежная политика и банки"
-      },
-      {
-        "title": "Federal Reserve issues FOMC statement",
-        "time": 1796842800000,
-        "source": "fed",
-        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
-        "topic": "Денежная политика и банки"
-      },
-      {
-        "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
-        "time": 1796842800000,
-        "source": "fed",
-        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
-        "topic": "Денежная политика и банки"
+        "topic": "Денежная политика и банки",
+        "title": "ФРС сохраняет дополнительные требования к капиталу крупнейших банков на уровне 2026 года",
+        "excerpt": "Требования будут действовать до 31 декабря 2027 года или вступления в силу окончательного правила об их пересмотре.",
+        "language": "ru",
+        "translation": "editorial"
       }
     ],
     "sec": [
       {
-        "title": "SEC Rescinds Regulation NMS Rules 611 and 610(e)",
         "time": 1797628359000,
         "source": "sec",
         "url": "https://www.sec.gov/newsroom/press-releases/2026-136-sec-rescinds-regulation-nms-rules-611-610e",
-        "topic": "Регулирование рынка"
-      },
-      {
-        "title": "SEC Publishes Updated Market Statistics, Highlighting Increases in Proceeds Raised From IPO and Follow-On Offerings",
-        "time": 1797601800000,
-        "source": "sec",
-        "url": "https://www.sec.gov/newsroom/press-releases/2026-135-sec-publishes-updated-market-statistics-highlighting-increases-proceeds-raised-ipo-follow-offerings",
-        "topic": "Регулирование рынка"
-      },
-      {
-        "title": "SEC Proposes Amendments to Reduce Burdens and Streamline Reporting of Securities Loans, Short Positions",
-        "time": 1797015600000,
-        "source": "sec",
-        "url": "https://www.sec.gov/newsroom/press-releases/2026-131-sec-proposes-amendments-reduce-burdens-streamline-reporting-securities-loans-short-positions",
-        "topic": "Регулирование рынка"
-      },
-      {
-        "title": "SEC Proposes Amendments to Broker-Dealer Financial Responsibility Requirements for Crypto Assets",
-        "time": 1796738793000,
-        "source": "sec",
-        "url": "https://www.sec.gov/newsroom/press-releases/2026-126-sec-proposes-amendments-broker-dealer-financial-responsibility-requirements-crypto-assets",
-        "topic": "Регулирование рынка"
+        "topic": "Регулирование рынка",
+        "title": "SEC отменяет правила 611 и 610(e) регламента NMS",
+        "excerpt": "Комиссия приняла поправки, отменяющие два правила Национальной рыночной системы США.",
+        "language": "ru",
+        "translation": "editorial"
       }
     ],
     "desk": [
       {
-        "title": "Lido moves $400 million in ether after contractor breach cuts staking returns",
         "time": 1798453249000,
         "source": "desk",
         "url": "https://www.coindesk.com/markets/2026/12/28/lido-moves-usd400-million-in-ether-after-contractor-breach-cuts-staking-returns",
-        "topic": "Ethereum"
+        "topic": "Ethereum",
+        "title": "Lido перемещает эфир на $400 млн после взлома подрядчика",
+        "excerpt": "Launchnodes остановила затронутые системы; Lido оценила возможные потери вкладчиков в 421 ETH.",
+        "language": "ru",
+        "translation": "editorial"
       },
       {
-        "title": "Defunct exchange Mt. Gox moves $1.6 billion in bitcoin, ending six-months of inactivity",
         "time": 1798446930000,
         "source": "desk",
         "url": "https://www.coindesk.com/markets/2026/12/28/mt-gox-wallets-move-usd1-6-billion-in-btc-ending-six-months-of-inactivity",
-        "topic": "Биткоин"
+        "topic": "Биткоин",
+        "title": "Mt. Gox переместила биткоины на $1,6 млрд после полугода бездействия",
+        "excerpt": "По сообщению CoinDesk, перевод составил $1,66 млрд; выплаты кредиторам продолжаются.",
+        "language": "ru",
+        "translation": "editorial"
       },
       {
-        "title": "U.S. launches military strike on Cuba. Bitcoin and gold drop",
         "time": 1798444470000,
         "source": "desk",
         "url": "https://www.coindesk.com/markets/2026/12/28/u-s-attacks-cuba-bitcoin-and-gold-drop",
-        "topic": "Биткоин"
-      },
-      {
-        "title": "Trump names America's most dangerous enemy, and it's the same one early bitcoiners fought",
-        "time": 1798441671000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/markets/2026/12/28/trump-names-america-s-most-dangerous-enemy-and-it-s-the-same-one-early-bitcoiners-fought",
-        "topic": "Биткоин"
-      },
-      {
-        "title": "It's almost 2027, and XRP bulls still haven't solved the 2017 problem",
-        "time": 1798435888000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/markets/2026/12/28/it-s-almost-2027-and-xrp-bulls-still-haven-t-solved-the-2017-problem",
-        "topic": "Крипторынок"
-      },
-      {
-        "title": "Bitcoin mining difficulty heads for its first annual decline since its 2009 launch",
-        "time": 1798434530000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/markets/2026/12/28/bitcoin-mining-difficulty-heads-for-its-first-annual-decline-since-its-2009-launch",
-        "topic": "Биткоин"
-      },
-      {
-        "title": "Bitcoin slips under $48,500 as Trump clears way for China chip curbs",
-        "time": 1798430665000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/markets/2026/12/28/bitcoin-slips-under-usd48-500-as-trump-clears-way-for-china-chip-curbs",
-        "topic": "Биткоин"
-      },
-      {
-        "title": "How to talk to journalists: State of Crypto",
-        "time": 1798399800000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/policy/2026/12/27/how-to-talk-to-journalists-state-of-crypto",
-        "topic": "Крипторынок"
-      },
-      {
-        "title": "Bitcoin’s 'Santa rally' reputation is mostly a myth, an 11-year review finds",
-        "time": 1798306200000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/markets/2026/12/26/bitcoin-s-santa-rally-reputation-is-mostly-a-myth-an-11-year-review-finds",
-        "topic": "Биткоин"
-      },
-      {
-        "title": "AI models built to catch bitcoin criminals look far better on paper than they are",
-        "time": 1798288200000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/tech/2026/12/23/ai-models-built-to-catch-bitcoin-criminals-look-far-better-on-paper-than-they-are",
-        "topic": "Биткоин"
-      },
-      {
-        "title": "Japan’s biggest power company sold its bitcoin miner business. An onsen may give it a second life.",
-        "time": 1798250400000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/tech/2026/12/26/japan-s-biggest-power-company-sold-its-bitcoin-miner-business-an-onsen-may-give-it-a-second-life",
-        "topic": "Биткоин"
-      },
-      {
-        "title": "Inside Venice, bitcoin pioneer Erik Voorhees’ $1 billion private AI company",
-        "time": 1798218000000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/business/2026/12/25/inside-venice-bitcoin-pioneer-erik-voorhees-usd1-billion-private-ai-company",
-        "topic": "Биткоин"
-      },
-      {
-        "title": "It’s time to update the store-of-value definition in the age of AI and hacking",
-        "time": 1798210800000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/opinion/2026/12/25/it-s-time-to-update-the-store-of-value-definition-in-the-age-of-ai-and-hacking",
-        "topic": "Крипторынок"
-      },
-      {
-        "title": "Coinbase exploited for more than $80 million through deposit-processing bug",
-        "time": 1798208670000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/business/2026/12/25/coinbase-exploited-for-usd80-million",
-        "topic": "Крипторынок"
-      },
-      {
-        "title": "The SEC is breaking down the barriers between Wall Street and crypto",
-        "time": 1798203600000,
-        "source": "desk",
-        "url": "https://www.coindesk.com/tokenization/2026/12/25/the-sec-is-breaking-down-the-barriers-between-wall-street-and-crypto",
-        "topic": "Крипторынок"
+        "topic": "Биткоин",
+        "title": "Биткоин и золото снизились на фоне сообщений о действиях США против Кубы",
+        "excerpt": "CoinDesk сообщает о снижении котировок активов, воспринимаемых как защитные.",
+        "language": "ru",
+        "translation": "editorial"
       }
     ]
   }

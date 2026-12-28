@@ -100,6 +100,52 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false, 
     .map(([venue, gap]) => [venue, { gap, next: 0, retry: 0, failures: 0 }]));
   const responses = new Map();
   const briefCache = new Map();
+  const translations = new Map();
+  let translateBlockedUntil = 0, translationDay = '', translationBytes = 0;
+  // Translate only public headline/excerpt metadata selected from fixed feeds.
+  // MyMemory anonymous free quota: 5,000 characters/day; cap below that per isolate
+  // and honor service-side limits. No arbitrary text endpoint, account or paid API.
+  async function translateBriefText(text, origin, context) {
+    const input = new TextEncoder().encode(text);
+    if (!text || input.length > 500) return null;
+    const key = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',input)), b=>b.toString(16).padStart(2,'0')).join('');
+    if(translations.has(key))return translations.get(key);
+    const cacheKey=origin+'/market-brief/translation-cache/'+key;
+    const cached=await globalThis.caches?.default?.match(cacheKey).catch(()=>null);
+    if(cached){const value=await cached.text();if(/\p{Script=Cyrillic}/u.test(value))return value;}
+    const day=new Date().toISOString().slice(0,10);
+    if(day!==translationDay){translationDay=day;translationBytes=0;}
+    if(Date.now()<translateBlockedUntil || translationBytes+input.length>4500)return null;
+    translationBytes+=input.length;
+    const url=new URL('https://api.mymemory.translated.net/get');
+    url.search=new URLSearchParams({q:text,langpair:'en|ru'});
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
+    try{
+      const options={redirect:'manual',signal:controller.signal,headers:{accept:'application/json'}};
+      const response=await(load?load(url,options):globalThis.fetch(url.href,options));
+      if(!response.ok){await response.body?.cancel();if(response.status===429||response.status===403)translateBlockedUntil=Date.now()+3600000;return null;}
+      const data=JSON.parse(await readLimited(response));
+      if(data.quotaFinished || Number(data.responseStatus)===429){translateBlockedUntil=Date.now()+3600000;return null;}
+      const value=data.responseData?.translatedText;
+      if(Number(data.responseStatus)!==200||typeof value!=='string'||value.length>700||! /\p{Script=Cyrillic}/u.test(value)||/[<>]/.test(value))return null;
+      if(translations.size>=200)translations.delete(translations.keys().next().value);
+      translations.set(key,value);
+      if(globalThis.caches?.default && context?.waitUntil)context.waitUntil(globalThis.caches.default.put(cacheKey,new Response(value,{headers:{'cache-control':'public, max-age=2592000'}})).catch(()=>{}));
+      return value;
+    }catch{return null;}finally{clearTimeout(timer);}
+  }
+  async function localizeBrief(rows, source, origin, context) {
+    const selected=rows.slice(0,source==='desk'?3:1);
+    return (await Promise.all(selected.map(async row=>{
+      const titleRu=await translateBriefText(row.title,origin,context);
+      if(!titleRu)return null;
+      const excerptRu=row.excerpt ? await translateBriefText(row.excerpt,origin,context):null;
+      if(row.excerpt&&!excerptRu)return null;
+      const {title,excerpt,...rest}=row;
+      return {...rest,title:titleRu,...(excerptRu&&{excerpt:excerptRu}),language:'ru',translation:'machine'};
+    }))).filter(Boolean);
+  }
+
   // Public release metadata, separate from exchange routes. No caller-supplied URLs.
   async function brief(request, url, source, context) {
     if (request.method !== 'GET') return errorResponse(405, 'GET required', { allow: 'GET' });
@@ -124,8 +170,13 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false, 
         briefCache.set(source,{expires:Date.now()+Math.max(900000, Number.isFinite(ms)?ms:0)});
         return errorResponse(503, 'Feed unavailable');
       }
-      const rows = normalizeBrief(source, await readLimited(response), Date.now());
+      let rows = normalizeBrief(source, await readLimited(response), Date.now());
       if (!rows) throw Error('Invalid feed');
+      if(spec.kind==='news'){
+        const count=rows.length;
+        rows=await localizeBrief(rows,source,url.origin,context);
+        if(count&&!rows.length)throw Error('Translation unavailable');
+      }
       const body = JSON.stringify({checkedAt:Date.now(), rows});
       briefCache.set(source,{body,expires:Date.now()+900000});
       const result = marketResponse(body,source,900);

@@ -732,3 +732,10 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 .market-brief-list a:hover, .market-brief-list a:focus-visible { text-decoration: underline; }
 .market-brief-list small { display: block; margin-top: 4px; line-height: 1.4; font-size: .72rem; }
 .market-brief-status { display: block; font-size: .7rem; line-height: 1.4; overflow-wrap: anywhere; }
+
+/* Temporarily hide dormant market cards without removing their data bindings. */
+.market-cards > article[hidden] { display: none; }
+.market-cards > :is(#fear-and-greed, #market-calendar, #news) { grid-column: 1 / -1; }
+
+.market-news-excerpt { margin-top: .35rem; font-size: .85rem; line-height: 1.45; color: var(--workspace-muted); }
+.market-brief-list .market-news-translate { display: inline-block; margin-top: .35rem; color: var(--accent); font-size: .75rem; text-decoration: underline; }

@@ -70,7 +70,11 @@ export function normalizeBrief(source, body, now = Date.now()) {
       if (source==='sec' && !/crypto|digital asset|stablecoin|exchange.traded|short positions|securities loans|market statistics|regulation NMS/i.test(title)) continue;
       url.search=''; url.hash='';
       const topic = source==='fed' ? 'Денежная политика и банки' : source==='sec' ? 'Регулирование рынка' : /bitcoin|\bBTC\b/i.test(title) ? 'Биткоин' : /ethereum|\bether\b|\bETH\b/i.test(title) ? 'Ethereum' : 'Крипторынок';
-      rows.push({title, time, source, url:url.href, topic});
+      // RSS metadata excerpt only; never ingest article body or content:encoded.
+      const raw=field(item,'description').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+      const excerpt=raw && raw!==title && !/[<>]/.test(raw)
+        ? raw.split(/(?<=[.!?])\s+/)[0].split(/\s+/).slice(0,25).join(' ').slice(0,230) : '';
+      rows.push({title, time, source, url:url.href, topic, ...(excerpt && {excerpt})});
     }
   }
   const seen=new Set();
