@@ -1,4 +1,4 @@
-import { createCoinProfileController, profileDescriptor } from './coin-profiles.mjs?v=73d8a5fcf591';
+import { createCoinProfileController, profileDescriptor, verifiedProfileIdentities } from './coin-profiles.mjs?v=40d200796f40';
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
@@ -274,7 +274,7 @@ function render() {
   const focusedKey = list.contains(active) ? active.dataset.marketKey : undefined;
   const focusedIndex = focusedKey === undefined ? -1 : Array.from(list.children).indexOf(active.parentElement);
   let focusedCard;
-  const profileIdentities = ownerCvd ? ownerValuationIds(assets) : new Map();
+  const profileIdentities = ownerCvd ? verifiedProfileIdentities(assets, ownerValuationIds(assets)) : new Map();
   ownerCardAssets.clear();
   list.replaceChildren(...assets.map(asset => {
     if (ownerCvd) ownerCardAssets.set(asset.key, asset);

@@ -1,3 +1,4 @@
+import supplemental from './coin-profile-identities.json' with { type: 'json' };
 import { browserTranslate } from './market-brief.mjs?v=9b6befcf3f93';
 // Reviewed milestones for the initial five profiles. All other catalogue cards use verified provider identity.
 // Facts and upcoming milestones are explicitly dated, not inferred from price.
@@ -46,6 +47,26 @@ export const coinProfiles = Object.freeze({
 });
 export const profileIds = Object.keys(coinProfiles);
 export const validProfileId = id=>typeof id==='string'&&/^[a-z0-9][a-z0-9_-]{0,127}$/.test(id);
+// Supplemental bindings are profile metadata ONLY. Do not feed them into
+// catalogue deduplication, chart selection, valuation, or market/CVD joins.
+export function verifiedProfileIdentities(assets, existing, registry=supplemental.markets) {
+  const resolved=new Map(existing);
+  for(const asset of assets) {
+    if(resolved.has(asset.key))continue;
+    const matches=new Set();
+    for(const market of asset.markets??[]) {
+      if(market.type!=='spot'||market.active!==true)continue;
+      const venue=Object.hasOwn(registry,market.venue)?registry[market.venue]:null;
+      const binding=venue&&Object.hasOwn(venue,market.id)?venue[market.id]:null;
+      if(!binding||!validProfileId(binding.coinId)||binding.base!==market.base||binding.quote!==market.quote||
+        JSON.stringify(binding.assetIds??null)!==JSON.stringify(market.assetIds??null))continue;
+      if(binding.contract&&market.contract&&binding.contract.toLowerCase()!==market.contract.toLowerCase())continue;
+      matches.add(binding.coinId);
+    }
+    if(matches.size===1)resolved.set(asset.key,[...matches][0]);
+  }
+  return resolved;
+}
 export function marketUrl(ids) {
   const valid=[...new Set(ids.filter(validProfileId))].slice(0,50);
   return 'https://api.coingecko.com/api/v3/coins/markets?'+new URLSearchParams({vs_currency:'usd',ids:valid.join(','),sparkline:'false',per_page:String(valid.length)});

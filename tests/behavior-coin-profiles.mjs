@@ -48,3 +48,24 @@ test('bulk observations are returned only for requested exact IDs',()=>{
   assert(result.solana.circulating>0);
   assert.deepEqual(Object.keys(normalizeProfileMarkets(data,Date.parse('2026-12-29T04:00:00Z'),new Set(['solana']))),['solana']);
 });
+
+test('supplemental exact spot bindings expand profiles without changing catalogue grouping or existing IDs',async()=>{
+  const {verifiedProfileIdentities}=await import('../assets/coin-profiles.mjs');
+  const registry=JSON.parse(fs.readFileSync(new URL('../assets/coin-profile-identities.json',import.meta.url)));
+  const binding=registry.markets.hyperliquid['@1196'];
+  const market={venue:'hyperliquid',id:'@1196',base:binding.base,quote:binding.quote,assetIds:binding.assetIds,type:'spot',active:true};
+  const assets=[{key:'verified',markets:[market]},{key:'new',markets:[market]},
+    {key:'wrongToken',markets:[{...market,assetIds:['other',binding.assetIds[1]]}]},
+    {key:'wrongQuote',markets:[{...market,quote:'USDT'}]},
+    {key:'wrongPair',markets:[{...market,id:'@90000'}]},
+    {key:'perp',markets:[{...market,type:'perp'}]},
+    {key:'closed',markets:[{...market,active:false}]}];
+  const base=new Map([['verified','original']]);
+  assert.deepEqual([...verifiedProfileIdentities(assets,base)],[['verified','original'],['new','diam']]);
+  assert.deepEqual([...base],[['verified','original']]);
+  const conflict={...registry.markets,hyperliquid:{...registry.markets.hyperliquid,'@90000':{...binding,coinId:'different'}}};
+  assert.equal(verifiedProfileIdentities([{key:'conflict',markets:[market,{...market,id:'@90000'}]}],new Map(),conflict).size,0);
+  const a=registry.markets.aster.HAJIMIUSDT;
+  assert.equal(verifiedProfileIdentities([{key:'aster',markets:[{venue:'aster',id:'HAJIMIUSDT',base:a.base,quote:a.quote,type:'spot',active:true,contract:'0xinvalid'}]}],new Map()).size,0);
+  assert.equal(registry.deferred.length,4);
+});
