@@ -737,5 +737,4 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 .market-cards > article[hidden] { display: none; }
 .market-cards > :is(#fear-and-greed, #market-calendar, #news) { grid-column: 1 / -1; }
 
-.market-news-excerpt { margin-top: .35rem; font-size: .85rem; line-height: 1.45; color: var(--workspace-muted); }
-.market-brief-list .market-news-translate { display: inline-block; margin-top: .35rem; color: var(--accent); font-size: .75rem; text-decoration: underline; }
+.market-brief-list .market-news-source-link { display: block; text-decoration: underline; text-underline-offset: .16em; overflow-wrap: anywhere; }

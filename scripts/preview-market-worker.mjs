@@ -139,10 +139,8 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false, 
     return (await Promise.all(selected.map(async row=>{
       const titleRu=await translateBriefText(row.title,origin,context);
       if(!titleRu)return null;
-      const excerptRu=row.excerpt ? await translateBriefText(row.excerpt,origin,context):null;
-      if(row.excerpt&&!excerptRu)return null;
       const {title,excerpt,...rest}=row;
-      return {...rest,title:titleRu,...(excerptRu&&{excerpt:excerptRu}),language:'ru',translation:'machine'};
+      return {...rest,title:titleRu,language:'ru',translation:'machine'};
     }))).filter(Boolean);
   }
 

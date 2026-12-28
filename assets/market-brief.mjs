@@ -7,7 +7,7 @@ function cleanRows(source, rows) {
   return rows.filter(row=>{
     try {
       const url=new URL(row.url);
-      return row.source===source && typeof row.title==='string' && row.title.length<=700 && (briefSources[source].kind!=='news'||row.language==='ru'&&/\p{Script=Cyrillic}/u.test(row.title)&&(!row.excerpt||typeof row.excerpt==='string'&&/\p{Script=Cyrillic}/u.test(row.excerpt))) && Number.isFinite(row.time) && url.protocol==='https:' && !url.username && !url.password && !url.port && url.hostname===new URL(briefSources[source].page).hostname;
+      return row.source===source && typeof row.title==='string' && row.title.length<=700 && (briefSources[source].kind!=='news'||row.language==='ru'&&/\p{Script=Cyrillic}/u.test(row.title)) && Number.isFinite(row.time) && url.protocol==='https:' && !url.username && !url.password && !url.port && url.hostname===new URL(briefSources[source].page).hostname;
     } catch {return false;}
   });
 }
@@ -52,9 +52,10 @@ export async function localizePendingNews(source, pending, translate=browserTran
     try{
       const u=new URL(row.url);
       if(row.source!==source||u.protocol!=='https:'||u.hostname!==new URL(briefSources[source].page).hostname||u.username||u.password||u.port||typeof row.title!=='string'||row.title.length>350||!Number.isFinite(row.time)||row.excerpt&&typeof row.excerpt!=='string')return null;
-      const [title,excerpt]=await Promise.all([translate(row.title),row.excerpt?translate(row.excerpt):null]);
-      if(!cyrillic(title)||row.excerpt&&!cyrillic(excerpt))return null;
-      return {...row,title,...(excerpt&&{excerpt}),language:'ru',translation:'machine'};
+      const title=await translate(row.title);
+      if(!cyrillic(title))return null;
+      const {excerpt,...metadata}=row;
+      return {...metadata,title,language:'ru',translation:'machine'};
     }catch{return null;}
   }))).filter(Boolean);
 }
@@ -71,23 +72,19 @@ async function mountBrief() {
       target.replaceChildren();
       for(const row of rows){
         const li=document.createElement('li'),a=document.createElement('a'),detail=document.createElement('small'),date=document.createElement('time');
-        a.href=row.url; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=row.title;
+        a.href=row.url; a.target=kind==='news'?'_top':'_blank'; a.rel='noopener noreferrer'; a.textContent=row.title;
         if(row.original)a.title=row.original;
         date.dateTime=new Date(row.time).toISOString(); date.textContent=fmt.format(row.time)+' МСК';
         detail.append(date,' · '+sourceName(row.source),row.topic?' · '+row.topic:'',row.tentative?' · предварительно':'');
-        li.append(a);
-        if(kind==='news'){
-          if(row.excerpt){const excerpt=document.createElement('div');excerpt.className='market-news-excerpt';excerpt.textContent=row.excerpt;li.append(excerpt);}
-          const translation=document.createElement('a');translation.className='market-news-translate';translation.href='https://translate.google.com/translate?sl=auto&tl=ru&u='+encodeURIComponent(row.url);translation.target='_blank';translation.rel='noopener noreferrer';translation.textContent='Открыть перевод статьи';
-          li.append(detail,translation);
-        }else li.append(detail);
+        if(kind==='news')a.className='market-news-source-link';
+        li.append(a,detail);
         target.append(li);
       }
       if(!rows.length){const li=document.createElement('li');li.textContent='Нет подтверждённых данных';target.append(li);}
       const sources=Object.entries(briefSources).filter(([,s])=>s.kind===kind).map(([id,s])=>{
         const result=statuses[id]; return s.name+': '+(!result?'проверка':result.live?'обновлено '+fmt.format(result.checkedAt):result.checkedAt?'снимок '+fmt.format(result.checkedAt):'недоступно');
       });
-      status.textContent=sources.join(' · ')+(kind==='calendar'?' · даты ФРС предварительные':' · русский перевод; полная статья у источника');
+      status.textContent=sources.join(' · ')+(kind==='calendar'?' · даты ФРС предварительные':' · Заголовки на русском · нажмите для перехода к источнику');
     }
   };
   try{

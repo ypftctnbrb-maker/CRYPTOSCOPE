@@ -242,7 +242,7 @@ test('market brief uses only fixed sources, filters fields and caches metadata',
     if(url.hostname==='api.mymemory.translated.net'){
       assert.equal(url.searchParams.get('langpair'),'en|ru');
       const text=url.searchParams.get('q');
-      assert.ok(['Bitcoin outlook & markets','Public news snippet.'].includes(text));
+      assert.equal(text,'Bitcoin outlook & markets');
       return Response.json({responseStatus:200,responseData:{translatedText:text.startsWith('Bitcoin')?'Перспективы биткоина и рынки':'Краткое сообщение о рынке.'}});
     }
     return new Response(rss);},{noMarketData:true,ownerCvd:true});
@@ -255,10 +255,11 @@ test('market brief uses only fixed sources, filters fields and caches metadata',
   const localized=(await result.json()).rows;
   assert.equal(localized.length,1);
   assert.equal(localized[0].title,'Перспективы биткоина и рынки');
-  assert.equal(localized[0].excerpt,'Краткое сообщение о рынке.');
+  assert.equal(localized[0].excerpt,undefined);
+  assert.equal(localized[0].url,'https://www.coindesk.com/markets/article');
   assert.equal(localized[0].language,'ru');
   assert.equal((await worker.fetch(req('/market-brief/desk'))).status,200);
-  assert.equal(loads.length,3);
+  assert.equal(loads.length,2);
   assert.deepEqual(loads[0],['https://www.coindesk.com/arc/outboundfeeds/rss/','manual']);
   assert.ok(loads.slice(1).every(([url,redirect])=>new URL(url).hostname==='api.mymemory.translated.net'&&redirect==='manual'));
   assert.equal((await worker.fetch(req('/market-data/mexc/klines'))).status,404);
@@ -292,4 +293,11 @@ test('news translation failure never relays English title as Russian', async () 
   assert.equal(localized[0].language,'ru');
   const snapshot=JSON.parse(readFileSync('assets/market-brief-snapshot.json','utf8'));
   for(const id of ['desk','fed','sec'])assert.ok(snapshot.sources[id].every(row=>row.language==='ru'&&/\p{Script=Cyrillic}/u.test(row.title)&&/\p{Script=Cyrillic}/u.test(row.excerpt)));
+});
+
+test('news links go directly to the publisher using a normal top-level hyperlink',()=>{
+  const source=readFileSync('assets/market-brief.mjs','utf8');
+  assert.match(source,/a\.href=row\.url; a\.target=kind==='news'\?'_top':'_blank'/);
+  assert.match(source,/a\.className='market-news-source-link'/);
+  assert.doesNotMatch(source,/translate\.google\.com/);
 });
