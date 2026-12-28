@@ -25,7 +25,7 @@ const get=async(url,signal)=>{
 };
 const seed=JSON.parse(gunzipSync(readFileSync(new URL('./owner-market-seed.json.gz',import.meta.url))));
 const cards=searchAssets(seed.catalogue,'',{owner:true,limit:Infinity}).assets;
-const symbols=['BNB','USD1','GIGGLE','ALLO','BANK','HEMI','BREV','OPEN'];
+const symbols=process.argv.length>2?process.argv.slice(2):['BNB','USD1','GIGGLE','ALLO','BANK','HEMI','BREV','OPEN'];
 const end=Math.floor(Date.now()/60000)*60000;
 console.log(JSON.stringify({cutoff:new Date(end).toISOString(),symbols,orderedWindows:[5,15,30,60,240,360,1440,10080],unit:'USDT'}));
 let failures=0;

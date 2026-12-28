@@ -420,7 +420,7 @@ test('independently reviewed HYPE and ASTER identities retain all eligible spot 
   assert.ok(invalid.every(card=>!card.cvdMarkets||!card.cvdMarkets.some(m=>m.venue==='hyperliquid')));
   const purr=cards.find(card=>card.ticker==='PURR');
   assert.deepEqual(purr.cvdMarkets.map(native).sort(),['hyperliquid:perp:PURR:USDC','hyperliquid:spot:PURR/USDC:USDC']);
-  assert.ok(cards.filter(card=>!['ASTER','HYPE','PURR','SOL','BNB','USD1','GIGGLE','ALLO','BANK','HEMI','BREV','OPEN'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
+  assert.ok(cards.filter(card=>!['ASTER','HYPE','PURR','SOL','BNB','USD1','GIGGLE','ALLO','BANK','HEMI','BREV','OPEN','AT','BANANAS31','BICO','BIO','BMT','DEXE','FORM','KERNEL','MMT','TUT'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
 });
 
 test('owner SOL keeps its existing card but includes the independently reviewed Aster native spot', async () => {
@@ -463,7 +463,7 @@ test('owner contract-reviewed spot pairs extend only CVD and preserve representa
   const {windowCvdMatrix}=await import('../assets/numeric-cvd.mjs');
   const seed=JSON.parse(gunzipSync(readFileSync(new URL('../docs/evidence/issue-128/owner-market-seed.json.gz',import.meta.url))));
   const get=c=>searchAssets(c,'',{owner:true,limit:Infinity}).assets;
-  const expected={BNB:'binance',USD1:'aster',GIGGLE:'aster',ALLO:'binance',BANK:'binance',HEMI:'aster',BREV:'binance',OPEN:'binance'};
+  const expected={BNB:'binance',USD1:'aster',GIGGLE:'aster',ALLO:'binance',BANK:'binance',HEMI:'aster',BREV:'binance',OPEN:'binance',AT:'aster',BANANAS31:'binance',BICO:'binance',BIO:'binance',BMT:'binance',DEXE:'aster',FORM:'aster',KERNEL:'binance',MMT:'aster',TUT:'binance'};
   const cards=get(seed.catalogue);
   assert.equal(cards.length,892);
   for(const [ticker,venue] of Object.entries(expected)){
@@ -482,6 +482,12 @@ test('owner contract-reviewed spot pairs extend only CVD and preserve representa
     assert.equal(rows.length,8);
     for(const row of rows) assert.deepEqual([row.result.status,row.result.complete,row.result.buy,row.result.sell,row.result.value],
       ['complete',2,10*row.minutes,7*row.minutes,3*row.minutes],ticker);
+    if(['BICO','KERNEL'].includes(ticker)){
+      const only=feeds.filter(f=>f.market.venue==='binance');
+      const subset=windowCvdMatrix(only,only,'spot',now,{quote:'USDT',candidates:2});
+      for(const row of subset) assert.deepEqual([row.result.status,row.result.complete,row.result.buy,row.result.sell,row.result.value],
+        ['confirmed',1,7*row.minutes,2*row.minutes,5*row.minutes],ticker);
+    }
   }
   for(const wrong of [{id:'BNBUSDC',quote:'USDC'},{base:'WBNB'},{active:false}]){
     const changed=structuredClone(seed.catalogue);
