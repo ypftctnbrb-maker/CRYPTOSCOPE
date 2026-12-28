@@ -9,7 +9,7 @@ const valuationPath = '/market-data/valuation';
 const valuationFx = ['bitcoin', 'ethereum', 'tether', 'usd-coin'];
 const maxResponseBytes = 256000;
 export const isolatedConnectPolicy = "connect-src 'self'";
-export const ownerCvdConnectPolicy = "connect-src 'self' https://api.hyperliquid.xyz wss://api.hyperliquid.xyz https://data-api.binance.vision https://fapi.binance.com https://sapi.asterdex.com https://fapi.asterdex.com https://api.coingecko.com https://api.alternative.me";
+export const ownerCvdConnectPolicy = "connect-src 'self' https://api.hyperliquid.xyz wss://api.hyperliquid.xyz https://data-api.binance.vision https://fapi.binance.com https://sapi.asterdex.com https://fapi.asterdex.com https://api.coingecko.com https://api.alternative.me https://api.mymemory.translated.net";
 export const marketSnapshotPaths = ['/assets/venue-catalogue.json', '/assets/market-cap-snapshot.json'];
 
 function candleRequest(url, venue, pairs, now) {
@@ -172,12 +172,16 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false, 
       }
       let rows = normalizeBrief(source, await readLimited(response), Date.now());
       if (!rows) throw Error('Invalid feed');
+      let pending=[];
       if(spec.kind==='news'){
-        const count=rows.length;
-        rows=await localizeBrief(rows,source,url.origin,context);
-        if(count&&!rows.length)throw Error('Translation unavailable');
+        const selected=rows.slice(0,source==='desk'?3:1);
+        rows=await localizeBrief(selected,source,url.origin,context);
+        const localized=new Set(rows.map(row=>row.url));
+        // The UI may translate these bounded public excerpts directly if the
+        // provider cannot be reached from the hosting region. Never display English.
+        pending=selected.filter(row=>!localized.has(row.url));
       }
-      const body = JSON.stringify({checkedAt:Date.now(), rows});
+      const body = JSON.stringify({checkedAt:Date.now(), rows, ...(pending.length&&{pending})});
       briefCache.set(source,{body,expires:Date.now()+900000});
       const result = marketResponse(body,source,900);
       if (globalThis.caches?.default && context?.waitUntil) context.waitUntil(globalThis.caches.default.put(url.href,result.clone()).catch(()=>{}));

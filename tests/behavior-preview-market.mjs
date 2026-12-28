@@ -280,7 +280,16 @@ test('calendar selects real future releases and uses Eastern DST, duplicate keys
 test('news translation failure never relays English title as Russian', async () => {
   const rss='<rss><channel><item><title>Bitcoin price</title><link>https://www.coindesk.com/markets/article</link><pubDate>'+new Date(Date.now()-60000).toUTCString()+'</pubDate></item></channel></rss>';
   const worker=createPreviewWorker({}, {mexc:[],bitfinex:[]},async url=>url.hostname==='api.mymemory.translated.net'?Response.json({responseStatus:200,responseData:{translatedText:'Bitcoin price'}}):new Response(rss),{noMarketData:true,ownerCvd:true});
-  assert.equal((await worker.fetch(new Request(origin+'/market-brief/desk'))).status,503);
+  const response=await worker.fetch(new Request(origin+'/market-brief/desk'));
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.deepEqual(body.rows,[]);
+  assert.equal(body.pending.length,1);
+  const {localizePendingNews}=await import('../assets/market-brief.mjs');
+  assert.deepEqual(await localizePendingNews('desk',body.pending,async()=> 'Bitcoin price'),[]);
+  const localized=await localizePendingNews('desk',body.pending,async()=> 'Цена биткоина');
+  assert.equal(localized[0].title,'Цена биткоина');
+  assert.equal(localized[0].language,'ru');
   const snapshot=JSON.parse(readFileSync('assets/market-brief-snapshot.json','utf8'));
   for(const id of ['desk','fed','sec'])assert.ok(snapshot.sources[id].every(row=>row.language==='ru'&&/\p{Script=Cyrillic}/u.test(row.title)&&/\p{Script=Cyrillic}/u.test(row.excerpt)));
 });
