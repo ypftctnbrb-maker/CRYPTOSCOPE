@@ -420,7 +420,7 @@ test('independently reviewed HYPE and ASTER identities retain all eligible spot 
   assert.ok(invalid.every(card=>!card.cvdMarkets||!card.cvdMarkets.some(m=>m.venue==='hyperliquid')));
   const purr=cards.find(card=>card.ticker==='PURR');
   assert.deepEqual(purr.cvdMarkets.map(native).sort(),['hyperliquid:perp:PURR:USDC','hyperliquid:spot:PURR/USDC:USDC']);
-  assert.ok(cards.filter(card=>!['ASTER','HYPE','PURR','SOL'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
+  assert.ok(cards.filter(card=>!['ASTER','HYPE','PURR','SOL','BNB','USD1','GIGGLE','ALLO','BANK','HEMI','BREV','OPEN'].includes(card.ticker)).every(card=>card.cvdMarkets===undefined));
 });
 
 test('owner SOL keeps its existing card but includes the independently reviewed Aster native spot', async () => {
@@ -455,6 +455,48 @@ test('owner SOL keeps its existing card but includes the independently reviewed 
   }
   const isolated = searchAssets(seed.catalogue,'SOL',{owner:false,limit:Infinity}).assets;
   assert.ok(isolated.every(card=>card.cvdMarkets===undefined));
+});
+
+test('owner contract-reviewed spot pairs extend only CVD and preserve representative cards', async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {gunzipSync}=await import('node:zlib');
+  const {windowCvdMatrix}=await import('../assets/numeric-cvd.mjs');
+  const seed=JSON.parse(gunzipSync(readFileSync(new URL('../docs/evidence/issue-128/owner-market-seed.json.gz',import.meta.url))));
+  const get=c=>searchAssets(c,'',{owner:true,limit:Infinity}).assets;
+  const expected={BNB:'binance',USD1:'aster',GIGGLE:'aster',ALLO:'binance',BANK:'binance',HEMI:'aster',BREV:'binance',OPEN:'binance'};
+  const cards=get(seed.catalogue);
+  assert.equal(cards.length,892);
+  for(const [ticker,venue] of Object.entries(expected)){
+    const selected=cards.filter(a=>a.ticker===ticker);
+    assert.equal(selected.length,1,ticker);
+    const [card]=selected;
+    assert.equal(card.key,JSON.stringify([venue,'spot',ticker+'USDT']));
+    assert.deepEqual(card.markets.map(m=>m.venue),[venue]);
+    assert.deepEqual(card.cvdMarkets?.filter(m=>m.type==='spot').map(m=>[m.venue,m.id,m.quote]).sort(),[
+      ['aster',ticker+'USDT','USDT'],['binance',ticker+'USDT','USDT']
+    ],ticker);
+    const feeds=card.cvdMarkets.filter(m=>m.type==='spot').map(m=>({market:m,snapshot:{unit:'USDT',minutes:Array.from({length:10080},(_,i)=>({
+      time:now-(10080-i)*60000,buy:m.venue==='binance'?'7':'3',sell:m.venue==='binance'?'2':'5',count:1
+    }))}}));
+    const rows=windowCvdMatrix(feeds,feeds,'spot',now,{quote:'USDT',candidates:2});
+    assert.equal(rows.length,8);
+    for(const row of rows) assert.deepEqual([row.result.status,row.result.complete,row.result.buy,row.result.sell,row.result.value],
+      ['complete',2,10*row.minutes,7*row.minutes,3*row.minutes],ticker);
+  }
+  for(const wrong of [{id:'BNBUSDC',quote:'USDC'},{base:'WBNB'},{active:false}]){
+    const changed=structuredClone(seed.catalogue);
+    const market=changed.aster.find(s=>s.scope==='spot').markets.find(m=>m.id==='BNBUSDT');
+    Object.assign(market,wrong);
+    const card=get(changed).find(a=>a.ticker==='BNB');
+    assert.ok(!card.cvdMarkets?.some(m=>m.type==='spot'&&m.venue==='aster'));
+  }
+  const identities=JSON.parse(readFileSync(new URL('../assets/owner-cap-identities.json',import.meta.url))).markets;
+  identities.aster.BNBUSDT={coinId:'different-asset',base:'BNB',quote:'USDT'};
+  const conflicting=searchAssets(seed.catalogue,'BNB',{owner:true,limit:Infinity,ownerIdentities:identities}).assets.filter(a=>a.ticker==='BNB');
+  assert.equal(conflicting.length,2);
+  assert.ok(conflicting.every(card=>!card.cvdMarkets?.some(m=>m.type==='spot'&&m.venue!==card.markets[0].venue)));
+  for(const card of cards.filter(a=>a.ticker==='USDC')) assert.ok(!card.cvdMarkets?.some(m=>m.type==='spot'&&m.venue!==card.markets[0].venue));
+  assert.ok(searchAssets(seed.catalogue,'BNB',{owner:false,limit:Infinity}).assets.every(a=>a.cvdMarkets===undefined));
 });
 
 test('owner Binance futures CVD uses reviewed native markets, separate caches and all eight windows', async()=>{

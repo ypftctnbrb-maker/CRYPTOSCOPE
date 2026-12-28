@@ -103,8 +103,13 @@ export function isCatalogueValuation(value, now) {
 // Independent official native identity evidence, not a ticker or valuation
 // match. See CVD-OWNER-MATRIX.md for the matching token IDs and source URLs.
 // Keep wrapped/reidentified assets and different market types out of these joins.
+const reviewedOwnerSpotSymbols = Object.freeze({
+  solana: 'SOL', 'aster-2': 'ASTER', binancecoin: 'BNB',
+  'usd1-wlfi': 'USD1', 'giggle-fund': 'GIGGLE', allora: 'ALLO',
+  'lorenzo-protocol': 'BANK', hemi: 'HEMI', brevis: 'BREV', 'openledger-2': 'OPEN',
+});
 function reviewedOwnerSpotCvd(coinId, market) {
-  if (!market.active || market.type !== 'spot') return false;
+  if (market.active !== true || market.type !== 'spot') return false;
   if (coinId === 'hyperliquid' && market.base === 'HYPE') {
     if (market.venue === 'binance') return market.id === 'HYPEUSDT' && market.quote === 'USDT';
     return market.venue === 'hyperliquid' && market.id === '@107' && market.quote === 'USDC' &&
@@ -112,13 +117,9 @@ function reviewedOwnerSpotCvd(coinId, market) {
       market.assetIds[0] === '0x0d01dc56dcaaca66ad901c959b4011ec' &&
       market.assetIds[1] === '0x6d1e7cde53ba9467b783cb7c530ce054';
   }
-  // The official Aster deposit contract credits native SOL to the spot
-  // account, and the Binance SOLUSDT listing identifies native Solana.
-  // Both active SOLUSDT symbols were observed in the native catalogues.
-  if (coinId === 'solana') return ['binance', 'aster'].includes(market.venue) &&
-    market.base === 'SOL' && market.id === 'SOLUSDT' && market.quote === 'USDT';
-  return coinId === 'aster-2' && ['binance', 'aster'].includes(market.venue) &&
-    market.base === 'ASTER' && market.id === 'ASTERUSDT' && market.quote === 'USDT';
+  const symbol = Object.hasOwn(reviewedOwnerSpotSymbols, coinId) && reviewedOwnerSpotSymbols[coinId];
+  return !!symbol && ['binance', 'aster'].includes(market.venue) &&
+    market.base === symbol && market.id === symbol + 'USDT' && market.quote === 'USDT';
 }
 
 function reviewedOwnerCvdMarkets(coinId, primary, group) {
@@ -154,10 +155,11 @@ function ownerDisplayCards(candidates, identities) {
   }
   const cards = [...known].map(([coinId, group]) => {
     const [primary] = group.sort(prefer);
-    // An independently reviewed native SOL market must not be discarded
-    // because its exchange lacks a CoinGecko valuation mapping. Do not
-    // change the representative card or treat other unknown tickers as joins.
-    const reviewedGroup = coinId === 'solana' ? [...group, ...(unknown.get('SOL') ?? [])] : group;
+    // An independently reviewed market must not be discarded because its
+    // exchange lacks a valuation mapping. Only explicitly reviewed exact
+    // native markets qualify; other known IDs and unknown tickers stay apart.
+    const symbol = Object.hasOwn(reviewedOwnerSpotSymbols, coinId) && reviewedOwnerSpotSymbols[coinId];
+    const reviewedGroup = symbol ? [...group, ...(unknown.get(symbol) ?? [])] : group;
     const cvdMarkets = reviewedOwnerCvdMarkets(coinId, primary, reviewedGroup);
     return { ...primary, ...(cvdMarkets && { cvdMarkets }), displayKeys: group.map(asset => asset.key),
       displaySearch: group.flatMap(asset => [asset.ticker, asset.name, ...asset.markets.map(m => m.id)]) };
