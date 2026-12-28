@@ -1,4 +1,5 @@
-// Fixed pilot identities: the first five in the verified 24 December catalogue.
+import { browserTranslate } from './market-brief.mjs?v=9b6befcf3f93';
+// Reviewed milestones for the initial five profiles. All other catalogue cards use verified provider identity.
 // Facts and upcoming milestones are explicitly dated, not inferred from price.
 export const profileChecked = '2026-12-29';
 export const coinProfiles = Object.freeze({
@@ -44,15 +45,25 @@ export const coinProfiles = Object.freeze({
   }
 });
 export const profileIds = Object.keys(coinProfiles);
-export const profileMarketUrl = 'https://api.coingecko.com/api/v3/coins/markets?'+new URLSearchParams({vs_currency:'usd',ids:profileIds.join(','),sparkline:'false'});
+export const validProfileId = id=>typeof id==='string'&&/^[a-z0-9][a-z0-9_-]{0,127}$/.test(id);
+export function marketUrl(ids) {
+  const valid=[...new Set(ids.filter(validProfileId))].slice(0,50);
+  return 'https://api.coingecko.com/api/v3/coins/markets?'+new URLSearchParams({vs_currency:'usd',ids:valid.join(','),sparkline:'false',per_page:String(valid.length)});
+}
+export const profileMarketUrl = marketUrl(profileIds);
+export function profileDescriptor(asset,id) {
+  const verified=validProfileId(id)?id:null;
+  if(verified&&Object.hasOwn(coinProfiles,verified))return {...coinProfiles[verified],id:verified};
+  return {id:verified,name:asset.name||asset.ticker,symbol:asset.ticker,summary:null,links:[],news:null};
+}
 const finite = value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
-export function normalizeProfileMarkets(rows, now=Date.now()) {
+export function normalizeProfileMarkets(rows, now=Date.now(), allowed=new Set(profileIds)) {
   if(!Array.isArray(rows))return {};
   return Object.fromEntries(rows.flatMap(row=>{
-    if(!row||!Object.hasOwn(coinProfiles,row.id)||typeof row.symbol!=='string'||row.symbol.toUpperCase()!==coinProfiles[row.id].symbol)return [];
+    if(!row||!validProfileId(row.id)||!allowed.has(row.id)||typeof row.symbol!=='string'||!row.symbol||row.symbol.length>32||(Object.hasOwn(coinProfiles,row.id)&&row.symbol.toUpperCase()!==coinProfiles[row.id].symbol))return [];
     const at=Date.parse(row.last_updated);
     if(!Number.isFinite(at)||at>now+300000||at<=0)return [];
-    return [[row.id,{at,price:finite(row.current_price),cap:finite(row.market_cap),volume:finite(row.total_volume),fdv:finite(row.fully_diluted_valuation),circulating:finite(row.circulating_supply),total:finite(row.total_supply),max:finite(row.max_supply)}]];
+    return [[row.id,{at,symbol:row.symbol.toUpperCase(),price:finite(row.current_price),cap:finite(row.market_cap),volume:finite(row.total_volume),fdv:finite(row.fully_diluted_valuation),circulating:finite(row.circulating_supply),total:finite(row.total_supply),max:finite(row.max_supply)}]];
   }));
 }
 export function futureMilestones(profile,now=Date.now()) {
@@ -73,35 +84,83 @@ function link(label,url) {const a=node('a',label);a.href=url;a.target='_top';a.r
 function section(panel,title) {const x=node('section',null,'coin-profile-section');x.append(node('h3',title));panel.append(x);return x;}
 function note(parent,text) {parent.append(node('small',text,'coin-profile-note'));}
 function fields(parent,entries) {const dl=node('dl',null,'coin-profile-metrics');for(const [label,value] of entries){const d=node('div');d.append(node('dt',label),node('dd',value));dl.append(d);}parent.append(dl);}
-let marketCache={}, marketChecked=0, inflight;
-async function loadMarkets(onSnapshot) {
-  if(Date.now()-marketChecked<300000)return marketCache;
-  if(inflight)return inflight;
-  marketChecked=Date.now();
-  inflight=(async()=>{
-    if(!Object.keys(marketCache).length) {
-      try {
-        const snapshot=await fetch('./assets/coin-profile-snapshot.json',{signal:AbortSignal.timeout(3000)});
-        if(snapshot.ok) marketCache=normalizeProfileMarkets(await snapshot.json());
-        if(Object.keys(marketCache).length)onSnapshot?.(marketCache);
-      } catch {}
-    }
+const marketCache=new Map(), requestedAt=new Map(), metadataCache=new Map();
+let snapshotPending, marketQueue=Promise.resolve(), marketBlockedUntil=0, metaBlockedUntil=0, metadataQueue=Promise.resolve();
+function mergeMarkets(data) {
+  for(const [id,value] of Object.entries(data))if(!marketCache.has(id)||value.at>=marketCache.get(id).at)marketCache.set(id,value);
+}
+async function loadSnapshot() {
+  if(!snapshotPending)snapshotPending=(async()=>{
     try {
-      const response=await fetch(profileMarketUrl,{signal:AbortSignal.timeout(10000),credentials:'omit'});
-      if(!response.ok)throw Error('HTTP '+response.status);
-      const data=normalizeProfileMarkets(await response.json());
-      for(const [id,value] of Object.entries(data))if(!marketCache[id]||value.at>=marketCache[id].at)marketCache[id]=value;
-    } catch { /* Leave unavailable values explicitly absent, never estimate supply. */ }
-    finally {inflight=null;}
-    return marketCache;
+      const response=await fetch('./assets/coin-profile-snapshot.json',{signal:AbortSignal.timeout(3500)});
+      if(response.ok){const rows=await response.json();if(Array.isArray(rows))mergeMarkets(normalizeProfileMarkets(rows,Date.now(),new Set(rows.map(r=>r?.id).filter(validProfileId))));}
+    } catch {}
   })();
-  return inflight;
+  return snapshotPending;
+}
+async function loadMarkets(ids,onSnapshot) {
+  const scope=[...new Set(ids.filter(validProfileId))].slice(0,50);
+  await loadSnapshot();onSnapshot?.();
+  const work=marketQueue.then(async()=>{
+    const now=Date.now(),wanted=scope.filter(id=>!requestedAt.has(id)||now-requestedAt.get(id)>300000);
+    if(!wanted.length||now<marketBlockedUntil)return;
+    for(const id of wanted)requestedAt.set(id,now);
+    try {
+      const response=await fetch(marketUrl(wanted),{signal:AbortSignal.timeout(10000),credentials:'omit'});
+      if(!response.ok){marketBlockedUntil=Date.now()+([403,429].includes(response.status)?300000:30000);return;}
+      mergeMarkets(normalizeProfileMarkets(await response.json(),Date.now(),new Set(wanted)));
+      marketBlockedUntil=Date.now()+4000;
+    } catch { marketBlockedUntil=Date.now()+30000; }
+  });
+  marketQueue=work.catch(()=>{});
+  await work;
+}
+const safeLink=value=>{
+  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&u.hostname.includes('.')&&value.length<=512?u.href:null;}catch{return null;}
+};
+const stripDescription=text=>typeof text==='string'?text.replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|quot|lt|gt|#\d+);/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,25).join(' ').slice(0,350):'';
+export function normalizeProject(data,id) {
+  if(!validProfileId(id)||data?.id!==id)return null;
+  const links=data.links??{}, out=[];
+  const append=(label,value)=>{const u=safeLink(value);if(u&&!out.some(x=>x[1]===u))out.push([label,u]);};
+  append('Сайт проекта (CoinGecko)',links.homepage?.find?.(safeLink));
+  append('Документация',links.whitepaper);
+  append('Обозреватель сети',links.blockchain_site?.find?.(safeLink));
+  append('Репозиторий',links.repos_url?.github?.find?.(safeLink));
+  append('Объявления проекта',links.announcement_url?.find?.(safeLink));
+  return {summary:stripDescription(data.description?.ru),english:stripDescription(data.description?.en),links:out,checkedAt:Date.now()};
+}
+async function loadProject(id,active) {
+  if(!validProfileId(id))return null;
+  const cached=metadataCache.get(id);
+  if(cached&&Date.now()-cached.at<86400000)return cached.promise;
+  const pending=metadataQueue.then(async()=>{
+    if(!active()||Date.now()<metaBlockedUntil)return null;
+    try{
+      const url='https://api.coingecko.com/api/v3/coins/'+encodeURIComponent(id)+'?localization=true&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false';
+      const response=await fetch(url,{signal:AbortSignal.timeout(10000),credentials:'omit'});
+      if(!response.ok){metaBlockedUntil=Date.now()+([403,429].includes(response.status)?300000:30000);return null;}
+      const data=normalizeProject(await response.json(),id);
+      metaBlockedUntil=Date.now()+4000;
+      if(data&&(!data.summary||!/\p{Script=Cyrillic}/u.test(data.summary))&&data.english&&active()){
+        const translated=await browserTranslate(data.english);
+        if(translated){data.summary=translated;data.machineTranslated=true;}
+      }
+      return data;
+    }catch{metaBlockedUntil=Date.now()+30000;return null;}
+  });
+  metadataQueue=pending.catch(()=>{});
+  if(metadataCache.size>=300)metadataCache.delete(metadataCache.keys().next().value);
+  metadataCache.set(id,{at:Date.now(),promise:pending});
+  const result=await pending;
+  if(!result)metadataCache.delete(id);
+  return result;
 }
 function fillNews(target,profile) {
   target.replaceChildren();
   const matches=[...document.querySelectorAll('#market-news-list li')].filter(li=>{
     const a=li.querySelector('a');
-    return a&&profile.news.test(a.textContent+' '+(a.title||'')+' '+li.querySelector('small')?.textContent);
+    return a&&profile.news&&profile.news.test(a.textContent+' '+(a.title||'')+' '+li.querySelector('small')?.textContent);
   }).slice(0,5);
   for(const item of matches){const a=item.querySelector('a');const row=node('div',null,'coin-profile-news');row.append(link(a.textContent,a.href));const meta=item.querySelector('small');if(meta)note(row,meta.textContent);target.append(row);}
   if(!matches.length)note(target,'В подключённой ленте пока нет публикаций об этой монете.');
@@ -109,37 +168,46 @@ function fillNews(target,profile) {
 export function createCoinProfileController(list) {
   let openKey=null, panel=null, observer=null;
   function close(){observer?.disconnect();observer=null;panel?.remove();panel=null;openKey=null;list.classList.remove('coin-profile-open');for(const b of list.querySelectorAll('button[data-market-key][aria-expanded]')){b.setAttribute('aria-expanded','false');b.removeAttribute('aria-controls');}}
-  function attach(row,button,key,id) {
-    if(!Object.hasOwn(coinProfiles,id))return;
+  function attach(row,button,key,profile) {
+    const id=profile.id??'unverified';
     button.setAttribute('aria-expanded',String(openKey===key));
     button.dataset.coinProfile=id;
     if(openKey===key)button.setAttribute('aria-controls','coin-profile-'+id);
     if(openKey===key&&panel){row.append(panel);list.classList.add('coin-profile-open');}
   }
   function reconcile(){if(openKey&&!panel?.isConnected)close();}
-  function toggle(row,button,key,id) {
-    if(!Object.hasOwn(coinProfiles,id)){close();return;}
+  function toggle(row,button,key,profile,pageIds=[]) {
+    const id=profile.id??'unverified';
     if(openKey===key){close();return;}
-    close();openKey=key;const profile=coinProfiles[id];
+    close();openKey=key;
     const current=panel=node('div',null,'coin-profile');current.id='coin-profile-'+id;
     button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',current.id);
     row.append(current);list.classList.add('coin-profile-open');
     const intro=section(current,profile.name+' · '+profile.symbol);
-    intro.append(node('p',profile.summary),link('О проекте',profile.source));
+    const summary=node('p',profile.summary??(profile.id?'Загрузка описания проекта…':'Идентификатор проекта не подтверждён. Сторонние данные не привязываются по одному тикеру.'));
+    intro.append(summary);if(profile.source)intro.append(link('О проекте',profile.source));
     const metrics=section(current,'Токеномика'),marketBody=node('div'),releaseBody=node('div');
     metrics.append(marketBody);
     const events=section(current,'Предстоящие события');
     const upcoming=futureMilestones(profile);
     if(upcoming.event){const e=upcoming.event;events.append(link(e.title,e.url),node('p',e.period),node('p',e.detail));note(events,'Проверено '+profileChecked);}
     else if(upcoming.release){events.append(link('Разблокирование escrow XRP',upcoming.release.url));note(events,date.format(Date.parse(upcoming.release.at))+' МСК');}
-    else note(events,'Нет подтверждённых дат в пилотной карточке.');
-    const unlock=section(current,'Разлоки и эмиссия');unlock.append(node('p',profile.unlock),link('Источник',profile.supplySource),releaseBody);
+    else note(events,'Нет подтверждённых дат в подключённых источниках.');
+    const unlock=section(current,'Разлоки и эмиссия');unlock.append(node('p',profile.unlock??'Подтверждённое расписание разлоков отсутствует. Разница общего и циркулирующего предложения не является датой или объёмом разлока.'));if(profile.supplySource)unlock.append(link('Источник',profile.supplySource));unlock.append(releaseBody);
+    if(profile.id&&!profile.news&&/^[A-Z0-9]{3,12}$/.test(profile.symbol)&&!['THE','ONE','AND','NOT','FOR','ARE','ALL','TOP','NEW','YOU','CAN','USD','TON','GAS','NOW','SUN'].includes(profile.symbol))profile.news=new RegExp('(?:^|[^A-Za-z0-9])'+profile.symbol+'(?:$|[^A-Za-z0-9])','u');
     const news=section(current,'Новости'),newsBody=node('div');news.append(newsBody);fillNews(newsBody,profile);
     const newsList=document.getElementById('market-news-list');if(newsList){observer=new MutationObserver(()=>fillNews(newsBody,profile));observer.observe(newsList,{childList:true,subtree:true});}
     const official=section(current,'Ресурсы и ончейн');note(official,'Ончейн-метрики пока доступны по ссылкам на обозреватели.');for(const [label,url] of profile.links)official.append(link(label,url));
+    if(profile.id&&!profile.summary)void loadProject(profile.id,()=>panel===current).then(data=>{
+      if(panel!==current)return;
+      summary.textContent=data?.summary&&/\p{Script=Cyrillic}/u.test(data.summary)?data.summary:'Русскоязычное описание пока недоступно.';
+      if(data){note(intro,'Описание и ссылки · CoinGecko · '+date.format(data.checkedAt)+' МСК'+(data.machineTranslated?' · машинный перевод':''));for(const [label,url] of data.links)official.append(link(label,url));}
+      if(!data?.links.length)note(official,'Подтверждённые ссылки пока недоступны.');
+    });
+    if(!profile.id)note(official,'Нет подтверждённого идентификатора для поиска ресурсов.');
     const renderMarket=market=>{
       marketBody.replaceChildren();releaseBody.replaceChildren();
-      fields(marketBody,[['Объём торгов 24ч',display(market?.volume,usd)],['FDV',display(market?.fdv,usd)],['В обращении',market?.circulating==null?'Нет данных':display(market.circulating)+' '+profile.symbol],['Общее предложение',market?.total==null?'Нет данных':display(market.total)+' '+profile.symbol],['Макс. предложение',market?.max==null?'Нет данных':display(market.max)+' '+profile.symbol]]);
+      fields(marketBody,[['Объём торгов 24ч',display(market?.volume,usd)],['FDV',display(market?.fdv,usd)],['В обращении',market?.circulating==null?'Нет данных':display(market.circulating)+' '+(market.symbol??profile.symbol)],['Общее предложение',market?.total==null?'Нет данных':display(market.total)+' '+(market.symbol??profile.symbol)],['Макс. предложение',market?.max==null?'Нет данных':display(market.max)+' '+(market.symbol??profile.symbol)]]);
       if(market){note(marketBody,'CoinGecko · '+date.format(market.at)+' МСК'+(Date.now()-market.at>300000?' · данные не свежие':''));marketBody.append(link('Powered by CoinGecko','https://www.coingecko.com/en/api'));}
       else note(marketBody,'CoinGecko · данные недоступны');
       if(upcoming.release){const r=upcoming.release,estimate=releaseEstimate(r,market);
@@ -149,9 +217,10 @@ export function createCoinProfileController(list) {
       }
     };
     note(marketBody,'Загрузка показателей CoinGecko…');
-    if(marketCache[id])renderMarket(marketCache[id]);
-    const applyMarkets=data=>{if(panel===current)renderMarket(data[id]);};
-    void loadMarkets(applyMarkets).then(applyMarkets);
+    if(!profile.id){renderMarket(null);note(marketBody,'Требуется подтверждённый идентификатор.');return;}
+    if(marketCache.has(id))renderMarket(marketCache.get(id));
+    const applyMarkets=()=>{if(panel===current)renderMarket(marketCache.get(id));};
+    void loadMarkets([id,...pageIds],applyMarkets).then(applyMarkets);
   }
   return {attach,reconcile,toggle,close};
 }

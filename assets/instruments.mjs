@@ -1,4 +1,4 @@
-import { createCoinProfileController, coinProfiles } from './coin-profiles.mjs?v=39d6cfdeb8ce';
+import { createCoinProfileController, profileDescriptor } from './coin-profiles.mjs?v=73d8a5fcf591';
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
@@ -322,15 +322,15 @@ function render() {
       info.append(title, quote, marketCap);
     } else info.append(ticker, description, marketCap, quote);
     button.append(asset.logo ? loadCardLogo() : logoFallback, info);
-    const profileId = profileIdentities.get(asset.key);
+    const profile = coinProfileController ? profileDescriptor(asset,profileIdentities.get(asset.key)) : null;
     button.addEventListener('click', () => {
       if (asset.logo && logoFallback.parentElement === button) logoFallback.replaceWith(loadCardLogo());
-      if(coinProfileController) coinProfileController.toggle(row,button,asset.key,profileId);
+      if(coinProfileController) coinProfileController.toggle(row,button,asset.key,profile,[...profileIdentities.values()]);
       selectCatalogueAsset(asset);
     });
     const row = document.createElement('li');
     row.append(button);
-    if(coinProfileController && Object.hasOwn(coinProfiles,profileId)) coinProfileController.attach(row,button,asset.key,profileId);
+    if(coinProfileController) coinProfileController.attach(row,button,asset.key,profile);
     return row;
   }));
   coinProfileController?.reconcile();

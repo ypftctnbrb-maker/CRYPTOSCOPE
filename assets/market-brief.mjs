@@ -23,7 +23,7 @@ const cyrillic=value=>typeof value==='string'&&value.length<=700&&/\p{Script=Cyr
 let localCache=[];
 try { const saved=JSON.parse(localStorage.getItem(translationKey)||'[]');if(Array.isArray(saved))localCache=saved.filter(v=>Array.isArray(v)&&v.length===3&&cyrillic(v[1])&&now()-v[2]<30*86400000).slice(-80); } catch {}
 let browserBudget=0, browserBlocked=false;
-async function browserTranslate(text) {
+export async function browserTranslate(text) {
   if(typeof text!=='string')return null;
   const bytes=new TextEncoder().encode(text).length;
   if(!bytes||bytes>500)return null;

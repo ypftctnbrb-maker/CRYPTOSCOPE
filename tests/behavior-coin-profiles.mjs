@@ -27,3 +27,24 @@ test('scheduled XRP escrow amount, market-value estimate and expiry are separate
   assert.equal(futureMilestones(coinProfiles.ethereum,Date.parse('2027-07-01')).event,null);
   assert.equal(futureMilestones(coinProfiles['usd-coin'],now).event,null);
 });
+
+test('universal profile: verified ID used, unverified native market remains expandable but cannot query by ticker', async()=>{
+  const {profileDescriptor,marketUrl,normalizeProject}=await import('../assets/coin-profiles.mjs');
+  const sol=profileDescriptor({key:'SOL',ticker:'SOL',name:'Solana'},'solana');
+  assert.equal(sol.id,'solana');assert.equal(sol.summary,null);
+  assert.equal(profileDescriptor({key:'unknown',ticker:'SOL',name:'Unknown'},undefined).id,null);
+  assert.equal(profileDescriptor({key:'unknown',ticker:'SOL',name:'Unknown'},'https://example.com').id,null);
+  assert.equal(new URL(marketUrl(['solana','solana','https://bad','bitcoin'])).searchParams.get('ids'),'solana,bitcoin');
+  assert.equal(normalizeProject({id:'other'},'solana'),null);
+  const meta=normalizeProject({id:'solana',description:{ru:'Описание <b>проекта</b>'},links:{homepage:['javascript:bad','https://solana.com/'],blockchain_site:['http://bad','https://explorer.solana.com/']}},'solana');
+  assert.equal(meta.summary,'Описание проекта');
+  assert.deepEqual(meta.links.map(x=>x[1]),['https://solana.com/','https://explorer.solana.com/']);
+});
+test('bulk observations are returned only for requested exact IDs',()=>{
+  const data=JSON.parse(fs.readFileSync(new URL('../assets/coin-profile-snapshot.json',import.meta.url)));
+  const allowed=new Set(data.map(r=>r.id));
+  const result=normalizeProfileMarkets(data,Date.parse('2026-12-29T04:00:00Z'),allowed);
+  assert(Object.keys(result).length>=570);
+  assert(result.solana.circulating>0);
+  assert.deepEqual(Object.keys(normalizeProfileMarkets(data,Date.parse('2026-12-29T04:00:00Z'),new Set(['solana']))),['solana']);
+});
