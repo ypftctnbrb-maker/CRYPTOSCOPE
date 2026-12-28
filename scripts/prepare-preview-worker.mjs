@@ -125,7 +125,8 @@ function allowedMarkets() {
   return markets;
 }
 const markets = allowedMarkets();
-const runtime = readFileSync(new URL('./preview-market-worker.mjs', import.meta.url), 'utf8');
+const runtime = readFileSync(new URL('../assets/market-brief-data.mjs', import.meta.url), 'utf8') + '\n' +
+  readFileSync(new URL('./preview-market-worker.mjs', import.meta.url), 'utf8').replace(/^import .*market-brief-data\.mjs';\n/, '');
 mkdirSync(resolve(output, '..'), { recursive: true });
 writeFileSync(output, runtime + '\nexport default createPreviewWorker(' + JSON.stringify(payload) + ', ' +
   JSON.stringify(markets) + ', undefined, ' + JSON.stringify({ noMarketData, ...(ownerCvd && { ownerCvd }) }) + ');\n');

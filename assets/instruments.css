@@ -723,3 +723,12 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 @media (max-width: 720px) {
   .chart-pane-legend { inset-inline-end: 48px; max-width: calc(100% - 54px); scrollbar-width: none; }
 }
+
+/* Calendar and news remain in the existing market card layout. */
+.market-brief-list { list-style: none; padding: 0; margin: 0 0 10px; }
+.market-brief-list li { padding-block: 8px; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); overflow-wrap: anywhere; }
+.market-brief-list li:last-child { border-bottom: 0; }
+.market-brief-list a { color: inherit; font-size: .88rem; line-height: 1.35; text-decoration: none; }
+.market-brief-list a:hover, .market-brief-list a:focus-visible { text-decoration: underline; }
+.market-brief-list small { display: block; margin-top: 4px; line-height: 1.4; font-size: .72rem; }
+.market-brief-status { display: block; font-size: .7rem; line-height: 1.4; overflow-wrap: anywhere; }

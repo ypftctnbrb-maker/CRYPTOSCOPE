@@ -1,3 +1,4 @@
+import { briefSources, normalizeBrief } from '../assets/market-brief-data.mjs';
 // This Worker is packaged only for the isolated PREVIEW.
 const dayMs = 86400000;
 const mexcIntervals = new Map([['5m', 300000], ['15m', 900000], ['30m', 1800000],
@@ -98,6 +99,44 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false, 
   const limits = Object.fromEntries(Object.entries({ mexc: 180, bitfinex: 2200, coingecko: 4000 })
     .map(([venue, gap]) => [venue, { gap, next: 0, retry: 0, failures: 0 }]));
   const responses = new Map();
+  const briefCache = new Map();
+  // Public release metadata, separate from exchange routes. No caller-supplied URLs.
+  async function brief(request, url, source, context) {
+    if (request.method !== 'GET') return errorResponse(405, 'GET required', { allow: 'GET' });
+    if (!ownerCvd || url.search || !Object.hasOwn(briefSources, source)) return errorResponse(404, 'Unknown news source');
+    const now = Date.now();
+    const local = briefCache.get(source);
+    if (local?.expires > now) return local.body ? marketResponse(local.body, source, 300) : errorResponse(503, 'Feed unavailable');
+    const cached = await globalThis.caches?.default?.match(url.href).catch(() => null);
+    if (cached) return cached;
+    // Back off after failures, including 429, rather than repeatedly requesting the publisher.
+    briefCache.set(source, { expires: now + 60000 });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      const spec = briefSources[source];
+      const options = { redirect: 'manual', signal: controller.signal, headers: { accept: 'application/rss+xml, application/xml, text/calendar, text/plain' } };
+      const response = await (load ? load(new URL(spec.url), options) : globalThis.fetch(spec.url, options));
+      if (!response.ok) {
+        await response.body?.cancel();
+        const retry = response.headers.get('retry-after');
+        const ms = /^\d+$/.test(retry ?? '') ? Number(retry)*1000 : Date.parse(retry)-Date.now();
+        briefCache.set(source,{expires:Date.now()+Math.max(900000, Number.isFinite(ms)?ms:0)});
+        return errorResponse(503, 'Feed unavailable');
+      }
+      const rows = normalizeBrief(source, await readLimited(response), Date.now());
+      if (!rows) throw Error('Invalid feed');
+      const body = JSON.stringify({checkedAt:Date.now(), rows});
+      briefCache.set(source,{body,expires:Date.now()+900000});
+      const result = marketResponse(body,source,900);
+      if (globalThis.caches?.default && context?.waitUntil) context.waitUntil(globalThis.caches.default.put(url.href,result.clone()).catch(()=>{}));
+      return result;
+    } catch {
+      briefCache.set(source,{expires:Date.now()+900000});
+      return errorResponse(503,'Feed unavailable');
+    } finally { clearTimeout(timer); }
+  }
+
 
   async function market(request, url, venue, context) {
     if (request.method !== 'GET') return errorResponse(405, 'GET required', { allow: 'GET' });
@@ -184,6 +223,7 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false, 
   return {
     async fetch(request, env, context) {
       const url = new URL(request.url);
+      if (url.pathname.startsWith('/market-brief/')) return brief(request, url, url.pathname.slice('/market-brief/'.length), context);
       if (noMarketData && (url.pathname.startsWith('/market-data/') || marketSnapshotPaths.includes(url.pathname))) {
         return errorResponse(404, 'Market data unavailable in this build');
       }

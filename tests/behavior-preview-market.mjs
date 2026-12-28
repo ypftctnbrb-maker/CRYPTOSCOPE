@@ -227,3 +227,39 @@ test('both isolated builds narrow HTML CSP and deny Binance archive and live rou
     }
   }
 });
+
+test('market brief uses only fixed sources, filters fields and caches metadata', async () => {
+  const { normalizeBrief } = await import('../assets/market-brief-data.mjs');
+  const now=Date.now(), pub=new Date(now-60000).toUTCString();
+  const rss='<rss><channel><item><title>Bitcoin outlook &amp; markets</title><link>https://www.coindesk.com/markets/article?tracking=1</link><pubDate>'+pub+'</pubDate><description>Never relay full text</description></item><item><title>Bitcoin duplicate</title><link>https://www.coindesk.com/markets/article</link><pubDate>'+pub+'</pubDate></item><item><title>Bad URL</title><link>https://example.org/</link><pubDate>'+pub+'</pubDate></item></channel></rss>';
+  const normalized=normalizeBrief('desk',rss,now);
+  assert.equal(normalized.length,1);
+  assert.equal(normalized[0].title,'Bitcoin outlook & markets');
+  assert.equal(normalized[0].url,'https://www.coindesk.com/markets/article');
+  assert.ok(!JSON.stringify(normalized).includes('Never relay'));
+  const loads=[];
+  const worker=createPreviewWorker({}, {mexc:[],bitfinex:[]},async (url,options)=>{loads.push([url.href,options.redirect]);return new Response(rss);},{noMarketData:true,ownerCvd:true});
+  const req=path=>new Request(origin+path);
+  assert.equal((await worker.fetch(req('/market-brief/desk?url=https://example.org'))).status,404);
+  assert.equal((await worker.fetch(req('/market-brief/toString'))).status,404);
+  assert.equal((await worker.fetch(new Request(origin+'/market-brief/desk',{method:'POST'}))).status,405);
+  const result=await worker.fetch(req('/market-brief/desk'));
+  assert.equal(result.status,200);
+  assert.equal((await result.json()).rows.length,1);
+  assert.equal((await worker.fetch(req('/market-brief/desk'))).status,200);
+  assert.deepEqual(loads,[['https://www.coindesk.com/arc/outboundfeeds/rss/','manual']]);
+  assert.equal((await worker.fetch(req('/market-data/mexc/klines'))).status,404);
+});
+
+test('calendar selects real future releases and uses Eastern DST, duplicate keys and strict dates', async () => {
+  const {normalizeBrief,fomcSchedule}=await import('../assets/market-brief-data.mjs');
+  const events=[['20270108T083000','The Employment Situation'],['20270108T083000','The Employment Situation'],['20270312T083000','Consumer Price Index'],['20270230T083000','Consumer Price Index'],['20270210T083000','Unrelated report']];
+  const ics='BEGIN:VCALENDAR\r\n'+events.map(([date,title])=>'BEGIN:VEVENT\r\nDTSTART;TZID=US-Eastern:'+date+'\r\nSUMMARY:'+title+'\r\nEND:VEVENT\r\n').join('')+'END:VCALENDAR';
+  const rows=normalizeBrief('bls',ics,Date.parse('2026-12-28T18:00:00Z'));
+  assert.equal(rows.length,2);
+  assert.equal(new Date(rows[0].time).toISOString(),'2027-01-08T13:30:00.000Z');
+  assert.equal(normalizeBrief('bls','<html>unavailable</html>'),null);
+  assert.equal(new Date(fomcSchedule[1].time).toISOString(),'2027-03-17T18:00:00.000Z');
+  const {briefSelection}=await import('../assets/market-brief.mjs');
+  assert.equal(briefSelection({bls:rows},Date.parse('2027-01-09')).calendar.some(r=>r.time===rows[0].time),false);
+});
