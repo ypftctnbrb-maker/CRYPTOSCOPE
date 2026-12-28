@@ -8,6 +8,8 @@ const shortcuts = { sma: 'MA', ema: 'EMA', bollinger: 'BOLL', sar: 'SAR', volume
 const overlays = new Set(['sma', 'ema', 'bollinger', 'sar']);
 const drawTypes = { horizontal: 'Горизонтальная линия', trend: 'Трендовая линия', fibonacci: 'Fibonacci retracement' };
 const retracements = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+// Indicator choices are workspace preferences, not properties of a candle interval.
+const sessionIndicatorSettings = new Map();
 
 function node(tag, text = '') {
   const element = document.createElement(tag);
@@ -95,11 +97,20 @@ function reservePaneHeight(host, count) {
 
 export function prepareChartTools({ host, assetKey, timeframe, storagePrefix = '' }) {
   const scope = JSON.stringify([assetKey, timeframe]);
-  const settingKey = storagePrefix + 'cryptoscope-indicators-v2:' + scope;
-  const settings = loadSettings(stored(settingKey), stored(storagePrefix + 'cryptoscope-indicators-v1:' + scope));
+  const settingKey = storagePrefix + 'cryptoscope-indicators-v3';
+  const shared = sessionIndicatorSettings.get(settingKey) ?? stored(settingKey);
+  const previous = shared ? null : stored(storagePrefix + 'cryptoscope-indicators-v2:' + scope);
+  const legacy = shared || previous ? null : stored(storagePrefix + 'cryptoscope-indicators-v1:' + scope);
+  const settings = loadSettings(shared ?? previous, legacy);
+  const persist = () => {
+    // Preserve a session copy even when Safari/private browsing blocks storage.
+    sessionIndicatorSettings.set(settingKey, JSON.parse(JSON.stringify(settings)));
+    save(settingKey, settings);
+  };
+  if (!shared && (previous || legacy)) persist();
   const lower = new Set(Object.keys(settings).filter(id => settings[id].enabled && !overlays.has(id)).map(paneKey));
   reservePaneHeight(host, lower.size);
-  return { settings, settingKey, storagePrefix };
+  return { settings, settingKey, storagePrefix, persist };
 }
 
 export function mountChartTools({ controls, toolbar, host, chart, prices, assetKey, source, timeframe, preferences, onHistoryChange }) {
@@ -111,7 +122,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   const remove = controls.querySelector('[data-remove-drawing]');
   const reset = controls.querySelector('[data-reset-drawings]');
   const status = controls.querySelector('[data-tool-status]');
-  const { settings, settingKey, storagePrefix } = preferences;
+  const { settings, persist, storagePrefix } = preferences;
   // Every adapter's source includes its venue, market type, and native symbol.
   const drawingKey = storagePrefix + 'cryptoscope-drawings-v1:' + JSON.stringify([assetKey, timeframe, source]);
   const buttons = new Map();
@@ -130,7 +141,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   function requestPaint() { frame ??= requestAnimationFrame(paint); }
 
   function applyChange() {
-    save(settingKey, settings);
+    persist();
     dirty = true;
     fullHistory = true;
     requestPaint();

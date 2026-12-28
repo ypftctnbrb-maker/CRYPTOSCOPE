@@ -289,7 +289,8 @@ async function main() {
       await timeframe(5).click();
       await waitChart(5);
       assert.equal(await tools.getAttribute('data-drawings'), '0');
-      assert.equal(await active('rsi'), 'false');
+      assert.equal(await active('rsi'), 'true');
+      assert.equal(await active('volume'), 'false');
       await timeframe(43200).click();
       await waitChart(43200);
       await ma33.waitFor();
@@ -305,7 +306,8 @@ async function main() {
       await page.locator('#instrument-search').fill('Ethereum');
       await waitChart(43200, 'ETHUSDT');
       assert.equal(await tools.getAttribute('data-drawings'), '0');
-      assert.equal(await active('rsi'), 'false');
+      assert.equal(await active('rsi'), 'true');
+      assert.equal(await active('volume'), 'false');
       await page.locator('#instrument-search').fill('Bitcoin');
       await waitChart(43200);
       assert.equal(await tools.getAttribute('data-drawings'), '2');

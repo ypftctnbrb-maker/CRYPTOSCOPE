@@ -13,7 +13,7 @@ import { acceptCandleUpdate, candleBucket, candleChangePercent, candleDistance, 
   candlePlan, freshCandleEvent, mergeCandleHistory, normalizeHistory, priceHistory, rawCandleLimit, shiftCandle, validCandle } from './candle-history.mjs?v=5ec3483d5122';
 import { createAssetValues, loadCatalogueValuations, mergeCatalogueValuations, takeLiveQuote } from './asset-live-values.mjs?v=7f20e61ee78f';
 import { rest, sharedSnapshot, validMarketTimestamp } from './public-market.mjs?v=74c8190b923c';
-import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=f770212a8600';
+import { mountChartTools, prepareChartTools } from './chart-tools.mjs?v=88be9d711311';
 import { binanceCvdAdapter, binanceCvdMarket, binanceMinuteMs, isBinanceOwnerSpot, binanceOwnerCatalogue, createBinanceOwnerRequest, isBinanceOwnerPerp, binanceOwnerFuturesCatalogue, createBinanceFuturesRequest, binanceFuturesCvdAdapter, minuteCvdFeedKey, asterOwnerCatalogue, createAsterOwnerRequest, isAsterOwnerMarket, asterCvdAdapter, ownerKlineAdapter } from './binance-cvd.mjs?v=4cdbe5eb3033';
 import { createMarketSourceController } from './market-source-controller.mjs?v=edc9d98626ba';
 import { contextSpec, derivativeSpec, liquidationObservation, longShortObservation, marketDerivativeObservation,
