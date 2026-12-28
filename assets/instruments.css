@@ -6,7 +6,8 @@ body:has(.instrument-page) {
 .instrument-page {
   max-width: 1600px;
   margin: auto;
-  padding: clamp(12px, 2vw, 28px);
+  --instrument-page-gutter: clamp(12px, 2vw, 28px);
+  padding: var(--instrument-page-gutter);
   overflow-wrap: anywhere;
 }
 .instrument-page h1 { color: #d5c4df; }
@@ -25,7 +26,8 @@ body:has(.instrument-page) {
 }
 .instrument-panel {
   min-width: 0;
-  padding: clamp(10px, 1.4vw, 18px);
+  --instrument-panel-gutter: clamp(10px, 1.4vw, 18px);
+  padding: var(--instrument-panel-gutter);
   background: #1e1926;
   border: 1px solid #3b3148;
   border-radius: 12px;
@@ -457,7 +459,21 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
   .chart-heading-line { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
   .chart-heading-line h3 { margin: 0; }
   .instrument-page #instrument-price-scale-mode { display: inline-flex; align-items: center; font-size: .75rem; min-block-size: 36px; padding: .25rem .55rem; white-space: nowrap; }
-  #instrument-chart { --price-chart-height: clamp(338px, 44svh, 420px); width: calc(100% + 12px); max-inline-size: none; margin-inline: -6px; }
+  /* Only the price card is full-bleed. Keep its controls aligned with the
+     other cards and keep the chart inside the body's device safe area. */
+  .instrument-panel[aria-labelledby="instrument-price-heading"] {
+    --chart-bleed: calc(var(--instrument-page-gutter) + var(--instrument-panel-gutter) + 1px);
+    margin-inline: calc(-1 * var(--instrument-page-gutter));
+    padding-inline: var(--chart-bleed);
+    border-inline-width: 0;
+    border-radius: 0;
+  }
+  #instrument-chart {
+    --price-chart-height: clamp(338px, 44svh, 420px);
+    width: calc(100% + 2 * var(--chart-bleed));
+    max-inline-size: none;
+    margin-inline: calc(-1 * var(--chart-bleed));
+  }
   #instrument-ohlc { min-block-size: 0; margin-block: .45rem .25rem; font-size: .8rem; line-height: 1.4; }
   #instrument-chart-status { min-block-size: 0; margin-block: .2rem .4rem; font-size: .78rem; line-height: 1.35; }
   #instrument-cvd-period { vertical-align: middle; }
@@ -639,7 +655,7 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
     body[data-owner-cvd] { --owner-safe-top: max(44px, env(safe-area-inset-top, 0px)); }
     :root:has(body[data-owner-cvd]) { scroll-padding-top: calc(max(44px, env(safe-area-inset-top, 0px)) + 8px); }
   }
-  [data-owner-cvd] .instrument-page { padding: 10px; }
+  [data-owner-cvd] .instrument-page { --instrument-page-gutter: 10px; }
   [data-owner-cvd] .market-hero { margin-bottom: 10px; }
   [data-owner-cvd] .market-hero-copy p { display: none; }
   [data-owner-cvd] .instrument-sphere { height: clamp(150px, 23svh, 190px); }

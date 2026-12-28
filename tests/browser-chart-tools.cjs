@@ -119,9 +119,18 @@ async function main() {
         const scaleMode = page.locator('#instrument-price-scale-mode');
         assert.equal(await scaleMode.isVisible(), true);
         assert.equal(await scaleMode.getAttribute('aria-pressed'), 'false');
-        const area = await chart.evaluate(host => ({ width: host.clientWidth,
-          axis: chartAudit.chart.priceScale('right').width(), height: chartAudit.chart.panes()[0].getHeight() }));
-        assert.ok(area.axis <= 75 && area.width - area.axis >= area.width * 0.72, JSON.stringify(area));
+        const area = await chart.evaluate(host => {
+          const body = document.body, style = getComputedStyle(body), rect = host.getBoundingClientRect();
+          return { width: host.clientWidth, left: rect.left, right: rect.right,
+            viewport: document.documentElement.clientWidth,
+            safeLeft: parseFloat(style.paddingLeft), safeRight: parseFloat(style.paddingRight),
+            scrollWidth: document.documentElement.scrollWidth,
+            axis: chartAudit.chart.priceScale('right').width(), height: chartAudit.chart.panes()[0].getHeight() };
+        });
+        assert.ok(Math.abs(area.left - area.safeLeft) <= 1 &&
+          Math.abs(area.right - (area.viewport - area.safeRight)) <= 1 &&
+          area.scrollWidth <= area.viewport + 1, JSON.stringify(area));
+        assert.ok(area.axis <= 75 && area.width - area.axis >= area.width * 0.75, JSON.stringify(area));
         assert.ok(area.height >= 300, JSON.stringify(area));
         await tap(scaleMode);
         assert.equal(await scaleMode.getAttribute('aria-pressed'), 'true');
