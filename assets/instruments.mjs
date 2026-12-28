@@ -1,3 +1,4 @@
+import { createCoinProfileController, coinProfiles } from './coin-profiles.mjs?v=39d6cfdeb8ce';
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
@@ -182,6 +183,7 @@ const marketNumber = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 
 const show = (value, unit = '') => value == null ? '—'
   : (typeof value === 'number' ? marketNumber.format(value) : value) + (unit ? ' ' + unit : '');
 
+const coinProfileController = ownerCvd ? createCoinProfileController(element('results')) : null;
 const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? { owner: true } : { valuedAt: Date.now() }), demo: Boolean(demo) });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
 let ownerCapChecking = false;
@@ -272,6 +274,7 @@ function render() {
   const focusedKey = list.contains(active) ? active.dataset.marketKey : undefined;
   const focusedIndex = focusedKey === undefined ? -1 : Array.from(list.children).indexOf(active.parentElement);
   let focusedCard;
+  const profileIdentities = ownerCvd ? ownerValuationIds(assets) : new Map();
   ownerCardAssets.clear();
   list.replaceChildren(...assets.map(asset => {
     if (ownerCvd) ownerCardAssets.set(asset.key, asset);
@@ -319,14 +322,18 @@ function render() {
       info.append(title, quote, marketCap);
     } else info.append(ticker, description, marketCap, quote);
     button.append(asset.logo ? loadCardLogo() : logoFallback, info);
+    const profileId = profileIdentities.get(asset.key);
     button.addEventListener('click', () => {
       if (asset.logo && logoFallback.parentElement === button) logoFallback.replaceWith(loadCardLogo());
+      if(coinProfileController) coinProfileController.toggle(row,button,asset.key,profileId);
       selectCatalogueAsset(asset);
     });
     const row = document.createElement('li');
     row.append(button);
+    if(coinProfileController && Object.hasOwn(coinProfiles,profileId)) coinProfileController.attach(row,button,asset.key,profileId);
     return row;
   }));
+  coinProfileController?.reconcile();
   if (focusedIndex >= 0) {
     const neighbor = list.children[Math.min(focusedIndex, list.children.length - 1)]?.firstElementChild;
     (focusedCard ?? neighbor ?? element(category)).focus({ preventScroll: true });
@@ -339,7 +346,7 @@ function render() {
 }
 
 function renderQuotes() {
-  for (const button of element('results').querySelectorAll('button')) {
+  for (const button of element('results').querySelectorAll('button[data-market-key]')) {
     const field = button.querySelector('.asset-quote');
     if (ownerCvd) {
       const asset = ownerCardAssets.get(button.dataset.marketKey);
@@ -1295,7 +1302,7 @@ async function open(market, alternatives = [], fallback = false, unavailable = f
   if (element('summary')) element('summary').textContent = 'Ожидание цены и объёма выбранного рынка.';
   element('btc').textContent = '—';
   element('btc-source').textContent = 'Котировка появится при выборе рынка BTC';
-  for (const button of element('results').querySelectorAll('button')) {
+  for (const button of element('results').querySelectorAll('button[data-market-key]')) {
     button.setAttribute('aria-pressed', String(button.dataset.marketKey === selectedKey));
   }
   element('detail').hidden = false;

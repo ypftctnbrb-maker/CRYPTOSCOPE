@@ -738,3 +738,27 @@ body:has(.instrument-page) { background: var(--workspace-bg); color: var(--works
 .market-cards > :is(#fear-and-greed, #market-calendar, #news) { grid-column: 1 / -1; }
 
 .market-brief-list .market-news-source-link { display: block; text-decoration: underline; text-underline-offset: .16em; overflow-wrap: anywhere; }
+
+/* Pilot: expanded coin research inside the existing catalogue, unchanged closed rows. */
+.instrument-results.coin-profile-open { max-height: min(74svh, 720px); }
+[data-owner-cvd] .instrument-results.coin-profile-open { max-height: min(74svh, 720px); }
+.instrument-results button[data-coin-profile]::after {
+  content: ''; width: .43rem; height: .43rem; flex: 0 0 .43rem; border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: .7; margin-inline: .1rem;
+}
+.instrument-results button[data-coin-profile][aria-expanded="true"]::after { transform: rotate(225deg); }
+.coin-profile { padding: .8rem; border: 1px solid var(--border, #604d71); border-radius: .65rem;
+  margin-top: .25rem; min-width: 0; overflow-wrap: anywhere; animation: coin-profile-reveal .23s ease-out; }
+@keyframes coin-profile-reveal { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .coin-profile { animation: none; } }
+.coin-profile-section { padding: .65rem 0; border-top: 1px solid var(--border, #493c56); }
+.coin-profile-section:first-child { padding-top: 0; border-top: 0; }
+.coin-profile-section h3 { font-size: .99rem; margin: 0 0 .4rem; }
+.coin-profile-section p { font-size: .86rem; line-height: 1.5; margin: .35rem 0; }
+.coin-profile-section a { display: block; color: inherit; text-decoration: underline; font-size: .84rem; margin: .45rem 0; }
+.coin-profile-note { display: block; opacity: .76; font-size: .77rem; line-height: 1.5; margin: .35rem 0; }
+.coin-profile-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; margin: .4rem 0; }
+.coin-profile-metrics div { min-width: 0; padding: .45rem; border: 1px solid var(--border,#493c56); border-radius: .4rem; }
+.coin-profile-metrics dt { font-size: .75rem; opacity: .8; }
+.coin-profile-metrics dd { margin: .15rem 0 0; font-size: .9rem; font-weight: 600; }
+.coin-profile-news { border-bottom: 1px solid var(--border,#493c56); padding: .2rem 0; }
