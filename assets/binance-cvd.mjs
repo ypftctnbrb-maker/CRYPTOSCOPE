@@ -12,6 +12,10 @@ const hourMs = 3_600_000;
 const archiveMicroseconds = Date.UTC(2025, 0, 1);
 const decimal = /^\d{1,24}(?:\.\d{1,18})?$/;
 const reviewedSpotSymbols = { bitcoin: 'BTCUSDT', ethereum: 'ETHUSDT' };
+// U is a specifically reviewed United Stables spot identity; do not broaden
+// the native market filters to arbitrary single-character tickers.
+const ownerSpotBase = base => typeof base === 'string' && /^(?:U|[A-Z0-9]{2,20})$/.test(base);
+export const ownerSpotId = id => typeof id === 'string' && /^(?:U|[A-Z0-9]{2,20})USDT$/.test(id);
 
 export function binanceCvdMarket(asset, type) {
   const id = Object.hasOwn(reviewedSpotSymbols, asset.canonicalId) && reviewedSpotSymbols[asset.canonicalId];
@@ -23,7 +27,7 @@ export function binanceCvdMarket(asset, type) {
 // profile. Symbol identity comes from exchangeInfo, not a joined ticker.
 export function isBinanceOwnerSpot(market) {
   return market?.venue === 'binance' && market.active === true && market.type === 'spot' &&
-    market.quote === 'USDT' && /^[A-Z0-9]{2,20}$/.test(market.base ?? '') &&
+    market.quote === 'USDT' && ownerSpotBase(market.base) &&
     market.id === market.base + 'USDT';
 }
 
@@ -34,7 +38,7 @@ export async function binanceOwnerCatalogue(get = request) {
     if (!Array.isArray(data?.symbols)) throw Error('Invalid Binance exchangeInfo');
     const rows = data.symbols.filter(row => row?.quoteAsset === 'USDT' &&
       row.status === 'TRADING' && row.isSpotTradingAllowed === true &&
-      /^[A-Z0-9]{2,20}$/.test(row.baseAsset ?? '') && row.symbol === row.baseAsset + 'USDT')
+      ownerSpotBase(row.baseAsset) && row.symbol === row.baseAsset + 'USDT')
       .map(row => instrument('binance', 'spot', row.symbol, { base: row.baseAsset,
         quote: row.quoteAsset, active: true, provenance: { url } }));
     return { rows };
@@ -173,7 +177,7 @@ export const asterApi = { spot: 'https://sapi.asterdex.com/api/v3/', perp: 'http
 export function isAsterOwnerMarket(market) {
   return market?.venue === 'aster' && market.active === true &&
     Object.hasOwn(asterApi, market.type) && market.quote === 'USDT' &&
-    /^[A-Z0-9]{2,20}$/.test(market.base ?? '') && market.id === market.base + 'USDT' &&
+    (market.type === 'spot' ? ownerSpotBase(market.base) : /^[A-Z0-9]{2,20}$/.test(market.base ?? '')) && market.id === market.base + 'USDT' &&
     (market.type === 'spot' || market.linear === true && market.settle === 'USDT');
 }
 export function isAsterFuturesCandidate(spot, perp, now = Date.now()) {
@@ -188,7 +192,7 @@ export async function asterOwnerCatalogue(get = request) {
       const data = await get(url);
       if (!Array.isArray(data?.symbols)) throw Error('Invalid Aster exchangeInfo');
       const rows = data.symbols.filter(row => row?.status === 'TRADING' && row.symbolType === 0 &&
-        row.quoteAsset === 'USDT' && /^[A-Z0-9]{2,20}$/.test(row.baseAsset ?? '') &&
+        row.quoteAsset === 'USDT' && (type === 'spot' ? ownerSpotBase(row.baseAsset) : /^[A-Z0-9]{2,20}$/.test(row.baseAsset ?? '')) &&
         !/^TEST/i.test(row.baseAsset) && row.symbol === row.baseAsset + 'USDT' &&
         (type === 'spot' || row.contractType === 'PERPETUAL' && row.marginAsset === 'USDT' &&
           row.underlyingType === 'COIN' && Array.isArray(row.underlyingSubType) &&
@@ -295,7 +299,7 @@ export function binanceMinute(row, { archive = false, resolution = binanceMinute
 }
 
 export function binanceCvdAdapter(market, get = request, loadArchive, { now = Date.now } = {}) {
-  if (market.type !== 'spot' || market.quote !== 'USDT' || !/^[A-Z0-9]{2,20}USDT$/.test(market.id))
+  if (market.type !== 'spot' || market.quote !== 'USDT' || !ownerSpotId(market.id))
     throw new TypeError('Unsupported Binance CVD market');
   return minuteCvdAdapter(market, get, loadArchive, { now }, api, 'Binance spot');
 }

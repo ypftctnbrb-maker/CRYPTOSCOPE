@@ -1,5 +1,5 @@
 import { finite, rest, validMarketTimestamp } from './public-market.mjs';
-import { isBinanceOwnerSpot, isAsterOwnerMarket, asterApi } from './binance-cvd.mjs';
+import { isBinanceOwnerSpot, isAsterOwnerMarket, asterApi, ownerSpotId } from './binance-cvd.mjs';
 
 const url = 'https://api.hyperliquid.xyz/info';
 const period = 12_000;
@@ -49,7 +49,7 @@ function tickerPriceMap(rows) {
   const values = Object.create(null);
   const conflicts = new Set();
   for (const row of rows) {
-    if (!/^[A-Z0-9]{2,20}USDT$/.test(row?.symbol ?? '') || !(finite(row?.price) > 0)) continue;
+    if (!ownerSpotId(row?.symbol) || !(finite(row?.price) > 0)) continue;
     if (Object.hasOwn(values, row.symbol) && values[row.symbol] !== row.price) conflicts.add(row.symbol);
     values[row.symbol] = row.price;
   }

@@ -108,7 +108,7 @@ const reviewedOwnerSpotSymbols = Object.freeze({
   'usd1-wlfi': 'USD1', 'giggle-fund': 'GIGGLE', allora: 'ALLO',
   'lorenzo-protocol': 'BANK', hemi: 'HEMI', brevis: 'BREV', 'openledger-2': 'OPEN',
   apro: 'AT', 'banana-for-scale-2': 'BANANAS31', biconomy: 'BICO', 'bio-protocol': 'BIO',
-  bubblemaps: 'BMT', dexe: 'DEXE', four: 'FORM', 'kernel-2': 'KERNEL', 'momentum-3': 'MMT', tutorial: 'TUT',
+  bubblemaps: 'BMT', dexe: 'DEXE', four: 'FORM', 'kernel-2': 'KERNEL', 'momentum-3': 'MMT', tutorial: 'TUT', 'united-stables': 'U',
 });
 function reviewedOwnerSpotCvd(coinId, market) {
   if (market.active !== true || market.type !== 'spot') return false;

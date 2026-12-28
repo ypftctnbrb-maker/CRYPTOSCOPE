@@ -7,7 +7,7 @@ import {promisify} from 'node:util';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {searchAssets} from '../../../assets/venue-catalogue.mjs';
-import {binanceCvdAdapter,asterCvdAdapter,createBinanceOwnerRequest,createAsterOwnerRequest} from '../../../assets/binance-cvd.mjs';
+import {binanceCvdAdapter,asterCvdAdapter,createBinanceOwnerRequest,createAsterOwnerRequest,binanceOwnerCatalogue,asterOwnerCatalogue} from '../../../assets/binance-cvd.mjs';
 import {windowCvdMatrix,cvdDayMs,cvdWeekMs} from '../../../assets/numeric-cvd.mjs';
 const exec=promisify(execFile);
 const blocked=new Map();
@@ -24,8 +24,15 @@ const get=async(url,signal)=>{
   }
 };
 const seed=JSON.parse(gunzipSync(readFileSync(new URL('./owner-market-seed.json.gz',import.meta.url))));
-const cards=searchAssets(seed.catalogue,'',{owner:true,limit:Infinity}).assets;
-const symbols=process.argv.length>2?process.argv.slice(2):['BNB','USD1','GIGGLE','ALLO','BANK','HEMI','BREV','OPEN'];
+const args=process.argv.slice(2);
+const symbols=args.filter(arg=>arg!=='--live-catalogue');
+if(!symbols.length) symbols.push('BNB','USD1','GIGGLE','ALLO','BANK','HEMI','BREV','OPEN');
+const catalogue=args.includes('--live-catalogue')
+  ? Object.assign({},await binanceOwnerCatalogue((url,signal)=>symbols.length===1
+    ? get('https://data-api.binance.vision/api/v3/exchangeInfo?symbol='+encodeURIComponent(symbols[0]+'USDT'),signal)
+    : get(url,signal)),await asterOwnerCatalogue(get))
+  : seed.catalogue;
+const cards=searchAssets(catalogue,'',{owner:true,limit:Infinity}).assets;
 const end=Math.floor(Date.now()/60000)*60000;
 console.log(JSON.stringify({cutoff:new Date(end).toISOString(),symbols,orderedWindows:[5,15,30,60,240,360,1440,10080],unit:'USDT'}));
 let failures=0;

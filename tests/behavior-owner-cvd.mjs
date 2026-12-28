@@ -792,3 +792,41 @@ test('Hyperliquid retains certified minute CVD across a week without retaining a
   assert.deepEqual(precision.read(t,end).minutes,[{time:t,buy:'0.1234567890123456789',sell:'0',count:1},
     {time:t+min,buy:'0',sell:'0',count:0}]);
 });
+
+test('reviewed United Stables single-letter spot is admitted without allowing other one-letter symbols', async()=>{
+  const {ownerValuationIds}=await import('../assets/owner-capitalization.mjs');
+  const {loadBinanceSpotPrices,loadAsterPrices,binanceSpotQuote,asterQuote}=await import('../assets/owner-native-prices.mjs');
+  const symbols=['U','X'].map(baseAsset=>({symbol:baseAsset+'USDT',baseAsset,quoteAsset:'USDT',status:'TRADING',isSpotTradingAllowed:true,symbolType:0}));
+  const {binance}=await binanceOwnerCatalogue(async()=>({symbols}));
+  const {aster}=await asterOwnerCatalogue(async url=>({symbols:url.includes('/api/v3/')?symbols:[]}));
+  const catalogue={binance,aster};
+  assert.deepEqual(binance[0].markets.map(m=>m.id),['UUSDT']);
+  assert.deepEqual(aster.find(s=>s.scope==='spot').markets.map(m=>m.id),['UUSDT']);
+  const cards=searchAssets(catalogue,'',{owner:true,limit:Infinity}).assets;
+  assert.equal(cards.length,1);const [card]=cards;
+  assert.equal(card.ticker,'U');assert.equal(card.name,'United Stables');
+  assert.equal(ownerValuationIds(cards).get(card.key),'united-stables');
+  assert.deepEqual(card.cvdMarkets.map(m=>m.venue).sort(),['aster','binance']);
+  const prices=async()=>[{symbol:'UUSDT',price:'1.002'},{symbol:'XUSDT',price:'2'}];
+  const [b,a]=await Promise.all([loadBinanceSpotPrices(prices),loadAsterPrices(prices,'spot')]);
+  for(const market of card.cvdMarkets){
+    const isBinance=market.venue==='binance';
+    const mids=isBinance?b:a;
+    assert.equal(Object.hasOwn(mids,'XUSDT'),false);
+    assert.equal((isBinance?binanceSpotQuote:asterQuote)({at:now,mids},market,now).value,1.002);
+    const get=async url=>{
+      const p=new URL(url).searchParams;assert.equal(p.get('symbol'),'UUSDT');
+      return Array.from({length:Number(p.get('limit'))},(_,i)=>{
+        const t=Number(p.get('startTime'))+i*60000;
+        return [t,'1','1','1','1','12',t+59999,'12',2,'8','8','0'];
+      });
+    };
+    const adapter=isBinance?binanceCvdAdapter(market,get,undefined,{now:()=>now}):asterCvdAdapter(market,get,{now:()=>now});
+    const s=await adapter.getMinutes(now-300000,now);
+    assert.equal(s.minutes.length,5);
+    assert.ok(s.minutes.every(m=>m.buy==='8'&&m.sell==='4'));
+  }
+  const conflicting=searchAssets(catalogue,'',{owner:true,limit:Infinity,ownerIdentities:{aster:{UUSDT:{base:'U',quote:'USDT',coinId:'unrelated'}}}}).assets;
+  assert.equal(conflicting.length,2);
+  assert.ok(conflicting.every(a=>!a.cvdMarkets));
+});
