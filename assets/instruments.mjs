@@ -2,7 +2,7 @@ import { createCoinProfileController, coinProfiles } from './coin-profiles.mjs?v
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=18c2cf12fde6';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=62a393db1296';
 import { bybitAdapter } from './bybit-market.mjs?v=14aabd8e2b63';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=daa09e99d00d';
 import { hyperliquidAdapter, createHyperliquidCvdLedger } from './hyperliquid-market.mjs?v=7194641da7d0';
@@ -184,7 +184,7 @@ const show = (value, unit = '') => value == null ? '—'
   : (typeof value === 'number' ? marketNumber.format(value) : value) + (unit ? ' ' + unit : '');
 
 const coinProfileController = ownerCvd ? createCoinProfileController(element('results')) : null;
-const catalogueOptions = () => ({ excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? { owner: true } : { valuedAt: Date.now() }), demo: Boolean(demo) });
+const catalogueOptions = () => ({ hideStablecoins: true, excluded: excludedAssets, caps: marketCaps, ...(ownerCvd ? { owner: true } : { valuedAt: Date.now() }), demo: Boolean(demo) });
 const excludedAssets = new Set(Object.keys(spotChartExclusions));
 let ownerCapChecking = false;
 if (ownerCvd) {
@@ -1042,7 +1042,7 @@ async function refreshOwnerCapitalization() {
   render();
   if (selectedAsset) paintOwnerCap(selectedAsset);
   try {
-    const { assets } = searchAssets(catalogue, '', { ...catalogueOptions(), limit: Infinity });
+    const { assets } = searchAssets(catalogue, '', { ...catalogueOptions(), hideStablecoins: false, limit: Infinity });
     const observed = await loadOwnerCapitalizations(assets, AbortSignal.timeout(60000));
     const ids = ownerValuationIds(assets);
     const byId = Object.fromEntries(Object.entries(observed).flatMap(([key,value]) => ids.has(key) ? [[ids.get(key),value]] : []));

@@ -169,3 +169,30 @@ test('the published seed includes 1000 distinct confirmed assets in stable 50-ro
     assert.ok(existsSync(new URL('../assets/market-logos/' + emblem, import.meta.url)));
   }
 });
+
+test('owner stablecoin display filter keeps only canonical USDT and USDC, does not remove pricing markets', () => {
+  const market = (base,quote='USDT') => ({venue:'binance',id:base+quote,base,quote,type:'spot',active:true});
+  const entries = [['BTC','bitcoin'],['USDC','usd-coin'],['USDT','tether'],['USDE','ethena-usde'],['FDUSD','first-digital-usd'],['U','united-stables'],['USDT0','usdt0'],['USDUC','unstable-coin'],['PAXG','pax-gold'],['RLUSD','ripple-usd']];
+  const markets=entries.map(([base])=>market(base,base==='USDT'?'USDC':'USDT'));
+  const registry={binance:Object.fromEntries(entries.map(([base,coinId],i)=>[markets[i].id,{base,quote:markets[i].quote,coinId}]))};
+  const spread={owner:true,ownerIdentities:registry,limit:Infinity};
+  const data={binance:scope(markets)};
+  const original=searchAssets(data,'',spread);
+  assert.equal(original.total,entries.length);
+  const filtered=searchAssets(data,'',{...spread,hideStablecoins:true});
+  assert.deepEqual(filtered.assets.map(a=>a.ticker).sort(),['BTC','PAXG','USDC','USDT','USDUC'].sort());
+  assert.equal(searchAssets(data,'RLUSD',{...spread,hideStablecoins:true}).total,0);
+  const hidden=original.assets.find(a=>a.ticker==='FDUSD');
+  assert.equal(searchAssets(data,'',{...spread,hideStablecoins:true,only:new Set([hidden.key])}).total,0);
+  assert.equal(filtered.assets.find(a=>a.ticker==='BTC').markets[0].quote,'USDT');
+  assert.equal(searchAssets(data,'',spread).total,entries.length);
+});
+
+test('stablecoin filtering identifies reviewed native pairs without guessing from ticker', async () => {
+  const { hideStablecoinCard } = await import('../assets/venue-catalogue.mjs');
+  const native={venue:'hyperliquid',id:'@230',base:'USDH',quote:'USDC',type:'spot',active:true,assetIds:['0x54e00a5988577cb0b0c9ab0cb6ef7f4b','0x6d1e7cde53ba9467b783cb7c530ce054']};
+  assert.equal(hideStablecoinCard({markets:[native]},{}),true);
+  assert.equal(hideStablecoinCard({markets:[{...native,assetIds:['other','other']}]},{}),false);
+  assert.equal(hideStablecoinCard({canonicalId:'binance-bridged-usdc-bnb-smart-chain',markets:[]},{}),true);
+  assert.equal(hideStablecoinCard({canonicalId:'usd-coin',markets:[]},{}),false);
+});

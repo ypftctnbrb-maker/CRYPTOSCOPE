@@ -188,7 +188,31 @@ function reviewedHyperliquidPerp(cvdMarkets, nativePerps) {
   return spot && nativePerps.get(spot.base);
 }
 
-export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false, owner = false, ownerIdentities } = {}) {
+// Display-only classification: CoinGecko stablecoins category, all 313 IDs
+// checked 2026-12-29 (250 + 63 + empty final page). Exact canonical exceptions.
+// Supplemental identities: USDT0, bridged USDC and United Stables; native
+// Hyperliquid BRLA, USDH and USDHL have documented issuer pegs and exact token IDs.
+// Source: https://www.coingecko.com/en/categories/stablecoins
+const hiddenStablecoinIds = new Set(["a7a5","aegis-yusd","aexys-dollar","agant-gbp","ageur","agora-dollar","aiusd","alchemix-alusdb","alchemix-usd","allunity-chf","allunity-eur","alto-dusd","anzen-usdz","anzens-usda","apxusd","argentine-peso","argon-2","arse-digital","astherus-usdf","atlantis-usd","ausd-seed-karura","aussie-dollar-token","autonomous-secure-dollar","avant-usd","axcnh","axis-usd","bai-stablecoin","basis-cash","bdollar","bfusd","bilira","binance-bridged-usdc-bnb-smart-chain","binance-peg-busd","binance-usd","bitcoin-usd-btcfi","blockchain-usd","blox-myrc","bob","bookusd","brazilian-real","bread-3","brix-emusd","brl1","brla-digital-brla","brz","bucket-protocol-buck-stablecoin","byusd","c1usd","cad-coin","cad-digital","cap-usd","cash-4","celo-british-pound","celo-canadian-dollar","celo-dollar","celo-euro","celo-kenyan-shilling","celo-real-creal","celo-south-african-rand","cghs","chain-key-usdt","chilean-peso","citrea-usd","classic-usd","colombian-peso","compliant-naira","convertible-jpy-token","crown-brlv","crvusd","curve-fi-frax-usdc","cygnus-finance-global-usd","dai","decentralized-usd","defi-money","dephaser-jpy","deutsche-mark","diversified-usd","djed","dola-usd","dollar-on-chain","dtrinity-usd","electronic-usd","enosys-loans-cdp","esui-dollar","ethena-usde","etherfuse-gilts","eurite","euro-coin","eusd-2","eusd-27a558b0-8b5b-4225-a614-63539da936f4","eusd-new","f-x-protocol-fxusd","falcon-finance","fathom-dollar","fei-usd","felix-feusd","fidelity-digital-dollar","first-digital-usd","flying-tulip-usd","forest-road-usdfr","forte-aud","frankencoin","frax","frax-usd","freedom-dollar","frontier-stable-token","fusd-by-the-fedz","gemini-dollar","gho","glo-dollar","global-dollar","good-game-us-dollar","grai","gusd","gyen","hedera-swiss-franc","helio-protocol-hay","hermetica-usdh","hex-dollar-coin","hex-trust-usdx","high-yield-usd-base","hive_dollar","honey-3","hydrated-dollar","hydt-protocol-hydt","hylo-usd","hyperstable","idrx","inter-stable-token","inverse-usd","iusd","jarvis-synthetic-euro","jpy-coin","jpyc","jpycoin","jpysc","jupusd","jusd","just-stablecoin","klaytn-dai","kolibri-usd","krw1","krwt","kyrgyz-som-stablecoin","last-usd","level-usd","leverup-usd","liquid-loans-usdl","liquity-bold-2","liquity-usd","lydia-coin","macropod","magic-internet-money","magic-internet-money-arbitrum","magic-internet-money-avalanche","magic-internet-money-fantom","main-street-usd","mantra-usd","megausd","meta-usd","metal-dollar","metamask-usd","metronome-synth-usd","mexican-peso","mezo-usd","mimatic","monerium-eur-money","monerium-eur-money-2","monetrix-usd","moola-celo-dollars","mountain-protocol-usdm","move-dollar","musd","mxnb","nectar","nest-alpha-vault-lp","newrails-euro","noon-usn","nora-brazil-real","nova-usd","novatti-australian-digital-dollar","nxusd","ondo-u-s-dollar-token","oned","open-usd","openeden-open-dollar","opus-cash","origin-dollar","overnight-fi-usd-arbitrum-one","overnight-fi-usd-base","own-eusd","par-stablecoin","parallel-usdp","pathusd","paxos-standard","paypal-usd","peruvian-sol","plume-usd","polymarket-usd","powercity-pxdc","precious-metals-usd","prisma-mkusd","puso","quantoz-eurq","quantoz-usdq","rai","re-protocol-reusd","real-mxn","real-usd","realfi-usdrf","reservoir-rusd","reservoir-srusd","resolv-usr","resupply-usd","rif-us-dollar","ring-usd","ripple-usd","rubx","rupiah-token","rzusd","satoshi-stablecoin","saturn-dollar","schuman-europ","shen","sigma-bnb-usd","silvertimes-token","societe-generale-forge-eurcv","sofiusd","solid-2","solomon-usdv","soulpeg-usd","spark-token","sperax-usd","stable-coin-2","stable-mint-usd","stablecoin","stablecorp-qcad","stablr-euro","standx-dusd","startale-usd","stasis-eurs","stbl-usst","stoneyield-usd","straitsx-xusd","superreturn-ssuperusd","tangent-usg","telcoin-mxn","terrausd","tether-eurt","thai-baht-truemoney","theo-usd","threshold-usd","token-teknoloji-a-s-euro","tokenised-gbp","tori-trusd","true-usd","twin-argt","twin-brat","twin-finance-bolivian-boliviano","twin-finance-chilean-peso","twin-finance-colombian-peso","twin-finance-mexican-peso","twin-finance-peruvian-sol","united-stables","unity-2","unity-usd","universal-usd","us-sonic-dollar","usa","usad","usd-2","usd-coinvertible","usd-dwin","usd-infra","usd1-wlfi","usda-3","usdd","usdf-global-fund-dollar","usdfc","usdgo","usdh-2","usdm-2","usdm1","usdpt-western-union","usds","usdsui","usdt0","usdtb","usdtez","usdtplus","usdx-2","usdx-3","usdx-money-usdx","usual-eur","usual-usd","usx","uxd-stablecoin","vai","vcred","vnx-british-pound","vnx-swiss-franc","web-3-dollar","wrapped-emusd","xdai","xsgd","ylds","ynusd-max","yusd-stablecoin","yuzu-usd","zar-supercoin","zar-universal","zarp-stablecoin","zephyr-protocol-stable-dollar"]);
+const allowedStablecoinIds = new Set(['tether','usd-coin']);
+const nativeStablecoinMarkets = {
+  BRLA: ['@298','0x82790bc500d677101986a696d341a156'],
+  USDH: ['@230','0x54e00a5988577cb0b0c9ab0cb6ef7f4b'],
+  USDHL: ['@180','0xd289c79872a9eace15cc4cadb030661f'],
+};
+export function hideStablecoinCard(asset, identities) {
+  const ids = new Set(asset.markets.map(m => ownerMarketValuationId(m, identities)).filter(Boolean));
+  const canonical = asset.canonicalId ? valuationId(asset.canonicalId) : ids.size === 1 ? [...ids][0] : null;
+  if (canonical && allowedStablecoinIds.has(canonical)) return false;
+  if (canonical && hiddenStablecoinIds.has(canonical)) return true;
+  return asset.markets.some(m => {
+    const binding = Object.hasOwn(nativeStablecoinMarkets,m.base) && nativeStablecoinMarkets[m.base];
+    return binding && m.venue==='hyperliquid' && m.type==='spot' && m.id===binding[0]
+      && m.assetIds?.[0]===binding[1];
+  });
+}
+
+export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, excluded, caps = {}, minCapUsd, valuedAt, demo = false, owner = false, ownerIdentities, hideStablecoins = false } = {}) {
   const { markets } = searchCatalogue(catalogue, '', { limit: Infinity });
   const groups = new Map();
   let hiddenUnverified = 0;
@@ -250,6 +274,7 @@ export function searchAssets(catalogue, query, { offset = 0, limit = 50, only, e
     };
   }) : candidates;
   const assets = cards.filter(asset => {
+    if (hideStablecoins && hideStablecoinCard(asset, ownerIdentities)) return false;
     const haystack = [asset.ticker, asset.name, ...asset.markets.map(m => m.id), ...(asset.displaySearch ?? [])].join(' ').toLowerCase();
     return (!only || (asset.displayKeys ?? [asset.key]).some(key => only.has(key))) &&
       terms.every(term => haystack.includes(term));
