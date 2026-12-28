@@ -1,7 +1,7 @@
-import { ownerMarketName, ownerMarketValuationId, valuationId } from './asset-valuation-ids.mjs';
+import { ownerMarketName, ownerMarketValuationId, valuationId } from './asset-valuation-ids.mjs?v=49a6d27efcaf';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { request } from './venue-discovery.mjs';
-import { isBinanceOwnerPerp, isBinanceOwnerSpot, isBinanceFuturesCandidate, isAsterOwnerMarket, isAsterFuturesCandidate } from './binance-cvd.mjs';
+import { isBinanceOwnerPerp, isBinanceOwnerSpot, isBinanceFuturesCandidate, isAsterOwnerMarket, isAsterFuturesCandidate } from './binance-cvd.mjs?v=9833388fe8ee';
 import { venues } from './venue-discovery-sources.mjs';
 
 export const venueNames = { bybit: 'Bybit', hyperliquid: 'Hyperliquid', okx: 'OKX', bitfinex: 'Bitfinex', mexc: 'MEXC' };

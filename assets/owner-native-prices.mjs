@@ -1,5 +1,5 @@
 import { finite, rest, validMarketTimestamp } from './public-market.mjs';
-import { isBinanceOwnerSpot, isAsterOwnerMarket, asterApi, ownerSpotId } from './binance-cvd.mjs';
+import { isBinanceOwnerSpot, isAsterOwnerMarket, asterApi, ownerSpotId } from './binance-cvd.mjs?v=9833388fe8ee';
 
 const url = 'https://api.hyperliquid.xyz/info';
 const period = 12_000;

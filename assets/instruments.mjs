@@ -1,7 +1,7 @@
 import { mountThemeButton } from './workspace-theme.mjs';
 import { resolveLogo, resolveGraphicLogo } from './logo-resolver.mjs';
 import { createLogoEngine } from './logo-engine.mjs';
-import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=24e80dbfb8c1';
+import { venueNames, reconcileScopes, searchAssets, rankAssetSources, refreshCatalogue } from './venue-catalogue.mjs?v=18c2cf12fde6';
 import { bybitAdapter } from './bybit-market.mjs?v=14aabd8e2b63';
 import { okxAdapter, resolveOkxContract } from './okx-market.mjs?v=daa09e99d00d';
 import { hyperliquidAdapter, createHyperliquidCvdLedger } from './hyperliquid-market.mjs?v=7194641da7d0';
@@ -20,8 +20,8 @@ import { contextSpec, derivativeSpec, liquidationObservation, longShortObservati
   marketFlowSpec, marketPriceObservation, recentTradeObservation, sentimentObservation } from './market-flow-normalization.mjs?v=b2fd1a325809';
 import { windowCvd, windowCvdMatrix, cvdTimeframes, cvdDayMs, cvdWeekMs } from './numeric-cvd.mjs?v=69f236729466';
 import { hyperliquidNativeCvdCatalogue } from './venue-discovery-sources.mjs';
-import { createOwnerPriceFeed, binanceSpotQuote, loadBinanceSpotPrices, asterQuote, loadAsterPrices } from './owner-native-prices.mjs?v=f8af269e2990';
-import { loadOwnerCapitalizations, ownerValuationIds } from './owner-capitalization.mjs';
+import { createOwnerPriceFeed, binanceSpotQuote, loadBinanceSpotPrices, asterQuote, loadAsterPrices } from './owner-native-prices.mjs?v=afe8f0d6d17c';
+import { loadOwnerCapitalizations, ownerValuationIds } from './owner-capitalization.mjs?v=8acb32a59237';
 import { readOwnerSnapshot, mergeOwnerSnapshots, ownerCapsForAssets } from './owner-catalogue-cache.mjs';
 import { spotChartExclusions } from './spot-chart-exclusions.mjs?v=ecd00ac6e8f7';
 

@@ -830,3 +830,18 @@ test('reviewed United Stables single-letter spot is admitted without allowing ot
   assert.equal(conflicting.length,2);
   assert.ok(conflicting.every(a=>!a.cvdMarkets));
 });
+
+test('owner CVD changed module dependencies use matching content fingerprints for returning sessions',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {createHash}=await import('node:crypto');
+  const read=name=>readFileSync(new URL('../assets/'+name,import.meta.url),'utf8');
+  for(const [parent,children] of Object.entries({
+    'owner-native-prices.mjs':['binance-cvd.mjs'],
+    'venue-catalogue.mjs':['binance-cvd.mjs','asset-valuation-ids.mjs'],
+    'owner-capitalization.mjs':['asset-valuation-ids.mjs'],
+    'instruments.mjs':['owner-native-prices.mjs','venue-catalogue.mjs','owner-capitalization.mjs','binance-cvd.mjs']
+  })) for(const child of children){
+    const digest=createHash('sha256').update(read(child)).digest('hex').slice(0,12);
+    assert.ok(read(parent).includes("./"+child+"?v="+digest),parent+" must request exact "+child);
+  }
+});

@@ -1,5 +1,5 @@
 import { loadCatalogueValuations } from './asset-live-values.mjs';
-import { valuationId, ownerMarketValuationId } from './asset-valuation-ids.mjs';
+import { valuationId, ownerMarketValuationId } from './asset-valuation-ids.mjs?v=49a6d27efcaf';
 import registry from './owner-cap-identities.json' with { type: 'json' };
 
 // Capitalization is display metadata only: it never changes the native
