@@ -69,3 +69,37 @@ test('supplemental exact spot bindings expand profiles without changing catalogu
   assert.equal(verifiedProfileIdentities([{key:'aster',markets:[{venue:'aster',id:'HAJIMIUSDT',base:a.base,quote:a.quote,type:'spot',active:true,contract:'0xinvalid'}]}],new Map()).size,0);
   assert.equal(registry.deferred.length,4);
 });
+
+test('unlock calendar accepts only exact reviewed ID/name/symbol and date-only future schedules',async()=>{
+  const {normalizeUnlockEvents,unlockView,unlockBindings}=await import('../assets/coin-unlocks.mjs');
+  const current=Date.parse('2026-12-29T00:00:00Z');
+  const snapshot=JSON.parse(fs.readFileSync(new URL('../assets/coin-unlock-snapshot.json',import.meta.url)));
+  const normalized=normalizeUnlockEvents(snapshot,unlockBindings,current);
+  assert.equal(Object.keys(unlockBindings).length,205);
+  assert.equal(normalized.byId.size,2);
+  assert.equal(unlockView(normalized,'centrifuge-2',current).events[0].amount,25000);
+  assert.equal(unlockView(normalized,'limitless-3',current).events[0].date,'2027-01-22');
+  assert.equal(unlockView(normalized,'ethereum',current),null);
+  const event=snapshot.events.find(e=>e.id==='limitless-3');
+  const same={...event};
+  const data={updated:snapshot.updated,events:[event,same,{...event,id:'wrong'},{...event,date:'2027-02-31'},{...event,date:'2026-12-20'},{...event,date:'2027-01-23',symbol:'LM'},{...event,date:'2027-01-24',amount:-1},{...event,date:'2027-01-25',name:'Other'}]};
+  assert.equal(normalizeUnlockEvents(data,unlockBindings,current).byId.get(event.id).length,1);
+  data.events.push({...event,amount:2});
+  assert.equal(normalizeUnlockEvents(data,unlockBindings,current).byId.size,0);
+  assert.equal(normalizeUnlockEvents({...data,updated:'2027-01-30'},unlockBindings,current),null);
+  assert.equal(unlockView(normalized,'limitless-3',current+4*86400000).events.length,0);
+});
+test('unlock refresh is one shared bounded request, retains last verified snapshot on failure',async()=>{
+  const {createUnlockLoader,unlockUrl}=await import('../assets/coin-unlocks.mjs');
+  let calls=0,now=Date.parse('2026-12-29T00:00:00Z');
+  const loader=createUnlockLoader({clock:()=>now,fetcher:async(url,options)=>{
+    calls++;assert.equal(url,unlockUrl);assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');
+    return new Response('rate limited',{status:429});
+  }});
+  const first=loader.peek();
+  assert(first.byId.has('limitless-3'));
+  await Promise.all([loader.load(),loader.load(),loader.load()]);
+  await loader.load();assert.equal(calls,1);assert.equal(loader.peek(),first);
+  now+=7*3600000;
+  await loader.load();assert.equal(calls,2);
+});

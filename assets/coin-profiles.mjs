@@ -1,3 +1,4 @@
+import {createUnlockLoader,unlockView} from './coin-unlocks.mjs?v=267b512b72a9';
 import supplemental from './coin-profile-identities.json' with { type: 'json' };
 import { browserTranslate } from './market-brief.mjs?v=9b6befcf3f93';
 // Reviewed milestones for the initial five profiles. All other catalogue cards use verified provider identity.
@@ -41,7 +42,7 @@ export const coinProfiles = Object.freeze({
     source:'https://ripple.com/xrp/',news:/\bXRP\b|ripple|рипл/iu,
     unlock:'Разблокирование escrow делает токены доступными владельцу; часть может снова блокироваться. Разлок не равен продаже или увеличению обращения на всю сумму.',
     supplySource:'https://ripple.com/insights/explanation-ripples-xrp-escrow/',
-    release:{at:'2027-01-01T00:00:00Z',amount:1000000000,observed:'2026-12-28T17:50:00Z',url:'https://xrp-insights.com/xrp-radar/escrow',crosscheck:'https://xrpflows.com/en/escrow'},
+    release:{at:'2027-01-01T00:00:00Z',amount:1000000000,observed:'2026-12-28T22:35:00Z',url:'https://xrp-insights.com/xrp-radar/escrow',crosscheck:'https://xrpflows.com/en/escrow'},
     links:[['Сайт XRP Ledger','https://xrpl.org/'],['Отчётность Ripple','https://ripple.com/xrp/'],['Обозреватель сети','https://xrpscan.com/']]
   }
 });
@@ -105,6 +106,7 @@ function link(label,url) {const a=node('a',label);a.href=url;a.target='_top';a.r
 function section(panel,title) {const x=node('section',null,'coin-profile-section');x.append(node('h3',title));panel.append(x);return x;}
 function note(parent,text) {parent.append(node('small',text,'coin-profile-note'));}
 function fields(parent,entries) {const dl=node('dl',null,'coin-profile-metrics');for(const [label,value] of entries){const d=node('div');d.append(node('dt',label),node('dd',value));dl.append(d);}parent.append(dl);}
+const unlockLoader=createUnlockLoader();
 const marketCache=new Map(), requestedAt=new Map(), metadataCache=new Map();
 let snapshotPending, marketQueue=Promise.resolve(), marketBlockedUntil=0, metaBlockedUntil=0, metadataQueue=Promise.resolve();
 function mergeMarkets(data) {
@@ -213,8 +215,25 @@ export function createCoinProfileController(list) {
     const upcoming=futureMilestones(profile);
     if(upcoming.event){const e=upcoming.event;events.append(link(e.title,e.url),node('p',e.period),node('p',e.detail));note(events,'Проверено '+profileChecked);}
     else if(upcoming.release){events.append(link('Разблокирование escrow XRP',upcoming.release.url));note(events,date.format(Date.parse(upcoming.release.at))+' МСК');}
-    else note(events,'Нет подтверждённых дат в подключённых источниках.');
-    const unlock=section(current,'Разлоки и эмиссия');unlock.append(node('p',profile.unlock??'Подтверждённое расписание разлоков отсутствует. Разница общего и циркулирующего предложения не является датой или объёмом разлока.'));if(profile.supplySource)unlock.append(link('Источник',profile.supplySource));unlock.append(releaseBody);
+    else note(events,'Нет подтверждённых дат других событий в подключённых источниках.');
+    const unlock=section(current,'Разлоки и эмиссия');
+    const unlockBody=node('div');unlock.append(unlockBody);
+    function paintUnlock(view){
+      unlockBody.replaceChildren();
+      if(profile.unlock){unlockBody.append(node('p',profile.unlock));if(profile.supplySource)unlockBody.append(link('Источник',profile.supplySource));return;}
+      if(!view){note(unlockBody,'Подтверждённое расписание разлоков отсутствует. Разница общего и циркулирующего предложения не является датой или объёмом разлока.');return;}
+      if(view.expired)note(unlockBody,'Расписание недоступно или просрочено.');
+      else if(view.events.length){
+        fields(unlockBody,view.events.map(e=>[e.date.split('-').reverse().join('.')+' · плановый разлок',display(e.amount)+' '+view.symbol]));
+        note(unlockBody,'Показаны ближайшие даты по отслеживаемым контрактам. Не полный объём эмиссии и не прогноз продаж.');
+      }else note(unlockBody,view.kind==='schedule'?'В отслеживаемых контрактах нет ближайших дат в полученной ленте.':'Источник отслеживает предложение; календарь разлоков не предоставлен.');
+      if(view.at)note(unlockBody,'TokenUnlocks · '+date.format(view.at)+' МСК'+(view.stale?' · данные не свежие':''));
+      unlockBody.append(link('TokenUnlocks · источник расписания',view.url));
+    }
+    const unlockSnapshot=unlockView(unlockLoader.peek(),profile.id);
+    paintUnlock(unlockSnapshot);
+    if(unlockSnapshot&&!profile.unlock)void unlockLoader.load().then(data=>{if(panel===current)paintUnlock(unlockView(data,profile.id));});
+    unlock.append(releaseBody);
     if(profile.id&&!profile.news&&/^[A-Z0-9]{3,12}$/.test(profile.symbol)&&!['THE','ONE','AND','NOT','FOR','ARE','ALL','TOP','NEW','YOU','CAN','USD','TON','GAS','NOW','SUN'].includes(profile.symbol))profile.news=new RegExp('(?:^|[^A-Za-z0-9])'+profile.symbol+'(?:$|[^A-Za-z0-9])','u');
     const news=section(current,'Новости'),newsBody=node('div');news.append(newsBody);fillNews(newsBody,profile);
     const newsList=document.getElementById('market-news-list');if(newsList){observer=new MutationObserver(()=>fillNews(newsBody,profile));observer.observe(newsList,{childList:true,subtree:true});}
