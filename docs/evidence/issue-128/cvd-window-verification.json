@@ -1,0 +1,183 @@
+{
+  "appSha": "8f1399fe70f90f4a5922e29fe054beb2feb13232",
+  "weeklyBoundary": {
+    "red": {
+      "trades": 0,
+      "complete": false
+    },
+    "green": {
+      "trades": 1,
+      "complete": true
+    }
+  },
+  "nodeTests": 117,
+  "decimalWindows": 8,
+  "browser": [
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 390,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "width": 1920,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 390,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 390,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 1920,
+      "mode": "edges",
+      "grid": [
+        "+2 USD",
+        "+5 USD",
+        "+8 USD",
+        "+11 USD",
+        "+14 USD",
+        "+17 USD",
+        "+20 USD",
+        "+23 USD"
+      ],
+      "coverage": "complete",
+      "storedInDefaultProfile": false
+    },
+    {
+      "source": "synthetic",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 1920,
+      "mode": "partial",
+      "first": "+3 USD",
+      "longer": "+3 USD",
+      "afterReloadWithNoTradesFromNetwork": "+3 USD",
+      "coverage": "partial",
+      "checkpointRejectsStaleWriter": true
+    }
+  ],
+  "reconnect": [
+    {
+      "source": "synthetic",
+      "width": 390,
+      "aborted": [
+        "1796644500000",
+        "1796643000000"
+      ],
+      "newPeriod": "+7 USD",
+      "newAsset": "+22 USDT",
+      "afterRepeatedLateTrade": "+33 USDT",
+      "afterReconnect": "+37 USDT",
+      "repairResponses": 1
+    },
+    {
+      "source": "synthetic",
+      "width": 1920,
+      "aborted": [
+        "1796644500000",
+        "1796643000000"
+      ],
+      "newPeriod": "+7 USD",
+      "newAsset": "+22 USDT",
+      "afterRepeatedLateTrade": "+33 USDT",
+      "afterReconnect": "+37 USDT",
+      "repairResponses": 1
+    }
+  ],
+  "benchmark": {
+    "source": "synthetic",
+    "node": "v24.22.3",
+    "rows": 4096,
+    "repeats": 60,
+    "singleCheckpointJsonBytes": 355390,
+    "twelveCheckpointsJsonBytes": 4264680,
+    "windowP95Ms": 22.737
+  },
+  "closedWorkerBytes": {
+    "exactSha": "8f1399fe70f90f4a5922e29fe054beb2feb13232",
+    "objects": 934,
+    "mismatches": 0
+  }
+}

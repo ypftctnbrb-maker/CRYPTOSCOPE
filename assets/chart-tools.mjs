@@ -1,4 +1,4 @@
-import { indicatorDefinitions, indicatorHistory, indicatorInput, validateIndicator } from './technical-indicators.mjs?v=ab854d8ed487';
+import { indicatorDefinitions, indicatorHistory, indicatorInput, validateIndicator } from './technical-indicators.mjs?v=ea98dbda1edd';
 
 const colors = ['#c49bef', '#83a995', '#e3b97e', '#b7777b'];
 const averagePeriods = [7, 14, 28, 50, 100, 200];
@@ -8,6 +8,9 @@ const shortcuts = { sma: 'MA', ema: 'EMA', bollinger: 'BOLL', sar: 'SAR', volume
 const overlays = new Set(['sma', 'ema', 'bollinger', 'sar']);
 const drawTypes = { horizontal: 'Горизонтальная линия', trend: 'Трендовая линия', fibonacci: 'Fibonacci retracement' };
 const retracements = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+// Indicator choices are workspace preferences, not properties of a candle interval.
+const sessionIndicatorSettings = new Map();
+const sessionScaleSettings = new Map();
 
 function node(tag, text = '') {
   const element = document.createElement(tag);
@@ -93,16 +96,25 @@ function reservePaneHeight(host, count) {
   return height;
 }
 
-export function prepareChartTools({ host, assetKey, timeframe }) {
+export function prepareChartTools({ host, assetKey, timeframe, storagePrefix = '' }) {
   const scope = JSON.stringify([assetKey, timeframe]);
-  const settingKey = 'cryptoscope-indicators-v2:' + scope;
-  const settings = loadSettings(stored(settingKey), stored('cryptoscope-indicators-v1:' + scope));
+  const settingKey = storagePrefix + 'cryptoscope-indicators-v3';
+  const shared = sessionIndicatorSettings.get(settingKey) ?? stored(settingKey);
+  const previous = shared ? null : stored(storagePrefix + 'cryptoscope-indicators-v2:' + scope);
+  const legacy = shared || previous ? null : stored(storagePrefix + 'cryptoscope-indicators-v1:' + scope);
+  const settings = loadSettings(shared ?? previous, legacy);
+  const persist = () => {
+    // Preserve a session copy even when Safari/private browsing blocks storage.
+    sessionIndicatorSettings.set(settingKey, JSON.parse(JSON.stringify(settings)));
+    save(settingKey, settings);
+  };
+  if (!shared && (previous || legacy)) persist();
   const lower = new Set(Object.keys(settings).filter(id => settings[id].enabled && !overlays.has(id)).map(paneKey));
   reservePaneHeight(host, lower.size);
-  return { settings, settingKey };
+  return { settings, settingKey, storagePrefix, persist };
 }
 
-export function mountChartTools({ controls, toolbar, host, chart, prices, assetKey, source, timeframe, preferences, onHistoryChange }) {
+export function mountChartTools({ controls, toolbar, host, chart, prices, assetKey, source, timeframe, preferences, onHistoryChange, compact = false, scaleButton }) {
   const library = window.LightweightCharts;
   const form = controls.querySelector('fieldset');
   const mode = controls.querySelector('[data-draw-mode]');
@@ -111,9 +123,9 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   const remove = controls.querySelector('[data-remove-drawing]');
   const reset = controls.querySelector('[data-reset-drawings]');
   const status = controls.querySelector('[data-tool-status]');
-  const { settings, settingKey } = preferences;
+  const { settings, persist, storagePrefix } = preferences;
   // Every adapter's source includes its venue, market type, and native symbol.
-  const drawingKey = 'cryptoscope-drawings-v1:' + JSON.stringify([assetKey, timeframe, source]);
+  const drawingKey = storagePrefix + 'cryptoscope-drawings-v1:' + JSON.stringify([assetKey, timeframe, source]);
   const buttons = new Map();
   const panes = new Map();
   const groups = new Map();
@@ -124,13 +136,33 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   let first, pointer, editing = -1, frame, crosshair, fullHistory = true;
   let layoutChanged = true, dirty = true;
   let activatedButton, differenceFormat;
+  const scaleKey = storagePrefix + 'cryptoscope-mobile-price-scale-v1';
+  let fitAll = !compact || (sessionScaleSettings.get(scaleKey) ?? stored(scaleKey)) === true;
+  const overlayScale = base => fitAll ? base() : null;
+  function updateScaleButton() {
+    if (!scaleButton) return;
+    scaleButton.textContent = fitAll ? 'Все линии' : 'Свечи';
+    scaleButton.setAttribute('aria-pressed', String(fitAll));
+    scaleButton.setAttribute('aria-label', fitAll ? 'Масштаб цены: все линии. Нажмите для масштаба по свечам' : 'Масштаб цены: свечи. Нажмите для масштаба по всем линиям');
+    scaleButton.title = scaleButton.getAttribute('aria-label');
+  }
+  function toggleScale() {
+    fitAll = !fitAll;
+    sessionScaleSettings.set(scaleKey, fitAll);
+    save(scaleKey, fitAll);
+    for (const [id, group] of groups) if (overlays.has(id)) {
+      for (const track of group.values()) track.series.applyOptions({ autoscaleInfoProvider: overlayScale });
+    }
+    prices.priceScale().applyOptions({ autoScale: true });
+    updateScaleButton();
+  }
 
   function updateStatus(message) { status.textContent = message; }
 
   function requestPaint() { frame ??= requestAnimationFrame(paint); }
 
   function applyChange() {
-    save(settingKey, settings);
+    persist();
     dirty = true;
     fullHistory = true;
     requestPaint();
@@ -267,6 +299,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
       const appearance = enabledLines?.[i];
       const color = appearance?.color ?? colors[i % colors.length];
       const options = { color, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
+      if (compact && overlays.has(id)) options.autoscaleInfoProvider = overlayScale;
       if (id === 'volume' || id === 'mavol') options.priceFormat = { type: 'volume' };
       if (id === 'atr' || id === 'macd') {
         differenceFormat ??= priceDifferenceFormat(bars.at(-1).close);
@@ -301,10 +334,11 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   }
 
   function renderLegends() {
+    const showLatest = crosshair === undefined;
     const index = crosshair == null ? null : chart.timeScale().timeToIndex(crosshair);
     for (const [id, group] of groups) {
       for (const track of group.values()) {
-        const point = crosshair == null ? track.last : index == null ? null : track.series.dataByIndex(index);
+        const point = showLatest ? track.last : index == null ? null : track.series.dataByIndex(index);
         const value = point?.value;
         const text = track.label + ' ' + (Number.isFinite(value) ? format.format(value) : '—');
         if (track.readout.textContent !== text) track.readout.textContent = text;
@@ -313,7 +347,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
         } else track.readout.title = 'Недостаточно непрерывной истории';
       }
       const legend = panes.get(paneKey(id))?.legend;
-      if (legend) legend.dataset.time = crosshair ?? bars.at(-1)?.time ?? '';
+      if (legend) legend.dataset.time = (showLatest ? bars.at(-1)?.time : crosshair) ?? '';
     }
   }
 
@@ -388,7 +422,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   }
 
   function moveCrosshair(event) {
-    crosshair = event.time ?? null;
+    crosshair = event.point ? event.time ?? null : undefined;
     renderLegends();
   }
   function paintDrawings(selected = drawingList.selectedIndex) {
@@ -498,6 +532,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
   updateStatus('');
   paintDrawings();
   toolbar.addEventListener('click', toggle);
+  if (scaleButton && compact) { scaleButton.disabled = false; updateScaleButton(); scaleButton.addEventListener('click', toggleScale); }
   mode.addEventListener('change', changeMode);
   edit.addEventListener('click', editDrawing);
   remove.addEventListener('click', deleteDrawing);
@@ -523,6 +558,7 @@ export function mountChartTools({ controls, toolbar, host, chart, prices, assetK
       observer.disconnect();
       chart.unsubscribeCrosshairMove(moveCrosshair);
       toolbar.removeEventListener('click', toggle);
+      if (scaleButton) { scaleButton.removeEventListener('click', toggleScale); scaleButton.disabled = true; }
       toolbar.replaceChildren();
       form.replaceChildren();
       form.disabled = true;

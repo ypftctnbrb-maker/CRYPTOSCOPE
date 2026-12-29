@@ -29,6 +29,30 @@ test('partial refresh keeps cached coverage and a complete refresh removes delet
   assert.deepEqual(searchCatalogue({ bybit: refreshed }, 'same').markets.map(item => item.id), ['new']);
 });
 
+test('a partial spot refresh removes explicitly inactive pairs and keeps unobserved pairs', async () => {
+  const { reconcileScopes, searchAssets } = await import('../assets/venue-catalogue.mjs');
+  const { inventory } = await import('../assets/venue-discovery.mjs');
+  const bitcoin = market('bybit', 'spot', 'BTCUSDT', 'BTC');
+  const unobserved = market('bybit', 'spot', 'ETHUSDT', 'ETH');
+  const alternative = market('okx', 'spot', 'BTC-USDT', 'BTC');
+  const previous = [{ ...complete(bitcoin, unobserved), retrievedAt: '2026-12-16T00:00:00Z' }];
+  const unknown = market('bybit', 'spot', 'UNKNOWN', 'UNKNOWN', null);
+  const incoming = inventory('spot', [{ ...bitcoin, active: false }, unknown]);
+  assert.equal(incoming.status, 'partial');
+  const bybit = reconcileScopes(previous, [incoming], '2026-12-17T00:00:00Z');
+  const { assets } = searchAssets({ bybit, okx: [complete(alternative)] }, '');
+  const btc = assets.find(asset => asset.canonicalId === 'bitcoin');
+  const eth = assets.find(asset => asset.canonicalId === 'ethereum');
+  assert.deepEqual(btc.markets.map(item => item.id), ['BTC-USDT']);
+  assert.deepEqual(eth.markets.map(item => [item.id, item.stale]), [['ETHUSDT', true]]);
+
+  const conflicting = inventory('spot', [bitcoin, { ...bitcoin, active: false }]);
+  const cached = reconcileScopes(previous, [conflicting], '2026-12-17T00:00:00Z');
+  assert.equal(cached[0].markets.find(item => item.id === bitcoin.id).stale, true);
+  const next = reconcileScopes(bybit, [inventory('spot', [bitcoin, unknown])], '2026-12-17T01:00:00Z');
+  assert.equal(next[0].markets.find(item => item.id === bitcoin.id).stale, undefined);
+});
+
 test('Bybit adapter uses native category and keeps missing metrics distinct from zero', async () => {
   const { bybitAdapter } = await import('../assets/bybit-market.mjs');
   const calls = [];

@@ -1,0 +1,407 @@
+{
+  "alias_and_final_capitalization": {
+    "FAIL": 0,
+    "PASS": 40,
+    "UNAVAILABLE": 0
+  },
+  "baseline_capitalization": {
+    "FAIL": 0,
+    "PASS": 850,
+    "UNAVAILABLE": 144
+  },
+  "history_recheck": {
+    "attempted": {
+      "bybit": 1
+    },
+    "ended": "2026-12-05T16:45:17.357Z",
+    "outcomes": {
+      "FAIL": 0,
+      "PASS": 1,
+      "UNAVAILABLE": 0
+    },
+    "runMode": "recheck",
+    "started": "2026-12-05T16:45:16.710Z"
+  },
+  "history_requests": {
+    "bitfinex.direct": {
+      "count": 360,
+      "http": {
+        "200": 360
+      },
+      "maxMs": 827,
+      "p50Ms": 299,
+      "p95Ms": 495
+    },
+    "bitfinex.worker": {
+      "count": 360,
+      "http": {
+        "200": 360
+      },
+      "maxMs": 5323,
+      "p50Ms": 294,
+      "p95Ms": 503
+    },
+    "bybit.direct": {
+      "count": 3231,
+      "http": {
+        "200": 3231
+      },
+      "maxMs": 5349,
+      "p50Ms": 344,
+      "p95Ms": 447
+    },
+    "hyperliquid.direct": {
+      "count": 192,
+      "http": {
+        "200": 192
+      },
+      "maxMs": 3024,
+      "p50Ms": 300,
+      "p95Ms": 525
+    },
+    "mexc.direct": {
+      "count": 7224,
+      "http": {
+        "200": 7224
+      },
+      "maxMs": 5335,
+      "p50Ms": 293,
+      "p95Ms": 462
+    },
+    "mexc.worker": {
+      "count": 7224,
+      "http": {
+        "200": 7224
+      },
+      "maxMs": 5565,
+      "p50Ms": 294,
+      "p95Ms": 442
+    },
+    "okx.direct": {
+      "count": 2583,
+      "http": {
+        "200": 2583
+      },
+      "maxMs": 5379,
+      "p50Ms": 289,
+      "p95Ms": 382
+    }
+  },
+  "history_routes": {
+    "preferred.actual_path": {
+      "FAIL": 1,
+      "PASS": 8945,
+      "UNAVAILABLE": 0
+    },
+    "reserve.actual_path": {
+      "FAIL": 0,
+      "PASS": 5643,
+      "UNAVAILABLE": 0
+    },
+    "route.direct.bitfinex": {
+      "FAIL": 0,
+      "PASS": 0,
+      "UNAVAILABLE": 360
+    },
+    "route.direct.bybit": {
+      "FAIL": 1,
+      "PASS": 3230,
+      "UNAVAILABLE": 0
+    },
+    "route.direct.hyperliquid": {
+      "FAIL": 0,
+      "PASS": 288,
+      "UNAVAILABLE": 0
+    },
+    "route.direct.mexc": {
+      "FAIL": 0,
+      "PASS": 0,
+      "UNAVAILABLE": 8127
+    },
+    "route.direct.okx": {
+      "FAIL": 0,
+      "PASS": 2583,
+      "UNAVAILABLE": 0
+    },
+    "route.worker.bitfinex": {
+      "FAIL": 0,
+      "PASS": 360,
+      "UNAVAILABLE": 0
+    },
+    "route.worker.mexc": {
+      "FAIL": 0,
+      "PASS": 8127,
+      "UNAVAILABLE": 0
+    },
+    "upstream.direct.bitfinex": {
+      "FAIL": 0,
+      "PASS": 360,
+      "UNAVAILABLE": 0
+    },
+    "upstream.direct.bybit": {
+      "FAIL": 1,
+      "PASS": 3230,
+      "UNAVAILABLE": 0
+    },
+    "upstream.direct.hyperliquid": {
+      "FAIL": 0,
+      "PASS": 288,
+      "UNAVAILABLE": 0
+    },
+    "upstream.direct.mexc": {
+      "FAIL": 0,
+      "PASS": 8127,
+      "UNAVAILABLE": 0
+    },
+    "upstream.direct.okx": {
+      "FAIL": 0,
+      "PASS": 2583,
+      "UNAVAILABLE": 0
+    },
+    "upstream.worker.bitfinex": {
+      "FAIL": 0,
+      "PASS": 360,
+      "UNAVAILABLE": 0
+    },
+    "upstream.worker.mexc": {
+      "FAIL": 0,
+      "PASS": 8127,
+      "UNAVAILABLE": 0
+    },
+    "v55_status.alternative_not_probed": {
+      "FAIL": 0,
+      "PASS": 5643,
+      "UNAVAILABLE": 0
+    },
+    "v55_status.history_cors": {
+      "FAIL": 1,
+      "PASS": 4319,
+      "UNAVAILABLE": 0
+    },
+    "v55_status.history_needs_transport": {
+      "FAIL": 0,
+      "PASS": 4626,
+      "UNAVAILABLE": 0
+    }
+  },
+  "history_run": {
+    "attempted": {
+      "bitfinex": 360,
+      "bybit": 3231,
+      "hyperliquid": 192,
+      "mexc": 7224,
+      "okx": 2583,
+      "worker-bitfinex": 360,
+      "worker-mexc": 7224
+    },
+    "ended": "2026-12-05T16:45:06.102Z",
+    "runMode": "baseline",
+    "started": "2026-12-05T16:02:52.730Z"
+  },
+  "live_baseline": {
+    "counts": {
+      "FAIL": 0,
+      "PASS": 971,
+      "UNAVAILABLE": 23
+    },
+    "ended": "2026-12-05T16:19:04.061Z",
+    "mode": "catalogue",
+    "seconds": 90,
+    "started": "2026-12-05T16:05:25.598Z"
+  },
+  "live_by_venue": {
+    "bitfinex": {
+      "FAIL": 0,
+      "PASS": 2,
+      "UNAVAILABLE": 2
+    },
+    "bybit": {
+      "FAIL": 0,
+      "PASS": 169,
+      "UNAVAILABLE": 0
+    },
+    "hyperliquid": {
+      "FAIL": 0,
+      "PASS": 5,
+      "UNAVAILABLE": 21
+    },
+    "mexc": {
+      "FAIL": 0,
+      "PASS": 510,
+      "UNAVAILABLE": 0
+    },
+    "okx": {
+      "FAIL": 0,
+      "PASS": 285,
+      "UNAVAILABLE": 0
+    }
+  },
+  "live_first_update": {
+    "maxMs": 63943,
+    "p50Ms": 1736,
+    "p95Ms": 34621
+  },
+  "live_recheck": {
+    "counts": {
+      "FAIL": 0,
+      "PASS": 5,
+      "UNAVAILABLE": 20
+    },
+    "ended": "2026-12-05T16:27:20.077Z",
+    "mode": "retry",
+    "seconds": 300,
+    "started": "2026-12-05T16:22:19.040Z"
+  },
+  "live_recheck_routes": {
+    "FAIL": 0,
+    "PASS": 5,
+    "UNAVAILABLE": 20
+  },
+  "live_sustained": {
+    "counts": {
+      "FAIL": 0,
+      "PASS": 12,
+      "UNAVAILABLE": 3
+    },
+    "ended": "2026-12-05T16:20:05.739Z",
+    "mode": "sample",
+    "seconds": 300,
+    "started": "2026-12-05T16:15:04.688Z"
+  },
+  "metrics": {
+    "capitalization": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    },
+    "cvd_perp": {
+      "FAIL": 0,
+      "PASS": 0,
+      "UNAVAILABLE": 994
+    },
+    "cvd_spot": {
+      "FAIL": 0,
+      "PASS": 15,
+      "UNAVAILABLE": 979
+    },
+    "funding": {
+      "FAIL": 0,
+      "PASS": 4,
+      "UNAVAILABLE": 990
+    },
+    "funding_spot": {
+      "FAIL": 0,
+      "PASS": 0,
+      "UNAVAILABLE": 994
+    },
+    "live_5m": {
+      "FAIL": 0,
+      "PASS": 976,
+      "UNAVAILABLE": 18
+    },
+    "oi": {
+      "FAIL": 0,
+      "PASS": 4,
+      "UNAVAILABLE": 990
+    },
+    "oi_spot": {
+      "FAIL": 0,
+      "PASS": 0,
+      "UNAVAILABLE": 994
+    },
+    "spot_price": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    }
+  },
+  "prices_and_volume": {
+    "FAIL": 0,
+    "PASS": 8946,
+    "UNAVAILABLE": 0
+  },
+  "recheck_capitalization": {
+    "FAIL": 0,
+    "PASS": 104,
+    "UNAVAILABLE": 40
+  },
+  "remaining_live": [
+    "alphabet-class-a-eqx-tokenized-stock",
+    "amazon-eqx-tokenized-stock",
+    "apple-eqx-tokenized-stock",
+    "felix-feusd",
+    "hybridge",
+    "hyperlend",
+    "jeff-3",
+    "kleros",
+    "limitless-3",
+    "meta-platforms-eqx-tokenized-stock",
+    "micron-technology-eqx-tokenized-stock",
+    "microsoft-eqx-tokenized-stock",
+    "nasdaq-xstock",
+    "nav-coin",
+    "nvidia-eqx-tokenized-stock",
+    "sk-hynix-xstock",
+    "spdr-s-p-500-etf-trust-eqx-tokenized-etf",
+    "tesla-eqx-tokenized-stock"
+  ],
+  "timeframes": {
+    "5": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    },
+    "15": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    },
+    "30": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    },
+    "60": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    },
+    "240": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    },
+    "360": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    },
+    "1440": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    },
+    "10080": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    },
+    "43200": {
+      "FAIL": 0,
+      "PASS": 994,
+      "UNAVAILABLE": 0
+    }
+  },
+  "warmup_first_page_upper_bound": {
+    "1": 8946,
+    "10": 8770,
+    "109": 6826,
+    "155": 0,
+    "2": 8925,
+    "20": 7922,
+    "200": 0,
+    "216": 0,
+    "45": 7511,
+    "891": 0
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "matched": 1000,
+  "source": "CoinGecko",
+  "currency": "USD",
+  "matchedOn": [
+    "valuation ID",
+    "capitalization USD",
+    "observation timestamp"
+  ],
+  "samples": {
+    "cap.1.json": "206ad97d115b588af200fccb4c00deb25ab8db7acf00ec1cfaf04ad1ecc356ab",
+    "cap.10.json": "89b02f87e8942653909fa7bc3f69e9d966604fb8f36b4941f0008500dcd53e0c",
+    "cap.101.json": "0aa3bf43850776621197afc920899b5720a90595dc097066fb1fae69dbd5c620",
+    "cap.102.json": "2db1c0b99fcbe1e6c86595105005ab1953e465699dcb1396a1d209fda36956e5",
+    "cap.103.json": "f6a5e303e58a3d95ed20cdbdcc919d9824343b0dc7f740e6fb8b01e89fdae5e0",
+    "cap.104.json": "148e15a7e0ac18e38ae05871ef81acceaad4ba48c7ceb0df93bfe59bbaded364",
+    "cap.11.json": "68bc31b6974357b4796fb408ecab03b4988289fcde58bb73195a9f62b343cf58",
+    "cap.2.json": "8ca2d480179d2075383411f0c563b7881fbf07c35d5ab746186db2bf876cb20a",
+    "cap.3.json": "84374146f1d797f588bf3800240bbfec4aa86a7cae4337d11690b9e6202d16c4",
+    "cap.4.json": "f77f42b5cfe95425c086437ab7e0ff34edc3c47af0684a72fad843d14e7f3713",
+    "cap.5.json": "9daff66b200f6298437ca1eedca34695ef39b7cbcd6f9ee88084080f5f3daf77",
+    "cap.6.json": "f0a1211ba1b67869e5f76224ba614a857c5162c414f5b980223f0beb7bc95cd1",
+    "cap.7.json": "035f51b11cedc8a57a714108eaf93702b5ab5315dcc54299f2a800da60924316",
+    "cap.8.json": "e26adb25adc184dc270f29fd0ef28bda2a43bce6ed3936220d2f231e07dc9a53",
+    "cap.9.json": "4d828ba306e5ec643589329f3b0093f707d8acc2251d527950bcc5699625141b"
+  }
+}

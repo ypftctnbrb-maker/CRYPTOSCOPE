@@ -1,0 +1,817 @@
+{
+  "base": "c1194cd51cd2611e2f35bbdddd275886d9e52961",
+  "baseTree": "8f428da2f9706dfe12a65545f09de1bcd6a43c23",
+  "verifiedTree": "8c1f528c3797a62c8609682378f431dc451e977a",
+  "earlierRegressionTree": "5ab237adedaa891696bffabaa1cafb5155d58b7f",
+  "red": {
+    "browserExit": 1,
+    "reportedTime": "04.12.2026, 08:20:00",
+    "expectedTime": "04.12.2026, 13:20:00 UTC",
+    "timezone": "America/New_York"
+  },
+  "green": {
+    "browserExit": 0,
+    "layoutAndRuFormat": [
+      {
+        "width": 320,
+        "steps": 5,
+        "before": {
+          "bar": [
+            12,
+            404.03125,
+            296,
+            52.75
+          ],
+          "fields": [
+            [
+              12,
+              420.65625,
+              144,
+              19.5
+            ],
+            [
+              12,
+              440.15625,
+              144,
+              16.625
+            ],
+            [
+              164,
+              420.65625,
+              144,
+              19.5
+            ],
+            [
+              164,
+              440.15625,
+              144,
+              16.625
+            ]
+          ],
+          "chart": [
+            23,
+            858.109375,
+            274,
+            428.71875
+          ],
+          "y": 995,
+          "viewportWidth": 320,
+          "documentWidth": 320
+        },
+        "after": {
+          "bar": [
+            12,
+            404.03125,
+            296,
+            52.75
+          ],
+          "fields": [
+            [
+              12,
+              420.65625,
+              144,
+              19.5
+            ],
+            [
+              12,
+              440.15625,
+              144,
+              16.625
+            ],
+            [
+              164,
+              420.65625,
+              144,
+              19.5
+            ],
+            [
+              164,
+              440.15625,
+              144,
+              16.625
+            ]
+          ],
+          "chart": [
+            23,
+            858.109375,
+            274,
+            428.71875
+          ],
+          "y": 995,
+          "viewportWidth": 320,
+          "documentWidth": 320
+        },
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 11,
+          "digits": "tabular-nums"
+        },
+        "pageErrors": [],
+        "axis": {
+          "price": "51 900,1",
+          "crosshair": "04.12.2026, 13:20 UTC",
+          "zone": "America/New_York"
+        },
+        "chartStatus": "Спот · 5м · история · текущая свеча неполная · 120 свечей · с 04.12.2026 UTC · прогрев индикаторов 120 из 200 · 04.12.2026, 13:20:00 UTC · объём: BTC",
+        "themeSwitches": 3,
+        "periods": [
+          15,
+          5
+        ],
+        "assetSwitches": 2
+      },
+      {
+        "width": 375,
+        "steps": 5,
+        "before": {
+          "bar": [
+            12,
+            403.234375,
+            351,
+            52.75
+          ],
+          "fields": [
+            [
+              12,
+              419.859375,
+              171.5,
+              19.5
+            ],
+            [
+              12,
+              439.359375,
+              171.5,
+              16.625
+            ],
+            [
+              191.5,
+              419.859375,
+              171.5,
+              19.5
+            ],
+            [
+              191.5,
+              439.359375,
+              171.5,
+              16.625
+            ]
+          ],
+          "chart": [
+            23,
+            786.328125,
+            329,
+            428.71875
+          ],
+          "y": 885,
+          "viewportWidth": 375,
+          "documentWidth": 375
+        },
+        "after": {
+          "bar": [
+            12,
+            403.234375,
+            351,
+            52.75
+          ],
+          "fields": [
+            [
+              12,
+              419.859375,
+              171.5,
+              19.5
+            ],
+            [
+              12,
+              439.359375,
+              171.5,
+              16.625
+            ],
+            [
+              191.5,
+              419.859375,
+              171.5,
+              19.5
+            ],
+            [
+              191.5,
+              439.359375,
+              171.5,
+              16.625
+            ]
+          ],
+          "chart": [
+            23,
+            786.328125,
+            329,
+            428.71875
+          ],
+          "y": 885,
+          "viewportWidth": 375,
+          "documentWidth": 375
+        },
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 11,
+          "digits": "tabular-nums"
+        },
+        "pageErrors": [],
+        "axis": {
+          "price": "51 900,1",
+          "crosshair": "04.12.2026, 13:20 UTC",
+          "zone": "America/New_York"
+        },
+        "chartStatus": "Спот · 5м · история · текущая свеча неполная · 120 свечей · с 04.12.2026 UTC · прогрев индикаторов 120 из 200 · 04.12.2026, 13:20:00 UTC · объём: BTC",
+        "themeSwitches": 3,
+        "periods": [
+          15,
+          5
+        ],
+        "assetSwitches": 2
+      },
+      {
+        "width": 390,
+        "steps": 12,
+        "before": {
+          "bar": [
+            12,
+            403.234375,
+            366,
+            52.75
+          ],
+          "fields": [
+            [
+              12,
+              419.859375,
+              179,
+              19.5
+            ],
+            [
+              12,
+              439.359375,
+              179,
+              16.625
+            ],
+            [
+              199,
+              419.859375,
+              179,
+              19.5
+            ],
+            [
+              199,
+              439.359375,
+              179,
+              16.625
+            ]
+          ],
+          "chart": [
+            23,
+            786.328125,
+            344,
+            428.71875
+          ],
+          "y": 885,
+          "viewportWidth": 390,
+          "documentWidth": 390
+        },
+        "after": {
+          "bar": [
+            12,
+            403.234375,
+            366,
+            52.75
+          ],
+          "fields": [
+            [
+              12,
+              419.859375,
+              179,
+              19.5
+            ],
+            [
+              12,
+              439.359375,
+              179,
+              16.625
+            ],
+            [
+              199,
+              419.859375,
+              179,
+              19.5
+            ],
+            [
+              199,
+              439.359375,
+              179,
+              16.625
+            ]
+          ],
+          "chart": [
+            23,
+            786.328125,
+            344,
+            428.71875
+          ],
+          "y": 885,
+          "viewportWidth": 390,
+          "documentWidth": 390
+        },
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 27,
+          "digits": "tabular-nums"
+        },
+        "pageErrors": [],
+        "axis": {
+          "price": "51 900,1",
+          "crosshair": "04.12.2026, 13:20 UTC",
+          "zone": "America/New_York"
+        },
+        "chartStatus": "Спот · 5м · история · текущая свеча неполная · 120 свечей · с 04.12.2026 UTC · прогрев индикаторов 120 из 200 · 04.12.2026, 13:20:00 UTC · объём: BTC",
+        "themeSwitches": 3,
+        "periods": [
+          15,
+          5
+        ],
+        "assetSwitches": 2
+      },
+      {
+        "width": 430,
+        "steps": 5,
+        "before": {
+          "bar": [
+            12,
+            403.234375,
+            406,
+            52.75
+          ],
+          "fields": [
+            [
+              12,
+              419.859375,
+              199,
+              19.5
+            ],
+            [
+              12,
+              439.359375,
+              199,
+              16.625
+            ],
+            [
+              219,
+              419.859375,
+              199,
+              19.5
+            ],
+            [
+              219,
+              439.359375,
+              199,
+              16.625
+            ]
+          ],
+          "chart": [
+            23,
+            764.140625,
+            384,
+            428.71875
+          ],
+          "y": 885,
+          "viewportWidth": 430,
+          "documentWidth": 430
+        },
+        "after": {
+          "bar": [
+            12,
+            403.234375,
+            406,
+            52.75
+          ],
+          "fields": [
+            [
+              12,
+              419.859375,
+              199,
+              19.5
+            ],
+            [
+              12,
+              439.359375,
+              199,
+              16.625
+            ],
+            [
+              219,
+              419.859375,
+              199,
+              19.5
+            ],
+            [
+              219,
+              439.359375,
+              199,
+              16.625
+            ]
+          ],
+          "chart": [
+            23,
+            764.140625,
+            384,
+            428.71875
+          ],
+          "y": 885,
+          "viewportWidth": 430,
+          "documentWidth": 430
+        },
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 11,
+          "digits": "tabular-nums"
+        },
+        "pageErrors": [],
+        "axis": {
+          "price": "51 900,1",
+          "crosshair": "04.12.2026, 13:20 UTC",
+          "zone": "America/New_York"
+        },
+        "chartStatus": "Спот · 5м · история · текущая свеча неполная · 120 свечей · с 04.12.2026 UTC · прогрев индикаторов 120 из 200 · 04.12.2026, 13:20:00 UTC · объём: BTC",
+        "themeSwitches": 3,
+        "periods": [
+          15,
+          5
+        ],
+        "assetSwitches": 2
+      },
+      {
+        "width": 1920,
+        "steps": 5,
+        "before": {
+          "bar": [
+            405.328125,
+            577,
+            1406.671875,
+            52.75
+          ],
+          "fields": [
+            [
+              405.328125,
+              593.625,
+              699.328125,
+              19.5
+            ],
+            [
+              405.328125,
+              613.125,
+              699.328125,
+              16.625
+            ],
+            [
+              1112.65625,
+              593.625,
+              699.34375,
+              19.5
+            ],
+            [
+              1112.65625,
+              613.125,
+              699.34375,
+              16.625
+            ]
+          ],
+          "chart": [
+            424.328125,
+            814.421875,
+            1053.46875,
+            588
+          ],
+          "y": 0,
+          "viewportWidth": 1920,
+          "documentWidth": 1920
+        },
+        "after": {
+          "bar": [
+            405.328125,
+            577,
+            1406.671875,
+            52.75
+          ],
+          "fields": [
+            [
+              405.328125,
+              593.625,
+              699.328125,
+              19.5
+            ],
+            [
+              405.328125,
+              613.125,
+              699.328125,
+              16.625
+            ],
+            [
+              1112.65625,
+              593.625,
+              699.34375,
+              19.5
+            ],
+            [
+              1112.65625,
+              613.125,
+              699.34375,
+              16.625
+            ]
+          ],
+          "chart": [
+            424.328125,
+            814.421875,
+            1053.46875,
+            588
+          ],
+          "y": 0,
+          "viewportWidth": 1920,
+          "documentWidth": 1920
+        },
+        "layout": {
+          "same": true,
+          "shifts": 0,
+          "changed": 11,
+          "digits": "tabular-nums"
+        },
+        "pageErrors": [],
+        "axis": {
+          "price": "51 900,1",
+          "crosshair": "04.12.2026, 13:20 UTC",
+          "zone": "America/New_York"
+        },
+        "chartStatus": "Спот · 5м · история · текущая свеча неполная · 120 свечей · с 04.12.2026 UTC · прогрев индикаторов 120 из 200 · 04.12.2026, 13:20:00 UTC · объём: BTC",
+        "themeSwitches": 3,
+        "periods": [
+          15,
+          5
+        ],
+        "assetSwitches": 2
+      }
+    ],
+    "nodeFilesPassed": 33,
+    "focusedTestsPassed": 10,
+    "packagedChecksums": 938,
+    "fngBrowserCases": 16,
+    "regressions": {
+      "cvd": [
+        {
+          "source": "synthetic",
+          "browser": "156.0.8078.79",
+          "width": 390,
+          "resultBeforeSlowFeed": true,
+          "confirmedMinutes": [
+            5,
+            15,
+            30,
+            60,
+            240,
+            360,
+            1440,
+            10080
+          ],
+          "transitionFromAccumulatingWithoutInteraction": true,
+          "exactZero": true,
+          "unavailableAfterReload": true,
+          "boundedCalls": 11
+        },
+        {
+          "source": "synthetic",
+          "browser": "156.0.8078.79",
+          "width": 1920,
+          "resultBeforeSlowFeed": true,
+          "confirmedMinutes": [
+            5,
+            15,
+            30,
+            60,
+            240,
+            360,
+            1440,
+            10080
+          ],
+          "transitionFromAccumulatingWithoutInteraction": true,
+          "exactZero": true,
+          "unavailableAfterReload": true,
+          "boundedCalls": 11
+        }
+      ],
+      "stage2": [
+        {
+          "width": 390,
+          "bybitReads": 2,
+          "mode": "synthetic",
+          "stages": [
+            "BTC spot",
+            "ETH spot",
+            "ETH perp"
+          ],
+          "nativePrice": true,
+          "noAttestedCoverage": true,
+          "deduplication": true
+        },
+        {
+          "width": 1920,
+          "bybitReads": 2,
+          "mode": "synthetic",
+          "stages": [
+            "BTC spot",
+            "ETH spot",
+            "ETH perp"
+          ],
+          "nativePrice": true,
+          "noAttestedCoverage": true,
+          "deduplication": true
+        }
+      ],
+      "derivatives": [
+        {
+          "width": 390,
+          "source": "synthetic",
+          "oiReads": 2,
+          "fundingReads": 2,
+          "sharedHyperliquidReads": 1,
+          "spotSeparate": true,
+          "trueZero": true,
+          "cooldown": true,
+          "noPreviousAssetValue": true
+        },
+        {
+          "width": 1920,
+          "source": "synthetic",
+          "oiReads": 2,
+          "fundingReads": 2,
+          "sharedHyperliquidReads": 1,
+          "spotSeparate": true,
+          "trueZero": true,
+          "cooldown": true,
+          "noPreviousAssetValue": true
+        }
+      ],
+      "indicators": [
+        {
+          "engine": "chromium",
+          "width": 390,
+          "browser": "156.0.8078.79",
+          "before": {
+            "top": 791.859375,
+            "bottom": 835.859375,
+            "screen": 844
+          },
+          "after": {
+            "top": 791.859375,
+            "bottom": 835.859375,
+            "screen": 844
+          },
+          "scales": [
+            {
+              "pane": "atr",
+              "distinct": 19,
+              "nonzero": 20,
+              "sample": "1,727e-9"
+            },
+            {
+              "pane": "macd",
+              "distinct": 20,
+              "nonzero": 20,
+              "sample": "-2,663e-9"
+            },
+            {
+              "pane": "macd",
+              "distinct": 20,
+              "nonzero": 20,
+              "sample": "-1,843e-9"
+            },
+            {
+              "pane": "macd",
+              "distinct": 19,
+              "nonzero": 20,
+              "sample": "-8,195e-10"
+            }
+          ],
+          "errors": []
+        },
+        {
+          "engine": "chromium",
+          "width": 1920,
+          "browser": "156.0.8078.79",
+          "before": {
+            "top": 1006.234375,
+            "bottom": 1050.234375,
+            "screen": 1080
+          },
+          "after": {
+            "top": 1006.234375,
+            "bottom": 1050.234375,
+            "screen": 1080
+          },
+          "scales": [
+            {
+              "pane": "atr",
+              "distinct": 19,
+              "nonzero": 20,
+              "sample": "1,727e-9"
+            },
+            {
+              "pane": "macd",
+              "distinct": 20,
+              "nonzero": 20,
+              "sample": "-2,663e-9"
+            },
+            {
+              "pane": "macd",
+              "distinct": 20,
+              "nonzero": 20,
+              "sample": "-1,843e-9"
+            },
+            {
+              "pane": "macd",
+              "distinct": 19,
+              "nonzero": 20,
+              "sample": "-8,195e-10"
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "market-context": [
+        {
+          "width": 320,
+          "engine": "156.0.8078.79",
+          "transport": "fixtures",
+          "calls": 3,
+          "zeroShares": true,
+          "latePacket": "ignored",
+          "assetChange": "cleared",
+          "reconnect": "recovered",
+          "staleLiquidation": "cleared",
+          "retryAfter": "honored",
+          "staleSentiment": "cleared"
+        },
+        {
+          "width": 390,
+          "engine": "156.0.8078.79",
+          "transport": "fixtures",
+          "calls": 3,
+          "zeroShares": true,
+          "latePacket": "ignored",
+          "assetChange": "cleared",
+          "reconnect": "recovered",
+          "staleLiquidation": "cleared",
+          "retryAfter": "honored",
+          "staleSentiment": "cleared"
+        },
+        {
+          "width": 430,
+          "engine": "156.0.8078.79",
+          "transport": "fixtures",
+          "calls": 3,
+          "zeroShares": true,
+          "latePacket": "ignored",
+          "assetChange": "cleared",
+          "reconnect": "recovered",
+          "staleLiquidation": "cleared",
+          "retryAfter": "honored",
+          "staleSentiment": "cleared"
+        },
+        {
+          "width": 1920,
+          "engine": "156.0.8078.79",
+          "transport": "fixtures",
+          "calls": 3,
+          "zeroShares": true,
+          "latePacket": "ignored",
+          "assetChange": "cleared",
+          "reconnect": "recovered",
+          "staleLiquidation": "cleared",
+          "retryAfter": "honored",
+          "staleSentiment": "cleared"
+        }
+      ]
+    }
+  },
+  "nativeSkillDispatch": {
+    "processExitCode": 0,
+    "initialized": true,
+    "discoveryResponse": true,
+    "expectedProjectSkills": 25,
+    "matchesProjectInventory": true,
+    "selectedSkill": "cryptoscope-browser-checks",
+    "threadAccepted": true,
+    "turnAccepted": true,
+    "turnStatus": null,
+    "environmentErrors": [],
+    "wallMs": 5213,
+    "childCpuMs": 271,
+    "childMaxRssKiB": 61504
+  }
+}

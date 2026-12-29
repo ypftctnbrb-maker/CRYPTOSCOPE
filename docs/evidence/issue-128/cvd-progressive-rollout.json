@@ -1,0 +1,84 @@
+{
+  "base": "0d0fc4bc6a49f2db389b3518cf410aedae6de9e7",
+  "red": {
+    "exitCode": 1,
+    "failures": 4
+  },
+  "green": {
+    "progressiveTests": 4,
+    "isolatedNodeFiles": 21
+  },
+  "browser": [
+    {
+      "source": "synthetic",
+      "browser": "156.0.8078.79",
+      "width": 390,
+      "resultBeforeSlowFeed": true,
+      "confirmedMinutes": [
+        5,
+        15,
+        30,
+        60,
+        240,
+        360,
+        1440,
+        10080
+      ],
+      "transitionFromAccumulatingWithoutInteraction": true,
+      "exactZero": true,
+      "unavailableAfterReload": true,
+      "boundedCalls": 11
+    },
+    {
+      "source": "synthetic",
+      "browser": "156.0.8078.79",
+      "width": 1920,
+      "resultBeforeSlowFeed": true,
+      "confirmedMinutes": [
+        5,
+        15,
+        30,
+        60,
+        240,
+        360,
+        1440,
+        10080
+      ],
+      "transitionFromAccumulatingWithoutInteraction": true,
+      "exactZero": true,
+      "unavailableAfterReload": true,
+      "boundedCalls": 11
+    }
+  ],
+  "real": {
+    "endUTC": "2026-12-09T17:27:00Z",
+    "windowsMinutes": [
+      5,
+      15,
+      30
+    ],
+    "cors": "*",
+    "BTCUSDT": {
+      "lagSeconds": 14,
+      "executions": [
+        28073,
+        90020,
+        182131
+      ]
+    },
+    "ETHUSDT": {
+      "lagSeconds": 17,
+      "executions": [
+        7909,
+        25930,
+        49608
+      ]
+    },
+    "allDecimalAgreement": true,
+    "bitfinexETHUSDStatus": 403
+  },
+  "collector": {
+    "deployed": false,
+    "localSyntheticSQLiteWALRecovery": "passed"
+  }
+}

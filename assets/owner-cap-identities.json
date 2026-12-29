@@ -1,0 +1,3878 @@
+{
+  "source": "CoinGecko exchange tickers",
+  "observedAt": "2026-12-23T11:34:21.490Z",
+  "markets": {
+    "aster": {
+      "ASTERUSDT": {
+        "coinId": "aster-2",
+        "base": "ASTER",
+        "quote": "USDT"
+      },
+      "ATUSDT": {
+        "coinId": "apro",
+        "base": "AT",
+        "quote": "USDT"
+      },
+      "BTCUSDT": {
+        "coinId": "binance-bitcoin",
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "CDLUSDT": {
+        "coinId": "creditlink-token",
+        "base": "CDL",
+        "quote": "USDT"
+      },
+      "CMC20USDT": {
+        "coinId": "coinmarketcap-20-index-dtf",
+        "base": "CMC20",
+        "quote": "USDT"
+      },
+      "CYSUSDT": {
+        "coinId": "cysic",
+        "base": "CYS",
+        "quote": "USDT"
+      },
+      "DEXEUSDT": {
+        "coinId": "dexe",
+        "base": "DEXE",
+        "quote": "USDT"
+      },
+      "ETHUSDT": {
+        "coinId": "binance-peg-weth",
+        "base": "ETH",
+        "quote": "USDT"
+      },
+      "EVAAUSDT": {
+        "coinId": "evaa-protocol",
+        "base": "EVAA",
+        "quote": "USDT"
+      },
+      "FORMUSDT": {
+        "coinId": "four",
+        "base": "FORM",
+        "quote": "USDT"
+      },
+      "GIGGLEUSDT": {
+        "coinId": "giggle-fund",
+        "base": "GIGGLE",
+        "quote": "USDT"
+      },
+      "GUAUSDT": {
+        "coinId": "superfortune",
+        "base": "GUA",
+        "quote": "USDT"
+      },
+      "HEMIUSDT": {
+        "coinId": "hemi",
+        "base": "HEMI",
+        "quote": "USDT"
+      },
+      "JCTUSDT": {
+        "coinId": "janction",
+        "base": "JCT",
+        "quote": "USDT"
+      },
+      "LABUSDT": {
+        "coinId": "lab",
+        "base": "LAB",
+        "quote": "USDT"
+      },
+      "MMTUSDT": {
+        "coinId": "momentum-3",
+        "base": "MMT",
+        "quote": "USDT"
+      },
+      "PUMPBTCUSDT": {
+        "coinId": "pumpbtc-2",
+        "base": "PUMPBTC",
+        "quote": "USDT"
+      },
+      "SENTISUSDT": {
+        "coinId": "sentismai",
+        "base": "SENTIS",
+        "quote": "USDT"
+      },
+      "SKHYBUSDT": {
+        "coinId": "sk-hynix-bstocks-tokenized-stock",
+        "base": "SKHYB",
+        "quote": "USDT"
+      },
+      "SKYAIUSDT": {
+        "coinId": "skyai",
+        "base": "SKYAI",
+        "quote": "USDT"
+      },
+      "SPCXBUSDT": {
+        "coinId": "spacex-bstocks-tokenized-stock",
+        "base": "SPCXB",
+        "quote": "USDT"
+      },
+      "STARUSDT": {
+        "coinId": "starpower",
+        "base": "STAR",
+        "quote": "USDT"
+      },
+      "TAGUSDT": {
+        "coinId": "tagger",
+        "base": "TAG",
+        "quote": "USDT"
+      },
+      "USD1USDT": {
+        "coinId": "usd1-wlfi",
+        "base": "USD1",
+        "quote": "USDT"
+      },
+      "USDCUSDT": {
+        "coinId": "binance-bridged-usdc-bnb-smart-chain",
+        "base": "USDC",
+        "quote": "USDT"
+      },
+      "VELOUSDT": {
+        "coinId": "velo",
+        "base": "VELO",
+        "quote": "USDT"
+      }
+    },
+    "hyperliquid": {
+      "@107": {
+        "coinId": "hyperliquid",
+        "base": "HYPE",
+        "quote": "USDC",
+        "assetIds": [
+          "0x0d01dc56dcaaca66ad901c959b4011ec",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1119": {
+        "coinId": "invesco-qqq-trust-eqx-tokenized-etf",
+        "base": "EQQQQ",
+        "quote": "USDC",
+        "assetIds": [
+          "0x21ec4a5bea95b95778597ace250543a5",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1120": {
+        "coinId": "spdr-s-p-500-etf-trust-eqx-tokenized-etf",
+        "base": "EQSPY",
+        "quote": "USDC",
+        "assetIds": [
+          "0x7a1d6d9667e95042d67abf9a61bb67bb",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1154": {
+        "coinId": "saseul",
+        "base": "SL",
+        "quote": "USDC",
+        "assetIds": [
+          "0xb7cd6c85fcf8b649aaa159b374cfda6e",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1155": {
+        "coinId": "nvidia-eqx-tokenized-stock",
+        "base": "EQNVDA",
+        "quote": "USDC",
+        "assetIds": [
+          "0xfcf10d9a2abb0db07aba1bedffb62508",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1156": {
+        "coinId": "tesla-eqx-tokenized-stock",
+        "base": "EQTSLA",
+        "quote": "USDC",
+        "assetIds": [
+          "0xdad4f6d7caa2e78c431a61f96feab683",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1157": {
+        "coinId": "apple-eqx-tokenized-stock",
+        "base": "EQAAPL",
+        "quote": "USDC",
+        "assetIds": [
+          "0x2c4a311a3e3ecbb71bb802ab3571144e",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1158": {
+        "coinId": "alphabet-class-a-eqx-tokenized-stock",
+        "base": "EQGOOG",
+        "quote": "USDC",
+        "assetIds": [
+          "0xb91b6d60d85d9c7d85d2d0d96898612b",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1159": {
+        "coinId": "meta-platforms-eqx-tokenized-stock",
+        "base": "EQMETA",
+        "quote": "USDC",
+        "assetIds": [
+          "0x06cc89c2b3ef95ed5ea0eb680b63e056",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1160": {
+        "coinId": "microsoft-eqx-tokenized-stock",
+        "base": "EQMSFT",
+        "quote": "USDC",
+        "assetIds": [
+          "0xb1cbb325020d0ee18163f19cd7495105",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1161": {
+        "coinId": "amazon-eqx-tokenized-stock",
+        "base": "EQAMZN",
+        "quote": "USDC",
+        "assetIds": [
+          "0x0cbd6f054ea7f520aa2a7de9d4d68814",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@1162": {
+        "coinId": "micron-technology-eqx-tokenized-stock",
+        "base": "EQMU",
+        "quote": "USDC",
+        "assetIds": [
+          "0x61c8a247686d0e6e2589b0b3d8a54055",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@127": {
+        "coinId": "hyena",
+        "base": "HYENA",
+        "quote": "USDC",
+        "assetIds": [
+          "0xf1b242b9725266c3c634909fb575ef10",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@128": {
+        "coinId": "depin",
+        "base": "DEPIN",
+        "quote": "USDC",
+        "assetIds": [
+          "0x934a7e00c1b047c2d27967663f58befe",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@132": {
+        "coinId": "liquidlaunch",
+        "base": "LIQD",
+        "quote": "USDC",
+        "assetIds": [
+          "0xa043053570d42d6f553896820dfd42b6",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@135": {
+        "coinId": "sentiient",
+        "base": "SENT",
+        "quote": "USDC",
+        "assetIds": [
+          "0x2ceb1907ce5c0c98b86e733d15aea34b",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@142": {
+        "coinId": "unit-bitcoin",
+        "base": "UBTC",
+        "quote": "USDC",
+        "assetIds": [
+          "0x8f254b963e8468305d409b33aa137c67",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@150": {
+        "coinId": "ethena-usde",
+        "base": "USDE",
+        "quote": "USDC",
+        "assetIds": [
+          "0x2e6d84f2d7ca82e6581e03523e4389f7",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@151": {
+        "coinId": "unit-ethereum",
+        "base": "UETH",
+        "quote": "USDC",
+        "assetIds": [
+          "0xe1edd30daaf5caac3fe63569e24748da",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@153": {
+        "coinId": "felix-feusd",
+        "base": "FEUSD",
+        "quote": "USDC",
+        "assetIds": [
+          "0x88102bea0bbad5f301f6e9e4dacdf979",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@156": {
+        "coinId": "unit-solana",
+        "base": "USOL",
+        "quote": "USDC",
+        "assetIds": [
+          "0x49b67c39f5566535de22b29b0e51e685",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@166": {
+        "coinId": "usdt0",
+        "base": "USDT0",
+        "quote": "USDC",
+        "assetIds": [
+          "0x25faedc3f054130dbb4e4203aca63567",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@174": {
+        "coinId": "heyanon",
+        "base": "ANON",
+        "quote": "USDC",
+        "assetIds": [
+          "0x5b56ac883c628df1fe24d463b3ac82ac",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@182": {
+        "coinId": "tether-gold-tokens",
+        "base": "XAUT0",
+        "quote": "USDC",
+        "assetIds": [
+          "0xfd61ec89811ba3cf2ae12d0ed8ef1afd",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@194": {
+        "coinId": "unit-bonk",
+        "base": "UBONK",
+        "quote": "USDC",
+        "assetIds": [
+          "0xb113d34e351cf195733c98442530c099",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@206": {
+        "coinId": "unit-ethena",
+        "base": "UENA",
+        "quote": "USDC",
+        "assetIds": [
+          "0x593494b6af79172fa983a0cf1c88e0e0",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@210": {
+        "coinId": "unit-plasma",
+        "base": "UXPL",
+        "quote": "USDC",
+        "assetIds": [
+          "0x2c54c60600e1d786b2dfc139a38a5a99",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@213": {
+        "coinId": "hybridge-bridged-link-hyperevm",
+        "base": "LINK0",
+        "quote": "USDC",
+        "assetIds": [
+          "0xb99e5be3b0a18c37940a7ab0c204b328",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@219": {
+        "coinId": "hybridge",
+        "base": "BRIDGE",
+        "quote": "USDC",
+        "assetIds": [
+          "0xc196d2b7598991bd0425fc959bc1a40f",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@227": {
+        "coinId": "hybridge-bridged-aave",
+        "base": "AAVE0",
+        "quote": "USDC",
+        "assetIds": [
+          "0x49259bc8e57d4a039fd41f9b40d1a3a6",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@243": {
+        "coinId": "unit-monad",
+        "base": "UMON",
+        "quote": "USDC",
+        "assetIds": [
+          "0x58dae745c8c5fed4012f35ef39829c2d",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@256": {
+        "coinId": "seda-2",
+        "base": "SEDA",
+        "quote": "USDC",
+        "assetIds": [
+          "0x83a0bf54708a0236a49f7301677ffdc2",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@258": {
+        "coinId": "stable-2",
+        "base": "STABLE",
+        "quote": "USDC",
+        "assetIds": [
+          "0xec43194f64d555bdaef5afb5b6c6c686",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@261": {
+        "coinId": "harmonix-finance",
+        "base": "HAR",
+        "quote": "USDC",
+        "assetIds": [
+          "0x9325025f805731935c1df7f97e654cda",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@272": {
+        "coinId": "unit-zcash",
+        "base": "UZEC",
+        "quote": "USDC",
+        "assetIds": [
+          "0x1c994ad3381d31c86c8c2d74ed89a365",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@284": {
+        "coinId": "qone",
+        "base": "QONE",
+        "quote": "USDC",
+        "assetIds": [
+          "0xbf086597fdd837bfb58cf968533edaf3",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@285": {
+        "coinId": "aztec",
+        "base": "AZTEC",
+        "quote": "USDC",
+        "assetIds": [
+          "0x32b15e526a6136d7215cbbbfa924afc7",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@290": {
+        "coinId": "unit-virtual",
+        "base": "UVIRT",
+        "quote": "USDC",
+        "assetIds": [
+          "0x85b8124314ae77b78b4b6f20ecd93149",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@292": {
+        "coinId": "zama",
+        "base": "ZAMA",
+        "quote": "USDC",
+        "assetIds": [
+          "0x93be47677e2dc084333dc6b59ac5672c",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@296": {
+        "coinId": "limitless-3",
+        "base": "LMTS",
+        "quote": "USDC",
+        "assetIds": [
+          "0x9534f3826032b8e9236893f7447cfd3a",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@305": {
+        "coinId": "based-one",
+        "base": "BASED",
+        "quote": "USDC",
+        "assetIds": [
+          "0xbe946bd7862245615d6729ec5b67cc7e",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@306": {
+        "coinId": "unit-avalanche",
+        "base": "UAVAX",
+        "quote": "USDC",
+        "assetIds": [
+          "0x730fc3855fb77d2aa5a19dd7891dbe80",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@334": {
+        "coinId": "kinetiq",
+        "base": "KNTQ",
+        "quote": "USDC",
+        "assetIds": [
+          "0xbd31bd605c0a1b82c72aae3587f9061f",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@335": {
+        "coinId": "hyperlend",
+        "base": "HPL",
+        "quote": "USDC",
+        "assetIds": [
+          "0x5e887f0c6c3deec190c36186bf23369f",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@367": {
+        "coinId": "argentine-peso",
+        "base": "WARS",
+        "quote": "USDC",
+        "assetIds": [
+          "0x1a0d7ef3946be2742b75133328c06eb1",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@4": {
+        "coinId": "jeff-3",
+        "base": "JEFF",
+        "quote": "USDC",
+        "assetIds": [
+          "0xfcf28885456bf7e7cbe5b7a25407c5bc",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@41": {
+        "coinId": "hyperfun",
+        "base": "FUN",
+        "quote": "USDC",
+        "assetIds": [
+          "0x3dc9f93c39ddd9f0182ad1e584bae0d4",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@51": {
+        "coinId": "atehun",
+        "base": "ATEHUN",
+        "quote": "USDC",
+        "assetIds": [
+          "0xbebb35d03b83a302a2aa06dbaa67dd9f",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@59": {
+        "coinId": "catbal",
+        "base": "CATBAL",
+        "quote": "USDC",
+        "assetIds": [
+          "0x38348c17e1a18559bbda232d22007695",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@699": {
+        "coinId": "unit-ansem",
+        "base": "UANSEM",
+        "quote": "USDC",
+        "assetIds": [
+          "0xa7e941cbc468d48b99dc6002f8f5042b",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@700": {
+        "coinId": "derive",
+        "base": "DRV",
+        "quote": "USDC",
+        "assetIds": [
+          "0x0896dbb30344c65b8727f41c3fe9ef62",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@701": {
+        "coinId": "brazilian-real",
+        "base": "WBRL",
+        "quote": "USDC",
+        "assetIds": [
+          "0xba91b8fcaf3f411aaa2ccd4f96cbad18",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@702": {
+        "coinId": "nvidia-xstock",
+        "base": "NVDAX",
+        "quote": "USDC",
+        "assetIds": [
+          "0x8e3a7531199e3f0d6e616a1f9edae9a3",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@703": {
+        "coinId": "sp500-xstock",
+        "base": "SPYX",
+        "quote": "USDC",
+        "assetIds": [
+          "0x29067197b3125c8b82ad0f338e4a31b2",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@704": {
+        "coinId": "nasdaq-xstock",
+        "base": "QQQX",
+        "quote": "USDC",
+        "assetIds": [
+          "0xbf0ff526276afdfba89c41a520e154fe",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@705": {
+        "coinId": "sk-hynix-xstock",
+        "base": "SKHYX",
+        "quote": "USDC",
+        "assetIds": [
+          "0xd7721f1acc95fd05516bdc5138ded7bc",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@706": {
+        "coinId": "micron-technology-xstock",
+        "base": "MUX",
+        "quote": "USDC",
+        "assetIds": [
+          "0x6679db5a5be138456cf95b1fc7e870a5",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@719": {
+        "coinId": "tread-fi",
+        "base": "TREAD",
+        "quote": "USDC",
+        "assetIds": [
+          "0xc03b5b39372b9daa292adc59a8568263",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@720": {
+        "coinId": "synapse-2",
+        "base": "SYN",
+        "quote": "USDC",
+        "assetIds": [
+          "0xf5f05eb8b9aa92365465f06daf5889c9",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@8": {
+        "coinId": "points-2",
+        "base": "POINTS",
+        "quote": "USDC",
+        "assetIds": [
+          "0xbb03842e1f71ed27ed8fa012b29affd4",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@85": {
+        "coinId": "pip-3",
+        "base": "PIP",
+        "quote": "USDC",
+        "assetIds": [
+          "0xe85f43e1f91e3c8cdf3acbd7e0855b8e",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@88": {
+        "coinId": "yeeti",
+        "base": "YEETI",
+        "quote": "USDC",
+        "assetIds": [
+          "0x2150c49b1b981b88349dae535d607ce2",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "@94": {
+        "coinId": "autist",
+        "base": "AUTIST",
+        "quote": "USDC",
+        "assetIds": [
+          "0x7b659352508b25500406b4cd7fdc4f8c",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      },
+      "PURR/USDC": {
+        "coinId": "purr-2",
+        "base": "PURR",
+        "quote": "USDC",
+        "assetIds": [
+          "0xc1fb593aeffbeb02f85e0308e9956a90",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ]
+      }
+    },
+    "binance": {
+      "0GUSDT": {
+        "coinId": "zero-gravity",
+        "base": "0G",
+        "quote": "USDT"
+      },
+      "1000CATUSDT": {
+        "coinId": "1000cat",
+        "base": "1000CAT",
+        "quote": "USDT"
+      },
+      "1000CHEEMSUSDT": {
+        "coinId": "1000chems",
+        "base": "1000CHEEMS",
+        "quote": "USDT"
+      },
+      "1000SATSUSDT": {
+        "coinId": "1000sats-ordinals",
+        "base": "1000SATS",
+        "quote": "USDT"
+      },
+      "1INCHUSDT": {
+        "coinId": "1inch",
+        "base": "1INCH",
+        "quote": "USDT"
+      },
+      "1MBABYDOGEUSDT": {
+        "coinId": "1mbabydoge",
+        "base": "1MBABYDOGE",
+        "quote": "USDT"
+      },
+      "2ZUSDT": {
+        "coinId": "doublezero",
+        "base": "2Z",
+        "quote": "USDT"
+      },
+      "AAOIBUSDT": {
+        "coinId": "applied-optoelectronics-bstocks-tokenized-stock",
+        "base": "AAOIB",
+        "quote": "USDT"
+      },
+      "AAPLBUSDT": {
+        "coinId": "apple-bstocks-tokenized-stock",
+        "base": "AAPLB",
+        "quote": "USDT"
+      },
+      "AAVEUSDT": {
+        "coinId": "aave",
+        "base": "AAVE",
+        "quote": "USDT"
+      },
+      "ACEUSDT": {
+        "coinId": "endurance",
+        "base": "ACE",
+        "quote": "USDT"
+      },
+      "ACHUSDT": {
+        "coinId": "alchemy-pay",
+        "base": "ACH",
+        "quote": "USDT"
+      },
+      "ACMUSDT": {
+        "coinId": "ac-milan-fan-token",
+        "base": "ACM",
+        "quote": "USDT"
+      },
+      "ACTUSDT": {
+        "coinId": "act-i-the-ai-prophecy",
+        "base": "ACT",
+        "quote": "USDT"
+      },
+      "ADAUSDT": {
+        "coinId": "cardano",
+        "base": "ADA",
+        "quote": "USDT"
+      },
+      "ADBEBUSDT": {
+        "coinId": "adobe-bstocks-tokenized-stock",
+        "base": "ADBEB",
+        "quote": "USDT"
+      },
+      "ADXUSDT": {
+        "coinId": "adex",
+        "base": "ADX",
+        "quote": "USDT"
+      },
+      "AEROUSDT": {
+        "coinId": "aero",
+        "base": "AERO",
+        "quote": "USDT"
+      },
+      "AEVOUSDT": {
+        "coinId": "aevo-exchange",
+        "base": "AEVO",
+        "quote": "USDT"
+      },
+      "AGLDUSDT": {
+        "coinId": "adventure-gold",
+        "base": "AGLD",
+        "quote": "USDT"
+      },
+      "AGPUBUSDT": {
+        "coinId": "axe-compute-bstocks-tokenized-stock",
+        "base": "AGPUB",
+        "quote": "USDT"
+      },
+      "AIXBTUSDT": {
+        "coinId": "aixbt",
+        "base": "AIXBT",
+        "quote": "USDT"
+      },
+      "ALABBUSDT": {
+        "coinId": "astera-labs-bstocks-tokenized-stock",
+        "base": "ALABB",
+        "quote": "USDT"
+      },
+      "ALGOUSDT": {
+        "coinId": "algorand",
+        "base": "ALGO",
+        "quote": "USDT"
+      },
+      "ALICEUSDT": {
+        "coinId": "my-neighbor-alice",
+        "base": "ALICE",
+        "quote": "USDT"
+      },
+      "ALLOUSDT": {
+        "coinId": "allora",
+        "base": "ALLO",
+        "quote": "USDT"
+      },
+      "ALPINEUSDT": {
+        "coinId": "alpine-f1-team-fan-token",
+        "base": "ALPINE",
+        "quote": "USDT"
+      },
+      "ALTUSDT": {
+        "coinId": "altlayer",
+        "base": "ALT",
+        "quote": "USDT"
+      },
+      "AMATBUSDT": {
+        "coinId": "applied-materials-bstocks-tokenized-stock",
+        "base": "AMATB",
+        "quote": "USDT"
+      },
+      "AMCBUSDT": {
+        "coinId": "amc-entertainment-holdings-bstocks-tokenized-stock",
+        "base": "AMCB",
+        "quote": "USDT"
+      },
+      "AMDBUSDT": {
+        "coinId": "advanced-micro-devices-bstocks-tokenized-stock",
+        "base": "AMDB",
+        "quote": "USDT"
+      },
+      "AMPUSDT": {
+        "coinId": "amp-token",
+        "base": "AMP",
+        "quote": "USDT"
+      },
+      "AMZNBUSDT": {
+        "coinId": "amazon-bstocks-tokenized-stock",
+        "base": "AMZNB",
+        "quote": "USDT"
+      },
+      "ANIMEUSDT": {
+        "coinId": "anime",
+        "base": "ANIME",
+        "quote": "USDT"
+      },
+      "ANKRUSDT": {
+        "coinId": "ankr",
+        "base": "ANKR",
+        "quote": "USDT"
+      },
+      "ANTBUSDT": {
+        "coinId": "anthropic-bstocks-tokenized-stock",
+        "base": "ANTB",
+        "quote": "USDT"
+      },
+      "APEUSDT": {
+        "coinId": "apecoin",
+        "base": "APE",
+        "quote": "USDT"
+      },
+      "API3USDT": {
+        "coinId": "api3",
+        "base": "API3",
+        "quote": "USDT"
+      },
+      "APPBUSDT": {
+        "coinId": "applovin-bstocks-tokenized-stock",
+        "base": "APPB",
+        "quote": "USDT"
+      },
+      "APTUSDT": {
+        "coinId": "aptos",
+        "base": "APT",
+        "quote": "USDT"
+      },
+      "ARBUSDT": {
+        "coinId": "arbitrum",
+        "base": "ARB",
+        "quote": "USDT"
+      },
+      "ARKMUSDT": {
+        "coinId": "arkham",
+        "base": "ARKM",
+        "quote": "USDT"
+      },
+      "ARKUSDT": {
+        "coinId": "ark",
+        "base": "ARK",
+        "quote": "USDT"
+      },
+      "ARMBUSDT": {
+        "coinId": "arm-bstocks-tokenized-stock",
+        "base": "ARMB",
+        "quote": "USDT"
+      },
+      "ARPAUSDT": {
+        "coinId": "arpa",
+        "base": "ARPA",
+        "quote": "USDT"
+      },
+      "ARTYBUSDT": {
+        "coinId": "ishares-future-ai-tech-bstocks-tokenized-etf",
+        "base": "ARTYB",
+        "quote": "USDT"
+      },
+      "ARUSDT": {
+        "coinId": "arweave",
+        "base": "AR",
+        "quote": "USDT"
+      },
+      "ASMLBUSDT": {
+        "coinId": "asml-bstocks-tokenized-stock",
+        "base": "ASMLB",
+        "quote": "USDT"
+      },
+      "ASRUSDT": {
+        "coinId": "as-roma-fan-token",
+        "base": "ASR",
+        "quote": "USDT"
+      },
+      "ASTERUSDT": {
+        "coinId": "aster-2",
+        "base": "ASTER",
+        "quote": "USDT"
+      },
+      "ASTRUSDT": {
+        "coinId": "astar",
+        "base": "ASTR",
+        "quote": "USDT"
+      },
+      "ASTSBUSDT": {
+        "coinId": "ast-spacemobile-bstocks-tokenized-stock",
+        "base": "ASTSB",
+        "quote": "USDT"
+      },
+      "ATMUSDT": {
+        "coinId": "atletico-madrid",
+        "base": "ATM",
+        "quote": "USDT"
+      },
+      "ATOMUSDT": {
+        "coinId": "cosmos",
+        "base": "ATOM",
+        "quote": "USDT"
+      },
+      "ATUSDT": {
+        "coinId": "apro",
+        "base": "AT",
+        "quote": "USDT"
+      },
+      "AUCTIONUSDT": {
+        "coinId": "auction",
+        "base": "AUCTION",
+        "quote": "USDT"
+      },
+      "AUDIOUSDT": {
+        "coinId": "audius",
+        "base": "AUDIO",
+        "quote": "USDT"
+      },
+      "AVAUSDT": {
+        "coinId": "concierge-io",
+        "base": "AVA",
+        "quote": "USDT"
+      },
+      "AVAXUSDT": {
+        "coinId": "avalanche-2",
+        "base": "AVAX",
+        "quote": "USDT"
+      },
+      "AVGOBUSDT": {
+        "coinId": "broadcom-bstocks-tokenized-stock",
+        "base": "AVGOB",
+        "quote": "USDT"
+      },
+      "AVNTUSDT": {
+        "coinId": "avantis",
+        "base": "AVNT",
+        "quote": "USDT"
+      },
+      "AWEUSDT": {
+        "coinId": "stp-network",
+        "base": "AWE",
+        "quote": "USDT"
+      },
+      "AXLUSDT": {
+        "coinId": "axelar",
+        "base": "AXL",
+        "quote": "USDT"
+      },
+      "AXSUSDT": {
+        "coinId": "axie-infinity",
+        "base": "AXS",
+        "quote": "USDT"
+      },
+      "AXTIBUSDT": {
+        "coinId": "axt-bstocks-tokenized-stock",
+        "base": "AXTIB",
+        "quote": "USDT"
+      },
+      "BABABUSDT": {
+        "coinId": "alibaba-bstocks-tokenized-stock",
+        "base": "BABAB",
+        "quote": "USDT"
+      },
+      "BABYUSDT": {
+        "coinId": "babylon",
+        "base": "BABY",
+        "quote": "USDT"
+      },
+      "BANANAS31USDT": {
+        "coinId": "banana-for-scale-2",
+        "base": "BANANAS31",
+        "quote": "USDT"
+      },
+      "BANANAUSDT": {
+        "coinId": "banana-gun",
+        "base": "BANANA",
+        "quote": "USDT"
+      },
+      "BANDUSDT": {
+        "coinId": "band-protocol",
+        "base": "BAND",
+        "quote": "USDT"
+      },
+      "BANKUSDT": {
+        "coinId": "lorenzo-protocol",
+        "base": "BANK",
+        "quote": "USDT"
+      },
+      "BARDUSDT": {
+        "coinId": "lombard-protocol",
+        "base": "BARD",
+        "quote": "USDT"
+      },
+      "BARUSDT": {
+        "coinId": "fc-barcelona-fan-token",
+        "base": "BAR",
+        "quote": "USDT"
+      },
+      "BATUSDT": {
+        "coinId": "basic-attention-token",
+        "base": "BAT",
+        "quote": "USDT"
+      },
+      "BBBUSDT": {
+        "coinId": "blackberry-bstocks-tokenized-stock",
+        "base": "BBB",
+        "quote": "USDT"
+      },
+      "BBUSDT": {
+        "coinId": "bouncebit",
+        "base": "BB",
+        "quote": "USDT"
+      },
+      "BEBUSDT": {
+        "coinId": "bloom-energy-bstocks-tokenized-stock",
+        "base": "BEB",
+        "quote": "USDT"
+      },
+      "BELUSDT": {
+        "coinId": "bella-protocol",
+        "base": "BEL",
+        "quote": "USDT"
+      },
+      "BERAUSDT": {
+        "coinId": "berachain-bera",
+        "base": "BERA",
+        "quote": "USDT"
+      },
+      "BFUSDUSDT": {
+        "coinId": "bfusd",
+        "base": "BFUSD",
+        "quote": "USDT"
+      },
+      "BICOUSDT": {
+        "coinId": "biconomy",
+        "base": "BICO",
+        "quote": "USDT"
+      },
+      "BIGTIMEUSDT": {
+        "coinId": "big-time",
+        "base": "BIGTIME",
+        "quote": "USDT"
+      },
+      "BIOUSDT": {
+        "coinId": "bio-protocol",
+        "base": "BIO",
+        "quote": "USDT"
+      },
+      "BLURUSDT": {
+        "coinId": "blur",
+        "base": "BLUR",
+        "quote": "USDT"
+      },
+      "BMNRBUSDT": {
+        "coinId": "bitmine-immersion-technologies-bstocks-tokenized-stock",
+        "base": "BMNRB",
+        "quote": "USDT"
+      },
+      "BMTUSDT": {
+        "coinId": "bubblemaps",
+        "base": "BMT",
+        "quote": "USDT"
+      },
+      "BNBUSDT": {
+        "coinId": "binancecoin",
+        "base": "BNB",
+        "quote": "USDT"
+      },
+      "BNCBUSDT": {
+        "coinId": "cea-industries-bstocks-tokenized-stock",
+        "base": "BNCB",
+        "quote": "USDT"
+      },
+      "BNSOLUSDT": {
+        "coinId": "binance-staked-sol",
+        "base": "BNSOL",
+        "quote": "USDT"
+      },
+      "BNTUSDT": {
+        "coinId": "bancor",
+        "base": "BNT",
+        "quote": "USDT"
+      },
+      "BOMEUSDT": {
+        "coinId": "book-of-meme",
+        "base": "BOME",
+        "quote": "USDT"
+      },
+      "BONKUSDT": {
+        "coinId": "bonk",
+        "base": "BONK",
+        "quote": "USDT"
+      },
+      "BOTBUSDT": {
+        "coinId": "robostrategy-bstocks-tokenized-stock",
+        "base": "BOTB",
+        "quote": "USDT"
+      },
+      "BREVUSDT": {
+        "coinId": "brevis",
+        "base": "BREV",
+        "quote": "USDT"
+      },
+      "BRKBBUSDT": {
+        "coinId": "berkshire-hathaway-bstocks-tokenized-stock",
+        "base": "BRKBB",
+        "quote": "USDT"
+      },
+      "BSPBUSDT": {
+        "coinId": "bending-spoons-bstocks-tokenized-stock",
+        "base": "BSPB",
+        "quote": "USDT"
+      },
+      "BTCUSDT": {
+        "coinId": "bitcoin",
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "BYDBUSDT": {
+        "coinId": "byd-company-bstocks-tokenized-stock",
+        "base": "BYDB",
+        "quote": "USDT"
+      },
+      "C98USDT": {
+        "coinId": "coin98",
+        "base": "C98",
+        "quote": "USDT"
+      },
+      "CAKEUSDT": {
+        "coinId": "pancakeswap-token",
+        "base": "CAKE",
+        "quote": "USDT"
+      },
+      "CATIUSDT": {
+        "coinId": "catizen",
+        "base": "CATI",
+        "quote": "USDT"
+      },
+      "CBRSBUSDT": {
+        "coinId": "cerebras-bstocks-tokenized-stock",
+        "base": "CBRSB",
+        "quote": "USDT"
+      },
+      "CELOUSDT": {
+        "coinId": "celo",
+        "base": "CELO",
+        "quote": "USDT"
+      },
+      "CELRUSDT": {
+        "coinId": "celer-network",
+        "base": "CELR",
+        "quote": "USDT"
+      },
+      "CETUSUSDT": {
+        "coinId": "cetus-protocol",
+        "base": "CETUS",
+        "quote": "USDT"
+      },
+      "CFGUSDT": {
+        "coinId": "centrifuge-2",
+        "base": "CFG",
+        "quote": "USDT"
+      },
+      "CFXUSDT": {
+        "coinId": "conflux-token",
+        "base": "CFX",
+        "quote": "USDT"
+      },
+      "CGPTUSDT": {
+        "coinId": "chaingpt",
+        "base": "CGPT",
+        "quote": "USDT"
+      },
+      "CHIPUSDT": {
+        "coinId": "chip-2",
+        "base": "CHIP",
+        "quote": "USDT"
+      },
+      "CHRUSDT": {
+        "coinId": "chromaway",
+        "base": "CHR",
+        "quote": "USDT"
+      },
+      "CHZUSDT": {
+        "coinId": "chiliz",
+        "base": "CHZ",
+        "quote": "USDT"
+      },
+      "CKBUSDT": {
+        "coinId": "nervos-network",
+        "base": "CKB",
+        "quote": "USDT"
+      },
+      "COHRBUSDT": {
+        "coinId": "coherent-bstocks-tokenized-stock",
+        "base": "COHRB",
+        "quote": "USDT"
+      },
+      "COINBUSDT": {
+        "coinId": "coinbase-bstocks-tokenized-stock",
+        "base": "COINB",
+        "quote": "USDT"
+      },
+      "COMPUSDT": {
+        "coinId": "compound-governance-token",
+        "base": "COMP",
+        "quote": "USDT"
+      },
+      "COOKIEUSDT": {
+        "coinId": "cookie",
+        "base": "COOKIE",
+        "quote": "USDT"
+      },
+      "COTIUSDT": {
+        "coinId": "coti",
+        "base": "COTI",
+        "quote": "USDT"
+      },
+      "COWUSDT": {
+        "coinId": "cow-protocol",
+        "base": "COW",
+        "quote": "USDT"
+      },
+      "CRCLBUSDT": {
+        "coinId": "circle-internet-group-bstock",
+        "base": "CRCLB",
+        "quote": "USDT"
+      },
+      "CRDOBUSDT": {
+        "coinId": "credo-technology-bstocks-tokenized-stock",
+        "base": "CRDOB",
+        "quote": "USDT"
+      },
+      "CRMBUSDT": {
+        "coinId": "salesforce-bstocks-tokenized-stock",
+        "base": "CRMB",
+        "quote": "USDT"
+      },
+      "CRVUSDT": {
+        "coinId": "curve-dao-token",
+        "base": "CRV",
+        "quote": "USDT"
+      },
+      "CRWDBUSDT": {
+        "coinId": "crowdstrike-bstocks-tokenized-stock",
+        "base": "CRWDB",
+        "quote": "USDT"
+      },
+      "CRWVBUSDT": {
+        "coinId": "coreweave-bstocks-tokenized-stock",
+        "base": "CRWVB",
+        "quote": "USDT"
+      },
+      "CTKUSDT": {
+        "coinId": "certik",
+        "base": "CTK",
+        "quote": "USDT"
+      },
+      "CTSIUSDT": {
+        "coinId": "cartesi",
+        "base": "CTSI",
+        "quote": "USDT"
+      },
+      "CVCUSDT": {
+        "coinId": "civic",
+        "base": "CVC",
+        "quote": "USDT"
+      },
+      "CVXUSDT": {
+        "coinId": "convex-finance",
+        "base": "CVX",
+        "quote": "USDT"
+      },
+      "CYBERUSDT": {
+        "coinId": "cyberconnect",
+        "base": "CYBER",
+        "quote": "USDT"
+      },
+      "CYPHBUSDT": {
+        "coinId": "cypherpunk-technologies-bstocks-tokenized-stock",
+        "base": "CYPHB",
+        "quote": "USDT"
+      },
+      "DASHUSDT": {
+        "coinId": "dash",
+        "base": "DASH",
+        "quote": "USDT"
+      },
+      "DCRUSDT": {
+        "coinId": "decred",
+        "base": "DCR",
+        "quote": "USDT"
+      },
+      "DELLBUSDT": {
+        "coinId": "dell-bstocks-tokenized-stock",
+        "base": "DELLB",
+        "quote": "USDT"
+      },
+      "DEXEUSDT": {
+        "coinId": "dexe",
+        "base": "DEXE",
+        "quote": "USDT"
+      },
+      "DGBUSDT": {
+        "coinId": "digibyte",
+        "base": "DGB",
+        "quote": "USDT"
+      },
+      "DIAUSDT": {
+        "coinId": "dia-data",
+        "base": "DIA",
+        "quote": "USDT"
+      },
+      "DJTBUSDT": {
+        "coinId": "trump-media-technology-group-cord-bstocks-tokenized-stock",
+        "base": "DJTB",
+        "quote": "USDT"
+      },
+      "DODOUSDT": {
+        "coinId": "dodo",
+        "base": "DODO",
+        "quote": "USDT"
+      },
+      "DOGEUSDT": {
+        "coinId": "dogecoin",
+        "base": "DOGE",
+        "quote": "USDT"
+      },
+      "DOGSUSDT": {
+        "coinId": "dogs-2",
+        "base": "DOGS",
+        "quote": "USDT"
+      },
+      "DOLOUSDT": {
+        "coinId": "dolomite",
+        "base": "DOLO",
+        "quote": "USDT"
+      },
+      "DOTUSDT": {
+        "coinId": "polkadot",
+        "base": "DOT",
+        "quote": "USDT"
+      },
+      "DRAMBUSDT": {
+        "coinId": "roundhill-memory-etf-bstocks-tokenized-stock",
+        "base": "DRAMB",
+        "quote": "USDT"
+      },
+      "DUSKUSDT": {
+        "coinId": "dusk-network",
+        "base": "DUSK",
+        "quote": "USDT"
+      },
+      "DYDXUSDT": {
+        "coinId": "dydx-chain",
+        "base": "DYDX",
+        "quote": "USDT"
+      },
+      "DYMUSDT": {
+        "coinId": "dymension",
+        "base": "DYM",
+        "quote": "USDT"
+      },
+      "EDENUSDT": {
+        "coinId": "openeden",
+        "base": "EDEN",
+        "quote": "USDT"
+      },
+      "EDUUSDT": {
+        "coinId": "edu-coin",
+        "base": "EDU",
+        "quote": "USDT"
+      },
+      "EGLDUSDT": {
+        "coinId": "elrond-erd-2",
+        "base": "EGLD",
+        "quote": "USDT"
+      },
+      "EIGENUSDT": {
+        "coinId": "eigenlayer",
+        "base": "EIGEN",
+        "quote": "USDT"
+      },
+      "ENAUSDT": {
+        "coinId": "ethena",
+        "base": "ENA",
+        "quote": "USDT"
+      },
+      "ENJUSDT": {
+        "coinId": "enjincoin",
+        "base": "ENJ",
+        "quote": "USDT"
+      },
+      "ENSOUSDT": {
+        "coinId": "enso",
+        "base": "ENSO",
+        "quote": "USDT"
+      },
+      "ENSUSDT": {
+        "coinId": "ethereum-name-service",
+        "base": "ENS",
+        "quote": "USDT"
+      },
+      "ERAUSDT": {
+        "coinId": "caldera",
+        "base": "ERA",
+        "quote": "USDT"
+      },
+      "ESPUSDT": {
+        "coinId": "espresso",
+        "base": "ESP",
+        "quote": "USDT"
+      },
+      "ETCUSDT": {
+        "coinId": "ethereum-classic",
+        "base": "ETC",
+        "quote": "USDT"
+      },
+      "ETHFIUSDT": {
+        "coinId": "ether-fi",
+        "base": "ETHFI",
+        "quote": "USDT"
+      },
+      "ETHUSDT": {
+        "coinId": "ethereum",
+        "base": "ETH",
+        "quote": "USDT"
+      },
+      "EULUSDT": {
+        "coinId": "euler",
+        "base": "EUL",
+        "quote": "USDT"
+      },
+      "EURIUSDT": {
+        "coinId": "eurite",
+        "base": "EURI",
+        "quote": "USDT"
+      },
+      "EWJBUSDT": {
+        "coinId": "ishares-msci-japan-etf-bstocks-tokenized-etf",
+        "base": "EWJB",
+        "quote": "USDT"
+      },
+      "EWTBUSDT": {
+        "coinId": "ishares-msci-taiwan-etf-bstocks-tokenized-etf",
+        "base": "EWTB",
+        "quote": "USDT"
+      },
+      "EWZBUSDT": {
+        "coinId": "ishares-msci-brazil-etf-bstocks-tokenized-etf",
+        "base": "EWZB",
+        "quote": "USDT"
+      },
+      "EWZSBUSDT": {
+        "coinId": "ishares-msci-brazil-small-cap-etf-bstocks-tokenized-etf",
+        "base": "EWZSB",
+        "quote": "USDT"
+      },
+      "FDUSDUSDT": {
+        "coinId": "first-digital-usd",
+        "base": "FDUSD",
+        "quote": "USDT"
+      },
+      "FETUSDT": {
+        "coinId": "fetch-ai",
+        "base": "FET",
+        "quote": "USDT"
+      },
+      "FFUSDT": {
+        "coinId": "falcon-finance-ff",
+        "base": "FF",
+        "quote": "USDT"
+      },
+      "FIDAUSDT": {
+        "coinId": "bonfida",
+        "base": "FIDA",
+        "quote": "USDT"
+      },
+      "FILUSDT": {
+        "coinId": "filecoin",
+        "base": "FIL",
+        "quote": "USDT"
+      },
+      "FLNCBUSDT": {
+        "coinId": "fluence-energy-bstocks-tokenized-stock",
+        "base": "FLNCB",
+        "quote": "USDT"
+      },
+      "FLOKIUSDT": {
+        "coinId": "floki",
+        "base": "FLOKI",
+        "quote": "USDT"
+      },
+      "FLOWUSDT": {
+        "coinId": "flow",
+        "base": "FLOW",
+        "quote": "USDT"
+      },
+      "FLUXUSDT": {
+        "coinId": "zelcash",
+        "base": "FLUX",
+        "quote": "USDT"
+      },
+      "FOGOUSDT": {
+        "coinId": "fogo",
+        "base": "FOGO",
+        "quote": "USDT"
+      },
+      "FORMUSDT": {
+        "coinId": "four",
+        "base": "FORM",
+        "quote": "USDT"
+      },
+      "FRAXUSDT": {
+        "coinId": "frax-share",
+        "base": "FRAX",
+        "quote": "USDT"
+      },
+      "FRHCBUSDT": {
+        "coinId": "freedom-holding-corp-bstocks-tokenized-stock",
+        "base": "FRHCB",
+        "quote": "USDT"
+      },
+      "FTTUSDT": {
+        "coinId": "ftx-token",
+        "base": "FTT",
+        "quote": "USDT"
+      },
+      "FWDIBUSDT": {
+        "coinId": "forward-industries-bstocks-tokenized-stock",
+        "base": "FWDIB",
+        "quote": "USDT"
+      },
+      "GALAUSDT": {
+        "coinId": "gala",
+        "base": "GALA",
+        "quote": "USDT"
+      },
+      "GASUSDT": {
+        "coinId": "gas",
+        "base": "GAS",
+        "quote": "USDT"
+      },
+      "GENIUSUSDT": {
+        "coinId": "genius-3",
+        "base": "GENIUS",
+        "quote": "USDT"
+      },
+      "GEVBUSDT": {
+        "coinId": "ge-vernova-bstocks-tokenized-stock",
+        "base": "GEVB",
+        "quote": "USDT"
+      },
+      "GIGADEVBUSDT": {
+        "coinId": "gigadevice-semiconductor-bstocks-tokenized-stock",
+        "base": "GIGADEVB",
+        "quote": "USDT"
+      },
+      "GIGGLEUSDT": {
+        "coinId": "giggle-fund",
+        "base": "GIGGLE",
+        "quote": "USDT"
+      },
+      "GLMUSDT": {
+        "coinId": "golem",
+        "base": "GLM",
+        "quote": "USDT"
+      },
+      "GLWBUSDT": {
+        "coinId": "corning-bstocks-tokenized-stock",
+        "base": "GLWB",
+        "quote": "USDT"
+      },
+      "GMEBUSDT": {
+        "coinId": "gamestop-bstocks-tokenized-stock",
+        "base": "GMEB",
+        "quote": "USDT"
+      },
+      "GMTUSDT": {
+        "coinId": "stepn",
+        "base": "GMT",
+        "quote": "USDT"
+      },
+      "GMXUSDT": {
+        "coinId": "gmx",
+        "base": "GMX",
+        "quote": "USDT"
+      },
+      "GNOUSDT": {
+        "coinId": "gnosis",
+        "base": "GNO",
+        "quote": "USDT"
+      },
+      "GOOGLBUSDT": {
+        "coinId": "alphabet-bstocks-tokenized-stock",
+        "base": "GOOGLB",
+        "quote": "USDT"
+      },
+      "GPROBUSDT": {
+        "coinId": "gopro-bstocks-tokenized-stock",
+        "base": "GPROB",
+        "quote": "USDT"
+      },
+      "GPSUSDT": {
+        "coinId": "goplus-security",
+        "base": "GPS",
+        "quote": "USDT"
+      },
+      "GRAMUSDT": {
+        "coinId": "the-open-network",
+        "base": "GRAM",
+        "quote": "USDT"
+      },
+      "GRTUSDT": {
+        "coinId": "the-graph",
+        "base": "GRT",
+        "quote": "USDT"
+      },
+      "GSBUSDT": {
+        "coinId": "goldman-sachs-bstocks-tokenized-stock",
+        "base": "GSB",
+        "quote": "USDT"
+      },
+      "GTCUSDT": {
+        "coinId": "gitcoin",
+        "base": "GTC",
+        "quote": "USDT"
+      },
+      "GUNUSDT": {
+        "coinId": "gunz",
+        "base": "GUN",
+        "quote": "USDT"
+      },
+      "HAEDALUSDT": {
+        "coinId": "haedal",
+        "base": "HAEDAL",
+        "quote": "USDT"
+      },
+      "HBARUSDT": {
+        "coinId": "hedera-hashgraph",
+        "base": "HBAR",
+        "quote": "USDT"
+      },
+      "HEMIUSDT": {
+        "coinId": "hemi",
+        "base": "HEMI",
+        "quote": "USDT"
+      },
+      "HIMSBUSDT": {
+        "coinId": "hims-hers-bstocks-tokenized-stock",
+        "base": "HIMSB",
+        "quote": "USDT"
+      },
+      "HIVEUSDT": {
+        "coinId": "hive",
+        "base": "HIVE",
+        "quote": "USDT"
+      },
+      "HMSTRUSDT": {
+        "coinId": "hamster-kombat",
+        "base": "HMSTR",
+        "quote": "USDT"
+      },
+      "HOLOUSDT": {
+        "coinId": "holoworld",
+        "base": "HOLO",
+        "quote": "USDT"
+      },
+      "HOMEUSDT": {
+        "coinId": "home",
+        "base": "HOME",
+        "quote": "USDT"
+      },
+      "HOODBUSDT": {
+        "coinId": "robinhood-bstocks-tokenized-stock",
+        "base": "HOODB",
+        "quote": "USDT"
+      },
+      "HOTUSDT": {
+        "coinId": "holotoken",
+        "base": "HOT",
+        "quote": "USDT"
+      },
+      "HPEBUSDT": {
+        "coinId": "hewlett-packard-bstocks-tokenized-stock",
+        "base": "HPEB",
+        "quote": "USDT"
+      },
+      "HUMAUSDT": {
+        "coinId": "huma-finance",
+        "base": "HUMA",
+        "quote": "USDT"
+      },
+      "HYPERUSDT": {
+        "coinId": "hyperlane",
+        "base": "HYPER",
+        "quote": "USDT"
+      },
+      "HYPEUSDT": {
+        "coinId": "hyperliquid",
+        "base": "HYPE",
+        "quote": "USDT"
+      },
+      "IBITBUSDT": {
+        "coinId": "ishares-bitcoin-trust-bstocks-tokenized-etf",
+        "base": "IBITB",
+        "quote": "USDT"
+      },
+      "IBMBUSDT": {
+        "coinId": "ibm-bstocks-tokenized-stock",
+        "base": "IBMB",
+        "quote": "USDT"
+      },
+      "ICPUSDT": {
+        "coinId": "internet-computer",
+        "base": "ICP",
+        "quote": "USDT"
+      },
+      "IDUSDT": {
+        "coinId": "space-id",
+        "base": "ID",
+        "quote": "USDT"
+      },
+      "IGVBUSDT": {
+        "coinId": "ishares-expanded-tech-software-sector-etf-bstocks-tokenized-etf",
+        "base": "IGVB",
+        "quote": "USDT"
+      },
+      "ILVUSDT": {
+        "coinId": "illuvium",
+        "base": "ILV",
+        "quote": "USDT"
+      },
+      "IMXUSDT": {
+        "coinId": "immutable-x",
+        "base": "IMX",
+        "quote": "USDT"
+      },
+      "INITUSDT": {
+        "coinId": "initia",
+        "base": "INIT",
+        "quote": "USDT"
+      },
+      "INJUSDT": {
+        "coinId": "injective-protocol",
+        "base": "INJ",
+        "quote": "USDT"
+      },
+      "INTWBUSDT": {
+        "coinId": "graniteshares-2x-long-intc-etf-bstocks-tokenized-stock",
+        "base": "INTWB",
+        "quote": "USDT"
+      },
+      "IOSTUSDT": {
+        "coinId": "iostoken",
+        "base": "IOST",
+        "quote": "USDT"
+      },
+      "IOTAUSDT": {
+        "coinId": "iota",
+        "base": "IOTA",
+        "quote": "USDT"
+      },
+      "IOTXUSDT": {
+        "coinId": "iotex",
+        "base": "IOTX",
+        "quote": "USDT"
+      },
+      "IOUSDT": {
+        "coinId": "io",
+        "base": "IO",
+        "quote": "USDT"
+      },
+      "IQUSDT": {
+        "coinId": "everipedia",
+        "base": "IQ",
+        "quote": "USDT"
+      },
+      "IRENBUSDT": {
+        "coinId": "iren-limited-bstocks-tokenized-stock",
+        "base": "IRENB",
+        "quote": "USDT"
+      },
+      "IWMBUSDT": {
+        "coinId": "ishares-russell-2000-index-fund-bstocks-tokenized-etf",
+        "base": "IWMB",
+        "quote": "USDT"
+      },
+      "JASMYUSDT": {
+        "coinId": "jasmycoin",
+        "base": "JASMY",
+        "quote": "USDT"
+      },
+      "JOEUSDT": {
+        "coinId": "joe",
+        "base": "JOE",
+        "quote": "USDT"
+      },
+      "JPMBUSDT": {
+        "coinId": "jpmorgan-chase-bstocks-tokenized-stock",
+        "base": "JPMB",
+        "quote": "USDT"
+      },
+      "JSTUSDT": {
+        "coinId": "just",
+        "base": "JST",
+        "quote": "USDT"
+      },
+      "JTOUSDT": {
+        "coinId": "jito-governance-token",
+        "base": "JTO",
+        "quote": "USDT"
+      },
+      "JUPUSDT": {
+        "coinId": "jupiter-exchange-solana",
+        "base": "JUP",
+        "quote": "USDT"
+      },
+      "JUVUSDT": {
+        "coinId": "juventus-fan-token",
+        "base": "JUV",
+        "quote": "USDT"
+      },
+      "KAIAUSDT": {
+        "coinId": "kaia",
+        "base": "KAIA",
+        "quote": "USDT"
+      },
+      "KAITOUSDT": {
+        "coinId": "kaito",
+        "base": "KAITO",
+        "quote": "USDT"
+      },
+      "KATUSDT": {
+        "coinId": "katana-network-token",
+        "base": "KAT",
+        "quote": "USDT"
+      },
+      "KAVAUSDT": {
+        "coinId": "kava",
+        "base": "KAVA",
+        "quote": "USDT"
+      },
+      "KERNELUSDT": {
+        "coinId": "kernel-2",
+        "base": "KERNEL",
+        "quote": "USDT"
+      },
+      "KGSTUSDT": {
+        "coinId": "kyrgyz-som-stablecoin",
+        "base": "KGST",
+        "quote": "USDT"
+      },
+      "KITEUSDT": {
+        "coinId": "kite-2",
+        "base": "KITE",
+        "quote": "USDT"
+      },
+      "KMNOUSDT": {
+        "coinId": "kamino",
+        "base": "KMNO",
+        "quote": "USDT"
+      },
+      "KNCUSDT": {
+        "coinId": "kyber-network-crystal",
+        "base": "KNC",
+        "quote": "USDT"
+      },
+      "KORUBUSDT": {
+        "coinId": "south-korea-bull-3x-etf-bstocks-tokenized-stock",
+        "base": "KORUB",
+        "quote": "USDT"
+      },
+      "KSMUSDT": {
+        "coinId": "kusama",
+        "base": "KSM",
+        "quote": "USDT"
+      },
+      "KSTRBUSDT": {
+        "coinId": "kraneshares-star-market-50-etf-bstocks-tokenized-etf",
+        "base": "KSTRB",
+        "quote": "USDT"
+      },
+      "LAUSDT": {
+        "coinId": "lagrange",
+        "base": "LA",
+        "quote": "USDT"
+      },
+      "LAYERUSDT": {
+        "coinId": "solayer",
+        "base": "LAYER",
+        "quote": "USDT"
+      },
+      "LAZIOUSDT": {
+        "coinId": "lazio-fan-token",
+        "base": "LAZIO",
+        "quote": "USDT"
+      },
+      "LDOUSDT": {
+        "coinId": "lido-dao",
+        "base": "LDO",
+        "quote": "USDT"
+      },
+      "LINEAUSDT": {
+        "coinId": "linea",
+        "base": "LINEA",
+        "quote": "USDT"
+      },
+      "LINKUSDT": {
+        "coinId": "chainlink",
+        "base": "LINK",
+        "quote": "USDT"
+      },
+      "LISTAUSDT": {
+        "coinId": "lista",
+        "base": "LISTA",
+        "quote": "USDT"
+      },
+      "LITEBUSDT": {
+        "coinId": "lumentum-holdings-bstocks-tokenized-stock",
+        "base": "LITEB",
+        "quote": "USDT"
+      },
+      "LLYBUSDT": {
+        "coinId": "eli-lilly-bstocks-tokenized-stock",
+        "base": "LLYB",
+        "quote": "USDT"
+      },
+      "LPTUSDT": {
+        "coinId": "livepeer",
+        "base": "LPT",
+        "quote": "USDT"
+      },
+      "LQTYUSDT": {
+        "coinId": "liquity",
+        "base": "LQTY",
+        "quote": "USDT"
+      },
+      "LSKUSDT": {
+        "coinId": "lisk",
+        "base": "LSK",
+        "quote": "USDT"
+      },
+      "LTCUSDT": {
+        "coinId": "litecoin",
+        "base": "LTC",
+        "quote": "USDT"
+      },
+      "LUMIAUSDT": {
+        "coinId": "lumia",
+        "base": "LUMIA",
+        "quote": "USDT"
+      },
+      "LUNAUSDT": {
+        "coinId": "terra-luna-2",
+        "base": "LUNA",
+        "quote": "USDT"
+      },
+      "LUNCUSDT": {
+        "coinId": "terra-luna",
+        "base": "LUNC",
+        "quote": "USDT"
+      },
+      "MAGICUSDT": {
+        "coinId": "magic",
+        "base": "MAGIC",
+        "quote": "USDT"
+      },
+      "MANAUSDT": {
+        "coinId": "decentraland",
+        "base": "MANA",
+        "quote": "USDT"
+      },
+      "MANTAUSDT": {
+        "coinId": "manta-network",
+        "base": "MANTA",
+        "quote": "USDT"
+      },
+      "MANTRAUSDT": {
+        "coinId": "mantra",
+        "base": "MANTRA",
+        "quote": "USDT"
+      },
+      "MARSCOINUSDT": {
+        "coinId": "marscoin-4",
+        "base": "MARSCOIN",
+        "quote": "USDT"
+      },
+      "MASKUSDT": {
+        "coinId": "mask-network",
+        "base": "MASK",
+        "quote": "USDT"
+      },
+      "MAVUSDT": {
+        "coinId": "maverick-protocol",
+        "base": "MAV",
+        "quote": "USDT"
+      },
+      "MBLUSDT": {
+        "coinId": "moviebloc",
+        "base": "MBL",
+        "quote": "USDT"
+      },
+      "MDBBUSDT": {
+        "coinId": "mongodb-bstocks-tokenized-stock",
+        "base": "MDBB",
+        "quote": "USDT"
+      },
+      "MEGAUSDT": {
+        "coinId": "megaeth",
+        "base": "MEGA",
+        "quote": "USDT"
+      },
+      "MELIBUSDT": {
+        "coinId": "mercadolibre-bstocks-tokenized-stock",
+        "base": "MELIB",
+        "quote": "USDT"
+      },
+      "MEMEUSDT": {
+        "coinId": "memecoin-2",
+        "base": "MEME",
+        "quote": "USDT"
+      },
+      "METABUSDT": {
+        "coinId": "meta-platforms-bstocks-tokenized-stock",
+        "base": "METAB",
+        "quote": "USDT"
+      },
+      "METISUSDT": {
+        "coinId": "metis-token",
+        "base": "METIS",
+        "quote": "USDT"
+      },
+      "METUSDT": {
+        "coinId": "meteora",
+        "base": "MET",
+        "quote": "USDT"
+      },
+      "MEUSDT": {
+        "coinId": "magic-eden",
+        "base": "ME",
+        "quote": "USDT"
+      },
+      "MINAUSDT": {
+        "coinId": "mina-protocol",
+        "base": "MINA",
+        "quote": "USDT"
+      },
+      "MINIMAXBUSDT": {
+        "coinId": "minimax-bstocks-tokenized-stock",
+        "base": "MINIMAXB",
+        "quote": "USDT"
+      },
+      "MIRAUSDT": {
+        "coinId": "mira-3",
+        "base": "MIRA",
+        "quote": "USDT"
+      },
+      "MITOUSDT": {
+        "coinId": "mitosis",
+        "base": "MITO",
+        "quote": "USDT"
+      },
+      "MMTUSDT": {
+        "coinId": "momentum-3",
+        "base": "MMT",
+        "quote": "USDT"
+      },
+      "MONUSDT": {
+        "coinId": "monad",
+        "base": "MON",
+        "quote": "USDT"
+      },
+      "MORPHOUSDT": {
+        "coinId": "morpho",
+        "base": "MORPHO",
+        "quote": "USDT"
+      },
+      "MOVEUSDT": {
+        "coinId": "movement",
+        "base": "MOVE",
+        "quote": "USDT"
+      },
+      "MRNABUSDT": {
+        "coinId": "moderna-bstocks-tokenized-stock",
+        "base": "MRNAB",
+        "quote": "USDT"
+      },
+      "MRVLBUSDT": {
+        "coinId": "marvell-technology-bstocks-tokenized-stock",
+        "base": "MRVLB",
+        "quote": "USDT"
+      },
+      "MSFTBUSDT": {
+        "coinId": "microsoft-bstocks-tokenized-stock",
+        "base": "MSFTB",
+        "quote": "USDT"
+      },
+      "MSTRBUSDT": {
+        "coinId": "strategy-tokenized-bstocks",
+        "base": "MSTRB",
+        "quote": "USDT"
+      },
+      "MTLUSDT": {
+        "coinId": "metal",
+        "base": "MTL",
+        "quote": "USDT"
+      },
+      "MUBARAKUSDT": {
+        "coinId": "mubarak",
+        "base": "MUBARAK",
+        "quote": "USDT"
+      },
+      "MUBUSDT": {
+        "coinId": "micron-technology-bstock",
+        "base": "MUB",
+        "quote": "USDT"
+      },
+      "MUUBUSDT": {
+        "coinId": "direxion-mu-bull-2x-etf-bstocks-tokenized-stock",
+        "base": "MUUB",
+        "quote": "USDT"
+      },
+      "MVLLBUSDT": {
+        "coinId": "graniteshares-2x-long-mrvl-etf-bstocks-tokenized-stock",
+        "base": "MVLLB",
+        "quote": "USDT"
+      },
+      "NBISBUSDT": {
+        "coinId": "nebius-bstocks-tokenized-stock",
+        "base": "NBISB",
+        "quote": "USDT"
+      },
+      "NEARUSDT": {
+        "coinId": "near",
+        "base": "NEAR",
+        "quote": "USDT"
+      },
+      "NEIROUSDT": {
+        "coinId": "neiro-3",
+        "base": "NEIRO",
+        "quote": "USDT"
+      },
+      "NEOUSDT": {
+        "coinId": "neo",
+        "base": "NEO",
+        "quote": "USDT"
+      },
+      "NEWTUSDT": {
+        "coinId": "newton-protocol",
+        "base": "NEWT",
+        "quote": "USDT"
+      },
+      "NEXOUSDT": {
+        "coinId": "nexo",
+        "base": "NEXO",
+        "quote": "USDT"
+      },
+      "NFLXBUSDT": {
+        "coinId": "netflix-bstocks-tokenized-stock",
+        "base": "NFLXB",
+        "quote": "USDT"
+      },
+      "NIGHTUSDT": {
+        "coinId": "midnight-3",
+        "base": "NIGHT",
+        "quote": "USDT"
+      },
+      "NILUSDT": {
+        "coinId": "nillion",
+        "base": "NIL",
+        "quote": "USDT"
+      },
+      "NMRUSDT": {
+        "coinId": "numeraire",
+        "base": "NMR",
+        "quote": "USDT"
+      },
+      "NOKBUSDT": {
+        "coinId": "nokia-bstocks-tokenized-stock",
+        "base": "NOKB",
+        "quote": "USDT"
+      },
+      "NOMUSDT": {
+        "coinId": "nomina",
+        "base": "NOM",
+        "quote": "USDT"
+      },
+      "NOTUSDT": {
+        "coinId": "notcoin",
+        "base": "NOT",
+        "quote": "USDT"
+      },
+      "NUBUSDT": {
+        "coinId": "nu-holdings-bstocks-tokenized-stock",
+        "base": "NUB",
+        "quote": "USDT"
+      },
+      "NVDABUSDT": {
+        "coinId": "nvidia-bstocks",
+        "base": "NVDAB",
+        "quote": "USDT"
+      },
+      "NXPCUSDT": {
+        "coinId": "nexpace",
+        "base": "NXPC",
+        "quote": "USDT"
+      },
+      "OGNUSDT": {
+        "coinId": "origin-protocol",
+        "base": "OGN",
+        "quote": "USDT"
+      },
+      "OGUSDT": {
+        "coinId": "og-fan-token",
+        "base": "OG",
+        "quote": "USDT"
+      },
+      "ONDOUSDT": {
+        "coinId": "ondo-finance",
+        "base": "ONDO",
+        "quote": "USDT"
+      },
+      "ONEUSDT": {
+        "coinId": "harmony",
+        "base": "ONE",
+        "quote": "USDT"
+      },
+      "ONGUSDT": {
+        "coinId": "ong",
+        "base": "ONG",
+        "quote": "USDT"
+      },
+      "ONTUSDT": {
+        "coinId": "ontology",
+        "base": "ONT",
+        "quote": "USDT"
+      },
+      "OPENUSDT": {
+        "coinId": "openledger-2",
+        "base": "OPEN",
+        "quote": "USDT"
+      },
+      "OPGUSDT": {
+        "coinId": "opengradient",
+        "base": "OPG",
+        "quote": "USDT"
+      },
+      "OPNUSDT": {
+        "coinId": "opinion",
+        "base": "OPN",
+        "quote": "USDT"
+      },
+      "OPUSDT": {
+        "coinId": "optimism",
+        "base": "OP",
+        "quote": "USDT"
+      },
+      "ORCAUSDT": {
+        "coinId": "orca",
+        "base": "ORCA",
+        "quote": "USDT"
+      },
+      "ORCLBUSDT": {
+        "coinId": "oracle-bstocks-tokenized-stock",
+        "base": "ORCLB",
+        "quote": "USDT"
+      },
+      "ORDIUSDT": {
+        "coinId": "ordinals",
+        "base": "ORDI",
+        "quote": "USDT"
+      },
+      "OSMOUSDT": {
+        "coinId": "osmosis",
+        "base": "OSMO",
+        "quote": "USDT"
+      },
+      "PARTIUSDT": {
+        "coinId": "particle-network",
+        "base": "PARTI",
+        "quote": "USDT"
+      },
+      "PAXGUSDT": {
+        "coinId": "pax-gold",
+        "base": "PAXG",
+        "quote": "USDT"
+      },
+      "PDDBUSDT": {
+        "coinId": "pdd-holdings-bstocks-tokenized-stock",
+        "base": "PDDB",
+        "quote": "USDT"
+      },
+      "PENDLEUSDT": {
+        "coinId": "pendle",
+        "base": "PENDLE",
+        "quote": "USDT"
+      },
+      "PENGBUSDT": {
+        "coinId": "penguin-solutions-bstocks-tokenized-stock",
+        "base": "PENGB",
+        "quote": "USDT"
+      },
+      "PENGUUSDT": {
+        "coinId": "pudgy-penguins",
+        "base": "PENGU",
+        "quote": "USDT"
+      },
+      "PEOPLEUSDT": {
+        "coinId": "constitutiondao",
+        "base": "PEOPLE",
+        "quote": "USDT"
+      },
+      "PEPEUSDT": {
+        "coinId": "pepe",
+        "base": "PEPE",
+        "quote": "USDT"
+      },
+      "PHAUSDT": {
+        "coinId": "pha",
+        "base": "PHA",
+        "quote": "USDT"
+      },
+      "PIXELUSDT": {
+        "coinId": "pixels",
+        "base": "PIXEL",
+        "quote": "USDT"
+      },
+      "PLTRBUSDT": {
+        "coinId": "palantir-technologies-bstocks-tokenized-stock",
+        "base": "PLTRB",
+        "quote": "USDT"
+      },
+      "PLUMEUSDT": {
+        "coinId": "plume",
+        "base": "PLUME",
+        "quote": "USDT"
+      },
+      "POLUSDT": {
+        "coinId": "polygon-ecosystem-token",
+        "base": "POL",
+        "quote": "USDT"
+      },
+      "POLYXUSDT": {
+        "coinId": "polymesh",
+        "base": "POLYX",
+        "quote": "USDT"
+      },
+      "POPMARTBUSDT": {
+        "coinId": "pop-mart-international-group-bstocks-tokenized-stock",
+        "base": "POPMARTB",
+        "quote": "USDT"
+      },
+      "PORTALUSDT": {
+        "coinId": "portal-2",
+        "base": "PORTAL",
+        "quote": "USDT"
+      },
+      "PORTOUSDT": {
+        "coinId": "fc-porto",
+        "base": "PORTO",
+        "quote": "USDT"
+      },
+      "POWRUSDT": {
+        "coinId": "power-ledger",
+        "base": "POWR",
+        "quote": "USDT"
+      },
+      "PREDICTUSDT": {
+        "coinId": "predict-fun",
+        "base": "PREDICT",
+        "quote": "USDT"
+      },
+      "PROMUSDT": {
+        "coinId": "prometeus",
+        "base": "PROM",
+        "quote": "USDT"
+      },
+      "PROVEUSDT": {
+        "coinId": "succinct",
+        "base": "PROVE",
+        "quote": "USDT"
+      },
+      "PSGUSDT": {
+        "coinId": "paris-saint-germain-fan-token",
+        "base": "PSG",
+        "quote": "USDT"
+      },
+      "PUMPUSDT": {
+        "coinId": "pump-fun",
+        "base": "PUMP",
+        "quote": "USDT"
+      },
+      "PUNDIXUSDT": {
+        "coinId": "pundi-x-2",
+        "base": "PUNDIX",
+        "quote": "USDT"
+      },
+      "PYPLBUSDT": {
+        "coinId": "paypal-bstocks-tokenized-stock",
+        "base": "PYPLB",
+        "quote": "USDT"
+      },
+      "PYTHUSDT": {
+        "coinId": "pyth-network",
+        "base": "PYTH",
+        "quote": "USDT"
+      },
+      "QCOMBUSDT": {
+        "coinId": "qualcomm-bstocks-tokenized-stock",
+        "base": "QCOMB",
+        "quote": "USDT"
+      },
+      "QIUSDT": {
+        "coinId": "benqi",
+        "base": "QI",
+        "quote": "USDT"
+      },
+      "QKCUSDT": {
+        "coinId": "quark-chain",
+        "base": "QKC",
+        "quote": "USDT"
+      },
+      "QNTBUSDT": {
+        "coinId": "quantinuum-bstocks-tokenized-stock",
+        "base": "QNTB",
+        "quote": "USDT"
+      },
+      "QNTUSDT": {
+        "coinId": "quant-network",
+        "base": "QNT",
+        "quote": "USDT"
+      },
+      "QQQBUSDT": {
+        "coinId": "invesco-qqq-trust-bstocks-tokenized-stock",
+        "base": "QQQB",
+        "quote": "USDT"
+      },
+      "QTUMUSDT": {
+        "coinId": "qtum",
+        "base": "QTUM",
+        "quote": "USDT"
+      },
+      "RADUSDT": {
+        "coinId": "radicle",
+        "base": "RAD",
+        "quote": "USDT"
+      },
+      "RAREUSDT": {
+        "coinId": "superrare",
+        "base": "RARE",
+        "quote": "USDT"
+      },
+      "RAYUSDT": {
+        "coinId": "raydium",
+        "base": "RAY",
+        "quote": "USDT"
+      },
+      "RDDTBUSDT": {
+        "coinId": "reddit-bstocks-tokenized-stock",
+        "base": "RDDTB",
+        "quote": "USDT"
+      },
+      "REDUSDT": {
+        "coinId": "redstone-oracles",
+        "base": "RED",
+        "quote": "USDT"
+      },
+      "RENDERUSDT": {
+        "coinId": "render-token",
+        "base": "RENDER",
+        "quote": "USDT"
+      },
+      "REQUSDT": {
+        "coinId": "request-network",
+        "base": "REQ",
+        "quote": "USDT"
+      },
+      "RESOLVUSDT": {
+        "coinId": "resolv",
+        "base": "RESOLV",
+        "quote": "USDT"
+      },
+      "REUSDT": {
+        "coinId": "re",
+        "base": "RE",
+        "quote": "USDT"
+      },
+      "REZUSDT": {
+        "coinId": "renzo",
+        "base": "REZ",
+        "quote": "USDT"
+      },
+      "RIFUSDT": {
+        "coinId": "rif-token",
+        "base": "RIF",
+        "quote": "USDT"
+      },
+      "RKLBBUSDT": {
+        "coinId": "rocket-lab-bstocks-tokenized-stock",
+        "base": "RKLBB",
+        "quote": "USDT"
+      },
+      "RLCUSDT": {
+        "coinId": "iexec-rlc",
+        "base": "RLC",
+        "quote": "USDT"
+      },
+      "RLUSDUSDT": {
+        "coinId": "ripple-usd",
+        "base": "RLUSD",
+        "quote": "USDT"
+      },
+      "ROBOUSDT": {
+        "coinId": "robo-token-2",
+        "base": "ROBO",
+        "quote": "USDT"
+      },
+      "ROSEUSDT": {
+        "coinId": "oasis-network",
+        "base": "ROSE",
+        "quote": "USDT"
+      },
+      "RPLUSDT": {
+        "coinId": "rocket-pool",
+        "base": "RPL",
+        "quote": "USDT"
+      },
+      "RSRUSDT": {
+        "coinId": "reserve-rights-token",
+        "base": "RSR",
+        "quote": "USDT"
+      },
+      "RUNEUSDT": {
+        "coinId": "thorchain",
+        "base": "RUNE",
+        "quote": "USDT"
+      },
+      "RVNUSDT": {
+        "coinId": "ravencoin",
+        "base": "RVN",
+        "quote": "USDT"
+      },
+      "RWUSDUSDT": {
+        "coinId": "rwusd",
+        "base": "RWUSD",
+        "quote": "USDT"
+      },
+      "SAGAUSDT": {
+        "coinId": "saga-2",
+        "base": "SAGA",
+        "quote": "USDT"
+      },
+      "SAHARAUSDT": {
+        "coinId": "sahara-ai",
+        "base": "SAHARA",
+        "quote": "USDT"
+      },
+      "SANDUSDT": {
+        "coinId": "the-sandbox",
+        "base": "SAND",
+        "quote": "USDT"
+      },
+      "SANTOSUSDT": {
+        "coinId": "santos-fc-fan-token",
+        "base": "SANTOS",
+        "quote": "USDT"
+      },
+      "SAPIENUSDT": {
+        "coinId": "sapien-2",
+        "base": "SAPIEN",
+        "quote": "USDT"
+      },
+      "SCRUSDT": {
+        "coinId": "scroll",
+        "base": "SCR",
+        "quote": "USDT"
+      },
+      "SCUSDT": {
+        "coinId": "siacoin",
+        "base": "SC",
+        "quote": "USDT"
+      },
+      "SECZBUSDT": {
+        "coinId": "securitize-bstocks-tokenized-stock",
+        "base": "SECZB",
+        "quote": "USDT"
+      },
+      "SEIUSDT": {
+        "coinId": "sei-network",
+        "base": "SEI",
+        "quote": "USDT"
+      },
+      "SENTUSDT": {
+        "coinId": "sentient",
+        "base": "SENT",
+        "quote": "USDT"
+      },
+      "SFPUSDT": {
+        "coinId": "safepal",
+        "base": "SFP",
+        "quote": "USDT"
+      },
+      "SHAZBUSDT": {
+        "coinId": "sharonai-bstocks-tokenized-stock",
+        "base": "SHAZB",
+        "quote": "USDT"
+      },
+      "SHELLUSDT": {
+        "coinId": "myshell",
+        "base": "SHELL",
+        "quote": "USDT"
+      },
+      "SHIBUSDT": {
+        "coinId": "shiba-inu",
+        "base": "SHIB",
+        "quote": "USDT"
+      },
+      "SIGNUSDT": {
+        "coinId": "sign-global",
+        "base": "SIGN",
+        "quote": "USDT"
+      },
+      "SKDDBUSDT": {
+        "coinId": "graniteshares-2x-short-sk-hynix-daily-etf-bbstocks-tokenized-etf",
+        "base": "SKDDB",
+        "quote": "USDT"
+      },
+      "SKHYBUSDT": {
+        "coinId": "sk-hynix-bstocks-tokenized-stock",
+        "base": "SKHYB",
+        "quote": "USDT"
+      },
+      "SKLUSDT": {
+        "coinId": "skale",
+        "base": "SKL",
+        "quote": "USDT"
+      },
+      "SKUUBUSDT": {
+        "coinId": "graniteshares-2x-long-sk-hynix-daily-etf-bstocks-tokenized-etf",
+        "base": "SKUUB",
+        "quote": "USDT"
+      },
+      "SKYUSDT": {
+        "coinId": "sky",
+        "base": "SKY",
+        "quote": "USDT"
+      },
+      "SLPUSDT": {
+        "coinId": "smooth-love-potion",
+        "base": "SLP",
+        "quote": "USDT"
+      },
+      "SMCIBUSDT": {
+        "coinId": "super-micro-computer-bstocks-tokenized-stock",
+        "base": "SMCIB",
+        "quote": "USDT"
+      },
+      "SMHBUSDT": {
+        "coinId": "vaneck-semiconductor-etf-bstocks-tokenized-stock",
+        "base": "SMHB",
+        "quote": "USDT"
+      },
+      "SNDKBUSDT": {
+        "coinId": "sandisk-bstocks-tokenized-stock",
+        "base": "SNDKB",
+        "quote": "USDT"
+      },
+      "SNXUSDT": {
+        "coinId": "havven",
+        "base": "SNX",
+        "quote": "USDT"
+      },
+      "SNXXBUSDT": {
+        "coinId": "tradr-2x-long-sndk-etf-bstocks-tokenized-stock",
+        "base": "SNXXB",
+        "quote": "USDT"
+      },
+      "SOLUSDT": {
+        "coinId": "solana",
+        "base": "SOL",
+        "quote": "USDT"
+      },
+      "SOLVUSDT": {
+        "coinId": "solv-protocol",
+        "base": "SOLV",
+        "quote": "USDT"
+      },
+      "SOMIUSDT": {
+        "coinId": "somnia",
+        "base": "SOMI",
+        "quote": "USDT"
+      },
+      "SOPHUSDT": {
+        "coinId": "sophon",
+        "base": "SOPH",
+        "quote": "USDT"
+      },
+      "SOXLBUSDT": {
+        "coinId": "semicon-bull-3x-etf-bstocks-tokenized-stock",
+        "base": "SOXLB",
+        "quote": "USDT"
+      },
+      "SOXSBUSDT": {
+        "coinId": "direxion-semiconductor-bear-3x-etf-bstocks-tokenized-stock",
+        "base": "SOXSB",
+        "quote": "USDT"
+      },
+      "SOXXBUSDT": {
+        "coinId": "ishares-semiconductor-etf-bstocks-tokenized-etf",
+        "base": "SOXXB",
+        "quote": "USDT"
+      },
+      "SPCXBUSDT": {
+        "coinId": "spacex-bstocks-tokenized-stock",
+        "base": "SPCXB",
+        "quote": "USDT"
+      },
+      "SPELLUSDT": {
+        "coinId": "spell-token",
+        "base": "SPELL",
+        "quote": "USDT"
+      },
+      "SPKUSDT": {
+        "coinId": "spark-2",
+        "base": "SPK",
+        "quote": "USDT"
+      },
+      "SPYBUSDT": {
+        "coinId": "spy-bstocks-tokenized-stock",
+        "base": "SPYB",
+        "quote": "USDT"
+      },
+      "SQQQBUSDT": {
+        "coinId": "proshares-ultrapro-short-qqq-bstocks-tokenized-stock",
+        "base": "SQQQB",
+        "quote": "USDT"
+      },
+      "SSVUSDT": {
+        "coinId": "ssv-network",
+        "base": "SSV",
+        "quote": "USDT"
+      },
+      "STEEMUSDT": {
+        "coinId": "steem",
+        "base": "STEEM",
+        "quote": "USDT"
+      },
+      "STOUSDT": {
+        "coinId": "stakestone",
+        "base": "STO",
+        "quote": "USDT"
+      },
+      "STRAXUSDT": {
+        "coinId": "stratis",
+        "base": "STRAX",
+        "quote": "USDT"
+      },
+      "STRKUSDT": {
+        "coinId": "starknet",
+        "base": "STRK",
+        "quote": "USDT"
+      },
+      "STXBUSDT": {
+        "coinId": "seagate-bstocks-tokenized-stock",
+        "base": "STXB",
+        "quote": "USDT"
+      },
+      "STXUSDT": {
+        "coinId": "blockstack",
+        "base": "STX",
+        "quote": "USDT"
+      },
+      "SUIUSDT": {
+        "coinId": "sui",
+        "base": "SUI",
+        "quote": "USDT"
+      },
+      "SUNUSDT": {
+        "coinId": "sun-token",
+        "base": "SUN",
+        "quote": "USDT"
+      },
+      "SUPERUSDT": {
+        "coinId": "superfarm",
+        "base": "SUPER",
+        "quote": "USDT"
+      },
+      "SUSHIUSDT": {
+        "coinId": "sushi",
+        "base": "SUSHI",
+        "quote": "USDT"
+      },
+      "SXTUSDT": {
+        "coinId": "space-and-time",
+        "base": "SXT",
+        "quote": "USDT"
+      },
+      "SYNUSDT": {
+        "coinId": "synapse-2",
+        "base": "SYN",
+        "quote": "USDT"
+      },
+      "SYRUPUSDT": {
+        "coinId": "syrup",
+        "base": "SYRUP",
+        "quote": "USDT"
+      },
+      "TAOUSDT": {
+        "coinId": "bittensor",
+        "base": "TAO",
+        "quote": "USDT"
+      },
+      "TENCENTBUSDT": {
+        "coinId": "tencent-bstocks-tokenized-stock",
+        "base": "TENCENTB",
+        "quote": "USDT"
+      },
+      "TFUELUSDT": {
+        "coinId": "theta-fuel",
+        "base": "TFUEL",
+        "quote": "USDT"
+      },
+      "THETAUSDT": {
+        "coinId": "theta-token",
+        "base": "THETA",
+        "quote": "USDT"
+      },
+      "THEUSDT": {
+        "coinId": "thena",
+        "base": "THE",
+        "quote": "USDT"
+      },
+      "TIAUSDT": {
+        "coinId": "celestia",
+        "base": "TIA",
+        "quote": "USDT"
+      },
+      "TKOUSDT": {
+        "coinId": "tokocrypto",
+        "base": "TKO",
+        "quote": "USDT"
+      },
+      "TLMUSDT": {
+        "coinId": "alien-worlds",
+        "base": "TLM",
+        "quote": "USDT"
+      },
+      "TMFBUSDT": {
+        "coinId": "direxion-daily-20-year-treasury-bull-3x-etf-bstocks-tokenized-etf",
+        "base": "TMFB",
+        "quote": "USDT"
+      },
+      "TNSRUSDT": {
+        "coinId": "tensor",
+        "base": "TNSR",
+        "quote": "USDT"
+      },
+      "TOWNSUSDT": {
+        "coinId": "towns",
+        "base": "TOWNS",
+        "quote": "USDT"
+      },
+      "TQQQBUSDT": {
+        "coinId": "proshares-ultrapro-qqq-bstocks-tokenized-stock",
+        "base": "TQQQB",
+        "quote": "USDT"
+      },
+      "TRBUSDT": {
+        "coinId": "tellor",
+        "base": "TRB",
+        "quote": "USDT"
+      },
+      "TREEUSDT": {
+        "coinId": "treehouse",
+        "base": "TREE",
+        "quote": "USDT"
+      },
+      "TRUMPUSDT": {
+        "coinId": "official-trump",
+        "base": "TRUMP",
+        "quote": "USDT"
+      },
+      "TRXUSDT": {
+        "coinId": "tron",
+        "base": "TRX",
+        "quote": "USDT"
+      },
+      "TSLABUSDT": {
+        "coinId": "tesla-bstocks-tokenized-stock",
+        "base": "TSLAB",
+        "quote": "USDT"
+      },
+      "TSMBUSDT": {
+        "coinId": "tsmc-bstocks-tokenized-stock",
+        "base": "TSMB",
+        "quote": "USDT"
+      },
+      "TSTUSDT": {
+        "coinId": "test-3",
+        "base": "TST",
+        "quote": "USDT"
+      },
+      "TTWOBUSDT": {
+        "coinId": "take-two-interactive-software-bstocks-tokenized-stock",
+        "base": "TTWOB",
+        "quote": "USDT"
+      },
+      "TURBOUSDT": {
+        "coinId": "turbo",
+        "base": "TURBO",
+        "quote": "USDT"
+      },
+      "TURTLEUSDT": {
+        "coinId": "turtle-4",
+        "base": "TURTLE",
+        "quote": "USDT"
+      },
+      "TUSDUSDT": {
+        "coinId": "true-usd",
+        "base": "TUSD",
+        "quote": "USDT"
+      },
+      "TUTUSDT": {
+        "coinId": "tutorial",
+        "base": "TUT",
+        "quote": "USDT"
+      },
+      "TWTUSDT": {
+        "coinId": "trust-wallet-token",
+        "base": "TWT",
+        "quote": "USDT"
+      },
+      "UMAUSDT": {
+        "coinId": "uma",
+        "base": "UMA",
+        "quote": "USDT"
+      },
+      "UNIUSDT": {
+        "coinId": "uniswap",
+        "base": "UNI",
+        "quote": "USDT"
+      },
+      "USARBUSDT": {
+        "coinId": "usa-rare-earth-bstocks-tokenized-stock",
+        "base": "USARB",
+        "quote": "USDT"
+      },
+      "USD1USDT": {
+        "coinId": "usd1-wlfi",
+        "base": "USD1",
+        "quote": "USDT"
+      },
+      "USDCUSDT": {
+        "coinId": "usd-coin",
+        "base": "USDC",
+        "quote": "USDT"
+      },
+      "USDEBUSDT": {
+        "coinId": "stablecoinx-bstocks-tokenized-stock",
+        "base": "USDEB",
+        "quote": "USDT"
+      },
+      "USDEUSDT": {
+        "coinId": "ethena-usde",
+        "base": "USDE",
+        "quote": "USDT"
+      },
+      "USDSUSDT": {
+        "coinId": "usds",
+        "base": "USDS",
+        "quote": "USDT"
+      },
+      "USTCUSDT": {
+        "coinId": "terrausd",
+        "base": "USTC",
+        "quote": "USDT"
+      },
+      "USUALUSDT": {
+        "coinId": "usual",
+        "base": "USUAL",
+        "quote": "USDT"
+      },
+      "UVXYBUSDT": {
+        "coinId": "proshares-ultra-vix-short-term-futures-etf-bstocks-tokenized-etf",
+        "base": "UVXYB",
+        "quote": "USDT"
+      },
+      "VANAUSDT": {
+        "coinId": "vana",
+        "base": "VANA",
+        "quote": "USDT"
+      },
+      "VETUSDT": {
+        "coinId": "vechain",
+        "base": "VET",
+        "quote": "USDT"
+      },
+      "VIRTUALUSDT": {
+        "coinId": "virtual-protocol",
+        "base": "VIRTUAL",
+        "quote": "USDT"
+      },
+      "VSTBUSDT": {
+        "coinId": "vistra-corp-bstocks-tokenized-stock",
+        "base": "VSTB",
+        "quote": "USDT"
+      },
+      "VTHOUSDT": {
+        "coinId": "vethor-token",
+        "base": "VTHO",
+        "quote": "USDT"
+      },
+      "WALUSDT": {
+        "coinId": "walrus-2",
+        "base": "WAL",
+        "quote": "USDT"
+      },
+      "WAXPUSDT": {
+        "coinId": "wax",
+        "base": "WAXP",
+        "quote": "USDT"
+      },
+      "WBETHUSDT": {
+        "coinId": "wrapped-beacon-eth",
+        "base": "WBETH",
+        "quote": "USDT"
+      },
+      "WBTCUSDT": {
+        "coinId": "wrapped-bitcoin",
+        "base": "WBTC",
+        "quote": "USDT"
+      },
+      "WCTUSDT": {
+        "coinId": "connect-token-wct",
+        "base": "WCT",
+        "quote": "USDT"
+      },
+      "WDCBUSDT": {
+        "coinId": "western-digital-bstocks-tokenized-stock",
+        "base": "WDCB",
+        "quote": "USDT"
+      },
+      "WENBUSDT": {
+        "coinId": "wendy-s-bstocks-tokenized-stock",
+        "base": "WENB",
+        "quote": "USDT"
+      },
+      "WIFUSDT": {
+        "coinId": "dogwifcoin",
+        "base": "WIF",
+        "quote": "USDT"
+      },
+      "WINUSDT": {
+        "coinId": "wink",
+        "base": "WIN",
+        "quote": "USDT"
+      },
+      "WLDUSDT": {
+        "coinId": "worldcoin-wld",
+        "base": "WLD",
+        "quote": "USDT"
+      },
+      "WLFIUSDT": {
+        "coinId": "world-liberty-financial",
+        "base": "WLFI",
+        "quote": "USDT"
+      },
+      "WOOUSDT": {
+        "coinId": "woo-network",
+        "base": "WOO",
+        "quote": "USDT"
+      },
+      "XAIUSDT": {
+        "coinId": "xai-blockchain",
+        "base": "XAI",
+        "quote": "USDT"
+      },
+      "XAUTUSDT": {
+        "coinId": "tether-gold",
+        "base": "XAUT",
+        "quote": "USDT"
+      },
+      "XECUSDT": {
+        "coinId": "ecash",
+        "base": "XEC",
+        "quote": "USDT"
+      },
+      "XIAOMIBUSDT": {
+        "coinId": "xiaomi-bstocks-tokenized-stock",
+        "base": "XIAOMIB",
+        "quote": "USDT"
+      },
+      "XLMUSDT": {
+        "coinId": "stellar",
+        "base": "XLM",
+        "quote": "USDT"
+      },
+      "XNOUSDT": {
+        "coinId": "nano",
+        "base": "XNO",
+        "quote": "USDT"
+      },
+      "XPLUSDT": {
+        "coinId": "plasma",
+        "base": "XPL",
+        "quote": "USDT"
+      },
+      "XRPUSDT": {
+        "coinId": "ripple",
+        "base": "XRP",
+        "quote": "USDT"
+      },
+      "XTZUSDT": {
+        "coinId": "tezos",
+        "base": "XTZ",
+        "quote": "USDT"
+      },
+      "XUSDUSDT": {
+        "coinId": "straitsx-xusd",
+        "base": "XUSD",
+        "quote": "USDT"
+      },
+      "XVGUSDT": {
+        "coinId": "verge",
+        "base": "XVG",
+        "quote": "USDT"
+      },
+      "XVSUSDT": {
+        "coinId": "venus",
+        "base": "XVS",
+        "quote": "USDT"
+      },
+      "YBUSDT": {
+        "coinId": "yield-basis",
+        "base": "YB",
+        "quote": "USDT"
+      },
+      "YFIUSDT": {
+        "coinId": "yearn-finance",
+        "base": "YFI",
+        "quote": "USDT"
+      },
+      "YGGUSDT": {
+        "coinId": "yield-guild-games",
+        "base": "YGG",
+        "quote": "USDT"
+      },
+      "ZAMAUSDT": {
+        "coinId": "zama",
+        "base": "ZAMA",
+        "quote": "USDT"
+      },
+      "ZBTUSDT": {
+        "coinId": "zerobase",
+        "base": "ZBT",
+        "quote": "USDT"
+      },
+      "ZECUSDT": {
+        "coinId": "zcash",
+        "base": "ZEC",
+        "quote": "USDT"
+      },
+      "ZENUSDT": {
+        "coinId": "zencash",
+        "base": "ZEN",
+        "quote": "USDT"
+      },
+      "ZHIPUBUSDT": {
+        "coinId": "z-ai-bstocks-tokenized-stock",
+        "base": "ZHIPUB",
+        "quote": "USDT"
+      },
+      "ZHONGJIBUSDT": {
+        "coinId": "zhongji-innolight-bstocks-tokenized-stock",
+        "base": "ZHONGJIB",
+        "quote": "USDT"
+      },
+      "ZILUSDT": {
+        "coinId": "zilliqa",
+        "base": "ZIL",
+        "quote": "USDT"
+      },
+      "ZKCUSDT": {
+        "coinId": "boundless",
+        "base": "ZKC",
+        "quote": "USDT"
+      },
+      "ZKPUSDT": {
+        "coinId": "zkpass",
+        "base": "ZKP",
+        "quote": "USDT"
+      },
+      "ZKUSDT": {
+        "coinId": "zksync",
+        "base": "ZK",
+        "quote": "USDT"
+      },
+      "ZMBUSDT": {
+        "coinId": "zoom-bstocks-tokenized-stock",
+        "base": "ZMB",
+        "quote": "USDT"
+      }
+    }
+  },
+  "names": {
+    "1000cat": "1000CAT",
+    "1000chems": "1000CHEMS",
+    "1000sats-ordinals": "1000SATS (Ordinals)",
+    "1inch": "1INCH",
+    "1mbabydoge": "1MBABYDOGE",
+    "aave": "Aave",
+    "ac-milan-fan-token": "AC Milan Fan Token",
+    "act-i-the-ai-prophecy": "Act I The AI Prophecy",
+    "adex": "heyAura",
+    "adobe-bstocks-tokenized-stock": "Adobe (bStocks Tokenized Stock)",
+    "advanced-micro-devices-bstocks-tokenized-stock": "Advanced Micro Devices (bStocks Tokenized Stock)",
+    "adventure-gold": "Adventure Gold",
+    "aero": "Aero",
+    "aevo-exchange": "Aevo",
+    "aixbt": "aixbt",
+    "alchemy-pay": "Alchemy Pay",
+    "algorand": "Algorand",
+    "alibaba-bstocks-tokenized-stock": "Alibaba (bStocks Tokenized Stock)",
+    "alien-worlds": "Alien Worlds",
+    "allora": "Allora",
+    "alphabet-bstocks-tokenized-stock": "Alphabet (bStocks Tokenized Stock)",
+    "alphabet-class-a-eqx-tokenized-stock": "Alphabet Class A (EQX Tokenized Stock)",
+    "alpine-f1-team-fan-token": "Alpine F1 Team Fan Token",
+    "altlayer": "AltLayer",
+    "amazon-bstocks-tokenized-stock": "Amazon (bStocks Tokenized Stock)",
+    "amazon-eqx-tokenized-stock": "Amazon (EQX Tokenized Stock)",
+    "amc-entertainment-holdings-bstocks-tokenized-stock": "AMC Entertainment Holdings (bStocks Tokenized Stock)",
+    "amp-token": "Amp",
+    "anime": "Animecoin",
+    "ankr": "Ankr Network",
+    "anthropic-bstocks-tokenized-stock": "Anthropic (bStocks Tokenized Stock)",
+    "apecoin": "ApeCoin",
+    "api3": "Api3",
+    "apple-bstocks-tokenized-stock": "Apple (bStocks Tokenized Stock)",
+    "apple-eqx-tokenized-stock": "Apple (EQX Tokenized Stock)",
+    "applied-materials-bstocks-tokenized-stock": "Applied Materials (bStocks Tokenized Stock)",
+    "applied-optoelectronics-bstocks-tokenized-stock": "Applied Optoelectronics (bStocks Tokenized Stock)",
+    "applovin-bstocks-tokenized-stock": "Applovin (bStocks Tokenized Stock)",
+    "apro": "Apro",
+    "aptos": "Aptos",
+    "arbitrum": "Arbitrum",
+    "argentine-peso": "Argentine Peso",
+    "ark": "ARK",
+    "arkham": "Arkham",
+    "arm-bstocks-tokenized-stock": "Arm (bStocks Tokenized Stock)",
+    "arpa": "ARPA",
+    "arweave": "Arweave",
+    "asml-bstocks-tokenized-stock": "ASML (bStocks Tokenized Stock)",
+    "as-roma-fan-token": "AS Roma Fan Token",
+    "astar": "Astar",
+    "aster-2": "Aster",
+    "astera-labs-bstocks-tokenized-stock": "Astera Labs (bStocks Tokenized Stock)",
+    "ast-spacemobile-bstocks-tokenized-stock": "AST SpaceMobile (bStocks Tokenized Stock)",
+    "atehun": "ATEHUN",
+    "atletico-madrid": "Atletico Madrid Fan Token",
+    "auction": "Bounce",
+    "audius": "Audius",
+    "autist": "Autist",
+    "avalanche-2": "Avalanche",
+    "avantis": "Veranta",
+    "axe-compute-bstocks-tokenized-stock": "Axe Compute (bStocks Tokenized Stock)",
+    "axelar": "Axelar",
+    "axie-infinity": "Axie Infinity",
+    "axt-bstocks-tokenized-stock": "AXT (bStocks Tokenized Stock)",
+    "aztec": "Aztec",
+    "babylon": "Babylon",
+    "banana-for-scale-2": "Banana For Scale",
+    "banana-gun": "Banana Gun",
+    "bancor": "Bancor Network",
+    "band-protocol": "Band",
+    "based-one": "Based",
+    "basic-attention-token": "Basic Attention",
+    "bella-protocol": "Bella Protocol",
+    "bending-spoons-bstocks-tokenized-stock": "Bending Spoons (bStocks Tokenized Stock)",
+    "benqi": "BENQI",
+    "berachain-bera": "Berachain",
+    "berkshire-hathaway-bstocks-tokenized-stock": "Berkshire Hathaway (bStocks Tokenized Stock)",
+    "bfusd": "BFUSD",
+    "biconomy": "Biconomy",
+    "big-time": "Big Time",
+    "binance-bitcoin": "Binance Bitcoin",
+    "binance-bridged-usdc-bnb-smart-chain": "Binance Bridged USDC (BNB Smart Chain)",
+    "binancecoin": "BNB",
+    "binance-peg-weth": "Binance-Peg WETH",
+    "binance-staked-sol": "Binance Staked SOL",
+    "bio-protocol": "Bio Protocol",
+    "bitcoin": "Bitcoin",
+    "bitmine-immersion-technologies-bstocks-tokenized-stock": "BitMine Immersion Technologies (bStocks Tokenized Stock)",
+    "bittensor": "Bittensor",
+    "blackberry-bstocks-tokenized-stock": "Blackberry (bStocks Tokenized Stock)",
+    "blockstack": "Stacks",
+    "bloom-energy-bstocks-tokenized-stock": "Bloom Energy (bStocks Tokenized Stock)",
+    "blur": "Blur",
+    "bonfida": "Bonfida",
+    "bonk": "Bonk",
+    "book-of-meme": "BOOK OF MEME",
+    "bouncebit": "BounceBit",
+    "boundless": "Boundless",
+    "brazilian-real": "Brazilian real",
+    "brevis": "Brevis",
+    "broadcom-bstocks-tokenized-stock": "Broadcom (bStocks Tokenized Stock)",
+    "bubblemaps": "Bubblemaps",
+    "byd-company-bstocks-tokenized-stock": "BYD Company (bStocks Tokenized Stock)",
+    "caldera": "Caldera",
+    "cardano": "Cardano",
+    "cartesi": "Cartesi",
+    "catbal": "Catbal",
+    "catizen": "Catizen",
+    "cea-industries-bstocks-tokenized-stock": "CEA Industries (bStocks Tokenized Stock)",
+    "celer-network": "Celer Network",
+    "celestia": "Celestia",
+    "celo": "Celo",
+    "centrifuge-2": "Centrifuge",
+    "cerebras-bstocks-tokenized-stock": "Cerebras (bStocks Tokenized Stock)",
+    "certik": "Shentu",
+    "cetus-protocol": "Cetus Protocol",
+    "chaingpt": "ChainGPT",
+    "chainlink": "Chainlink",
+    "chiliz": "Chiliz",
+    "chip-2": "USD.AI",
+    "chromaway": "Chromia",
+    "circle-internet-group-bstock": "Circle Internet Group (bStocks Tokenized Stock)",
+    "civic": "Civic",
+    "coherent-bstocks-tokenized-stock": "Coherent (bStocks Tokenized Stock)",
+    "coin98": "Coin98",
+    "coinbase-bstocks-tokenized-stock": "Coinbase (bStocks Tokenized Stock)",
+    "coinmarketcap-20-index-dtf": "CoinMarketCap 20 Index DTF",
+    "compound-governance-token": "Compound",
+    "concierge-io": "AVA (Travala)",
+    "conflux-token": "Conflux",
+    "connect-token-wct": "WalletConnect Token",
+    "constitutiondao": "ConstitutionDAO",
+    "convex-finance": "Convex Finance",
+    "cookie": "Cookie DAO",
+    "coreweave-bstocks-tokenized-stock": "CoreWeave (bStocks Tokenized Stock)",
+    "corning-bstocks-tokenized-stock": "Corning (bStocks Tokenized Stock)",
+    "cosmos": "Cosmos Hub",
+    "coti": "COTI",
+    "cow-protocol": "CoW Protocol",
+    "creditlink-token": "Creditlink Token",
+    "credo-technology-bstocks-tokenized-stock": "Credo Technology (bStocks Tokenized Stock)",
+    "crowdstrike-bstocks-tokenized-stock": "CrowdStrike (bStocks Tokenized Stock)",
+    "curve-dao-token": "Curve DAO",
+    "cyberconnect": "CYBER",
+    "cypherpunk-technologies-bstocks-tokenized-stock": "Cypherpunk Technologies (bStocks Tokenized Stock)",
+    "cysic": "Cysic",
+    "dash": "Dash",
+    "decentraland": "Decentraland",
+    "decred": "Decred",
+    "dell-bstocks-tokenized-stock": "Dell (bStocks Tokenized Stock)",
+    "depin": "DEPIN",
+    "derive": "Derive",
+    "dexe": "DeXe",
+    "dia-data": "DIA",
+    "digibyte": "DigiByte",
+    "direxion-daily-20-year-treasury-bull-3x-etf-bstocks-tokenized-etf": "Direxion Daily 20 Year Treasury Bull 3X ETF (bStocks Tokenized ETF)",
+    "direxion-mu-bull-2x-etf-bstocks-tokenized-stock": "Direxion MU Bull 2X ETF (bStocks Tokenized ETF)",
+    "direxion-semiconductor-bear-3x-etf-bstocks-tokenized-stock": "Direxion Semiconductor Bear 3X ETF (bStocks Tokenized ETF)",
+    "dodo": "DODO",
+    "dogecoin": "Dogecoin",
+    "dogs-2": "Dogs",
+    "dogwifcoin": "dogwifhat",
+    "dolomite": "Dolomite",
+    "doublezero": "DoubleZero",
+    "dusk-network": "DUSK",
+    "dydx-chain": "dYdX",
+    "dymension": "Dymension",
+    "ecash": "eCash",
+    "edu-coin": "Open Campus",
+    "eigenlayer": "EigenCloud (prev. EigenLayer)",
+    "eli-lilly-bstocks-tokenized-stock": "Eli Lilly (bStocks Tokenized Stock)",
+    "elrond-erd-2": "MultiversX",
+    "endurance": "Fusionist",
+    "enjincoin": "Enjin Coin",
+    "enso": "Enso",
+    "espresso": "Espresso",
+    "ethena": "Ethena",
+    "ethena-usde": "Ethena USDe",
+    "ethereum": "Ethereum",
+    "ethereum-classic": "Ethereum Classic",
+    "ethereum-name-service": "Ethereum Name Service",
+    "ether-fi": "Ether.fi",
+    "euler": "Euler",
+    "eurite": "Eurite",
+    "evaa-protocol": "EVAA Protocol",
+    "everipedia": "IQ",
+    "falcon-finance-ff": "Falcon Finance",
+    "fc-barcelona-fan-token": "FC Barcelona Fan Token",
+    "fc-porto": "FC Porto",
+    "felix-feusd": "Felix feUSD",
+    "fetch-ai": "Artificial Superintelligence Alliance",
+    "filecoin": "Filecoin",
+    "first-digital-usd": "First Digital USD",
+    "floki": "FLOKI",
+    "flow": "Flow",
+    "fluence-energy-bstocks-tokenized-stock": "Fluence Energy (bStocks Tokenized Stock)",
+    "fogo": "Fogo",
+    "forward-industries-bstocks-tokenized-stock": "Forward Industries (bStocks Tokenized Stock)",
+    "four": "Four",
+    "frax-share": "Frax (prev. FXS)",
+    "freedom-holding-corp-bstocks-tokenized-stock": "Freedom Holding Corp (bStocks Tokenized Stock)",
+    "ftx-token": "FTX",
+    "gala": "GALA",
+    "gamestop-bstocks-tokenized-stock": "GameStop (bStocks Tokenized Stock)",
+    "gas": "Gas",
+    "genius-3": "Genius",
+    "ge-vernova-bstocks-tokenized-stock": "GE Vernova (bStocks Tokenized Stock)",
+    "gigadevice-semiconductor-bstocks-tokenized-stock": "GigaDevice Semiconductor (bStocks Tokenized Stock)",
+    "giggle-fund": "Giggle Fund",
+    "gitcoin": "Gitcoin",
+    "gmx": "GMX",
+    "gnosis": "Gnosis",
+    "goldman-sachs-bstocks-tokenized-stock": "Goldman Sachs (bStocks Tokenized Stock)",
+    "golem": "Golem",
+    "goplus-security": "GoPlus Security",
+    "gopro-bstocks-tokenized-stock": "GoPro (bStocks Tokenized Stock)",
+    "graniteshares-2x-long-intc-etf-bstocks-tokenized-stock": "GraniteShares 2X Long INTC ETF (bStocks Tokenized ETF)",
+    "graniteshares-2x-long-mrvl-etf-bstocks-tokenized-stock": "GraniteShares 2X Long MRVL ETF (bStocks Tokenized ETF)",
+    "graniteshares-2x-long-sk-hynix-daily-etf-bstocks-tokenized-etf": "GraniteShares 2x Long SK Hynix Daily ETF (bStocks Tokenized ETF)",
+    "graniteshares-2x-short-sk-hynix-daily-etf-bbstocks-tokenized-etf": "GraniteShares 2x Short SK Hynix Daily ETF (bStocks Tokenized ETF)",
+    "gunz": "Gunz",
+    "haedal": "Haedal Protocol",
+    "hamster-kombat": "Hamster Kombat",
+    "harmonix-finance": "Harmonix Finance",
+    "harmony": "Harmony",
+    "havven": "Synthetix",
+    "hedera-hashgraph": "Hedera",
+    "hemi": "Hemi",
+    "hewlett-packard-bstocks-tokenized-stock": "Hewlett Packard (bStocks Tokenized Stock)",
+    "heyanon": "Hey Anon",
+    "hims-hers-bstocks-tokenized-stock": "Hims & Hers (bStocks Tokenized Stock)",
+    "hive": "Hive",
+    "holotoken": "Holo",
+    "holoworld": "Holoworld",
+    "home": "HOME",
+    "huma-finance": "Huma Finance",
+    "hybridge": "HyBridge",
+    "hybridge-bridged-aave": "Hybridge Bridged AAVE",
+    "hybridge-bridged-link-hyperevm": "Hybridge Bridged LINK",
+    "hyperlane": "Hyperlane",
+    "hyperlend": "HyperLend",
+    "hyperliquid": "Hyperliquid",
+    "ibm-bstocks-tokenized-stock": "IBM (bStocks Tokenized Stock)",
+    "iexec-rlc": "iExec RLC",
+    "illuvium": "Illuvium",
+    "immutable-x": "Immutable",
+    "initia": "Initia",
+    "injective-protocol": "Injective",
+    "internet-computer": "Internet Computer",
+    "invesco-qqq-trust-bstocks-tokenized-stock": "Invesco QQQ Trust (bStocks Tokenized Stock)",
+    "invesco-qqq-trust-eqx-tokenized-etf": "Invesco QQQ Trust (EQX Tokenized ETF)",
+    "io": "io.net",
+    "iostoken": "IOST",
+    "iota": "IOTA",
+    "iotex": "IoTeX",
+    "iren-limited-bstocks-tokenized-stock": "IREN Limited (bStocks Tokenized Stock)",
+    "ishares-bitcoin-trust-bstocks-tokenized-etf": "iShares Bitcoin Trust (bStocks Tokenized ETF)",
+    "ishares-expanded-tech-software-sector-etf-bstocks-tokenized-etf": "iShares Expanded Tech-Software Sector ETF (bStocks Tokenized ETF)",
+    "ishares-future-ai-tech-bstocks-tokenized-etf": "iShares Future AI & Tech (bStocks Tokenized ETF)",
+    "ishares-msci-brazil-etf-bstocks-tokenized-etf": "iShares MSCI Brazil ETF (bStocks Tokenized ETF)",
+    "ishares-msci-brazil-small-cap-etf-bstocks-tokenized-etf": "iShares MSCI Brazil Small-Cap ETF (bStocks Tokenized ETF)",
+    "ishares-msci-japan-etf-bstocks-tokenized-etf": "iShares MSCI Japan ETF (bStocks Tokenized ETF)",
+    "ishares-msci-taiwan-etf-bstocks-tokenized-etf": "iShares MSCI Taiwan ETF (bStocks Tokenized ETF)",
+    "ishares-russell-2000-index-fund-bstocks-tokenized-etf": "iShares Russell 2000 Index Fund (bStocks Tokenized ETF)",
+    "ishares-semiconductor-etf-bstocks-tokenized-etf": "iShares Semiconductor ETF (bStocks Tokenized ETF)",
+    "janction": "Janction",
+    "jasmycoin": "JasmyCoin",
+    "jeff-3": "Jeff",
+    "jito-governance-token": "Jito",
+    "joe": "JOE",
+    "jpmorgan-chase-bstocks-tokenized-stock": "JPMorgan Chase (bStocks Tokenized Stock)",
+    "jupiter-exchange-solana": "Jupiter",
+    "just": "JUST",
+    "juventus-fan-token": "Juventus Fan Token",
+    "kaia": "Kaia",
+    "kaito": "KAITO",
+    "kamino": "Kamino",
+    "katana-network-token": "Katana",
+    "kava": "Kava",
+    "kernel-2": "KernelDAO",
+    "kinetiq": "Kinetiq",
+    "kite-2": "Kite",
+    "kraneshares-star-market-50-etf-bstocks-tokenized-etf": "KraneShares STAR Market 50 ETF (bStocks Tokenized ETF)",
+    "kusama": "Kusama",
+    "kyber-network-crystal": "Kyber Network Crystal",
+    "kyrgyz-som-stablecoin": "Kyrgyz Som Stablecoin",
+    "lab": "LAB",
+    "lagrange": "Lagrange",
+    "lazio-fan-token": "Lazio Fan Token",
+    "lido-dao": "Lido DAO",
+    "limitless-3": "Limitless",
+    "linea": "Linea",
+    "liquidlaunch": "LiquidLaunch",
+    "liquity": "Liquity",
+    "lisk": "Lisk",
+    "lista": "Lista DAO",
+    "litecoin": "Litecoin",
+    "livepeer": "Livepeer",
+    "lombard-protocol": "Lombard",
+    "lorenzo-protocol": "Lorenzo Protocol",
+    "lumentum-holdings-bstocks-tokenized-stock": "Lumentum Holdings (bStocks Tokenized Stock)",
+    "lumia": "Lumia",
+    "magic": "Treasure",
+    "magic-eden": "Magic Eden",
+    "manta-network": "Manta Network",
+    "mantra": "MANTRA",
+    "marscoin-4": "MarsCoin",
+    "marvell-technology-bstocks-tokenized-stock": "Marvell Technology (bStocks Tokenized Stock)",
+    "mask-network": "Mask Network",
+    "maverick-protocol": "Maverick Protocol",
+    "megaeth": "MegaETH",
+    "memecoin-2": "Memecoin",
+    "mercadolibre-bstocks-tokenized-stock": "MercadoLibre (bStocks Tokenized Stock)",
+    "metal": "Metal DAO",
+    "meta-platforms-bstocks-tokenized-stock": "Meta Platforms (bStocks Tokenized Stock)",
+    "meta-platforms-eqx-tokenized-stock": "Meta Platforms (EQX Tokenized Stock)",
+    "meteora": "Meteora",
+    "metis-token": "Metis",
+    "micron-technology-bstock": "Micron Technology (bStocks Tokenized Stock)",
+    "micron-technology-eqx-tokenized-stock": "Micron Technology (EQX Tokenized Stock)",
+    "micron-technology-xstock": "Micron Technology xStock",
+    "microsoft-bstocks-tokenized-stock": "Microsoft (bStocks Tokenized Stock)",
+    "microsoft-eqx-tokenized-stock": "Microsoft (EQX Tokenized Stock)",
+    "midnight-3": "Midnight",
+    "mina-protocol": "Mina Protocol",
+    "minimax-bstocks-tokenized-stock": "Minimax (bStocks Tokenized Stock)",
+    "mira-3": "Mira",
+    "mitosis": "Mitosis",
+    "moderna-bstocks-tokenized-stock": "Moderna (bStocks Tokenized Stock)",
+    "momentum-3": "Momentum",
+    "monad": "Monad",
+    "mongodb-bstocks-tokenized-stock": "MongoDB (bStocks Tokenized Stock)",
+    "morpho": "Morpho",
+    "movement": "Movement",
+    "moviebloc": "MovieBloc",
+    "mubarak": "Mubarak",
+    "my-neighbor-alice": "My Neighbor Alice",
+    "myshell": "MyShell",
+    "nano": "Nano",
+    "nasdaq-xstock": "Nasdaq xStock",
+    "near": "NEAR Protocol",
+    "nebius-bstocks-tokenized-stock": "Nebius (bStocks Tokenized Stock)",
+    "neiro-3": "Neiro",
+    "neo": "NEO",
+    "nervos-network": "Nervos Network",
+    "netflix-bstocks-tokenized-stock": "Netflix (bStocks Tokenized Stock)",
+    "newton-protocol": "Newton Protocol",
+    "nexo": "NEXO",
+    "nexpace": "Nexpace",
+    "nillion": "Nillion",
+    "nokia-bstocks-tokenized-stock": "Nokia (bStocks Tokenized Stock)",
+    "nomina": "Nomina",
+    "notcoin": "Notcoin",
+    "nu-holdings-bstocks-tokenized-stock": "Nu Holdings (bStocks Tokenized Stock)",
+    "numeraire": "Numeraire",
+    "nvidia-bstocks": "NVIDIA (bStocks Tokenized Stock)",
+    "nvidia-eqx-tokenized-stock": "NVIDIA (EQX Tokenized Stock)",
+    "nvidia-xstock": "NVIDIA xStock",
+    "oasis-network": "Oasis",
+    "official-trump": "Official Trump",
+    "og-fan-token": "OG Fan Token",
+    "ondo-finance": "Ondo",
+    "ong": "Ontology Gas",
+    "ontology": "Ontology",
+    "openeden": "OpenEden",
+    "opengradient": "OpenGradient",
+    "openledger-2": "OpenLedger",
+    "opinion": "Opinion",
+    "optimism": "Optimism",
+    "oracle-bstocks-tokenized-stock": "Oracle (bStocks Tokenized Stock)",
+    "orca": "Orca",
+    "ordinals": "ORDI",
+    "origin-protocol": "Origin Token",
+    "osmosis": "Osmosis",
+    "palantir-technologies-bstocks-tokenized-stock": "Palantir Technologies (bStocks Tokenized Stock)",
+    "pancakeswap-token": "PancakeSwap",
+    "paris-saint-germain-fan-token": "Paris Saint-Germain Fan Token",
+    "particle-network": "Particle Network",
+    "pax-gold": "PAX Gold",
+    "paypal-bstocks-tokenized-stock": "Paypal (bStocks Tokenized Stock)",
+    "pdd-holdings-bstocks-tokenized-stock": "PDD Holdings (bStocks Tokenized Stock)",
+    "pendle": "Pendle",
+    "penguin-solutions-bstocks-tokenized-stock": "Penguin Solutions (bStocks Tokenized Stock)",
+    "pepe": "Pepe",
+    "pha": "PHALA",
+    "pip-3": "PiP",
+    "pixels": "Pixels",
+    "plasma": "Plasma",
+    "plume": "Plume",
+    "polkadot": "Polkadot",
+    "polygon-ecosystem-token": "POL (ex-MATIC)",
+    "polymesh": "Polymesh",
+    "pop-mart-international-group-bstocks-tokenized-stock": "Pop Mart International Group (bStocks Tokenized Stock)",
+    "portal-2": "Portal",
+    "power-ledger": "Powerledger",
+    "predict-fun": "Predict.fun",
+    "prometeus": "Prom",
+    "proshares-ultrapro-qqq-bstocks-tokenized-stock": "ProShares UltraPro QQQ (bStocks Tokenized Stock)",
+    "proshares-ultrapro-short-qqq-bstocks-tokenized-stock": "ProShares UltraPro Short QQQ (bStocks Tokenized Stock)",
+    "proshares-ultra-vix-short-term-futures-etf-bstocks-tokenized-etf": "ProShares Ultra VIX Short-Term Futures ETF (bStocks Tokenized ETF)",
+    "pudgy-penguins": "Pudgy Penguins",
+    "pumpbtc-2": "PumpBTC",
+    "pump-fun": "Pump.fun",
+    "pundi-x-2": "Pundi X",
+    "purr-2": "Purr",
+    "pyth-network": "Pyth Network",
+    "qone": "qONE",
+    "qtum": "Qtum",
+    "qualcomm-bstocks-tokenized-stock": "Qualcomm (bStocks Tokenized Stock)",
+    "quantinuum-bstocks-tokenized-stock": "Quantinuum (bStocks Tokenized Stock)",
+    "quant-network": "Quant",
+    "quark-chain": "QuarkChain",
+    "radicle": "Radworks",
+    "ravencoin": "Ravencoin",
+    "raydium": "Raydium",
+    "re": "RE",
+    "reddit-bstocks-tokenized-stock": "Reddit (bStocks Tokenized Stock)",
+    "redstone-oracles": "RedStone",
+    "render-token": "Render",
+    "renzo": "Renzo",
+    "request-network": "Request",
+    "reserve-rights-token": "Reserve Rights",
+    "resolv": "Resolv",
+    "rif-token": "Rootstock Infrastructure Framework",
+    "ripple": "XRP",
+    "ripple-usd": "Ripple USD",
+    "robinhood-bstocks-tokenized-stock": "Robinhood (bStocks Tokenized Stock)",
+    "robostrategy-bstocks-tokenized-stock": "RoboStrategy (bStocks Tokenized Stock)",
+    "robo-token-2": "Fabric Protocol",
+    "rocket-lab-bstocks-tokenized-stock": "Rocket Lab (bStocks Tokenized Stock)",
+    "rocket-pool": "Rocket Pool",
+    "roundhill-memory-etf-bstocks-tokenized-stock": "Roundhill Memory ETF (bStocks Tokenized ETF)",
+    "rwusd": "RWUSD",
+    "safepal": "SafePal",
+    "saga-2": "Saga",
+    "sahara-ai": "Sahara AI",
+    "salesforce-bstocks-tokenized-stock": "Salesforce (bStocks Tokenized Stock)",
+    "sandisk-bstocks-tokenized-stock": "SanDisk (bStocks Tokenized Stock)",
+    "santos-fc-fan-token": "Santos FC Fan Token",
+    "sapien-2": "Sapien",
+    "saseul": "SASEUL",
+    "scroll": "Scroll",
+    "seagate-bstocks-tokenized-stock": "Seagate (bStocks Tokenized Stock)",
+    "securitize-bstocks-tokenized-stock": "Securitize (bStocks Tokenized Stock)",
+    "seda-2": "SEDA",
+    "sei-network": "Sei",
+    "semicon-bull-3x-etf-bstocks-tokenized-stock": "Semicon Bull 3X ETF (bStocks Tokenized ETF)",
+    "sentient": "Sentient",
+    "sentiient": "Sentiient",
+    "sentismai": "SentismAI",
+    "sharonai-bstocks-tokenized-stock": "SharonAI (bStocks Tokenized Stock)",
+    "shiba-inu": "Shiba Inu",
+    "siacoin": "Siacoin",
+    "sign-global": "Sign",
+    "skale": "SKALE",
+    "sk-hynix-bstocks-tokenized-stock": "SK Hynix (bStocks Tokenized Stock)",
+    "sk-hynix-xstock": "SK Hynix xStock",
+    "sky": "Sky",
+    "skyai": "SkyAI",
+    "smooth-love-potion": "Smooth Love Potion",
+    "solana": "Solana",
+    "solayer": "Solayer",
+    "solv-protocol": "Solv Protocol",
+    "somnia": "Somnia",
+    "sophon": "Sophon",
+    "south-korea-bull-3x-etf-bstocks-tokenized-stock": "South Korea Bull 3X ETF (bStocks Tokenized ETF)",
+    "sp500-xstock": "SP500 xStock",
+    "space-and-time": "Space and Time",
+    "space-id": "SPACE ID",
+    "spacex-bstocks-tokenized-stock": "SpaceX (bStocks Tokenized Stock)",
+    "spark-2": "Spark",
+    "spdr-s-p-500-etf-trust-eqx-tokenized-etf": "SPDR S&P 500 ETF Trust (EQX Tokenized ETF)",
+    "spell-token": "Spell",
+    "spy-bstocks-tokenized-stock": "SPY (bStocks Tokenized Stock)",
+    "ssv-network": "SSV Network",
+    "stable-2": "​​Stable",
+    "stablecoinx-bstocks-tokenized-stock": "StablecoinX (bStocks Tokenized Stock)",
+    "stakestone": "StakeStone",
+    "starknet": "Starknet",
+    "starpower": "Starpower",
+    "steem": "Steem",
+    "stellar": "Stellar",
+    "stepn": "GMT",
+    "stp-network": "AWE Network",
+    "straitsx-xusd": "StraitsX XUSD",
+    "strategy-tokenized-bstocks": "Strategy (bStocks Tokenized Stock)",
+    "stratis": "Xertra",
+    "succinct": "Succinct",
+    "sui": "Sui",
+    "sun-token": "Sun Token",
+    "superfarm": "SuperVerse",
+    "superfortune": "Superfortune",
+    "super-micro-computer-bstocks-tokenized-stock": "Super Micro Computer (bStocks Tokenized Stock)",
+    "superrare": "SuperRare",
+    "sushi": "Sushi",
+    "synapse-2": "Synapse",
+    "syrup": "Maple Finance",
+    "tagger": "TAGGER",
+    "take-two-interactive-software-bstocks-tokenized-stock": "Take-Two Interactive Software (bStocks Tokenized Stock)",
+    "tellor": "Tellor Tributes",
+    "tencent-bstocks-tokenized-stock": "Tencent (bStocks Tokenized Stock)",
+    "tensor": "Tensor",
+    "terra-luna": "Terra Luna Classic",
+    "terra-luna-2": "Terra",
+    "terrausd": "TerraClassicUSD",
+    "tesla-bstocks-tokenized-stock": "Tesla (bStocks Tokenized Stock)",
+    "tesla-eqx-tokenized-stock": "Tesla (EQX Tokenized Stock)",
+    "test-3": "Test",
+    "tether-gold": "Tether Gold",
+    "tether-gold-tokens": "Tether Gold Tokens",
+    "tezos": "Tezos",
+    "the-graph": "The Graph",
+    "thena": "Thena",
+    "the-open-network": "Gram (prev. Toncoin)",
+    "the-sandbox": "The Sandbox",
+    "theta-fuel": "Theta Fuel",
+    "theta-token": "Theta Network",
+    "thorchain": "THORChain",
+    "tokocrypto": "Tokocrypto",
+    "towns": "Towns",
+    "tradr-2x-long-sndk-etf-bstocks-tokenized-stock": "Tradr 2X Long SNDK ETF (bStocks Tokenized ETF)",
+    "tread-fi": "Tread.fi",
+    "treehouse": "Treehouse",
+    "tron": "TRON",
+    "true-usd": "TrueUSD",
+    "trump-media-technology-group-cord-bstocks-tokenized-stock": "Trump Media & Technology Group Corp (bStocks Tokenized Stock)",
+    "trust-wallet-token": "Trust Wallet",
+    "tsmc-bstocks-tokenized-stock": "TSMC (bStocks Tokenized Stock)",
+    "turbo": "Turbo",
+    "turtle-4": "Turtle",
+    "tutorial": "Tutorial",
+    "uma": "UMA",
+    "uniswap": "Uniswap",
+    "unit-ansem": "Unit Ansem",
+    "unit-avalanche": "Unit Avalanche",
+    "unit-bitcoin": "Unit Bitcoin",
+    "unit-bonk": "Unit Bonk",
+    "unit-ethena": "Unit Ethena",
+    "unit-ethereum": "Unit Ethereum",
+    "unit-monad": "Unit Monad",
+    "unit-plasma": "Unit Plasma",
+    "unit-solana": "Unit Solana",
+    "unit-virtual": "Unit Virtual",
+    "unit-zcash": "Unit Zcash",
+    "usa-rare-earth-bstocks-tokenized-stock": "USA Rare Earth (bStocks Tokenized Stock)",
+    "usd1-wlfi": "USD1",
+    "usd-coin": "USDC",
+    "usds": "USDS",
+    "usdt0": "USDT0",
+    "usual": "Usual",
+    "vana": "Vana",
+    "vaneck-semiconductor-etf-bstocks-tokenized-stock": "VanEck Semiconductor ETF (bStocks Tokenized ETF)",
+    "vechain": "VeChain",
+    "velo": "Velo",
+    "venus": "Venus",
+    "verge": "Verge",
+    "vethor-token": "VeThor",
+    "virtual-protocol": "Virtuals Protocol",
+    "vistra-corp-bstocks-tokenized-stock": "Vistra Corp (bStocks Tokenized Stock)",
+    "walrus-2": "Walrus",
+    "wax": "WAX",
+    "wendy-s-bstocks-tokenized-stock": "Wendy’s (bStocks Tokenized Stock)",
+    "western-digital-bstocks-tokenized-stock": "Western Digital (bStocks Tokenized Stock)",
+    "wink": "WINkLink",
+    "woo-network": "WOO",
+    "worldcoin-wld": "Worldcoin",
+    "world-liberty-financial": "World Liberty Financial",
+    "wrapped-beacon-eth": "Wrapped Beacon ETH",
+    "wrapped-bitcoin": "Wrapped Bitcoin",
+    "xai-blockchain": "Xai",
+    "xiaomi-bstocks-tokenized-stock": "Xiaomi (bStocks Tokenized Stock)",
+    "yearn-finance": "yearn.finance",
+    "yeeti": "YEETI 液体",
+    "yield-basis": "Yield Basis",
+    "yield-guild-games": "Yield Guild Games",
+    "z-ai-bstocks-tokenized-stock": "Z.AI (bStocks Tokenized Stock)",
+    "zama": "Zama",
+    "zcash": "Zcash",
+    "zelcash": "Flux",
+    "zencash": "Horizen",
+    "zerobase": "ZEROBASE",
+    "zero-gravity": "0G",
+    "zhongji-innolight-bstocks-tokenized-stock": "Zhongji Innolight (bStocks Tokenized Stock)",
+    "zilliqa": "Zilliqa",
+    "zkpass": "zkPass",
+    "zksync": "ZKsync",
+    "zoom-bstocks-tokenized-stock": "Zoom (bStocks Tokenized Stock)"
+  },
+  "namesObservedAt": "2026-12-23T14:36:40.196Z"
+}

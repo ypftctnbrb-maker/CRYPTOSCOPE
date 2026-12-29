@@ -1,0 +1,110 @@
+{
+  "base": "f783af3c6f56dfd44352a394470fdc57d71e1bd8",
+  "redExitCode": 1,
+  "rest": [
+    {
+      "venue": "bybit",
+      "symbol": "BTCUSDT",
+      "http": 200,
+      "cors": "https://cryptoscope.test",
+      "responseCount": 60,
+      "market": "spot",
+      "unit": "BTC",
+      "count": 60,
+      "observedSpanMs": 9078,
+      "asOf": 1796891084206,
+      "coverageIntervals": [],
+      "status": "partial",
+      "reconciled": true
+    },
+    {
+      "venue": "bybit",
+      "symbol": "ETHUSDT",
+      "http": 200,
+      "cors": "https://cryptoscope.test",
+      "responseCount": 60,
+      "market": "spot",
+      "unit": "ETH",
+      "count": 60,
+      "observedSpanMs": 25351,
+      "asOf": 1796891082367,
+      "coverageIntervals": [],
+      "status": "partial",
+      "reconciled": true
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "http": 200,
+      "cors": "*",
+      "responseCount": 10,
+      "market": "perp",
+      "unit": "BTC",
+      "count": 10,
+      "observedSpanMs": 4835,
+      "asOf": 1796891083050,
+      "coverageIntervals": [],
+      "status": "partial",
+      "reconciled": true
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "ETH",
+      "http": 200,
+      "cors": "*",
+      "responseCount": 10,
+      "market": "perp",
+      "unit": "ETH",
+      "count": 10,
+      "observedSpanMs": 12289,
+      "asOf": 1796891080017,
+      "coverageIntervals": [],
+      "status": "partial",
+      "reconciled": true
+    }
+  ],
+  "webSocket": [
+    {
+      "source": "bybit",
+      "established": true,
+      "uniqueExecutions": 27,
+      "observedSpanMs": 1460,
+      "completeCoverage": false
+    },
+    {
+      "source": "hyperliquid",
+      "established": true,
+      "uniqueExecutions": 41,
+      "observedSpanMs": 8332,
+      "completeCoverage": false
+    }
+  ],
+  "syntheticBrowser": [
+    {
+      "width": 390,
+      "bybitReads": 2,
+      "mode": "synthetic",
+      "stages": [
+        "BTC spot",
+        "ETH spot",
+        "ETH perp"
+      ],
+      "nativePrice": true,
+      "noAttestedCoverage": true,
+      "deduplication": true
+    },
+    {
+      "width": 1920,
+      "bybitReads": 2,
+      "mode": "synthetic",
+      "stages": [
+        "BTC spot",
+        "ETH spot",
+        "ETH perp"
+      ],
+      "nativePrice": true,
+      "noAttestedCoverage": true,
+      "deduplication": true
+    }
+  ]
+}

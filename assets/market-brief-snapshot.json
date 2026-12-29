@@ -1,0 +1,450 @@
+{
+  "checkedAt": 1798484252675,
+  "sources": {
+    "bls": [
+      {
+        "title": "Вакансии США (JOLTS)",
+        "time": 1799161200000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Job Openings and Labor Turnover Survey"
+      },
+      {
+        "title": "Рынок труда США (NFP)",
+        "time": 1799415000000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Employment Situation"
+      },
+      {
+        "title": "Инфляция США (CPI)",
+        "time": 1799847000000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Consumer Price Index"
+      },
+      {
+        "title": "Цены производителей (PPI)",
+        "time": 1799933400000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Producer Price Index"
+      },
+      {
+        "title": "Вакансии США (JOLTS)",
+        "time": 1801580400000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Job Openings and Labor Turnover Survey"
+      },
+      {
+        "title": "Рынок труда США (NFP)",
+        "time": 1801834200000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Employment Situation"
+      },
+      {
+        "title": "Инфляция США (CPI)",
+        "time": 1802352600000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Consumer Price Index"
+      },
+      {
+        "title": "Цены производителей (PPI)",
+        "time": 1802439000000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Producer Price Index"
+      },
+      {
+        "title": "Рынок труда США (NFP)",
+        "time": 1804253400000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Employment Situation"
+      },
+      {
+        "title": "Вакансии США (JOLTS)",
+        "time": 1804604400000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Job Openings and Labor Turnover Survey"
+      },
+      {
+        "title": "Инфляция США (CPI)",
+        "time": 1804685400000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Consumer Price Index"
+      },
+      {
+        "title": "Цены производителей (PPI)",
+        "time": 1804858200000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Producer Price Index"
+      },
+      {
+        "title": "Вакансии США (JOLTS)",
+        "time": 1806415200000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Job Openings and Labor Turnover Survey"
+      },
+      {
+        "title": "Рынок труда США (NFP)",
+        "time": 1806669000000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Employment Situation"
+      },
+      {
+        "title": "Рынок труда США (NFP)",
+        "time": 1807020000000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Employment Situation of Veterans"
+      },
+      {
+        "title": "Инфляция США (CPI)",
+        "time": 1807619400000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Consumer Price Index"
+      },
+      {
+        "title": "Цены производителей (PPI)",
+        "time": 1807705800000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Producer Price Index"
+      },
+      {
+        "title": "Вакансии США (JOLTS)",
+        "time": 1809439200000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Job Openings and Labor Turnover Survey"
+      },
+      {
+        "title": "Рынок труда США (NFP)",
+        "time": 1809693000000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Employment Situation"
+      },
+      {
+        "title": "Инфляция США (CPI)",
+        "time": 1810125000000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Consumer Price Index"
+      },
+      {
+        "title": "Цены производителей (PPI)",
+        "time": 1810211400000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Producer Price Index"
+      },
+      {
+        "title": "Вакансии США (JOLTS)",
+        "time": 1811944800000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Job Openings and Labor Turnover Survey"
+      },
+      {
+        "title": "Рынок труда США (NFP)",
+        "time": 1812112200000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Employment Situation"
+      },
+      {
+        "title": "Инфляция США (CPI)",
+        "time": 1812630600000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Consumer Price Index"
+      },
+      {
+        "title": "Цены производителей (PPI)",
+        "time": 1812717000000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Producer Price Index"
+      },
+      {
+        "title": "Вакансии США (JOLTS)",
+        "time": 1814277600000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Job Openings and Labor Turnover Survey"
+      },
+      {
+        "title": "Рынок труда США (NFP)",
+        "time": 1814531400000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Employment Situation"
+      },
+      {
+        "title": "Инфляция США (CPI)",
+        "time": 1815568200000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Consumer Price Index"
+      },
+      {
+        "title": "Цены производителей (PPI)",
+        "time": 1815654600000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Producer Price Index"
+      },
+      {
+        "title": "Вакансии США (JOLTS)",
+        "time": 1817301600000,
+        "source": "bls",
+        "url": "https://www.bls.gov/schedule/news_release/",
+        "original": "Job Openings and Labor Turnover Survey"
+      }
+    ],
+    "bea": [
+      {
+        "title": "ВВП США",
+        "time": 1801143000000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Advance Estimate), 4th Quarter and Year 2026"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1801143000000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, December 2026"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1803562200000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Second Estimate), 4th Quarter and Year 2026"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1803562200000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, January 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1806496200000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 4th Quarter and Year 2026"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1806496200000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, February 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1809001800000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Advance Estimate), 1st Quarter 2027"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1809001800000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, March 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1811421000000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Second Estimate) and Corporate Profits, 1st Quarter 2027"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1811421000000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, April 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1813926600000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 1st Quarter 2027"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1813926600000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, May 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1816864200000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Advance Estimate), 2nd Quarter 2027"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1816864200000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, June 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1819197000000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Second Estimate) and Corporate Profits, 2nd Quarter 2027"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1819197000000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, July 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1822307400000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 2nd Quarter 2027\\; State Consumer Spending, 2026"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1822307400000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, August 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1824726600000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Advance Estimate), 3rd Quarter 2027"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1824726600000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, September 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1827063000000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Second Estimate) and Corporate Profits, 3rd Quarter 2027"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1827063000000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, October 2027"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1827667800000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP by County and Personal Income by County, 2026"
+      },
+      {
+        "title": "ВВП США",
+        "time": 1829482200000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2027"
+      },
+      {
+        "title": "Доходы и расходы США (PCE)",
+        "time": 1829482200000,
+        "source": "bea",
+        "url": "https://www.bea.gov/news/schedule",
+        "original": "Personal Income and Outlays, November 2027"
+      }
+    ],
+    "fed": [
+      {
+        "time": 1797886800000,
+        "source": "fed",
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261221a.htm",
+        "topic": "Денежная политика и банки",
+        "title": "ФРС сохраняет дополнительные требования к капиталу крупнейших банков на уровне 2026 года",
+        "excerpt": "Требования будут действовать до 31 декабря 2027 года или вступления в силу окончательного правила об их пересмотре.",
+        "language": "ru",
+        "translation": "editorial"
+      }
+    ],
+    "sec": [
+      {
+        "time": 1797628359000,
+        "source": "sec",
+        "url": "https://www.sec.gov/newsroom/press-releases/2026-136-sec-rescinds-regulation-nms-rules-611-610e",
+        "topic": "Регулирование рынка",
+        "title": "SEC отменяет правила 611 и 610(e) регламента NMS",
+        "excerpt": "Комиссия приняла поправки, отменяющие два правила Национальной рыночной системы США.",
+        "language": "ru",
+        "translation": "editorial"
+      }
+    ],
+    "desk": [
+      {
+        "time": 1798453249000,
+        "source": "desk",
+        "url": "https://www.coindesk.com/markets/2026/12/28/lido-moves-usd400-million-in-ether-after-contractor-breach-cuts-staking-returns",
+        "topic": "Ethereum",
+        "title": "Lido перемещает эфир на $400 млн после взлома подрядчика",
+        "excerpt": "Launchnodes остановила затронутые системы; Lido оценила возможные потери вкладчиков в 421 ETH.",
+        "language": "ru",
+        "translation": "editorial"
+      },
+      {
+        "time": 1798446930000,
+        "source": "desk",
+        "url": "https://www.coindesk.com/markets/2026/12/28/mt-gox-wallets-move-usd1-6-billion-in-btc-ending-six-months-of-inactivity",
+        "topic": "Биткоин",
+        "title": "Mt. Gox переместила биткоины на $1,6 млрд после полугода бездействия",
+        "excerpt": "По сообщению CoinDesk, перевод составил $1,66 млрд; выплаты кредиторам продолжаются.",
+        "language": "ru",
+        "translation": "editorial"
+      },
+      {
+        "time": 1798444470000,
+        "source": "desk",
+        "url": "https://www.coindesk.com/markets/2026/12/28/u-s-attacks-cuba-bitcoin-and-gold-drop",
+        "topic": "Биткоин",
+        "title": "Биткоин и золото снизились на фоне сообщений о действиях США против Кубы",
+        "excerpt": "CoinDesk сообщает о снижении котировок активов, воспринимаемых как защитные.",
+        "language": "ru",
+        "translation": "editorial"
+      }
+    ]
+  }
+}

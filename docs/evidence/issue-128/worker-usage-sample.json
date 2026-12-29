@@ -1,0 +1,11 @@
+{
+  "siteVersion": 55,
+  "observation": "Cloudflare deployment logs returned by Sites",
+  "invocations": 100,
+  "marketInvocations": 100,
+  "from": "2026-12-05T16:18:46.050Z",
+  "to": "2026-12-05T16:19:16.733Z",
+  "cpuP95Ms": 2,
+  "cpuMaxMs": 5,
+  "estimatedPlan": "UNVERIFIED"
+}

@@ -75,3 +75,46 @@ test('MA and EMA request different depths, and a large expired volume leaves the
     assert.equal(validateIndicator(id, invalid), null, id);
   }
 });
+
+test('a late duplicate or out-of-order candle cannot replay indicator history', () => {
+  const rows = [atMonth(0, 10), atMonth(1, 20), atMonth(2, 30)];
+  assert.deepEqual(points([rows[0], rows[1], atMonth(0, 99), atMonth(1, 99), rows[2]], 'sma', [[2]]),
+    points(rows, 'sma', [[2]]));
+});
+
+test('indicator choices and parameters carry to a new interval and coin even without localStorage', async () => {
+  const { prepareChartTools } = await import('../assets/chart-tools.mjs');
+  const host = { style: { setProperty() {} } };
+  const data = new Map();
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
+  try {
+    const prefix = 'indicator-persistence-test:';
+    const initial = prepareChartTools({ host, assetKey: 'BTC', timeframe: 5, storagePrefix: prefix });
+    assert.equal(initial.settings.rsi.enabled, false);
+    initial.settings.rsi.enabled = true;
+    initial.settings.rsi.values = [8];
+    initial.settings.volume.enabled = false;
+    initial.settings.sma.lines = initial.settings.sma.lines.map(line => line.period === 50 ? { ...line, period: 33, color: '#abcdef', width: 3 } : line);
+    initial.persist();
+    const next = prepareChartTools({ host, assetKey: 'BTC', timeframe: 60, storagePrefix: prefix });
+    assert.equal(next.settings.rsi.enabled, true, 'timeframe must retain enabled indicator');
+    assert.deepEqual(next.settings.rsi.values, [8]);
+    assert.equal(next.settings.volume.enabled, false);
+    assert.deepEqual(next.settings.sma.lines.find(line => line.period === 33), { period: 33, color: '#abcdef', width: 3, enabled: true });
+    const { prepareChartTools: afterReload } = await import('../assets/chart-tools.mjs?reload-indicator-test');
+    assert.equal(afterReload({ host, assetKey: 'ETH', timeframe: 15, storagePrefix: prefix }).settings.rsi.enabled, true);
+    next.settings.macd.enabled = true;
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw Error('storage blocked'); } });
+    next.persist();
+    const coin = prepareChartTools({ host, assetKey: 'ETH', timeframe: 15, storagePrefix: prefix });
+    assert.equal(coin.settings.macd.enabled, true);
+    assert.equal(coin.settings.rsi.enabled, true);
+    assert.equal(coin.settings.volume.enabled, false);
+    assert.equal(prepareChartTools({ host, assetKey: 'ETH', timeframe: 15, storagePrefix: 'another-profile:' }).settings.rsi.enabled, false);
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete globalThis.localStorage;
+  }
+});

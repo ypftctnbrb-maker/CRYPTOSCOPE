@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-28T22:57:39.374821+00:00",
+  "markets": {
+    "hyperliquid": {
+      "@465": {
+        "coinId": "space-exploration-technologies-dinari-tokenized-stock",
+        "base": "SPCXD",
+        "quote": "USDC",
+        "assetIds": [
+          "0x4f49b5f025c969501c6a350f984e1725",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ],
+        "tickerAt": "2026-12-28T22:51:50+00:00",
+        "tradeUrl": "https://app.hyperliquid.xyz/trade/SPCXD/USDC",
+        "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+        "nativeSource": "https://api.hyperliquid.xyz/info"
+      },
+      "@1196": {
+        "coinId": "diam",
+        "base": "DIAM",
+        "quote": "USDC",
+        "assetIds": [
+          "0xfceb959c37154cc4ddd404de41da9467",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ],
+        "tickerAt": "2026-12-28T22:51:50+00:00",
+        "tradeUrl": "https://app.hyperliquid.xyz/trade/DIAM/USDC",
+        "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+        "nativeSource": "https://api.hyperliquid.xyz/info"
+      },
+      "@228": {
+        "coinId": "unit-doublezero",
+        "base": "UDZ",
+        "quote": "USDC",
+        "assetIds": [
+          "0x9cd8fd4cae61e63a10ba7615780ee520",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ],
+        "tickerAt": "2026-12-28T22:51:50+00:00",
+        "tradeUrl": "https://app.hyperliquid.xyz/trade/UDZ/USDC",
+        "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+        "nativeSource": "https://api.hyperliquid.xyz/info"
+      },
+      "@137": {
+        "coinId": "hyperfly",
+        "base": "FLY",
+        "quote": "USDC",
+        "assetIds": [
+          "0x55db85bd0938b111d0f78a98173fd99a",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ],
+        "tickerAt": "2026-12-28T22:51:50+00:00",
+        "tradeUrl": "https://app.hyperliquid.xyz/trade/FLY/USDC",
+        "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+        "nativeSource": "https://api.hyperliquid.xyz/info"
+      },
+      "@123": {
+        "coinId": "farm-2",
+        "base": "FARM",
+        "quote": "USDC",
+        "assetIds": [
+          "0x11c83b5cfeb6419a74a85a5aaba0511d",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ],
+        "tickerAt": "2026-12-28T22:51:50+00:00",
+        "tradeUrl": "https://app.hyperliquid.xyz/trade/FARM/USDC",
+        "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+        "nativeSource": "https://api.hyperliquid.xyz/info"
+      },
+      "@86": {
+        "coinId": "liquina",
+        "base": "LQNA",
+        "quote": "USDC",
+        "assetIds": [
+          "0x0dd6980f71e51e6f218a9b7d53c837f6",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ],
+        "tickerAt": "2026-12-28T22:51:50+00:00",
+        "tradeUrl": "https://app.hyperliquid.xyz/trade/LQNA/USDC",
+        "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+        "nativeSource": "https://api.hyperliquid.xyz/info"
+      },
+      "@13": {
+        "coinId": "rugman",
+        "base": "RUG",
+        "quote": "USDC",
+        "assetIds": [
+          "0x4978f3f49f30776d9d7397b873223c2d",
+          "0x6d1e7cde53ba9467b783cb7c530ce054"
+        ],
+        "tickerAt": "2026-12-28T22:51:50+00:00",
+        "tradeUrl": "https://app.hyperliquid.xyz/trade/RUG/USDC",
+        "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+        "nativeSource": "https://api.hyperliquid.xyz/info"
+      }
+    },
+    "aster": {
+      "HAJIMIUSDT": {
+        "coinId": "hakimi",
+        "base": "HAJIMI",
+        "quote": "USDT",
+        "assetIds": null,
+        "tickerAt": "2026-12-28T22:51:50+00:00",
+        "tradeUrl": "https://www.asterdex.com/en/spot/HAJIMIUSDT",
+        "source": "https://api.coingecko.com/api/v3/exchanges/aster-spot/tickers?page=1",
+        "nativeSource": "https://sapi.asterdex.com/api/v3/exchangeInfo",
+        "contract": "0x82ec31d69b3c289e541b50e30681fd1acad24444"
+      }
+    },
+    "binance": {
+      "ZROUSDT": {
+        "coinId": "layerzero",
+        "base": "ZRO",
+        "quote": "USDT",
+        "assetIds": null,
+        "tickerAt": "2026-12-28T22:52:50+00:00",
+        "tradeUrl": "https://www.binance.com/en/trade/ZRO_USDT",
+        "source": "https://api.coingecko.com/api/v3/exchanges/binance/tickers?page=1",
+        "nativeSource": "https://data-api.binance.vision/api/v3/exchangeInfo?permissions=SPOT"
+      }
+    }
+  },
+  "deferred": [
+    {
+      "venue": "hyperliquid",
+      "market": "@188",
+      "coinId": "pump-fun",
+      "base": "UPUMP",
+      "quote": "USDC",
+      "assetIds": [
+        "0x544e60f98a36d7b22c0fb5824b84f795",
+        "0x6d1e7cde53ba9467b783cb7c530ce054"
+      ],
+      "tickerAt": "2026-12-28T22:51:50+00:00",
+      "tradeUrl": "https://app.hyperliquid.xyz/trade/UPUMP/USDC",
+      "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+      "nativeSource": "https://api.hyperliquid.xyz/info",
+      "reason": "Existing provider ID or wrapped alias; supply identity requires independent verification"
+    },
+    {
+      "venue": "hyperliquid",
+      "market": "@162",
+      "coinId": "fartcoin",
+      "base": "UFART",
+      "quote": "USDC",
+      "assetIds": [
+        "0x7650808198966e4285687d3deb556ccc",
+        "0x6d1e7cde53ba9467b783cb7c530ce054"
+      ],
+      "tickerAt": "2026-12-28T22:51:50+00:00",
+      "tradeUrl": "https://app.hyperliquid.xyz/trade/UFART/USDC",
+      "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+      "nativeSource": "https://api.hyperliquid.xyz/info",
+      "reason": "Existing provider ID or wrapped alias; supply identity requires independent verification"
+    },
+    {
+      "venue": "hyperliquid",
+      "market": "@184",
+      "coinId": "pudgy-penguins",
+      "base": "HPENGU",
+      "quote": "USDC",
+      "assetIds": [
+        "0x1765b5a9ec8fc3cdbc209c63cac68e86",
+        "0x6d1e7cde53ba9467b783cb7c530ce054"
+      ],
+      "tickerAt": "2026-12-28T22:51:50+00:00",
+      "tradeUrl": "https://app.hyperliquid.xyz/trade/HPENGU/USDC",
+      "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+      "nativeSource": "https://api.hyperliquid.xyz/info",
+      "reason": "Existing provider ID or wrapped alias; supply identity requires independent verification"
+    },
+    {
+      "venue": "hyperliquid",
+      "market": "@868",
+      "coinId": "nav-coin",
+      "base": "NAV",
+      "quote": "USDC",
+      "assetIds": [
+        "0xa8bfa56c09c99e019950c37721162de2",
+        "0x6d1e7cde53ba9467b783cb7c530ce054"
+      ],
+      "tickerAt": "2026-12-28T22:51:50+00:00",
+      "tradeUrl": "https://app.hyperliquid.xyz/trade/NAV/USDC",
+      "source": "https://api.coingecko.com/api/v3/exchanges/hyperliquid-spot/tickers?page=1",
+      "nativeSource": "https://api.hyperliquid.xyz/info",
+      "reason": "Existing provider ID or wrapped alias; supply identity requires independent verification"
+    }
+  ]
+}

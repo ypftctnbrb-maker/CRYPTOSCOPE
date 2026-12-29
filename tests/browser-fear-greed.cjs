@@ -29,14 +29,19 @@ async function render(browser, engine, width, sample) {
   const time = Date.parse(date + 'T00:00:00Z');
   try {
     await page.clock.setFixedTime(new Date(time + 12 * 3600000));
-    if (root) await page.route(preview + '/**', async route => {
-      const url = new URL(route.request().url());
-      const name = url.pathname === '/' ? 'index.html' : url.pathname;
-      const file = path.join(root, name);
-      await route.fulfill({ contentType: mime[path.extname(file)], body: await fs.readFile(file) });
-    });
+    if (root) {
+      await page.route('**/*', route => route.abort());
+      await page.routeWebSocket('**/*', () => {});
+      await page.route(preview + '/**', async route => {
+        const url = new URL(route.request().url());
+        const name = url.pathname === '/' ? 'index.html' : url.pathname;
+        const file = path.join(root, name);
+        await route.fulfill({ contentType: mime[path.extname(file)], body: await fs.readFile(file) });
+      });
+    }
     await page.route('https://api.alternative.me/fng/**', route => route.fulfill({ json: {
-      data: [{ value: String(value), value_classification: classification, timestamp: String(time / 1000) }],
+      data: [{ value: '0', value_classification: 'Extreme Fear', timestamp: 'unknown' },
+        { value: String(value), value_classification: classification, timestamp: String(time / 1000) }],
       metadata: { error: null },
     } }));
     await page.goto(preview + '/#catalogue', { waitUntil: 'domcontentloaded' });
@@ -45,7 +50,7 @@ async function render(browser, engine, width, sample) {
       const element = id => document.getElementById('instrument-fear-greed' + id);
       const pointer = element('-needle'), sector = element('-sector');
       const angle = node => Number(node.getAttribute('transform')?.match(/^rotate\(([-.\d]+)/)?.[1]);
-      return { value: element('').textContent, label: element('-status').textContent,
+      return { value: element('').textContent, label: element('-status').textContent, delta: element('-delta').textContent,
         cursor: angle(pointer) - 90, start: angle(sector),
         size: Number(sector.getAttribute('stroke-dasharray').split(/\s+/)[0]) * 3.6,
         shown: !pointer.hasAttribute('hidden') && !sector.hasAttribute('hidden'),
@@ -55,7 +60,7 @@ async function render(browser, engine, width, sample) {
       await page.locator('#fear-and-greed').screenshot({ path: path.join(evidence, engine + '-' + width + '-' + value + '.png') });
     }
     const expected = { from: 135 + min * 2.7, to: 135 + max * 2.7 };
-    const correct = data.value === String(value) && data.label === label && data.shown &&
+    const correct = data.value === String(value) && data.label === label && data.delta === '—' && data.shown &&
       Math.abs(data.cursor - (135 + value * 2.7)) < 0.01 &&
       data.cursor >= data.start && data.cursor <= data.start + data.size &&
       Math.abs(data.start - expected.from) <= 0.8 && Math.abs(data.start + data.size - expected.to) <= 0.8 &&

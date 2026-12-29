@@ -14,7 +14,7 @@ const expectedFiles = [...pages, 'where-to-trade.html', 'assets/app.js', 'assets
   ...Object.values(logoIndex).flatMap(({ file, emblem }) => [file, emblem].map(name => 'assets/market-logos/' + name)),
   'assets/market-logos/LICENSE.web3icons', 'assets/market-logos/LICENSE.chain-registry',
   'assets/market-logos/LICENSE.metamask', 'assets/market-logos/LICENSE.smol', 'assets/market-logos/LICENSE.token-icons', 'assets/market-logos/LICENSE.balancer',
-  'assets/market-logos/LICENSE.aleo', 'assets/market-logos/LICENSE.aleph-cloud', 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/candle-history.mjs', 'assets/technical-indicators.mjs', 'assets/chart-tools.mjs', 'assets/asset-live-values.mjs', 'assets/instruments.css', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
+  'assets/market-logos/LICENSE.aleo', 'assets/market-logos/LICENSE.aleph-cloud', 'assets/reviewed-spot-logo-assets.json', 'assets/instruments.mjs', 'assets/numeric-cvd.mjs', 'assets/binance-cvd.mjs', 'assets/market-source-controller.mjs', 'assets/market-flow-normalization.mjs', 'assets/workspace-theme.mjs', 'assets/instrument-trades.mjs', 'assets/instrument-charts.mjs', 'assets/candle-history.mjs', 'assets/technical-indicators.mjs', 'assets/chart-tools.mjs', 'assets/asset-live-values.mjs', 'assets/owner-native-prices.mjs', 'assets/owner-capitalization.mjs', 'assets/owner-catalogue-cache.mjs', 'assets/owner-cap-identities.json', 'assets/asset-valuation-ids.mjs', 'assets/instruments.css', 'assets/market-brief.mjs', 'assets/coin-profiles.mjs', 'assets/coin-profile-snapshot.json', 'assets/coin-profile-identities.json', 'assets/coin-unlocks.mjs', 'assets/coin-unlock-snapshot.json', 'assets/coin-onchain.mjs', 'assets/coin-onchain-snapshot.json', 'assets/market-brief-data.mjs', 'assets/market-brief-snapshot.json', 'assets/venue-discovery.mjs', 'assets/venue-discovery-sources.mjs', '.nojekyll'].sort();
 const sourceNotices = {
   'LICENSE.aleph-cloud': ['MIT', 'https://raw.githubusercontent.com/aleph-im/aleph-cloud-docs/', 'LICENSE'],
   'LICENSE.aleo': ['CC0-1.0', 'https://raw.githubusercontent.com/AleoNet/open-source-assets/', 'LICENSE'],
@@ -139,4 +139,16 @@ test('packaging rejects missing source files before copying any artifact', t => 
   const { preparePublic } = require('../scripts/prepare-public.cjs');
   assert.throws(() => preparePublic(root, output), /Missing public source/);
   assert.deepEqual(fs.readdirSync(output), []);
+});
+
+test('owner-marked market cards are hidden without discarding bindings, news is full-width', () => {
+  const html = read('instruments.html'), css = read('assets/instruments.css');
+  for (const id of ['instrument-btc', 'instrument-long-short', 'instrument-liquidation', 'instrument-trade-flow']) {
+    assert.match(html, new RegExp('<article hidden><h2>[^<]+</h2><p id="' + id + '">'));
+  }
+  assert.match(css, /market-cards > article\[hidden\] \{ display: none; \}/);
+  assert.match(css, /:is\(#fear-and-greed, #market-calendar, #news\) \{ grid-column: 1 \/ -1; \}/);
+  assert.match(html, /<article id="market-calendar">/);
+  assert.match(html, /<article id="news">/);
+  assert.doesNotMatch(html, /(?:id|href)="(?:#)?(?:signals|onchain)"/);
 });

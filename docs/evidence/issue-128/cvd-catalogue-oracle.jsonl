@@ -1,0 +1,8 @@
+{"source": "synthetic", "minutes": 5, "start": 1796601300000, "end": 1796601600000, "expectedUsd": "0.341403", "actualUsd": 0.341403}
+{"source": "synthetic", "minutes": 15, "start": 1796600700000, "end": 1796601600000, "expectedUsd": "0.620403", "actualUsd": 0.620403}
+{"source": "synthetic", "minutes": 30, "start": 1796599800000, "end": 1796601600000, "expectedUsd": "0.899403", "actualUsd": 0.899403}
+{"source": "synthetic", "minutes": 60, "start": 1796598000000, "end": 1796601600000, "expectedUsd": "1.178403", "actualUsd": 1.178403}
+{"source": "synthetic", "minutes": 240, "start": 1796587200000, "end": 1796601600000, "expectedUsd": "1.457403", "actualUsd": 1.457403}
+{"source": "synthetic", "minutes": 360, "start": 1796580000000, "end": 1796601600000, "expectedUsd": "1.736403", "actualUsd": 1.736403}
+{"source": "synthetic", "minutes": 1440, "start": 1796515200000, "end": 1796601600000, "expectedUsd": "2.015403", "actualUsd": 2.015403}
+{"source": "synthetic", "minutes": 10080, "start": 1795996800000, "end": 1796601600000, "expectedUsd": "2.294403", "actualUsd": 2.294403}

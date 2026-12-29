@@ -1,0 +1,12 @@
+{"kind":"workerBytes","exactSha":"6b77928111651437a65556b8eabcf27bb0719b0e","objects":936,"mismatches":0}
+{"kind":"candleHistory","width":320,"pageErrors":[],"restRequests":12}
+{"kind":"candleHistory","width":390,"pageErrors":[],"restRequests":10}
+{"kind":"candleHistory","width":430,"pageErrors":[],"restRequests":10}
+{"kind":"candleHistory","width":1920,"pageErrors":[],"restRequests":18}
+{"kind":"chartTools","width":320,"errors":[],"assetFailures":[],"performance":{"bars":3000,"calculationMs":[7,8,9,9,9,10,11,12,14,23,47,60]}}
+{"kind":"chartTools","width":375,"errors":[],"assetFailures":[],"performance":{"bars":3000,"calculationMs":[7,7,8,9,9,10,10,11,11,46,73,105]}}
+{"kind":"chartTools","width":390,"errors":[],"assetFailures":[],"performance":{"bars":3000,"calculationMs":[8,8,9,10,11,11,13,15,16,20,21,37]}}
+{"kind":"chartTools","width":430,"errors":[],"assetFailures":[],"performance":{"bars":3000,"calculationMs":[8,8,9,9,11,11,14,22,22,31,48,59]}}
+{"kind":"chartTools","width":1920,"errors":[],"assetFailures":[],"performance":{"bars":3000,"calculationMs":[7,8,8,9,10,17,19,21,22,25,33,63]}}
+{"kind":"venueFallback","sha":"6b77928111651437a65556b8eabcf27bb0719b0e","injectedDisconnects":3,"traces":[{"source":"Bybit spot · BTCUSDT","candles":12,"close":111},{"source":"OKX spot · BTC-USDT","candles":2,"close":333}],"mixedRows":0}
+{"kind": "catalogue", "fixture": true, "exit": 0, "widths": [320, 375, 390, 430, 1920], "lab": {"320": {"lcp": 552, "cls": 0, "fps": 62.96603148301574}, "375": {"lcp": 324, "cls": 0, "fps": 62.96603148301574}, "390": {"lcp": 272, "cls": 0, "fps": 62.24066390041494}, "430": {"lcp": 364, "cls": 0, "fps": 61.779242174629324}, "1920": {"lcp": 400, "cls": 0.003190680342937203, "fps": 62.39600665557404}}}

@@ -12,6 +12,59 @@ export function themedChartStyle() {
     grid: { vertLines: { color: border }, horzLines: { color: border } },
     rightPriceScale: { borderColor: border }, timeScale: { borderColor: border, timeVisible: true } };
 }
+const locale = 'ru-RU';
+const dateOptions = { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' };
+const utcDate = new Intl.DateTimeFormat(locale, dateOptions);
+const utcMinute = new Intl.DateTimeFormat(locale, { ...dateOptions, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const utcSecond = new Intl.DateTimeFormat(locale, { ...dateOptions, hour: '2-digit', minute: '2-digit',
+  second: '2-digit', hourCycle: 'h23' });
+
+export function formatUtc(value, accuracy = 'second') {
+  const time = typeof value === 'number' ? value : typeof value === 'string' ? Date.parse(value) : NaN;
+  if (!Number.isFinite(time) || Math.abs(time) > 8.64e15) return 'время неизвестно';
+  const formatter = accuracy === 'date' ? utcDate : accuracy === 'minute' ? utcMinute : utcSecond;
+  return formatter.format(time) + ' UTC';
+}
+
+export const chartLocalization = { locale, timeFormatter: seconds => formatUtc(seconds * 1000, 'minute') };
+
+// Only mobile chart-axis labels are abbreviated. Exact OHLC and quotes are untouched.
+const compactNumbers = Array.from({ length: 11 }, (_, i) => new Intl.NumberFormat(locale,
+  { useGrouping: false, maximumSignificantDigits: i + 5 }));
+export function compactChartPrice(value, significant = 5) {
+  if (!Number.isFinite(value)) return '—';
+  if (value === 0) return '0';
+  const magnitude = Math.abs(value);
+  const number = compactNumbers[Math.max(0, Math.min(10, significant - 5))];
+  const units = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+  const unit = units.find(([factor]) => magnitude >= factor);
+  if (unit) return number.format(value / unit[0]) + unit[1];
+  if (magnitude < 0.0001) {
+    const [mantissa, exponent] = value.toExponential(significant - 1).split('e');
+    return number.format(Number(mantissa)) + 'e' + exponent;
+  }
+  return number.format(value);
+}
+
+export function chartPriceFormat(step, { compact = false } = {}) {
+  const hasTick = Number.isFinite(step) && step > 0;
+  const [digits, exponent = '0'] = String(step).split('e');
+  const decimals = Math.min(20, Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(exponent)));
+  const number = new Intl.NumberFormat(locale, hasTick
+    ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals } : { maximumSignificantDigits: 10 });
+  const exact = value => Number.isFinite(value) ? number.format(value === 0 ? 0 : value) : '—';
+  return { type: 'custom', ...(hasTick && { minMove: step }),
+    formatter: compact ? value => compactChartPrice(value) : exact,
+    ...(compact && { tickmarksFormatter: values => {
+      // A close zoom must never show the same label for distinct prices.
+      for (let precision = 5; precision <= 15; precision++) {
+        const labels = values.map(value => compactChartPrice(value, precision));
+        if (new Set(labels).size === new Set(values).size) return labels;
+      }
+      return values.map(exact);
+    } }) };
+}
+
 export const candleStyle = {
   upColor: '#83a995', wickUpColor: '#83a995', borderUpColor: '#83a995',
   downColor: '#b7777b', wickDownColor: '#b7777b', borderDownColor: '#b7777b',

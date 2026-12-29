@@ -115,6 +115,28 @@ async function main() {
       }, { minutes, pair });
       await waitChart(5);
       await waitPanes(2);
+      if (width < 500) {
+        const scaleMode = page.locator('#instrument-price-scale-mode');
+        assert.equal(await scaleMode.isVisible(), true);
+        assert.equal(await scaleMode.getAttribute('aria-pressed'), 'false');
+        const area = await chart.evaluate(host => {
+          const body = document.body, style = getComputedStyle(body), rect = host.getBoundingClientRect();
+          return { width: host.clientWidth, left: rect.left, right: rect.right,
+            viewport: document.documentElement.clientWidth,
+            safeLeft: parseFloat(style.paddingLeft), safeRight: parseFloat(style.paddingRight),
+            scrollWidth: document.documentElement.scrollWidth,
+            axis: chartAudit.chart.priceScale('right').width(), height: chartAudit.chart.panes()[0].getHeight() };
+        });
+        assert.ok(Math.abs(area.left - area.safeLeft) <= 1 &&
+          Math.abs(area.right - (area.viewport - area.safeRight)) <= 1 &&
+          area.scrollWidth <= area.viewport + 1, JSON.stringify(area));
+        assert.ok(area.axis <= 75 && area.width - area.axis >= area.width * 0.75, JSON.stringify(area));
+        assert.ok(area.height >= 300, JSON.stringify(area));
+        await tap(scaleMode);
+        assert.equal(await scaleMode.getAttribute('aria-pressed'), 'true');
+        await tap(scaleMode);
+        assert.equal(await scaleMode.getAttribute('aria-pressed'), 'false');
+      } else assert.equal(await page.locator('#instrument-price-scale-mode').isVisible(), false);
       assert.equal(await tools.getAttribute('open'), null);
       assert.deepEqual(await toolbar.locator('button').allTextContents(),
         ['MA', 'EMA', 'BOLL', 'SAR', 'VOL', 'MAVOL', 'MACD', 'KDJ', 'RSI', 'ATR', 'ADX']);
@@ -136,6 +158,8 @@ async function main() {
         const { left, top } = el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(left + 7, top + 7));
       }), true, 'legend remains above the canvas');
+      await page.mouse.move(0, 0);
+      await legend('adx').filter({ hasText: /^ADX [0-9]/ }).waitFor();
       assert.match(await legend('adx').first().innerText(), /^ADX [0-9]/);
       assert.match(await legend('adx').nth(1).innerText(), /^\+DI [0-9]/);
       assert.match(await legend('adx').nth(2).innerText(), /^−DI [0-9]/);
@@ -168,7 +192,10 @@ async function main() {
       const ma33 = legend('sma').filter({ hasText: /MA 33/ });
       await ma33.waitFor();
       assert.equal(await ma33.evaluate(el => el.style.getPropertyValue('--reading-color')), '#abcdef');
-      assert.equal(await page.evaluate(() => chartAudit.chart.panes()[0].getSeries().find(track => track.options().color === '#abcdef').options().lineWidth), 3);
+      await page.waitForFunction(() => chartAudit.chart.panes()[0].getSeries().some(track => {
+        const { color, lineWidth } = track.options();
+        return color === '#abcdef' && lineWidth === 3;
+      }));
       await settings('ema').locator('summary').click();
       const showEma = settings('ema').locator('[data-average-row="14"] [data-average-setting=enabled]');
       await showEma.uncheck();
@@ -245,9 +272,10 @@ async function main() {
       const liveMessage = (timestamp, close) => JSON.stringify({ topic: 'kline.M.BTCUSDT', data: [{
         start: month, timestamp, open: '999', high: '1250', low: '990', close, volume: '23',
       }] });
-      socket.send(liveMessage(now + 100000, '1120'));
-      socket.send(liveMessage(now + 100000, '1120'));
-      socket.send(liveMessage(now + 99900, '1100'));
+      const eventTime = await page.evaluate(() => Date.now());
+      socket.send(liveMessage(eventTime, '1120'));
+      socket.send(liveMessage(eventTime, '1120'));
+      socket.send(liveMessage(eventTime - 100, '1100'));
       await page.waitForFunction(previous => document.querySelector('#instrument-chart [data-indicator="rsi"]').innerText !== previous, beforeLive);
       assert.deepEqual(await range(), beforeRange);
       assert.deepEqual(await page.evaluate(() => ({
@@ -283,7 +311,8 @@ async function main() {
       await timeframe(5).click();
       await waitChart(5);
       assert.equal(await tools.getAttribute('data-drawings'), '0');
-      assert.equal(await active('rsi'), 'false');
+      assert.equal(await active('rsi'), 'true');
+      assert.equal(await active('volume'), 'false');
       await timeframe(43200).click();
       await waitChart(43200);
       await ma33.waitFor();
@@ -299,7 +328,8 @@ async function main() {
       await page.locator('#instrument-search').fill('Ethereum');
       await waitChart(43200, 'ETHUSDT');
       assert.equal(await tools.getAttribute('data-drawings'), '0');
-      assert.equal(await active('rsi'), 'false');
+      assert.equal(await active('rsi'), 'true');
+      assert.equal(await active('volume'), 'false');
       await page.locator('#instrument-search').fill('Bitcoin');
       await waitChart(43200);
       assert.equal(await tools.getAttribute('data-drawings'), '2');

@@ -11,11 +11,13 @@ export function instrument(venue, type, id, fields = {}) {
 
 export function inventory(scope, rows, error = null) {
   const unique = new Map();
+  const conflicts = new Set();
   const comparable = ({ provenance, exchangeTimestamp, ...fields }) => JSON.stringify(fields);
   for (const market of rows) {
     const key = JSON.stringify([market.venue, market.type, market.id]);
     if (unique.has(key) && comparable(unique.get(key)) !== comparable(market)) {
       error ||= 'Conflicting duplicate market ID';
+      conflicts.add(key);
     }
     unique.set(key, market);
   }
@@ -23,12 +25,14 @@ export function inventory(scope, rows, error = null) {
   const unknownMarkets = all.filter(market => market.active === null);
   const unknownCount = unknownMarkets.length;
   const markets = all.filter(market => market.active === true);
+  const inactive = [...unique].filter(([, market]) => market.active === false);
   const status = error ? (rows.length ? 'partial' : 'unavailable') : unknownCount ? 'partial' : 'complete';
   return {
     scope, status, count: status === 'complete' ? markets.length : null,
     observedActiveCount: status === 'unavailable' ? null : markets.length,
     duplicateCount: rows.length - all.length, unknownCount,
-    inactiveCount: all.filter(market => market.active === false).length, error, markets, unknownMarkets,
+    inactiveCount: inactive.length, error, markets, unknownMarkets,
+    ...(status === 'partial' && { inactiveMarkets: inactive.filter(([key]) => !conflicts.has(key)).map(([, market]) => market) }),
   };
 }
 
