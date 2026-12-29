@@ -7,6 +7,7 @@
     "tests/behavior-bybit-trades.mjs",
     "tests/behavior-candle-history.mjs",
     "tests/behavior-chart-symbol.cjs",
+    "tests/behavior-coin-profiles.mjs",
     "tests/behavior-cvd-coverage.mjs",
     "tests/behavior-cvd-progressive.mjs",
     "tests/behavior-cvd-retention.mjs",

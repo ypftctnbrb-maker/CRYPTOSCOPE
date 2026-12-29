@@ -46,13 +46,21 @@ test('owner CVD computes actual taker-side samples, without fabricating coverage
 test('owner private profile opens only approved direct public origins, never server market relay', async()=>{
   const worker=createPreviewWorker({'index.html':['text/html',false,'PGgxPkNW RDwvaDE+'.replace(/ /g,''),'"test"']},{},()=>{throw Error('No relay allowed')},{noMarketData:true,ownerCvd:true});
   const html=await worker.fetch(new Request('https://example.test/'));
-  assert.equal(html.headers.get('content-security-policy'),ownerCvdConnectPolicy);
+  function checkPolicy(response, connections) {
+    const directives = response.headers.get('content-security-policy').split(';').map(v => v.trim()).filter(Boolean);
+    assert.deepEqual(directives.sort(), [
+      "default-src 'none'", "script-src 'self'", "img-src 'self'", "style-src 'self' 'unsafe-inline'",
+      "base-uri 'none'", "object-src 'none'", "form-action 'none'", connections,
+      "frame-ancestors 'self' https://chatgpt.com https://*.chatgpt.com",
+    ].sort());
+  }
+  checkPolicy(html, ownerCvdConnectPolicy);
   assert.match(ownerCvdConnectPolicy,/https:\/\/data-api\.binance\.vision/);
   for (const host of ['https://fapi.binance.com','https://sapi.asterdex.com','https://fapi.asterdex.com','https://api.alternative.me']) assert.ok(ownerCvdConnectPolicy.includes(host));
   assert.ok(!ownerCvdConnectPolicy.split(' ').includes('https://api.binance.com'));
   assert.doesNotMatch(ownerCvdConnectPolicy,/data\.binance\.vision|bybit|okx|mexc|bitfinex/);
   const isolated=createPreviewWorker({'index.html':['text/html',false,'PGgxPkNW RDwvaDE+'.replace(/ /g,''),'"test"']},{},()=>{throw Error('No relay allowed')},{noMarketData:true});
-  assert.equal((await isolated.fetch(new Request('https://example.test/'))).headers.get('content-security-policy'),"connect-src 'self'");
+  checkPolicy(await isolated.fetch(new Request('https://example.test/')), "connect-src 'self'");
   for(const path of ['/market-data/valuation?asset=bitcoin','/market-data/bitfinex/klines','/assets/venue-catalogue.json']) assert.equal((await worker.fetch(new Request('https://example.test'+path))).status,404);
 });
 
