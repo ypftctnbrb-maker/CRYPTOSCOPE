@@ -92,12 +92,51 @@ const marketResponse = (body, venue, ttl) => new Response(body, {
   headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + ttl, 'x-market-source': venue },
 });
 
+// Browser security is applied to every response, including cached replies and errors.
+const framePolicy = "frame-ancestors 'self' https://chatgpt.com https://*.chatgpt.com";
+const browserPolicy = "default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'";
+function protectResponse(request, response) {
+  const headers = new Headers(response.headers);
+  headers.set('x-content-type-options', 'nosniff');
+  headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+  headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  if (new URL(request.url).protocol === 'https:') headers.set('strict-transport-security', 'max-age=86400');
+  const mime = headers.get('content-type') || '';
+  if (mime.startsWith('text/html')) {
+    const connect = headers.get('content-security-policy');
+    headers.set('content-security-policy', connect ? browserPolicy + '; ' + connect + '; ' + framePolicy : framePolicy);
+  } else if (mime.startsWith('application/json')) {
+    headers.set('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+    headers.set('x-frame-options', 'DENY');
+  }
+  return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
+}
+
 export function createPreviewWorker(files, pairs, load, { noMarketData = false, ownerCvd = false } = {}) {
   if (ownerCvd && !noMarketData) throw Error('Owner CVD profile must isolate market relay');
   const markets = Object.fromEntries(['mexc', 'bitfinex'].map(venue => [venue, new Set(pairs[venue])]));
   const valuations = new Map(pairs.coingecko);
   const limits = Object.fromEntries(Object.entries({ mexc: 180, bitfinex: 2200, coingecko: 4000 })
     .map(([venue, gap]) => [venue, { gap, next: 0, retry: 0, failures: 0 }]));
+  // Bounded per-isolate budget for public relay requests. No IPs are logged or persisted.
+  const requestBudgets = new Map();
+  const budgetWindowMs = 60000, budgetLimit = 120, budgetCapacity = 2048;
+  let budgetEpoch = -1;
+  function relayBudget(request, url) {
+    if (!url.pathname.startsWith('/market-brief/') && !url.pathname.startsWith('/market-data/')) return null;
+    const ip = request.headers.get('cf-connecting-ip');
+    if (!ip || ip.length > 64 || !/^[0-9a-f:.]+$/i.test(ip)) return null;
+    const now = Date.now(), epoch = Math.floor(now / budgetWindowMs);
+    if (epoch !== budgetEpoch) { requestBudgets.clear(); budgetEpoch = epoch; }
+    const count = requestBudgets.get(ip) || 0;
+    const retry = String(Math.max(1, Math.ceil(((epoch + 1) * budgetWindowMs - now) / 1000)));
+    if (count >= budgetLimit || (!count && requestBudgets.size >= budgetCapacity)) {
+      if (count === budgetLimit) { requestBudgets.set(ip, count + 1); console.warn('Public relay request budget reached'); }
+      return errorResponse(429, 'Request budget exceeded', { 'retry-after': retry });
+    }
+    requestBudgets.set(ip, count + 1);
+    return null;
+  }
   const responses = new Map();
   const briefCache = new Map();
   const translations = new Map();
@@ -273,9 +312,10 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false, 
     }
   }
 
-  return {
-    async fetch(request, env, context) {
+  async function dispatch(request, env, context) {
       const url = new URL(request.url);
+      const limited = relayBudget(request, url);
+      if (limited) return limited;
       if (url.pathname.startsWith('/market-brief/')) return brief(request, url, url.pathname.slice('/market-brief/'.length), context);
       if (noMarketData && (url.pathname.startsWith('/market-data/') || marketSnapshotPaths.includes(url.pathname))) {
         return errorResponse(404, 'Market data unavailable in this build');
@@ -300,6 +340,10 @@ export function createPreviewWorker(files, pairs, load, { noMarketData = false, 
       const bytes = Uint8Array.from(atob(encoded), value => value.charCodeAt(0));
       const body = zipped ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')) : bytes;
       return new Response(body, { headers });
+  }
+  return {
+    async fetch(request, env, context) {
+      return protectResponse(request, await dispatch(request, env, context));
     },
   };
 }

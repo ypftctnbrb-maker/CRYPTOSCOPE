@@ -214,7 +214,10 @@ test('both isolated builds narrow HTML CSP and deny Binance archive and live rou
     for (const path of ['/', '/instruments.html', '/graphics.html']) {
       const page = await worker.fetch(new Request(origin + path));
       assert.equal(page.status, 200);
-      assert.equal(page.headers.get('content-security-policy'), "connect-src 'self'");
+      const csp = page.headers.get('content-security-policy');
+      assert.match(csp, /(?:^|; )connect-src 'self'(?:;|$)/);
+      assert.match(csp, /default-src 'none'/);
+      assert.match(csp, /frame-ancestors 'self' https:\/\/chatgpt\.com/);
       assert.match(await page.text(), /connect-src 'self'; object-src/);
     }
     for (const path of ['/market-data/binance/klines', '/market-data/binance/stream',
@@ -300,4 +303,25 @@ test('news links go directly to the publisher using a normal top-level hyperlink
   assert.match(source,/a\.href=row\.url; a\.target=kind==='news'\?'_top':'_blank'/);
   assert.match(source,/a\.className='market-news-source-link'/);
   assert.doesNotMatch(source,/translate\.google\.com/);
+});
+
+test('public relay adds browser security headers to static, error and rate-limited responses', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1798506000000 });
+  const html = ['text/html; charset=utf-8', false, Buffer.from('<h1>Test</h1>').toString('base64'), '"test"'];
+  const worker = createPreviewWorker({'index.html':html}, {}, async () => { throw Error('unexpected upstream'); }, {noMarketData:true,ownerCvd:true});
+  const page = await worker.fetch(new Request(origin));
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('strict-transport-security'), /max-age=86400/);
+  assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(page.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+  assert.match(page.headers.get('permissions-policy'), /camera=\(\)/);
+  assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'self'/);
+  const req = ip => new Request(origin+'/market-brief/not-a-source',{headers:{'cf-connecting-ip':ip}});
+  for(let i=0;i<120;i++) assert.equal((await worker.fetch(req('192.0.2.1'))).status,404);
+  const limited=await worker.fetch(req('192.0.2.1'));
+  assert.equal(limited.status,429);
+  assert.ok(Number(limited.headers.get('retry-after'))>0);
+  assert.equal(limited.headers.get('x-frame-options'),'DENY');
+  assert.equal((await worker.fetch(req('192.0.2.2'))).status,404);
+  assert.equal((await worker.fetch(new Request(origin))).status,200);
 });
